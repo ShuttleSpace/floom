@@ -26,7 +26,7 @@ use floom_types::NativeCapture;
 
 use crate::abi::{
     NativeCapabilities, NativeCompositionMode, NativeError, NativeSnapshot, NativeState,
-    NativeViewKind, NativeViewProvider,
+    NativeTextState, NativeViewKind, NativeViewProvider, TextEdit,
 };
 use crate::controller::NativeViewController;
 use crate::pool::NativeSlot;
@@ -168,6 +168,22 @@ impl NativeProviderRegistry {
     /// Push state to a bound participant.
     pub fn apply(&mut self, slot: NativeSlot, state: NativeState) -> Result<(), NativeError> {
         self.entry_of_slot(slot)?.controller.apply(slot, state)
+    }
+
+    /// Push text-field state to a bound participant.
+    pub fn set_text_input(&mut self, slot: NativeSlot, state: &NativeTextState) {
+        if let Some(&index) = self.owner.get(&slot) {
+            self.entries[index].controller.set_text_input(slot, state);
+        }
+    }
+
+    /// Drain range edits reported by every provider, in registration order.
+    pub fn take_text_edits(&mut self) -> Vec<TextEdit> {
+        let mut edits = Vec::new();
+        for entry in &mut self.entries {
+            edits.extend(entry.controller.take_text_edits());
+        }
+        edits
     }
 
     /// Hand OS focus to a bound participant.

@@ -19,7 +19,8 @@ use std::rc::Rc;
 
 use floom_animation::{AnimKind, CompositorProp, Tween};
 use floom_core::{
-    CreateContext, ElementId, Length, NativeGrant, NativeRequest, UpdateContext, Widget, WidgetAny,
+    CreateContext, ElementId, LayoutRequest, Length, NativeGrant, NativeRequest, UpdateContext, Widget,
+    WidgetAny,
 };
 use floom_layout::{AbsoluteInset, LayoutStyle, Position};
 use floom_native::{
@@ -1297,4 +1298,166 @@ fn a_plain_widget_still_receives_clicks_with_a_provider_installed() {
     app.click(Point::new(100.0, 240.0));
 
     assert_eq!(clicked.get(), 1);
+}
+
+use std::cell::RefCell;
+use std::sync::{Arc, Mutex};
+
+use floom_core::NativeTextState;
+use floom_native::{TextEdit, TextSelection};
+
+impl WidgetAny for TestTextField {
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
+    fn as_any_mut(&mut self) -> &mut dyn std::any::Any {
+        self
+    }
+
+    fn semantics_hint(&self) -> Option<floom_core::SemanticsHint> {
+        None
+    }
+}
+
+/// A native text field that asks for a provider and records value changes.
+struct TestTextField {
+    request: NativeRequest,
+    buffer: Arc<Mutex<String>>,
+    grant: NativeGrant,
+    last_seen: String,
+    seen: Rc<RefCell<Vec<String>>>,
+}
+
+impl TestTextField {
+    fn new(text: &str, seen: Rc<RefCell<Vec<String>>>, multiline: bool) -> Self {
+        Self {
+            request: NativeRequest::new(NativeViewKind::TextInput).with_text(NativeTextState {
+                value: text.into(),
+                selection: TextSelection { anchor: 0, focus: 0 },
+                placeholder: String::new(),
+                multiline,
+                enabled: true,
+            }),
+            buffer: Arc::new(Mutex::new(text.into())),
+            grant: NativeGrant::Refused,
+            last_seen: text.into(),
+            seen,
+        }
+    }
+}
+
+impl Widget for TestTextField {
+    fn create(&self, cx: &mut dyn CreateContext) -> ElementId {
+        cx.alloc_child()
+    }
+
+    fn update(&mut self, cx: &mut dyn UpdateContext, _id: ElementId) {
+        let text = self.buffer.lock().expect("poisoned").clone();
+        self.request.text = Some(NativeTextState {
+            value: text.clone(),
+            selection: TextSelection { anchor: 0, focus: 0 },
+            placeholder: String::new(),
+            multiline: false,
+            enabled: true,
+        });
+        self.grant = cx.request_native(&self.request);
+        if self.grant.is_granted() {
+            cx.bind_native_text(self.buffer.clone());
+        }
+        if text != self.last_seen {
+            self.last_seen = text.clone();
+            self.seen.borrow_mut().push(text);
+        }
+    }
+
+    fn layout_request(&self) -> Option<LayoutRequest> {
+        Some(LayoutRequest::new().width(320.0).height(44.0))
+    }
+}
+
+#[test]
+fn host_sends_text_state_to_granted_text_input() {
+    let mut app = empty_app();
+    let (_fake, log) = provider();
+    app.host_mut()
+        .register_native_provider(_fake, &[NativeViewKind::TextInput])
+        .unwrap();
+    let root = app.root();
+    app.host_mut().mount(
+        root,
+        at(0.0, 0.0, 320.0, 44.0),
+        TestTextField::new("abc", Rc::new(RefCell::new(Vec::new())), false),
+    );
+    app.frame();
+    let inputs = log.text_inputs();
+    assert_eq!(inputs.len(), 1, "granted field must receive its text state");
+    assert_eq!(inputs[0].1.value, "abc");
+    assert_eq!(inputs[0].1.selection, TextSelection { anchor: 0, focus: 0 });
+}
+
+#[test]
+fn host_applies_range_edit_and_preserves_on_change() {
+    let mut app = empty_app();
+    let (_fake, log) = provider();
+    app.host_mut()
+        .register_native_provider(_fake, &[NativeViewKind::TextInput])
+        .unwrap();
+    let seen = Rc::new(RefCell::new(Vec::new()));
+    let field = TestTextField::new("abc", seen.clone(), false);
+    let buffer = field.buffer.clone();
+    let root = app.root();
+    let node = app
+        .host_mut()
+        .mount(root, at(0.0, 0.0, 320.0, 44.0), field);
+    app.frame();
+    app.focus(node);
+    log.queue_text_edits(vec![TextEdit {
+        range: 0..0,
+        insert: "汉".into(),
+        selection: TextSelection { anchor: 3, focus: 3 },
+    }]);
+    app.pump();
+    assert_eq!(*buffer.lock().expect("poisoned"), "汉abc");
+    assert_eq!(seen.borrow().as_slice(), &["汉abc".to_string()]);
+}
+
+#[test]
+fn native_text_focus_suppresses_framework_ime() {
+    let mut app = empty_app();
+    let (_fake, _log) = provider();
+    app.host_mut()
+        .register_native_provider(_fake, &[NativeViewKind::TextInput])
+        .unwrap();
+    let seen = Rc::new(RefCell::new(Vec::new()));
+    let field = TestTextField::new("abc", seen.clone(), false);
+    let buffer = field.buffer.clone();
+    let root = app.root();
+    let node = app
+        .host_mut()
+        .mount(root, at(0.0, 0.0, 320.0, 44.0), field);
+    app.frame();
+    app.focus(node);
+    app.frame();
+    assert!(app.host().native_text_focused());
+    app.commit("x");
+    assert_eq!(*buffer.lock().expect("poisoned"), "abc");
+}
+
+#[test]
+fn text_input_capability_is_required() {
+    let mut app = empty_app();
+    let incapable = FakeNativeProvider::incapable();
+    app.host_mut()
+        .register_native_provider(incapable, &[NativeViewKind::TextInput])
+        .unwrap();
+    let field = TestTextField::new("abc", Rc::new(RefCell::new(Vec::new())), false);
+    let root = app.root();
+    app.host_mut()
+        .mount(root, at(0.0, 0.0, 320.0, 44.0), field);
+    app.frame();
+    assert!(
+        app.host().participant_states().is_empty(),
+        "a provider that cannot edit text must not be granted a text field"
+    );
 }

@@ -51,8 +51,8 @@ use floom_layout::{
 };
 use floom_native::registry::NativeProviderRegistry;
 use floom_native::{
-    InputMode, NativeCompositionMode, NativeError, NativeSlot, NativeState, NativeViewId,
-    NativeViewKind, NativeViewPool, NativeViewProvider,
+    InputMode, NativeCompositionMode, NativeError, NativeSlot, NativeState, NativeTextState,
+    NativeViewId, NativeViewKind, NativeViewPool, NativeViewProvider, TextEdit, TextSelection,
 };
 use floom_runtime_core::IdAllocator;
 use floom_runtime_core::{EventRouter, Hit, HitRegion, RouteStop};
@@ -385,7 +385,7 @@ enum SlotKey {
 /// row, and be destroyed exactly once. A widget holding one directly would leak
 /// it on every unmount — silently, because a leaked native view looks exactly
 /// like a working one until the device runs out of them.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 struct Participant {
     /// Index into `nodes` of the node this participant occupies.
     node: usize,
@@ -407,6 +407,10 @@ struct Participant {
     input: InputMode,
     /// Last state pushed down. `None` until the first apply.
     last: Option<NativeState>,
+    /// Text-field content declared by the widget, when this is a text input.
+    text: Option<NativeTextState>,
+    /// The buffer edits are applied to, bound by the widget after its grant.
+    text_buffer: Option<Arc<Mutex<String>>>,
     /// Set when the participant needs cropping, its provider cannot crop, and
     /// it will accept no mode the framework composites — so it is hidden.
     ///
@@ -4213,6 +4217,60 @@ impl WidgetHost {
             .unwrap_or_default()
     }
 
+    /// Drain range edits reported by native text providers.
+    pub fn take_native_text_edits(&mut self) -> Vec<TextEdit> {
+        self.native
+            .as_mut()
+            .map(|registry| registry.take_text_edits())
+            .unwrap_or_default()
+    }
+
+    /// Whether the focused native participant is a text field.
+    ///
+    /// While it is, the framework must not also inject committed text: the OS
+    /// field already has the edit, and replaying it would duplicate it.
+    pub fn native_text_focused(&self) -> bool {
+        self.native_focus.is_some_and(|slot| {
+            self.participants
+                .iter()
+                .any(|p| p.slot == slot && p.kind == NativeViewKind::TextInput)
+        })
+    }
+
+    /// The buffer of the focused native text field, if it bound one.
+    pub fn native_text_buffer(&self) -> Option<Arc<Mutex<String>>> {
+        let slot = self.native_focus?;
+        self.participants
+            .iter()
+            .find(|p| p.slot == slot && p.kind == NativeViewKind::TextInput)
+            .and_then(|p| p.text_buffer.clone())
+    }
+
+    /// Record the value and selection produced by a native range edit and ask
+    /// for the frame that will let the widget observe the shared buffer.
+    pub fn set_native_text_state(&mut self, value: String, selection: TextSelection) {
+        let Some(slot) = self.native_focus else {
+            return;
+        };
+        let Some(participant) = self
+            .participants
+            .iter_mut()
+            .find(|p| p.slot == slot && p.kind == NativeViewKind::TextInput)
+        else {
+            return;
+        };
+        let state = participant.text.get_or_insert_with(|| NativeTextState {
+            value: String::new(),
+            selection: selection.clone(),
+            placeholder: String::new(),
+            multiline: false,
+            enabled: true,
+        });
+        state.value = value;
+        state.selection = selection;
+        self.nodes[participant.node].dirty = true;
+    }
+
     /// The participant holding OS focus, if any.
     pub fn native_focused(&self) -> Option<NativeSlot> {
         self.native_focus
@@ -4539,6 +4597,14 @@ impl WidgetHost {
             }
             stats.native_applied += 1;
         }
+
+        if let Some(registry) = self.native.as_mut() {
+            for participant in &self.participants {
+                if let Some(state) = &participant.text {
+                    registry.set_text_input(participant.slot, state);
+                }
+            }
+        }
     }
 
     /// Moves participants whose provider cannot crop out of the way of a clip
@@ -4563,7 +4629,7 @@ impl WidgetHost {
     /// native view on every scrolled frame at the boundary.
     fn reconcile_clipping(&mut self, viewport: Rect, stats: &mut FrameStats) {
         for position in 0..self.participants.len() {
-            let participant = self.participants[position];
+            let participant = &self.participants[position];
             // Caps belong to whichever provider registered this kind; an
             // unclaimed kind means nothing to reconcile here — the participant
             // was already refused at bind time.
@@ -5005,14 +5071,18 @@ struct NativeGrantSink<'a> {
 impl NativeGrantSink<'_> {
     fn grant(&mut self, request: &NativeRequest) -> NativeGrant {
         if let Some(position) = self.participants.iter().position(|p| p.node == self.node) {
-            let existing = self.participants[position];
+            let existing = &self.participants[position];
             // Re-stating an unchanged request is the common case — `update`
             // runs every frame — and must be free.
-            if existing.kind == request.kind
+            let unchanged = existing.kind == request.kind
                 && existing.requested_key == request.key
-                && existing.input == request.input
-            {
-                return NativeGrant::Granted(existing.mode);
+                && existing.input == request.input;
+            let mode = existing.mode;
+            if unchanged {
+                if let Some(participant) = self.participants.get_mut(position) {
+                    participant.text = request.text.clone();
+                }
+                return NativeGrant::Granted(mode);
             }
             // A different key means a different row; a different kind means a
             // different view. Either way the old one has to be destroyed
@@ -5021,6 +5091,16 @@ impl NativeGrantSink<'_> {
             let _ = self.registry.destroy(existing.slot);
             self.pool.release(&existing.key);
             self.participants.remove(position);
+        }
+
+        if request.kind == NativeViewKind::TextInput
+            && !self
+                .registry
+                .capabilities_for(NativeViewKind::TextInput)
+                .is_some_and(|caps| caps.text_input)
+        {
+            self.clears.push(self.node);
+            return NativeGrant::Refused;
         }
 
         let requested_key = request.key;
@@ -5047,6 +5127,8 @@ impl NativeGrantSink<'_> {
                     mode,
                     input: request.input,
                     last: None,
+                    text: request.text.clone(),
+                    text_buffer: None,
                     clip_starved: false,
                 });
                 NativeGrant::Granted(mode)
@@ -5058,6 +5140,16 @@ impl NativeGrantSink<'_> {
                 self.clears.push(self.node);
                 NativeGrant::Refused
             }
+        }
+    }
+
+    fn bind_text(&mut self, buffer: Arc<Mutex<String>>) {
+        if let Some(participant) = self
+            .participants
+            .iter_mut()
+            .find(|p| p.node == self.node)
+        {
+            participant.text_buffer = Some(buffer);
         }
     }
 }
@@ -5173,6 +5265,12 @@ impl UpdateContext for HostUpdateContext<'_> {
         match self.native.as_mut() {
             Some(sink) => sink.grant(request),
             None => NativeGrant::Refused,
+        }
+    }
+
+    fn bind_native_text(&mut self, buffer: Arc<Mutex<String>>) {
+        if let Some(sink) = self.native.as_mut() {
+            sink.bind_text(buffer);
         }
     }
 

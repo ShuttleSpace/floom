@@ -81,16 +81,28 @@ impl NativeCommand {
 /// the host owns it — and then need to ask what it was told. A provider that
 /// can only be read back through `&self` would be unobservable from exactly the
 /// tests that matter most.
-#[derive(Debug, Clone, Default)]
-pub struct NativeCommandLog(Arc<Mutex<Vec<NativeCommand>>>);
+#[derive(Debug, Clone)]
+pub struct NativeCommandLog {
+    commands: Arc<Mutex<Vec<NativeCommand>>>,
+    queued_text_edits: Arc<Mutex<Vec<TextEdit>>>,
+}
+
+impl Default for NativeCommandLog {
+    fn default() -> Self {
+        Self {
+            commands: Arc::new(Mutex::new(Vec::new())),
+            queued_text_edits: Arc::new(Mutex::new(Vec::new())),
+        }
+    }
+}
 
 impl NativeCommandLog {
     pub fn commands(&self) -> Vec<NativeCommand> {
-        self.0.lock().expect("command log poisoned").clone()
+        self.commands.lock().expect("command log poisoned").clone()
     }
 
     pub fn count(&self) -> usize {
-        self.0.lock().expect("command log poisoned").len()
+        self.commands.lock().expect("command log poisoned").len()
     }
 
     pub fn creates(&self) -> usize {
@@ -110,7 +122,7 @@ impl NativeCommandLog {
     }
 
     fn count_where(&self, predicate: impl Fn(&NativeCommand) -> bool) -> usize {
-        self.0
+        self.commands
             .lock()
             .expect("command log poisoned")
             .iter()
@@ -120,7 +132,7 @@ impl NativeCommandLog {
 
     /// The `apply` commands, in order.
     pub fn applied(&self) -> Vec<(NativeSlot, NativeState)> {
-        self.0
+        self.commands
             .lock()
             .expect("command log poisoned")
             .iter()
@@ -131,9 +143,30 @@ impl NativeCommandLog {
             .collect()
     }
 
+    /// The text-field states this provider was asked to render.
+    pub fn text_inputs(&self) -> Vec<(NativeSlot, NativeTextState)> {
+        self.commands
+            .lock()
+            .expect("command log poisoned")
+            .iter()
+            .filter_map(|c| match c {
+                NativeCommand::SetTextInput { slot, state } => Some((*slot, state.clone())),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Queue edits the provider will report on its next drain.
+    pub fn queue_text_edits(&self, edits: Vec<TextEdit>) {
+        self.queued_text_edits
+            .lock()
+            .expect("command log poisoned")
+            .extend(edits);
+    }
+
     /// Whether any recorded command satisfies `predicate`.
     pub fn any(&self, predicate: impl Fn(&NativeCommand) -> bool) -> bool {
-        self.0
+        self.commands
             .lock()
             .expect("command log poisoned")
             .iter()
@@ -141,7 +174,7 @@ impl NativeCommandLog {
     }
 
     pub fn clear(&self) {
-        self.0.lock().expect("command log poisoned").clear();
+        self.commands.lock().expect("command log poisoned").clear();
     }
 }
 
@@ -161,7 +194,7 @@ pub struct FakeNativeProvider {
     /// path where a platform cannot produce a view at all.
     create_error: Option<NativeError>,
     next_snapshot: u32,
-    queued_text_edits: Vec<TextEdit>,
+    queued_text_edits: Arc<Mutex<Vec<TextEdit>>>,
 }
 
 impl FakeNativeProvider {
@@ -194,7 +227,7 @@ impl FakeNativeProvider {
             log: None,
             create_error: None,
             next_snapshot: 1,
-            queued_text_edits: Vec::new(),
+            queued_text_edits: Arc::new(Mutex::new(Vec::new())),
         }
     }
 
@@ -232,12 +265,13 @@ impl FakeNativeProvider {
     pub fn watch(&mut self) -> NativeCommandLog {
         let log = NativeCommandLog::default();
         self.log = Some(log.clone());
+        self.queued_text_edits = log.queued_text_edits.clone();
         log
     }
 
     fn record(&mut self, command: NativeCommand) {
         if let Some(log) = &self.log {
-            log.0
+            log.commands
                 .lock()
                 .expect("command log poisoned")
                 .push(command.clone());
@@ -303,8 +337,12 @@ impl FakeNativeProvider {
     }
 
     /// Queue edits the next `take_text_edits` call will drain.
-    pub fn queue_text_edits(&mut self, edits: Vec<TextEdit>) {
-        self.queued_text_edits.extend(edits);
+    /// Queue edits the next `take_text_edits` call will drain.
+    pub fn queue_text_edits(&self, edits: Vec<TextEdit>) {
+        self.queued_text_edits
+            .lock()
+            .expect("command log poisoned")
+            .extend(edits);
     }
 
     /// Whether any command targeted `slot`.
@@ -383,6 +421,11 @@ impl NativeViewProvider for FakeNativeProvider {
     }
 
     fn take_text_edits(&mut self) -> Vec<TextEdit> {
-        std::mem::take(&mut self.queued_text_edits)
+        std::mem::take(
+            &mut self
+                .queued_text_edits
+                .lock()
+                .expect("command log poisoned"),
+        )
     }
 }

@@ -36,6 +36,7 @@ use std::collections::HashMap;
 
 use crate::services::{Scope, Services};
 use floom_core::error::{ErrorBoundary, Outcome};
+use floom_native::TextEdit;
 use floom_platform::{Platform, PlatformEvent, SurfaceTarget};
 use floom_renderer::{
     AttachedSurface, ExternalFrame, Presenter, RendererCapabilities, SurfaceHandles,
@@ -234,6 +235,13 @@ impl<R: Presenter> AppRunner<R> {
     /// This is the frame hook: call it from a winit callback, or in a loop for a
     /// poll-driven backend.
     pub fn pump<P: Platform>(&mut self, platform: &mut P) -> RunStats {
+        // Provider-originated edits are not platform events; drain them even
+        // when the platform queue is empty, or a native field would wait for
+        // unrelated input before applying its own edit.
+        let text_edits = self.host.take_native_text_edits();
+        if !text_edits.is_empty() {
+            self.apply_native_text_edits(platform, text_edits);
+        }
         let mut events = Vec::new();
         platform.poll_events(&mut events);
         for event in events {
@@ -256,6 +264,46 @@ impl<R: Presenter> AppRunner<R> {
         }
         if let Some(adapter) = platform.accessibility() {
             adapter.update(&diff);
+        }
+    }
+
+    /// Apply range edits reported by a native text field.
+    ///
+    /// The OS field owns the edit; this only mirrors it into the shared buffer
+    /// the widget reads, so `on_change` sees one consistent result instead of
+    /// a replay of keystrokes the field already handled.
+    fn apply_native_text_edits<P: Platform>(&mut self, platform: &mut P, edits: Vec<TextEdit>) {
+        let Some(buffer) = self.host.native_text_buffer() else {
+            debug_assert!(false, "a native text edit arrived without a bound buffer");
+            return;
+        };
+        let mut value = match buffer.lock() {
+            Ok(text) => text.clone(),
+            Err(_) => {
+                debug_assert!(false, "a native text buffer was poisoned");
+                return;
+            }
+        };
+        for edit in edits {
+            let start = edit.range.start;
+            let end = edit.range.end;
+            let valid = start <= end
+                && end <= value.len()
+                && value.is_char_boundary(start)
+                && value.is_char_boundary(end);
+            if !valid {
+                debug_assert!(false, "a native text edit had an invalid range");
+                continue;
+            }
+            value.replace_range(start..end, &edit.insert);
+            self.host
+                .set_native_text_state(value.clone(), edit.selection);
+        }
+        if let Ok(mut text) = buffer.lock() {
+            *text = value;
+        }
+        if let Some(window) = self.primary {
+            self.request_repaint(platform, window);
         }
     }
 
@@ -441,8 +489,10 @@ impl<R: Presenter> AppRunner<R> {
                 // one character key-down per scalar, which is exactly what
                 // `KeyEvent::is_text_input` describes, so a text field consumes
                 // it through the same path it uses for ordinary typing.
-                for ch in text.chars() {
-                    self.dispatch(KeyEvent::down(Key::Char(ch)).into(), "ime commit");
+                if !self.host.native_text_focused() {
+                    for ch in text.chars() {
+                        self.dispatch(KeyEvent::down(Key::Char(ch)).into(), "ime commit");
+                    }
                 }
                 // The composition just finalized, so dismiss any IME popup the
                 // platform is showing.

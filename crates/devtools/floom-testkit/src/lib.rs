@@ -229,6 +229,11 @@ impl TestApp {
         &mut self.platform
     }
 
+    /// Pump the real runner once, including provider-originated work.
+    pub fn pump(&mut self) {
+        self.runner.pump(&mut self.platform);
+    }
+
     /// The mounted root.
     pub fn root(&self) -> NodeId {
         self.runner.host().root().expect("a root is mounted")

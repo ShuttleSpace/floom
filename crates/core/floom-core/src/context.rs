@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 //! Context objects passed into widget lifecycle methods.
 
+use std::sync::{Arc, Mutex};
+
 use floom_types::{
     Brush, Color, ElementId, Event, Filter, FontWeight, Point, Rect, ResourceId, Shadow, Size,
     StyledText,
@@ -149,6 +151,15 @@ pub trait UpdateContext {
     fn request_native(&mut self, request: &crate::NativeRequest) -> crate::NativeGrant {
         let _ = request;
         crate::NativeGrant::Refused
+    }
+
+    /// Bind the shared buffer a native text field edits, for the participant
+    /// this node was just granted.
+    ///
+    /// The request carries the value to display; the host also needs the
+    /// buffer to apply range edits without going back through a key event.
+    fn bind_native_text(&mut self, buffer: Arc<Mutex<String>>) {
+        let _ = buffer;
     }
 
     /// The texture this node's participant has been frozen into, if any.
