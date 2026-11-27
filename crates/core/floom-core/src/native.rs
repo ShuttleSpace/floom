@@ -11,7 +11,7 @@
 //! be destroyed exactly once. A widget that owned one directly would leak it
 //! on every unmount.
 
-use floom_types::{InputMode, NativeCompositionMode, NativeViewKind};
+use floom_types::{InputMode, NativeCompositionMode, NativeTextState, NativeViewKind};
 
 /// A request to put a native view in this node's box.
 ///
@@ -40,6 +40,8 @@ pub struct NativeRequest {
     /// participant is its own identity", which is right for anything that is
     /// not in a list.
     pub key: u64,
+    /// The text field state this participant wants the provider to show.
+    pub text: Option<NativeTextState>,
 }
 
 impl std::fmt::Debug for NativeRequest {
@@ -49,6 +51,7 @@ impl std::fmt::Debug for NativeRequest {
             .field("modes", &self.modes)
             .field("input", &self.input)
             .field("key", &self.key)
+            .field("text", &self.text)
             .finish()
     }
 }
@@ -62,6 +65,7 @@ impl NativeRequest {
             modes: &[NativeCompositionMode::Overlay],
             input: InputMode::Capture,
             key: 0,
+            text: None,
         }
     }
 
@@ -80,6 +84,12 @@ impl NativeRequest {
     /// The recycling identity. See [`NativeRequest::key`].
     pub fn key(mut self, key: u64) -> Self {
         self.key = key;
+        self
+    }
+
+    /// Text field state for a `NativeViewKind::TextInput` participant.
+    pub fn with_text(mut self, state: NativeTextState) -> Self {
+        self.text = Some(state);
         self
     }
 }
@@ -107,5 +117,32 @@ impl NativeGrant {
             Self::Granted(mode) => Some(mode),
             Self::Refused => None,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{NativeTextState, TextSelection};
+
+    #[test]
+    fn native_request_with_text_sets_kind_and_state() {
+        let state = NativeTextState {
+            value: "汉字".into(),
+            selection: TextSelection { anchor: 6, focus: 6 },
+            placeholder: "输入".into(),
+            multiline: true,
+            enabled: true,
+        };
+        let request = NativeRequest::new(NativeViewKind::TextInput).with_text(state);
+
+        assert_eq!(request.kind, NativeViewKind::TextInput);
+        assert_eq!(request.text.as_ref().unwrap().value, "汉字");
+        assert!(request.text.as_ref().unwrap().multiline);
+    }
+
+    #[test]
+    fn native_request_without_text_has_no_text_state() {
+        assert!(NativeRequest::new(NativeViewKind::Map).text.is_none());
     }
 }

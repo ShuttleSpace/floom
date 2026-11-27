@@ -10,6 +10,7 @@
 //!
 //! [`OverlayKind`]: crate::OverlayKind
 
+use std::ops::Range;
 use std::sync::Arc;
 
 use crate::ResourceId;
@@ -28,6 +29,31 @@ pub enum NativeViewKind {
     /// where the framework must yield IME ownership.
     TextInput,
     Custom(&'static str),
+}
+
+/// A UTF-8 byte selection inside a native text field.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TextSelection {
+    pub anchor: usize,
+    pub focus: usize,
+}
+
+/// The state a native text field needs in order to render itself.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NativeTextState {
+    pub value: String,
+    pub selection: TextSelection,
+    pub placeholder: String,
+    pub multiline: bool,
+    pub enabled: bool,
+}
+
+/// A provider-reported edit to the text field's previous value.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TextEdit {
+    pub range: Range<usize>,
+    pub insert: String,
+    pub selection: TextSelection,
 }
 
 /// How a participant is composited relative to the framework's own surface.

@@ -37,7 +37,10 @@ pub use motion::{
     AnimationSpec, CompositorChannel, CompositorProp, Easing, PresenceChannel, PresenceTransition,
     RepeatMode, RepeatSpec, SlideAxis, Transition, cubic_bezier_at, damped_spring,
 };
-pub use native::{InputMode, NativeCapture, NativeCompositionMode, NativeSnapshot, NativeViewKind};
+pub use native::{
+    InputMode, NativeCapture, NativeCompositionMode, NativeSnapshot, NativeTextState, NativeViewKind,
+    TextEdit, TextSelection,
+};
 pub use overlay::{OverlayHandle, OverlayKind};
 pub use path::{
     ClipRegion, ClipShape, DEFAULT_FLATTEN_TOLERANCE, LineCap, LineJoin, Path, PathSeg, Polyline,
