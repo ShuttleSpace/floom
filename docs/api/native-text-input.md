@@ -1,0 +1,134 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- SPDX-FileCopyrightText: The Floem Authors -->
+# TextInput 的原生适配：SDK API 设计草案
+
+状态：**草案，等待确认后才实现**。
+
+## 目标
+
+不新增控件类型；直接把现有 `floom_widgets::TextInput` 变成“有 native provider 时由 OS 控件承担编辑，没有时继续自绘 fallback”的统一控件。
+
+业务代码仍然写：
+
+```rust
+use floom::prelude::*;
+
+TextInput::new(text.clone())
+    .placeholder("输入 CJK…")
+    .multiline(false)
+    .on_change(|value| { /* 新完整值 */ })
+```
+
+- API 符号、共享 buffer、`on_change(String)` 全部保持原样；只新增 `.multiline(bool)`。
+- 单行、多行、滚动、裁剪、光标可见性、emoji、长按菜单由平台原生控件提供。
+- Rust 侧只描述“当前文本、选区、placeholder、是否多行”，接收“哪一段被什么文本替换”的 range edit。
+- 没有原生 provider 的平台退回现有 framework-painted `TextInput`，业务代码不写平台分支。
+
+## 为什么不另建控件或第二套桥
+
+仓库里已经有 `NativeViewKind::TextInput`、`NativeSurface`、`NativeViewProvider`、`WidgetHost::register_native_provider`：地图、视频、Web 视图这些“OS 自己画”的组件都走这条 seam。文本输入是同一种组件，只是它需要额外两件事：
+
+1. host → provider 的文本状态（当前值、选区、placeholder、单行/多行）；
+2. provider → host 的 range edit 事件。
+
+所以本方案是**让现有 `TextInput` 接入并加深现有 native-view 模块**，不新建 `NativeTextInput`、`TextInputSession`、方法通道或第二套插件协议。删除这个模块后，这些复杂度会重新散落到每个平台的应用外壳里；它值得成为一个模块。
+
+## 公共 API（对调用者的变化）
+
+`floom_widgets::TextInput` 仍是唯一对外文本输入控件，prelude 不变。
+
+```rust
+impl TextInput {
+    pub fn new(buffer: SharedBuffer) -> Self;
+    pub fn with_text(text: impl Into<String>) -> Self;
+    pub fn placeholder(self, text: impl Into<String>) -> Self;
+    pub fn style(self, style: TextInputStyle) -> Self;
+    pub fn on_change(self, callback: impl Fn(String) + Send + Sync + 'static) -> Self;
+
+    // 新增：传给原生控件的配置；无 provider 的 fallback 仍按现有单行逻辑绘制。
+    pub fn multiline(self, enabled: bool) -> Self;
+}
+```
+
+`on_change` 仍收到新的完整字符串，由 host 应用 provider 的 range edit 后走现有 buffer 比较路径触发；不暴露 range 类型给业务层。这样现有调用点不用改。
+
+## widget → provider 状态
+
+扩展 `floom_core::NativeRequest`，加一个可选字段：
+
+```rust
+pub struct NativeRequest {
+    pub kind: NativeViewKind,
+    pub modes: &'static [NativeCompositionMode],
+    pub input: InputMode,
+    pub key: u64,
+    pub text: Option<NativeTextState>,
+}
+
+pub struct NativeTextState {
+    pub value: String,
+    pub selection: TextSelection,
+    pub placeholder: String,
+    pub multiline: bool,
+    pub enabled: bool,
+}
+
+pub struct TextSelection {
+    pub anchor: usize, // UTF-8 byte offset
+    pub focus: usize,  // UTF-8 byte offset
+}
+```
+
+`TextInput::update` 每帧重新声明 `NativeRequest::new(NativeViewKind::TextInput).with_text(...)`，和 `NativeSurface` 一样由 host 做幂等处理。host 若 grant，则 widget 不画自己的文本和 caret，避免双画；若 refuse，则走原来的 paint 路径。
+
+偏移量统一为 **UTF-8 byte offset**，且必须落在字符/字形簇边界。平台适配器负责把 ArkUI 的 UTF-16 offset、Android 的 Java char offset 等转换过来；emoji 的删除范围必须覆盖整个字形簇，不能只删半个代理对。
+
+## provider → widget 事件
+
+扩展 `floom_native::NativeViewProvider`，不新增独立 trait：
+
+```rust
+fn set_text_input(&mut self, slot: NativeSlot, state: &NativeTextState) {}
+fn take_text_edits(&mut self) -> Vec<TextEdit> { Vec::new() }
+```
+
+`NativeCapabilities` 增加 `text_input: bool`。注册 `NativeViewKind::TextInput` 时若该位为 false，host 拒绝 grant。`apply` 仍只负责 rect/clip/scale/visible/z/input/mode，文本状态走独立方法，避免把字符串塞进每帧几何状态。
+
+```rust
+pub struct TextEdit {
+    pub range: Range<usize>, // UTF-8 byte offsets in the previous value
+    pub insert: String,
+    pub selection: TextSelection,
+}
+```
+
+host 每帧：
+
+1. 对已 grant 的 TextInput participant 调 `set_text_input`；
+2. 在 runner 取 native captures 的同时 `take_text_edits`；
+3. 校验 offset 边界，把 range edit 应用到共享 buffer，更新 caret，标脏；
+4. `TextInput::update` 发现 buffer 变化后触发原有 `on_change(String)`；
+5. 原生 participant focus 时，host 的 framework IME 让位，不再把整段 `ImeCommit` 当字符插入。
+
+## OHOS 适配器（第一版唯一新增平台适配器）
+
+- Rust 侧：`floom-platform-harmony` 提供实现 `NativeViewProvider` 的 text-input provider；N-API 负责 create/destroy/apply/focus/blur/set_text，接收 ArkTS 回传的 `TextEdit`。
+- ArkTS 侧：把当前 demo 里的两个硬编码控件抽成可复用的宿主组件（例如 `FloomNativeTextHost`），按 slot 绑定 `TextInput` / `TextArea`，按 `NativeState` 定位，按 `NativeTextState` 更新值。
+- onChange 不再转发整段字符串；使用 ArkUI `TextChangeOptions.oldContent/rangeBefore/rangeAfter`（API 15+）或 insert/delete 回调，计算并回传 `TextEdit`。
+- demo 只做 provider 注册和展示，不再自己决定怎么放输入框。
+
+C plugin ABI v1 本版不改：外部 C provider 暂时不能提供 TextInput；Rust provider 和 OHOS N-API 适配器可以先落地。C ABI 扩展另开一次变更。
+
+## 非目标
+
+- 不新增 `NativeTextInput` 类型。
+- 不重写 framework-painted fallback 的 clip/scroll/多行；无 provider 时仍保留现有已知限制。
+- 不实现通用原生选择手柄、菜单 UI；菜单由各平台原生控件提供。
+- 不在本版同时接 iOS/Android/Desktop/Web provider；它们继续用 fallback，后续按同一协议补。
+- 不改 `ImeCommit` 的旧语义；旧路径仍兼容，原生 TextInput 不再走那条 insert-only 路径。
+
+## 验证门槛
+
+- headless：`floom-native` / `floom-app` 测试覆盖 grant/refuse、create/apply/set_text/focus/blur/destroy、range edit 应用、非法 offset 拒绝、multiline 配置透传。
+- device：用现有 `TextInput` 的 demo 复验删除、emoji/符号、单行横向滚动、多行纵向滚动、长按菜单；hilog 必须看到 range edit 而不是整段 append。
+- gate：`scripts/gate.sh` 全绿；OHOS HAP 构建、签名、安装成功。
