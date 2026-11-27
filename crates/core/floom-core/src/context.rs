@@ -162,6 +162,11 @@ pub trait UpdateContext {
         let _ = buffer;
     }
 
+    /// Selection last reported by a native text field, if one owns focus.
+    fn native_text_selection(&self) -> Option<floom_types::TextSelection> {
+        None
+    }
+
     /// The texture this node's participant has been frozen into, if any.
     ///
     /// A participant cannot be *animated* by the OS that owns it: there is no

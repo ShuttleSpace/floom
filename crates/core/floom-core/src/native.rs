@@ -22,6 +22,7 @@ use floom_types::{InputMode, NativeCompositionMode, NativeTextState, NativeViewK
 /// host that has already granted it does nothing the second time. That is what
 /// lets a virtualized row change its `key` and get a different slot without any
 /// explicit teardown.
+#[derive(Clone)]
 pub struct NativeRequest {
     /// What kind of view this is. Providers read it as intent, not as a type
     /// they must know.

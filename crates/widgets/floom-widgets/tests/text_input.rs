@@ -11,8 +11,10 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use floom_core::{ElementId, Event, Key, KeyPhase, NamedKey, Widget, WidgetAny};
-use floom_types::{Point, PointerEvent, Rect};
+use floom_core::{ElementId, Event, Key, KeyPhase, NativeGrant, NamedKey, Widget, WidgetAny};
+use floom_types::{
+    InputMode, NativeCompositionMode, NativeViewKind, Point, PointerEvent, Rect, TextSelection,
+};
 
 use floom_widgets::testkit::{
     AllocatingCreateContext, RecordingUpdateContext, TestEventContext, paint_snapshot,
@@ -50,6 +52,60 @@ fn key(input: &mut TextInput, k: Key, id: ElementId) -> bool {
 /// Give the widget an element id, the way a host would.
 fn mounted(input: &mut TextInput) -> ElementId {
     input.create(&mut AllocatingCreateContext::new())
+}
+
+fn native_update(input: &mut TextInput, id: ElementId, grant: NativeGrant) -> RecordingUpdateContext {
+    let mut cx = RecordingUpdateContext::with_native_grant(grant);
+    input.update(&mut cx, id);
+    cx
+}
+
+#[test]
+fn text_input_requests_native_provider() {
+    let mut field = input("abc").multiline(true);
+    let id = mounted(&mut field);
+    let cx = native_update(
+        &mut field,
+        id,
+        NativeGrant::Granted(NativeCompositionMode::Overlay),
+    );
+    let request = &cx.native_requests()[0];
+    assert_eq!(request.kind, NativeViewKind::TextInput);
+    assert_eq!(request.input, InputMode::Capture);
+    assert_eq!(request.modes, &[NativeCompositionMode::Overlay]);
+    let state = request.text.as_ref().expect("a text field carries text state");
+    assert_eq!(state.value, "abc");
+    assert_eq!(
+        state.selection,
+        TextSelection {
+            anchor: 3,
+            focus: 3
+        }
+    );
+    assert!(state.multiline);
+    assert!(state.enabled);
+}
+
+#[test]
+fn text_input_paints_when_native_refused() {
+    let mut field = input("abc");
+    let id = mounted(&mut field);
+    native_update(&mut field, id, NativeGrant::Refused);
+    let snapshot = paint_snapshot(&field, id, BOX);
+    assert!(snapshot.contains("abc"), "fallback still paints the text");
+}
+
+#[test]
+fn text_input_does_not_paint_when_native_granted() {
+    let mut field = input("abc");
+    let id = mounted(&mut field);
+    native_update(
+        &mut field,
+        id,
+        NativeGrant::Granted(NativeCompositionMode::Overlay),
+    );
+    let snapshot = paint_snapshot(&field, id, BOX);
+    assert_eq!(snapshot, "(empty)", "the native view owns the pixels");
 }
 
 // --- the shared buffer ----------------------------------------------------

@@ -9,9 +9,9 @@
 use std::any::Any;
 
 use floom_core::{
-    Color, CreateContext, ElementId, Event, EventContext, FontWeight, OverlayHandle, OverlayKind,
-    PaintContext, Point, Rect, ResourceId, SemanticsContext, SemanticsRole, Size, UpdateContext,
-    Widget, WidgetAny,
+    Color, CreateContext, ElementId, Event, EventContext, FontWeight, NativeGrant, NativeRequest,
+    OverlayHandle, OverlayKind, PaintContext, Point, Rect, ResourceId, SemanticsContext,
+    SemanticsRole, Size, UpdateContext, Widget, WidgetAny,
 };
 use floom_scene::{Resource, ResourceKind, ResourceRegistry, Scene, SceneNode};
 use floom_types::{PointerEvent, StyledText};
@@ -666,6 +666,12 @@ pub struct RecordingUpdateContext {
     /// from a missing implementation. `TestEventContext` already recorded the
     /// event-driven twin; this is the same recording on the other door.
     overlays: Vec<OverlayCall>,
+    /// Every native view request made by this widget, in order.
+    native_requests: Vec<NativeRequest>,
+    /// The answer `request_native` gives; tests set it to exercise both paths.
+    native_grant: NativeGrant,
+    /// Selection reported by a native field, when one is focused.
+    native_selection: Option<floom_types::TextSelection>,
     next_handle: u64,
     /// Whether this context answers like a host with overlay support.
     ///
@@ -685,6 +691,9 @@ impl Default for RecordingUpdateContext {
             bounds: Rect::ZERO,
             viewport: Rect::ZERO,
             overlays: Vec::new(),
+            native_requests: Vec::new(),
+            native_grant: NativeGrant::Refused,
+            native_selection: None,
             next_handle: 0,
             overlays_supported: true,
         }
@@ -694,6 +703,18 @@ impl Default for RecordingUpdateContext {
 impl RecordingUpdateContext {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Answer native requests with `grant` and remember them for assertions.
+    pub fn with_native_grant(grant: NativeGrant) -> Self {
+        Self {
+            native_grant: grant,
+            ..Self::default()
+        }
+    }
+
+    pub fn native_requests(&self) -> &[NativeRequest] {
+        &self.native_requests
     }
 
     /// A context that reports `bounds` for this node.
@@ -817,6 +838,15 @@ impl UpdateContext for RecordingUpdateContext {
 
     fn viewport(&self) -> Rect {
         self.viewport
+    }
+
+    fn request_native(&mut self, request: &NativeRequest) -> NativeGrant {
+        self.native_requests.push(request.clone());
+        self.native_grant
+    }
+
+    fn native_text_selection(&self) -> Option<floom_types::TextSelection> {
+        self.native_selection.clone()
     }
 
     /// Grants the request and records it, running the content factory exactly as

@@ -2317,6 +2317,7 @@ impl WidgetHost {
         }
         let bounds = self.nodes[index].bounds;
         let viewport = Rect::from_origin_size(Point::ZERO, self.size);
+        let native_selection = self.native_text_selection();
         let mut cx = HostUpdateContext {
             dirty: false,
             children_dirty: false,
@@ -2327,6 +2328,7 @@ impl WidgetHost {
             snapshot: None,
             overlays: None,
             native: None,
+            native_selection,
             focus_requests: None,
             ime_caret: None,
         };
@@ -2853,6 +2855,7 @@ impl WidgetHost {
             // the node out for the whole `update` call, and asking the host a
             // question from inside it is not possible.
             let snapshot = self.frozen_snapshot(index);
+            let native_selection = self.native_text_selection();
             let node = &mut self.nodes[index];
             let native = match self.native.as_mut() {
                 Some(registry) => Some(NativeGrantSink {
@@ -2879,6 +2882,7 @@ impl WidgetHost {
                     owner: node.id,
                 }),
                 native,
+                native_selection,
                 focus_requests: Some(&mut update_focus_requests),
                 ime_caret: Some(&mut ime_caret),
             };
@@ -4246,6 +4250,16 @@ impl WidgetHost {
             .and_then(|p| p.text_buffer.clone())
     }
 
+    /// Selection last reported by the focused native text field.
+    pub fn native_text_selection(&self) -> Option<TextSelection> {
+        let slot = self.native_focus?;
+        self.participants
+            .iter()
+            .find(|p| p.slot == slot && p.kind == NativeViewKind::TextInput)
+            .and_then(|p| p.text.as_ref())
+            .map(|state| state.selection.clone())
+    }
+
     /// Record the value and selection produced by a native range edit and ask
     /// for the frame that will let the widget observe the shared buffer.
     pub fn set_native_text_state(&mut self, value: String, selection: TextSelection) {
@@ -5040,6 +5054,8 @@ struct HostUpdateContext<'a> {
     overlays: Option<UpdateOverlaySink<'a>>,
     /// The native door, present when the host has a provider.
     native: Option<NativeGrantSink<'a>>,
+    /// Selection from the focused native text field, if there is one.
+    native_selection: Option<TextSelection>,
     /// Focus requests made from `update` — a page that focuses its editor when
     /// it mounts, say. Drained after the pass, when the host can borrow itself
     /// again. `None` for lifecycle callbacks, which must not move focus.
@@ -5167,6 +5183,7 @@ impl HostUpdateContext<'_> {
             snapshot: None,
             overlays: None,
             native: None,
+            native_selection: None,
             focus_requests: None,
             ime_caret: None,
         }
@@ -5272,6 +5289,10 @@ impl UpdateContext for HostUpdateContext<'_> {
         if let Some(sink) = self.native.as_mut() {
             sink.bind_text(buffer);
         }
+    }
+
+    fn native_text_selection(&self) -> Option<TextSelection> {
+        self.native_selection.clone()
     }
 
     fn native_snapshot(&self) -> Option<NativeSnapshot> {

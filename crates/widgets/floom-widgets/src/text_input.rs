@@ -10,10 +10,10 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use floom_core::{
-    Color, CreateContext, ElementId, Event, Key, KeyPhase, LayoutRequest, NamedKey, PaintContext,
-    UpdateContext, Widget, WidgetAny,
+    Color, CreateContext, ElementId, Event, Key, KeyPhase, LayoutRequest, NamedKey, NativeGrant,
+    NativeRequest, PaintContext, UpdateContext, Widget, WidgetAny,
 };
-use floom_types::{FontWeight, Rect};
+use floom_types::{FontWeight, NativeTextState, NativeViewKind, Rect, TextSelection};
 
 use crate::primitives::Revision;
 
@@ -159,10 +159,14 @@ pub struct TextInput {
     /// Byte offset into the buffer. Always on a character boundary.
     caret: usize,
     focused: bool,
+    /// Whether a native provider should wrap and scroll this field.
+    multiline: bool,
     style: TextInputStyle,
     on_change: Option<Arc<dyn Fn(String) + Send + Sync + 'static>>,
     on_enter: Option<Arc<dyn Fn() + Send + Sync + 'static>>,
     on_escape: Option<Arc<dyn Fn() + Send + Sync + 'static>>,
+    /// Whether the host gave this field to a native provider this frame.
+    native_grant: NativeGrant,
     revision: Revision,
 }
 
@@ -187,10 +191,12 @@ impl TextInput {
             preedit: None,
             caret: 0,
             focused: false,
+            multiline: false,
             style: TextInputStyle::default(),
             on_change: None,
             on_enter: None,
             on_escape: None,
+            native_grant: NativeGrant::Refused,
             revision: Revision::default(),
         }
     }
@@ -236,6 +242,13 @@ impl TextInput {
 
     pub fn style(mut self, style: TextInputStyle) -> Self {
         self.style = style;
+        self
+    }
+
+    /// Let a native provider wrap and scroll this field instead of keeping a
+    /// single line. The painted fallback ignores this: it has no wrapping.
+    pub fn multiline(mut self, enabled: bool) -> Self {
+        self.multiline = enabled;
         self
     }
 
@@ -411,6 +424,7 @@ impl Widget for TextInput {
             self.buffer = previous.buffer.clone();
             self.last_seen = previous.last_seen.clone();
             self.caret = previous.caret;
+            self.native_grant = previous.native_grant;
         }
     }
 
@@ -432,6 +446,25 @@ impl Widget for TextInput {
     fn update(&mut self, cx: &mut dyn UpdateContext, id: ElementId) {
         self.revision.sync(cx, id);
         let now = self.text();
+        let state = NativeTextState {
+            value: now.clone(),
+            selection: TextSelection {
+                anchor: self.caret,
+                focus: self.caret,
+            },
+            placeholder: self.placeholder.clone().unwrap_or_default(),
+            multiline: self.multiline,
+            enabled: true,
+        };
+        self.native_grant = cx.request_native(
+            &NativeRequest::new(NativeViewKind::TextInput).with_text(state),
+        );
+        if self.native_grant.is_granted() {
+            cx.bind_native_text(self.buffer.clone());
+            if let Some(selection) = cx.native_text_selection() {
+                self.set_caret(selection.focus);
+            }
+        }
         if now == self.last_seen {
             return;
         }
@@ -452,6 +485,9 @@ impl Widget for TextInput {
     }
 
     fn event(&mut self, cx: &mut dyn floom_core::EventContext, id: ElementId) -> bool {
+        if self.native_grant.is_granted() {
+            return false;
+        }
         // A click focuses and puts the caret at the end. Not "at the click" — see
         // the module note: `EventContext` cannot measure text, so an x coordinate
         // cannot become a byte offset.
@@ -563,6 +599,9 @@ impl Widget for TextInput {
     }
 
     fn paint(&self, cx: &mut dyn PaintContext, _id: ElementId) {
+        if self.native_grant.is_granted() {
+            return;
+        }
         let bounds = cx.bounds();
         let style = self.style;
 

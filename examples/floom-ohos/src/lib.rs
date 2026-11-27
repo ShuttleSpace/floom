@@ -64,6 +64,7 @@ pub extern "C" fn floom_demo_start(width_px: i32, height_px: i32, density: f32) 
                                         std::sync::Mutex::new(String::new()),
                                     ))
                                     .placeholder("输入 CJK…")
+                                    .multiline(false)
                                     // The window has no light surface of its own, so
                                     // the defaults (near-black text, 1 px hairline)
                                     // are invisible on it. Give the field its own.
