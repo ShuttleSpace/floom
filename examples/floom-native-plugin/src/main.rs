@@ -47,6 +47,7 @@ impl NativeViewProvider for TextInputBridge {
             input: InputModes::PASSTHROUGH_ONLY,
             focusable: true,
             clip: ClipSupport::Platform,
+            text_input: false,
         }
     }
 

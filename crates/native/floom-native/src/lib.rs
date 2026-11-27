@@ -25,7 +25,8 @@ pub mod registry;
 
 pub use abi::{
     ClipSupport, DeviceRect, InputMode, InputModes, NativeCapabilities, NativeCompositionMode,
-    NativeError, NativeSnapshot, NativeState, NativeViewKind, NativeViewProvider, to_device,
+    NativeError, NativeSnapshot, NativeState, NativeTextState, NativeViewKind, NativeViewProvider,
+    TextEdit, TextSelection, to_device,
 };
 // Re-exported because they are part of the ABI's vocabulary: a provider
 // implementing `NativeViewProvider` needs them and should not have to guess

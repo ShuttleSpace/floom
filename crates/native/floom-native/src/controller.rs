@@ -23,7 +23,7 @@ use floom_types::NativeCapture;
 
 use crate::abi::{
     NativeCapabilities, NativeCompositionMode, NativeError, NativeSnapshot, NativeState,
-    NativeViewKind, NativeViewProvider,
+    NativeTextState, NativeViewKind, NativeViewProvider, TextEdit,
 };
 use crate::pool::NativeSlot;
 
@@ -67,6 +67,16 @@ impl<P: NativeViewProvider> NativeViewController<P> {
 
     pub fn into_provider(self) -> P {
         self.provider
+    }
+
+    /// Push text-field state into the provider for an already bound slot.
+    pub fn set_text_input(&mut self, slot: NativeSlot, state: &NativeTextState) {
+        self.provider.set_text_input(slot, state);
+    }
+
+    /// Drain text edits reported by the provider since the last call.
+    pub fn take_text_edits(&mut self) -> Vec<TextEdit> {
+        self.provider.take_text_edits()
     }
 
     /// Bind a participant, negotiating its composition mode.
@@ -329,6 +339,14 @@ impl<P: NativeViewProvider + ?Sized> NativeViewProvider for Box<P> {
 
     fn take_captures(&mut self) -> Vec<NativeCapture> {
         (**self).take_captures()
+    }
+
+    fn set_text_input(&mut self, slot: NativeSlot, state: &NativeTextState) {
+        (**self).set_text_input(slot, state)
+    }
+
+    fn take_text_edits(&mut self) -> Vec<TextEdit> {
+        (**self).take_text_edits()
     }
 }
 

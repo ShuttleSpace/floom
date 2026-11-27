@@ -357,6 +357,7 @@ impl<H: NativeViewHost> DesktopNativeBridge<H> {
             input: host.input_modes(),
             focusable: host.can_focus(),
             clip: host.clip_support(),
+            text_input: false,
         };
         Self {
             host,

@@ -217,6 +217,7 @@ impl NativeViewProvider for CameraProvider {
             input: floom_native_ffi::floom_native::InputModes::ALL,
             focusable: false,
             clip: ClipSupport::Platform,
+            text_input: false,
         }
     }
 

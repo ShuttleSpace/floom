@@ -68,6 +68,7 @@ fn surface_only_cropless() -> FakeNativeProvider {
         input: InputModes::ALL,
         focusable: false,
         clip: ClipSupport::Unsupported,
+        text_input: false,
     })
 }
 
@@ -1097,6 +1098,7 @@ fn a_provider_that_cannot_snapshot_keeps_the_live_view() {
         input: InputModes::ALL,
         focusable: false,
         clip: ClipSupport::Platform,
+        text_input: false,
     });
     app.host_mut()
         .register_native_provider(cannot, &[NativeViewKind::Video])
@@ -1237,6 +1239,7 @@ fn a_transition_without_a_snapshot_animates_nothing() {
         input: InputModes::ALL,
         focusable: false,
         clip: ClipSupport::Platform,
+        text_input: false,
     });
     let log = cannot.watch();
     app.host_mut()

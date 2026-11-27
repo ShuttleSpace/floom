@@ -54,6 +54,7 @@ fn caps(modes: &'static [NativeCompositionMode], clip: ClipSupport) -> NativeCap
         input: InputModes::ALL,
         focusable: true,
         clip,
+        text_input: false,
     }
 }
 

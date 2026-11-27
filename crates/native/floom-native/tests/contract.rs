@@ -14,8 +14,8 @@ use std::borrow::Cow;
 
 use floom_native::{
     ClipSupport, FakeNativeProvider, InputMode, InputModes, NativeCapabilities, NativeCommand,
-    NativeCompositionMode, NativeError, NativeState, NativeViewController, NativeViewKind,
-    NativeViewPool, Rect,
+    NativeCompositionMode, NativeError, NativeState, NativeTextState, NativeViewController,
+    NativeViewKind, NativeViewPool, Rect, TextEdit, TextSelection,
 };
 
 const OVERLAY: NativeCompositionMode = NativeCompositionMode::Overlay;
@@ -459,6 +459,7 @@ fn negotiation_falls_back_and_the_host_records_what_it_got() {
         input: InputModes::ALL,
         focusable: true,
         clip: ClipSupport::Provider,
+        text_input: false,
     };
     let mut c = NativeViewController::new(FakeNativeProvider::with_capabilities(caps));
     let mut pool = slots();
@@ -741,4 +742,38 @@ fn a_cropless_provider_can_be_told_to_hide_a_clipped_participant() {
 
     assert_eq!(c.apply(slot, s), Ok(()));
     assert_eq!(c.provider().applied(), vec![(slot, s)]);
+}
+
+#[test]
+fn provider_receives_text_state() {
+    let mut c = controller();
+    let mut pool = slots();
+    let slot = pool.acquire(0);
+    c.bind(slot, NativeViewKind::TextInput, PREFER_OVERLAY)
+        .unwrap();
+
+    let state = NativeTextState {
+        value: "汉字".into(),
+        selection: TextSelection { anchor: 6, focus: 6 },
+        placeholder: "输入".into(),
+        multiline: false,
+        enabled: true,
+    };
+    c.set_text_input(slot, &state);
+
+    assert_eq!(c.provider().text_inputs(), vec![(slot, state)]);
+}
+
+#[test]
+fn provider_text_edits_are_drained() {
+    let mut c = controller();
+    let edit = TextEdit {
+        range: 0..0,
+        insert: "汉".into(),
+        selection: TextSelection { anchor: 3, focus: 3 },
+    };
+    c.provider_mut().queue_text_edits(vec![edit.clone()]);
+
+    assert_eq!(c.take_text_edits(), vec![edit]);
+    assert!(c.take_text_edits().is_empty());
 }

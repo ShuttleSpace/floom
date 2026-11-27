@@ -73,6 +73,7 @@ impl NativeViewProvider for WebCameraProvider {
             input: InputModes::PASSTHROUGH_ONLY,
             focusable: false,
             clip: ClipSupport::Platform,
+            text_input: false,
         }
     }
 

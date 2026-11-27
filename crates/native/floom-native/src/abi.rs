@@ -36,7 +36,10 @@ use crate::pool::NativeSlot;
 // `NativeSnapshot` joined them in 16.4, and for a reason 16.1 did not have:
 // the frozen texture has to be *painted*, and painting is the widget's job. A
 // widget at L6 cannot name a type defined here at L4.
-pub use floom_types::{InputMode, NativeCompositionMode, NativeSnapshot, NativeViewKind};
+pub use floom_types::{
+    InputMode, NativeCompositionMode, NativeSnapshot, NativeTextState, NativeViewKind, TextEdit,
+    TextSelection,
+};
 
 /// Whether a provider can crop a participant to a rect it does not own.
 ///
@@ -133,6 +136,8 @@ pub struct NativeCapabilities {
     /// Whether a participant can be cropped to a rect it does not own. See
     /// [`ClipSupport`].
     pub clip: ClipSupport,
+    /// Whether the provider can render and edit a text field itself.
+    pub text_input: bool,
 }
 
 impl NativeCapabilities {
@@ -142,6 +147,7 @@ impl NativeCapabilities {
         input: InputModes::NONE,
         focusable: false,
         clip: ClipSupport::Unsupported,
+        text_input: false,
     };
 
     pub fn supports(&self, mode: NativeCompositionMode) -> bool {
@@ -488,6 +494,18 @@ pub trait NativeViewProvider {
         let _ = self;
         Vec::new()
     }
+
+    /// Push the current value, selection and configuration into a text-field
+    /// participant. Default empty: providers that cannot edit text ignore it.
+    fn set_text_input(&mut self, slot: NativeSlot, state: &NativeTextState) {
+        let _ = (slot, state);
+    }
+
+    /// Drain provider-reported range edits since the last call. Default empty:
+    /// providers that cannot edit text have none.
+    fn take_text_edits(&mut self) -> Vec<TextEdit> {
+        Vec::new()
+    }
 }
 
 #[cfg(test)]
@@ -508,6 +526,7 @@ mod tests {
             input: InputModes::ALL,
             focusable: true,
             clip: ClipSupport::Provider,
+            text_input: false,
         }
     }
 
@@ -699,6 +718,7 @@ mod tests {
         assert_eq!(
             NativeCapabilities {
                 clip: ClipSupport::Unsupported,
+                text_input: false,
                 ..c
             }
             .negotiate_croppable(&[NativeCompositionMode::Overlay]),
@@ -716,11 +736,13 @@ mod tests {
             input: InputModes::ALL,
             focusable: false,
             clip: ClipSupport::Unsupported,
+            text_input: false,
         };
         assert!(!declared.can_crop());
         assert!(
             NativeCapabilities {
                 clip: ClipSupport::Platform,
+                text_input: false,
                 ..declared
             }
             .can_crop()

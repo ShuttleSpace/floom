@@ -240,6 +240,7 @@ impl NativeViewProvider for CProvider {
             input: input_modes(&self.raw_capabilities()),
             focusable: self.raw_capabilities().focusable != 0,
             clip: clip_from_number(self.raw_capabilities().clip as u32),
+            text_input: false,
         }
     }
 

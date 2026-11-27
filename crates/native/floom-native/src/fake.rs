@@ -15,7 +15,7 @@ use std::sync::{Arc, Mutex};
 
 use crate::abi::{
     ClipSupport, InputModes, NativeCapabilities, NativeCompositionMode, NativeError,
-    NativeSnapshot, NativeState, NativeViewKind, NativeViewProvider,
+    NativeSnapshot, NativeState, NativeTextState, NativeViewKind, NativeViewProvider, TextEdit,
 };
 use crate::pool::NativeSlot;
 
@@ -45,6 +45,10 @@ pub enum NativeCommand {
     Restore {
         slot: NativeSlot,
     },
+    SetTextInput {
+        slot: NativeSlot,
+        state: NativeTextState,
+    },
 }
 
 impl NativeCommand {
@@ -57,7 +61,8 @@ impl NativeCommand {
             | Self::Focus { slot }
             | Self::Blur { slot }
             | Self::Snapshot { slot }
-            | Self::Restore { slot } => *slot,
+            | Self::Restore { slot }
+            | Self::SetTextInput { slot, .. } => *slot,
         }
     }
 
@@ -156,6 +161,7 @@ pub struct FakeNativeProvider {
     /// path where a platform cannot produce a view at all.
     create_error: Option<NativeError>,
     next_snapshot: u32,
+    queued_text_edits: Vec<TextEdit>,
 }
 
 impl FakeNativeProvider {
@@ -177,6 +183,7 @@ impl FakeNativeProvider {
             input: InputModes::ALL,
             focusable: true,
             clip: ClipSupport::Provider,
+            text_input: true,
         })
     }
 
@@ -187,6 +194,7 @@ impl FakeNativeProvider {
             log: None,
             create_error: None,
             next_snapshot: 1,
+            queued_text_edits: Vec::new(),
         }
     }
 
@@ -283,6 +291,22 @@ impl FakeNativeProvider {
             .collect()
     }
 
+    /// The text-field states this provider was asked to render.
+    pub fn text_inputs(&self) -> Vec<(NativeSlot, NativeTextState)> {
+        self.commands
+            .iter()
+            .filter_map(|c| match c {
+                NativeCommand::SetTextInput { slot, state } => Some((*slot, state.clone())),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Queue edits the next `take_text_edits` call will drain.
+    pub fn queue_text_edits(&mut self, edits: Vec<TextEdit>) {
+        self.queued_text_edits.extend(edits);
+    }
+
     /// Whether any command targeted `slot`.
     pub fn touched(&self, slot: NativeSlot) -> bool {
         self.commands.iter().any(|c| c.slot() == slot)
@@ -349,5 +373,16 @@ impl NativeViewProvider for FakeNativeProvider {
 
     fn restore(&mut self, slot: NativeSlot) {
         self.record(NativeCommand::Restore { slot });
+    }
+
+    fn set_text_input(&mut self, slot: NativeSlot, state: &NativeTextState) {
+        self.record(NativeCommand::SetTextInput {
+            slot,
+            state: state.clone(),
+        });
+    }
+
+    fn take_text_edits(&mut self) -> Vec<TextEdit> {
+        std::mem::take(&mut self.queued_text_edits)
     }
 }
