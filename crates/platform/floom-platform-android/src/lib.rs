@@ -16,8 +16,6 @@ pub mod packages;
 pub mod text;
 /// Offset arithmetic for the Android text host. Unconditional so its tests run
 /// on the host, where the JNI half cannot.
-pub mod text_offsets;
-
 use floom_platform::{HostPlatform, PlatformCapabilities};
 use floom_types::PlatformId;
 

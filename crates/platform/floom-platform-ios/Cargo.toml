@@ -19,8 +19,17 @@ crate-type = ["rlib", "staticlib"]
 # plugins' `ios.rs` halves do. Target-gated so the host build is untouched.
 [target.'cfg(target_os = "ios")'.dependencies]
 objc2 = { version = "0.6", default-features = false, features = ["std"] }
+# `CGRect` for the subview frames; the typed UIKit bindings stay out of this
+# crate, the way the clipboard and safe-area halves already do it.
+objc2-core-foundation = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "CFCGTypes",
+    # Without this `CGRect` has no objc2 `Encode`, so it cannot cross msg_send.
+    "objc2",
+] }
 
 [dependencies]
 floom-accessibility = { workspace = true }
+floom-native = { workspace = true }
 floom-platform = { workspace = true }
 floom-types = { workspace = true }

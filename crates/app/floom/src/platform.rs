@@ -775,6 +775,15 @@ pub mod ios_host {
             resizable: request.resizable,
         });
         let mut host = WidgetHost::new();
+        // iOS apps get the platform's text fields without registering anything:
+        // the host is what reaches UIKit, so the SDK is the only place that can
+        // hand it over.
+        if let Err(err) = host.register_native_provider(
+            Box::new(floom_platform_ios::IosTextProvider::new()),
+            &[floom_native::NativeViewKind::TextInput],
+        ) {
+            eprintln!("floom-ios: native text provider not registered: {err:?}");
+        }
         built(&mut host);
         let runner = AppRunner::new(host, SoftwarePresenter::new());
         platform.request_frame(window);

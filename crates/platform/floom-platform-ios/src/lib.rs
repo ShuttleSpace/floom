@@ -53,6 +53,11 @@ pub extern "C" fn floom_ios_set_display_scale(scale: f32) {
 }
 
 pub mod packages;
+/// Native text fields. iOS only: the file talks to UIKit.
+#[cfg(target_os = "ios")]
+pub mod text;
+#[cfg(target_os = "ios")]
+pub use text::IosTextProvider;
 
 /// Host entry point: publish safe-area insets (logical points) read from
 /// `UIView.safeAreaInsets`. No-op off iOS.

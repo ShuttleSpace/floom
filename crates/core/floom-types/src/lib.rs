@@ -18,6 +18,7 @@ mod overlay;
 mod path;
 mod shader;
 mod text;
+pub mod text_offsets;
 
 pub use brush::{Brush, Filter, Shadow};
 pub use color::Color;

@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
-//! Offset arithmetic shared by the Android text field host.
+//! Offset arithmetic shared by the native text-field providers.
 //!
 //! Two unit systems meet here. Floom counts **UTF-8 bytes** and never splits a
-//! character; Android's `EditText` counts **UTF-16 units**, so an emoji is two
-//! of them and one caret index differs from one byte offset. Both conversions
-//! live here, away from JNI, so they run (and are tested) on the host.
+//! character; Android's `EditText` and iOS's `UITextField` both count **UTF-16
+//! units**, so an emoji is two of them and one caret index differs from one
+//! byte offset. Both conversions live here, away from the platform bindings, so
+//! they run (and are tested) on the host.
 
 use std::ops::Range;
 
@@ -38,8 +39,9 @@ pub fn diff_range(old: &str, new: &str) -> (Range<usize>, String) {
     (start..old_end, new[start..new_end].to_string())
 }
 
-/// UTF-16 unit index of `byte_offset` — what `setSelection` counts. A non-BMP
-/// character is two units, not one.
+/// UTF-16 unit index of `byte_offset` — what `setSelection` and
+/// `offsetFromPosition:toPosition:` count. A non-BMP character is two units,
+/// not one.
 pub fn utf16_index(text: &str, byte_offset: usize) -> usize {
     let clamped = byte_offset.min(text.len());
     let mut boundary = clamped;

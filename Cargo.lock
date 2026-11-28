@@ -1406,9 +1406,11 @@ name = "floom-platform-ios"
 version = "0.2.0"
 dependencies = [
  "floom-accessibility",
+ "floom-native",
  "floom-platform",
  "floom-types",
  "objc2 0.6.4",
+ "objc2-core-foundation",
 ]
 
 [[package]]

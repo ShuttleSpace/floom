@@ -9,18 +9,18 @@
 //! fields this side can read from any thread.
 //!
 //! Floom counts text in UTF-8 bytes and Java in UTF-16 units; the conversions
-//! live in [`crate::text_offsets`], and only the byte offsets cross back.
+//! live in [`floom_types::text_offsets`], and only the byte offsets cross back.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
-use crate::text_offsets::{byte_offset, diff_range, utf16_index};
 use floom_native::{
     ClipSupport, InputModes, NativeCapabilities, NativeCompositionMode, NativeError, NativeSlot,
     NativeState, NativeTextState, NativeViewKind, NativeViewProvider, TextEdit, TextSelection,
 };
+use floom_types::text_offsets::{byte_offset, diff_range, utf16_index};
 use jni::objects::{Global, JObject, JString, JValue};
 use jni::sys::jint;
 
@@ -246,7 +246,6 @@ impl NativeViewProvider for AndroidTextProvider {
         let Some(field) = fields.remove(&slot) else {
             return;
         };
-        LIVE.fetch_sub(1, Ordering::Relaxed);
         LIVE.fetch_sub(1, Ordering::Relaxed);
         // The window goes first: a panel left attached keeps drawing over the
         // activity after its slot was recycled.
