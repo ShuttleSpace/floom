@@ -59,4 +59,4 @@ OpenHarmony 已注册 `HarmonyTextProvider`，ArkUI 侧按命令创建 `TextInpu
 - 第二个字段以 `multiline=true` 请求创建，ArkUI 渲染 `TextArea`；长文本按行折行并在固定高度内滚动；
 - 长按单行字段出现系统上下文菜单（粘贴、全选、自动填充等）和选择手柄。
 
-命令证据：`cargo test -p floom-platform-harmony`、`cargo check --workspace --all-targets`、`git diff --check` 均通过；HAP `assembleHap` → `sign.sh` → `hdc install -r` 成功。完整门禁以本次收尾运行记录为准。
+命令证据：`cargo test -p floom-platform-harmony`、`cargo check --workspace --all-targets`、`git diff --check` 均通过；HAP `assembleHap` → `sign.sh` → `hdc install -r` 成功。完整门禁在干净副本上跑过：18 项通过（`fmt`/`test`/`ecosystem`/`doc`/`gpu`/`arch`/`probe`/`plugins`/`plugin-template`/`plugin-facades`/`android`/`ios`/`ohos`/`golden`/`components`/`style`/`module-paths`/`parity`），3 项失败（`clippy`/`windows`/`size`）。同一工具链下，改动前的基线 f03f6c21 也是这 3 项失败：`clippy` 报错位于 `crates/platform/floom-platform-desktop/src/accessibility/macos.rs:39`（公开函数未标 `unsafe`），`windows` 缺少 `windows.h`，`size` 中 `headless-floor` 与 `full-app` 超 10% 预算；因此这 3 项不是本次文本输入改动引入的。
