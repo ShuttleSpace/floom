@@ -127,7 +127,17 @@ impl PlatformCapabilities {
     /// framework. The caret-area handshake has no browser equivalent and is
     /// a no-op there.
     pub fn web_default(webgpu_available: bool) -> Self {
-        let mut caps = Capability::WINDOWING | Capability::SOFTWARE_RENDER | Capability::IME;
+        // `NATIVE_VIEW` is on because the browser *does* have a place to put a
+        // native participant: an absolutely positioned form element over the
+        // `<canvas>` is a real editing session (selection, caret, IME, context
+        // menu, soft keyboard), which is exactly what a native view buys on the
+        // other platforms. Only `TextInput` has a provider today; other kinds
+        // fail at registration, not at the capability check — the same shape
+        // every desktop backend has.
+        let mut caps = Capability::WINDOWING
+            | Capability::SOFTWARE_RENDER
+            | Capability::IME
+            | Capability::NATIVE_VIEW;
         if webgpu_available {
             caps |= Capability::WEBGPU;
         }

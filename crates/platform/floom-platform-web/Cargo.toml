@@ -14,6 +14,7 @@ webgpu-probe = []
 
 [dependencies]
 floom-accessibility = { workspace = true }
+floom-native = { workspace = true }
 floom-platform = { workspace = true }
 floom-types = { workspace = true }
 
@@ -25,6 +26,7 @@ web-sys = { version = "0.3", features = [
     "Document",
     "Element",
     "HtmlCanvasElement",
+    "HtmlElement",
     "CanvasRenderingContext2d",
     "CssStyleDeclaration",
     "ImageData",
@@ -35,5 +37,6 @@ web-sys = { version = "0.3", features = [
     "PointerEvent",
     "WheelEvent",
     "CompositionEvent",
+    "console",
 ] }
 

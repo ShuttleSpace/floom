@@ -102,6 +102,22 @@ mod wasm {
         }) as Box<dyn FnMut()>);
         FRAME.with(|slot| *slot.borrow_mut() = Some(closure));
 
+        // DOM text fields edit without raising a Floom input event, so they ask
+        // for a frame through this hook rather than waiting for the next touch.
+        crate::set_wake({
+            let state = Rc::clone(&state);
+            Rc::new(move || {
+                let window = state.borrow().platform.main_window();
+                if let Some(window) = window {
+                    state
+                        .borrow_mut()
+                        .platform
+                        .push_event(PlatformEvent::RedrawRequested { window });
+                }
+                schedule(&state);
+            })
+        });
+
         install_listeners(&state, canvas_id)?;
         schedule(&state);
         Ok(())

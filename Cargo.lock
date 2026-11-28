@@ -1431,6 +1431,7 @@ name = "floom-platform-web"
 version = "0.2.0"
 dependencies = [
  "floom-accessibility",
+ "floom-native",
  "floom-platform",
  "floom-types",
  "js-sys",

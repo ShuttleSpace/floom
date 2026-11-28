@@ -11,6 +11,49 @@
 pub mod accessibility;
 pub mod runloop;
 
+#[cfg(target_arch = "wasm32")]
+pub mod text;
+
+#[cfg(target_arch = "wasm32")]
+pub use text::WebTextProvider;
+
+/// Write one line to the host's log: the browser console on wasm, stderr
+/// elsewhere. Same contract as `floom_platform_harmony::log` — a backend that
+/// has something to say when it cannot do its job says it where a person
+/// looking at a device will see it.
+pub fn log(message: &str) {
+    #[cfg(target_arch = "wasm32")]
+    web_sys::console::log_1(&wasm_bindgen::JsValue::from_str(message));
+    #[cfg(not(target_arch = "wasm32"))]
+    eprintln!("{message}");
+}
+
+// The hook the DOM text fields call when their content changes. Typing into an
+// `<input>` raises no Floom input event, so the field has to wake the frame
+// loop itself — the browser counterpart of the Android redraw pump.
+// [`runloop::run`] installs the real one; before that it is a no-op.
+#[cfg(target_arch = "wasm32")]
+thread_local! {
+    static WAKE: std::cell::RefCell<Option<std::rc::Rc<dyn Fn()>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Install the frame-loop wake hook (called by [`runloop::run`]).
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn set_wake(wake: std::rc::Rc<dyn Fn()>) {
+    WAKE.with(|slot| *slot.borrow_mut() = Some(wake));
+}
+
+/// Ask the frame loop for a frame, if a hook is installed.
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn wake() {
+    WAKE.with(|slot| {
+        if let Some(wake) = slot.borrow().as_ref() {
+            wake();
+        }
+    });
+}
+
 use floom_platform::{
     HostPlatform, Ime, Platform, PlatformCapabilities, PlatformEvent, Window, WindowConfig,
 };
@@ -186,11 +229,11 @@ mod tests {
         let mut p = WebPlatform::new("floom-canvas");
         assert!(!p.capabilities().supports(Capability::WEBGPU));
         assert!(p.capabilities().supports(Capability::SOFTWARE_RENDER));
-        // No native view on the web: the browser has no subwindow to put one
-        // in, and the backend produces no provider. Claiming the capability
-        // would make every `NativeSurface` mount fail at runtime instead of
-        // being refused up front.
-        assert!(!p.capabilities().supports(Capability::NATIVE_VIEW));
+        // A native view on the web is a DOM element positioned over the
+        // canvas — a text field today (see `text.rs`). The capability is on,
+        // because a `<input>` is a real editing session in the browser the way
+        // `UITextField` is on iOS.
+        assert!(p.capabilities().supports(Capability::NATIVE_VIEW));
 
         let win = p.create_window(WindowConfig {
             title: "web".into(),

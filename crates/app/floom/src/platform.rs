@@ -1115,6 +1115,17 @@ mod web {
                 fn events(&mut self, platform: &mut WebPlatform) {
                     if let Some(build) = self.build.take() {
                         let mut host = WidgetHost::new();
+                        if let Err(err) = host.register_native_provider(
+                            Box::new(floom_platform_web::WebTextProvider::new()),
+                            &[floom_native::NativeViewKind::TextInput],
+                        ) {
+                            // Not fatal: without a provider the field paints
+                            // itself, exactly as it did before the DOM one
+                            // existed.
+                            floom_platform_web::log(&format!(
+                                "floom-web: native text provider not registered: {err:?}"
+                            ));
+                        }
                         build(&mut host);
                         let presenter = WebPresenter::new();
                         self.runner = Some(AppRunner::new(host, presenter));
@@ -1125,12 +1136,15 @@ mod web {
                 }
             }
 
+            // The presenter finds the canvas by id (`floom-canvas`, falling
+            // back to the page's first `<canvas>`), so the run loop and the
+            // presenter agree on the same element.
             floom_platform_web::run(
                 ClosureApp {
                     build: Some(build),
                     runner: None,
                 },
-                windows,
+                "floom-canvas",
             )
         }
     }
