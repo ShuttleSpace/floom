@@ -13,8 +13,5 @@ declare const api: {
     insert: string,
     caret: number
   ): boolean;
-  nativeTextFocus(slot: number): void;
-  nativeTextBlur(slot: number): void;
-  nativeTextDestroy(slot: number): void;
 };
 export default api;

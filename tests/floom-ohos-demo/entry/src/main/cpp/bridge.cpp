@@ -38,7 +38,6 @@ extern "C" char* floom_harmony_take_text_commands_json();
 extern "C" void floom_harmony_free_string(char* ptr);
 extern "C" bool floom_harmony_text_edit(uint32_t slot, size_t start, size_t end,
                                         const uint8_t* bytes, size_t len, size_t caret);
-extern "C" void floom_harmony_text_slot_event(uint32_t slot, uint8_t event);
 
 namespace {
 
@@ -196,7 +195,11 @@ napi_value NativeTextInit(napi_env env, napi_callback_info info) {
   char* json = floom_harmony_take_text_commands_json();
   napi_value result = nullptr;
   if (json != nullptr) {
-    LOGI("native text commands %{public}s", json);
+    // Only the batches that carry a command are worth a log line: this is called
+    // once per frame, and "[]" at 60 Hz would bury the evidence it exists for.
+    if (strcmp(json, "[]") != 0) {
+      LOGI("native text commands %{public}s", json);
+    }
     napi_create_string_utf8(env, json, strlen(json), &result);
     floom_harmony_free_string(json);
   }
@@ -224,46 +227,15 @@ napi_value NativeTextSet(napi_env env, napi_callback_info info) {
       napi_get_value_string_utf8(env, argv[3], text.data(), len + 1, &len) != napi_ok) {
     return nullptr;
   }
-  LOGI("native text edit slot=%{public}u range=%{public}u..%{public}u insert=%{public}s caret=%{public}u",
-       slot, start, end, text.c_str(), caret);
   bool ok = floom_harmony_text_edit(slot, start, end,
                                     reinterpret_cast<const uint8_t*>(text.data()), len, caret);
+  LOGI(
+      "native text edit slot=%{public}u range=%{public}u..%{public}u insert=%{public}s "
+      "caret=%{public}u accepted=%{public}d",
+      slot, start, end, text.c_str(), caret, ok ? 1 : 0);
   napi_value result = nullptr;
   napi_get_boolean(env, ok, &result);
   return result;
-}
-
-napi_value NativeTextFocus(napi_env env, napi_callback_info info) {
-  size_t argc = 1;
-  napi_value argv[1];
-  napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
-  uint32_t slot = 0;
-  if (argc >= 1 && ReadU32(env, argv[0], &slot)) {
-    floom_harmony_text_slot_event(slot, 1);
-  }
-  return nullptr;
-}
-
-napi_value NativeTextBlur(napi_env env, napi_callback_info info) {
-  size_t argc = 1;
-  napi_value argv[1];
-  napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
-  uint32_t slot = 0;
-  if (argc >= 1 && ReadU32(env, argv[0], &slot)) {
-    floom_harmony_text_slot_event(slot, 2);
-  }
-  return nullptr;
-}
-
-napi_value NativeTextDestroy(napi_env env, napi_callback_info info) {
-  size_t argc = 1;
-  napi_value argv[1];
-  napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
-  uint32_t slot = 0;
-  if (argc >= 1 && ReadU32(env, argv[0], &slot)) {
-    floom_harmony_text_slot_event(slot, 3);
-  }
-  return nullptr;
 }
 
 napi_value Init(napi_env env, napi_value exports) {
@@ -286,9 +258,6 @@ napi_value Init(napi_env env, napi_value exports) {
       {"wantsIme", nullptr, WantsIme, nullptr, nullptr, nullptr, napi_default, nullptr},
       {"nativeTextInit", nullptr, NativeTextInit, nullptr, nullptr, nullptr, napi_default, nullptr},
       {"nativeTextSet", nullptr, NativeTextSet, nullptr, nullptr, nullptr, napi_default, nullptr},
-      {"nativeTextFocus", nullptr, NativeTextFocus, nullptr, nullptr, nullptr, napi_default, nullptr},
-      {"nativeTextBlur", nullptr, NativeTextBlur, nullptr, nullptr, nullptr, napi_default, nullptr},
-      {"nativeTextDestroy", nullptr, NativeTextDestroy, nullptr, nullptr, nullptr, napi_default, nullptr},
   };
   napi_define_properties(env, exports, sizeof(exported) / sizeof(exported[0]), exported);
   LOGI("Init component=%{public}p RegisterCallback=%{public}d", g_component, reg);

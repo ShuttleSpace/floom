@@ -63,11 +63,13 @@ class FloomTextItem {
 function codePointOffset(text: string, offset: number): number {
   let units = 0;
   for (const character of text) {
-    const next = units + character.length;
-    if (next >= offset) {
+    if (units + character.length > offset) {
       return units;
     }
-    units = next;
+    units += character.length;
+    if (units === offset) {
+      return units;
+    }
   }
   return units;
 }
@@ -164,12 +166,6 @@ struct Index {
             .onChange((value: string, _preview: PreviewText | undefined, options?: TextChangeOptions) => {
               this.reportEdit(item, value, options);
             })
-            .onFocus(() => {
-              nativeApi.nativeTextFocus(item.slot);
-            })
-            .onBlur(() => {
-              nativeApi.nativeTextBlur(item.slot);
-            })
         } else {
           TextInput({ text: item.value, placeholder: item.placeholder })
             .id(`floom-text-${item.slot}`)
@@ -186,12 +182,6 @@ struct Index {
             .visibility(item.visible ? Visibility.Visible : Visibility.None)
             .onChange((value: string, _preview: PreviewText | undefined, options?: TextChangeOptions) => {
               this.reportEdit(item, value, options);
-            })
-            .onFocus(() => {
-              nativeApi.nativeTextFocus(item.slot);
-            })
-            .onBlur(() => {
-              nativeApi.nativeTextBlur(item.slot);
             })
         }
       }, (item: FloomTextItem) => `${item.slot}-${item.generation}`)
