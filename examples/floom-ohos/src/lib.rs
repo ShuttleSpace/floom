@@ -82,6 +82,28 @@ pub extern "C" fn floom_demo_start(width_px: i32, height_px: i32, density: f32) 
                                     ),
                                 )
                             },
+                        ))
+                        // Multiline goes through the same provider request; the
+                        // ArkUI host renders it as TextArea when it sees this flag.
+                        .child(floom_core::Child::new(
+                            floom_core::ChildKey::index(2),
+                            floom_core::LayoutRequest::new().width(320.0).height(96.0),
+                            || {
+                                Box::new(
+                                    floom_widgets::TextInput::new(std::sync::Arc::new(
+                                        std::sync::Mutex::new(String::new()),
+                                    ))
+                                    .placeholder("多行输入…")
+                                    .multiline(true)
+                                    .style(
+                                        floom_widgets::TextInputStyle {
+                                            background: Some(floom_types::Color::WHITE),
+                                            border_color: floom_types::Color::rgb(0x1D, 0x1B, 0x20),
+                                            ..Default::default()
+                                        },
+                                    ),
+                                )
+                            },
                         )),
                 );
                 // 量一次就够：布局尺寸、缩放、内容盒子，与 present 那行

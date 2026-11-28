@@ -170,9 +170,6 @@ struct Index {
             .onBlur(() => {
               nativeApi.nativeTextBlur(item.slot);
             })
-            .aboutToDisappear(() => {
-              nativeApi.nativeTextDestroy(item.slot);
-            })
         } else {
           TextInput({ text: item.value, placeholder: item.placeholder })
             .id(`floom-text-${item.slot}`)
@@ -195,9 +192,6 @@ struct Index {
             })
             .onBlur(() => {
               nativeApi.nativeTextBlur(item.slot);
-            })
-            .aboutToDisappear(() => {
-              nativeApi.nativeTextDestroy(item.slot);
             })
         }
       }, (item: FloomTextItem) => `${item.slot}-${item.generation}`)

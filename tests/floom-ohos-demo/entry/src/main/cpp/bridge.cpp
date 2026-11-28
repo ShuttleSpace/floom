@@ -196,6 +196,7 @@ napi_value NativeTextInit(napi_env env, napi_callback_info info) {
   char* json = floom_harmony_take_text_commands_json();
   napi_value result = nullptr;
   if (json != nullptr) {
+    LOGI("native text commands %{public}s", json);
     napi_create_string_utf8(env, json, strlen(json), &result);
     floom_harmony_free_string(json);
   }
@@ -223,6 +224,8 @@ napi_value NativeTextSet(napi_env env, napi_callback_info info) {
       napi_get_value_string_utf8(env, argv[3], text.data(), len + 1, &len) != napi_ok) {
     return nullptr;
   }
+  LOGI("native text edit slot=%{public}u range=%{public}u..%{public}u insert=%{public}s caret=%{public}u",
+       slot, start, end, text.c_str(), caret);
   bool ok = floom_harmony_text_edit(slot, start, end,
                                     reinterpret_cast<const uint8_t*>(text.data()), len, caret);
   napi_value result = nullptr;
