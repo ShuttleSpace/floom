@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! The text input: an editable single-line buffer.
 //!
-//! Two limits to know before using it: a click focuses the field and puts the
-//! caret at the end (there is no text measurement to map x to a byte offset),
-//! and the text is not clipped to the box (`PaintContext` has no clip op).
+//! One limit to know before using it: a click focuses the field and puts the
+//! caret at the end (there is no text measurement to map x to a byte offset).
+//! The text is clipped to the box and the field scrolls horizontally to keep the
+//! caret in view, the way every platform's single-line field does.
 //! Buffer and `on_change` semantics: `docs/api/text-input-limits.md`.
 
 use std::collections::HashMap;
@@ -13,7 +14,7 @@ use floom_core::{
     Color, CreateContext, ElementId, Event, Key, KeyPhase, LayoutRequest, NamedKey, NativeGrant,
     NativeRequest, PaintContext, UpdateContext, Widget, WidgetAny,
 };
-use floom_types::{FontWeight, NativeTextState, NativeViewKind, Rect, TextSelection};
+use floom_types::{ClipShape, FontWeight, NativeTextState, NativeViewKind, Rect, TextSelection};
 
 use crate::primitives::Revision;
 
@@ -653,8 +654,28 @@ impl Widget for TextInput {
         // Vertically centred in the box, like `floom-ui`'s text field: padding
         // alone leaves the text hanging at the top of a tall field.
         let top = bounds.y0 + (bounds.height() - f64::from(style.font_size)) / 2.0;
+
+        // The caret's column is measured up to the caret, not across the whole
+        // value: a field whose text is wider than its box shows the end of the
+        // value, the way every platform's single-line field does, and the caret
+        // has to sit where the insertion point actually is.
+        let caret_in_shown = clamp_to_char_boundary(&shown, self.caret.min(shown.len()));
+        let caret_ink = f64::from(crate::controls::text_width_at(
+            &shown[..caret_in_shown],
+            style.font_size,
+        ));
+        let padding = style.padding_horiz;
+        let inner = (bounds.width() - 2.0 * padding).max(0.0);
+        // Scroll just enough to keep the caret inside the padding box. Not
+        // focused means no caret to keep in view, so the field shows its start.
+        let scroll = if self.focused {
+            (caret_ink + f64::from(style.caret_width) - inner).max(0.0)
+        } else {
+            0.0
+        };
+        let text_x = bounds.x0 + padding - scroll;
         cx.fill_text(
-            floom_types::Point::new(bounds.x0 + style.padding_horiz, top),
+            floom_types::Point::new(text_x, top),
             &shown,
             style.font_size,
             style.font_weight,
@@ -662,26 +683,30 @@ impl Widget for TextInput {
         );
 
         if self.focused {
-            // The caret sits after the text. Its exact column needs a measurement the
-            // paint context does not offer, so it follows the whole shown string —
-            // which is right for the common case of a field whose text is shorter than
-            // its box, and drifts on a field that has scrolled, which this widget
-            // cannot yet do.
-            let width = crate::controls::text_width_at(&shown, style.font_size);
-            let x = (bounds.x0 + style.padding_horiz) as f32 + width;
+            let x = text_x + caret_ink;
             // Same origin as the text, one font size tall: the caret now covers
             // exactly the glyph box that was just drawn.
             let bottom = top + f64::from(style.font_size);
             cx.fill_rect(
                 Rect {
-                    x0: x as f64,
+                    x0: x,
                     y0: top,
-                    x1: x as f64 + f64::from(style.caret_width),
+                    x1: x + f64::from(style.caret_width),
                     y1: bottom,
                 },
                 style.caret_color,
             );
         }
+    }
+
+    /// The field clips its own text to its box.
+    ///
+    /// Without this a value wider than the box was painted onto whatever lay
+    /// beside it: the pill above is `ClipPush`/`ClipPop` around this subtree,
+    /// resolved by the host from this one declaration, so the widget does not
+    /// push a clip op of its own.
+    fn clip(&self) -> Option<ClipShape> {
+        Some(ClipShape::Box)
     }
 
     fn semantics(&self, cx: &mut dyn floom_core::SemanticsContext, _id: ElementId) {

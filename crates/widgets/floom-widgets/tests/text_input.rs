@@ -696,3 +696,55 @@ fn set_text_behaves_like_an_external_write() {
     );
     assert_eq!(field.caret(), 1, "and the caret went to the end");
 }
+
+/// The field clips itself. A value wider than the box used to be painted
+/// straight onto whatever lay beside it, because `PaintContext` had no clip op;
+/// the widget-level half of the fix is that it now asks for one.
+#[test]
+fn a_long_value_asks_to_be_clipped_to_the_field() {
+    let field = input(&"x".repeat(200));
+    assert_eq!(
+        field.clip(),
+        Some(floom_types::ClipShape::Box),
+        "a text field must clip its own text to its box"
+    );
+}
+
+/// Scrolled, not overflowing: with the caret at the end of a value wider than
+/// the box, the text starts left of the padding (it has scrolled) and the caret
+/// itself stays inside the box.
+#[test]
+fn a_long_value_scrolls_so_the_caret_stays_visible() {
+    let mut field = input(&"x".repeat(200));
+    field.set_focused(true);
+    let id = field.create(&mut AllocatingCreateContext::new());
+    let painted = paint_snapshot(&field, id, BOX);
+
+    let origin_x = painted
+        .lines()
+        .find_map(|line| line.strip_prefix("Text ("))
+        .and_then(|rest| rest.split(',').next())
+        .and_then(|x| x.trim().parse::<f64>().ok())
+        .expect("the field paints its text");
+    let padding = style().padding_horiz;
+    assert!(
+        origin_x < BOX.x0 + padding,
+        "the text must scroll left to keep the caret in view: {painted}"
+    );
+
+    let caret_line = painted
+        .lines()
+        .filter(|line| line.starts_with("Rect "))
+        .next_back()
+        .expect("a focused field paints a caret rect");
+    let numbers: Vec<f64> = caret_line
+        .trim_start_matches("Rect (")
+        .split([')', ','])
+        .filter_map(|piece| piece.trim().parse::<f64>().ok())
+        .collect();
+    let (x0, x1) = (numbers[0], numbers[2]);
+    assert!(
+        x0 >= BOX.x0 && x1 <= BOX.x1,
+        "the caret must stay inside the box, got ({x0}, {x1}) in {painted}"
+    );
+}
