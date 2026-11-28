@@ -5160,11 +5160,7 @@ impl NativeGrantSink<'_> {
     }
 
     fn bind_text(&mut self, buffer: Arc<Mutex<String>>) {
-        if let Some(participant) = self
-            .participants
-            .iter_mut()
-            .find(|p| p.node == self.node)
-        {
+        if let Some(participant) = self.participants.iter_mut().find(|p| p.node == self.node) {
             participant.text_buffer = Some(buffer);
         }
     }

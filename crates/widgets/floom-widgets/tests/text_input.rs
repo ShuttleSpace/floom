@@ -11,7 +11,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use floom_core::{ElementId, Event, Key, KeyPhase, NativeGrant, NamedKey, Widget, WidgetAny};
+use floom_core::{ElementId, Event, Key, KeyPhase, NamedKey, NativeGrant, Widget, WidgetAny};
 use floom_types::{
     InputMode, NativeCompositionMode, NativeViewKind, Point, PointerEvent, Rect, TextSelection,
 };
@@ -54,7 +54,11 @@ fn mounted(input: &mut TextInput) -> ElementId {
     input.create(&mut AllocatingCreateContext::new())
 }
 
-fn native_update(input: &mut TextInput, id: ElementId, grant: NativeGrant) -> RecordingUpdateContext {
+fn native_update(
+    input: &mut TextInput,
+    id: ElementId,
+    grant: NativeGrant,
+) -> RecordingUpdateContext {
     let mut cx = RecordingUpdateContext::with_native_grant(grant);
     input.update(&mut cx, id);
     cx
@@ -73,7 +77,10 @@ fn text_input_requests_native_provider() {
     assert_eq!(request.kind, NativeViewKind::TextInput);
     assert_eq!(request.input, InputMode::Capture);
     assert_eq!(request.modes, &[NativeCompositionMode::Overlay]);
-    let state = request.text.as_ref().expect("a text field carries text state");
+    let state = request
+        .text
+        .as_ref()
+        .expect("a text field carries text state");
     assert_eq!(state.value, "abc");
     assert_eq!(
         state.selection,

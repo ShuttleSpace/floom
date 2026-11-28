@@ -38,8 +38,8 @@ pub use motion::{
     RepeatMode, RepeatSpec, SlideAxis, Transition, cubic_bezier_at, damped_spring,
 };
 pub use native::{
-    InputMode, NativeCapture, NativeCompositionMode, NativeSnapshot, NativeTextState, NativeViewKind,
-    TextEdit, TextSelection,
+    InputMode, NativeCapture, NativeCompositionMode, NativeSnapshot, NativeTextState,
+    NativeViewKind, TextEdit, TextSelection,
 };
 pub use overlay::{OverlayHandle, OverlayKind};
 pub use path::{

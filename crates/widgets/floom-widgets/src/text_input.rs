@@ -456,9 +456,8 @@ impl Widget for TextInput {
             multiline: self.multiline,
             enabled: true,
         };
-        self.native_grant = cx.request_native(
-            &NativeRequest::new(NativeViewKind::TextInput).with_text(state),
-        );
+        self.native_grant =
+            cx.request_native(&NativeRequest::new(NativeViewKind::TextInput).with_text(state));
         if self.native_grant.is_granted() {
             cx.bind_native_text(self.buffer.clone());
             if let Some(selection) = cx.native_text_selection() {

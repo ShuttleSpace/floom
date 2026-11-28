@@ -754,7 +754,10 @@ fn provider_receives_text_state() {
 
     let state = NativeTextState {
         value: "汉字".into(),
-        selection: TextSelection { anchor: 6, focus: 6 },
+        selection: TextSelection {
+            anchor: 6,
+            focus: 6,
+        },
         placeholder: "输入".into(),
         multiline: false,
         enabled: true,
@@ -770,7 +773,10 @@ fn provider_text_edits_are_drained() {
     let edit = TextEdit {
         range: 0..0,
         insert: "汉".into(),
-        selection: TextSelection { anchor: 3, focus: 3 },
+        selection: TextSelection {
+            anchor: 3,
+            focus: 3,
+        },
     };
     c.provider_mut().queue_text_edits(vec![edit.clone()]);
 

@@ -130,7 +130,10 @@ mod tests {
     fn native_request_with_text_sets_kind_and_state() {
         let state = NativeTextState {
             value: "汉字".into(),
-            selection: TextSelection { anchor: 6, focus: 6 },
+            selection: TextSelection {
+                anchor: 6,
+                focus: 6,
+            },
             placeholder: "输入".into(),
             multiline: true,
             enabled: true,

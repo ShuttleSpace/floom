@@ -19,8 +19,8 @@ use std::rc::Rc;
 
 use floom_animation::{AnimKind, CompositorProp, Tween};
 use floom_core::{
-    CreateContext, ElementId, LayoutRequest, Length, NativeGrant, NativeRequest, UpdateContext, Widget,
-    WidgetAny,
+    CreateContext, ElementId, LayoutRequest, Length, NativeGrant, NativeRequest, UpdateContext,
+    Widget, WidgetAny,
 };
 use floom_layout::{AbsoluteInset, LayoutStyle, Position};
 use floom_native::{
@@ -1334,7 +1334,10 @@ impl TestTextField {
         Self {
             request: NativeRequest::new(NativeViewKind::TextInput).with_text(NativeTextState {
                 value: text.into(),
-                selection: TextSelection { anchor: 0, focus: 0 },
+                selection: TextSelection {
+                    anchor: 0,
+                    focus: 0,
+                },
                 placeholder: String::new(),
                 multiline,
                 enabled: true,
@@ -1356,7 +1359,10 @@ impl Widget for TestTextField {
         let text = self.buffer.lock().expect("poisoned").clone();
         self.request.text = Some(NativeTextState {
             value: text.clone(),
-            selection: TextSelection { anchor: 0, focus: 0 },
+            selection: TextSelection {
+                anchor: 0,
+                focus: 0,
+            },
             placeholder: String::new(),
             multiline: false,
             enabled: true,
@@ -1393,7 +1399,13 @@ fn host_sends_text_state_to_granted_text_input() {
     let inputs = log.text_inputs();
     assert_eq!(inputs.len(), 1, "granted field must receive its text state");
     assert_eq!(inputs[0].1.value, "abc");
-    assert_eq!(inputs[0].1.selection, TextSelection { anchor: 0, focus: 0 });
+    assert_eq!(
+        inputs[0].1.selection,
+        TextSelection {
+            anchor: 0,
+            focus: 0
+        }
+    );
 }
 
 #[test]
@@ -1407,15 +1419,16 @@ fn host_applies_range_edit_and_preserves_on_change() {
     let field = TestTextField::new("abc", seen.clone(), false);
     let buffer = field.buffer.clone();
     let root = app.root();
-    let node = app
-        .host_mut()
-        .mount(root, at(0.0, 0.0, 320.0, 44.0), field);
+    let node = app.host_mut().mount(root, at(0.0, 0.0, 320.0, 44.0), field);
     app.frame();
     app.focus(node);
     log.queue_text_edits(vec![TextEdit {
         range: 0..0,
         insert: "汉".into(),
-        selection: TextSelection { anchor: 3, focus: 3 },
+        selection: TextSelection {
+            anchor: 3,
+            focus: 3,
+        },
     }]);
     app.pump();
     assert_eq!(*buffer.lock().expect("poisoned"), "汉abc");
@@ -1433,9 +1446,7 @@ fn native_text_focus_suppresses_framework_ime() {
     let field = TestTextField::new("abc", seen.clone(), false);
     let buffer = field.buffer.clone();
     let root = app.root();
-    let node = app
-        .host_mut()
-        .mount(root, at(0.0, 0.0, 320.0, 44.0), field);
+    let node = app.host_mut().mount(root, at(0.0, 0.0, 320.0, 44.0), field);
     app.frame();
     app.focus(node);
     app.frame();
@@ -1453,8 +1464,7 @@ fn text_input_capability_is_required() {
         .unwrap();
     let field = TestTextField::new("abc", Rc::new(RefCell::new(Vec::new())), false);
     let root = app.root();
-    app.host_mut()
-        .mount(root, at(0.0, 0.0, 320.0, 44.0), field);
+    app.host_mut().mount(root, at(0.0, 0.0, 320.0, 44.0), field);
     app.frame();
     assert!(
         app.host().participant_states().is_empty(),

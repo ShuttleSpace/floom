@@ -86,10 +86,9 @@ pub use floom_types::{
     AnimationSpec, Brush, Color, CompositorProp, Easing, Edges, ElementId, Event, Filter,
     FontWeight, ImeUpdate, InputMode, Insets, Key, KeyEvent, KeyPhase, Length, Modifiers, NamedKey,
     NativeCompositionMode, NativeSnapshot, NativeTextState, NativeViewKind, OverlayHandle,
-    OverlayKind, Point,
-    PointerButton, PointerEvent, PointerKind, PointerPhase, PresenceChannel, PresenceTransition,
-    Rect, RepeatMode, RepeatSpec, ResourceId, ScrollEvent, Shadow, Size, TextEdit, TextSelection,
-    Transition,
+    OverlayKind, Point, PointerButton, PointerEvent, PointerKind, PointerPhase, PresenceChannel,
+    PresenceTransition, Rect, RepeatMode, RepeatSpec, ResourceId, ScrollEvent, Shadow, Size,
+    TextEdit, TextSelection, Transition,
 };
 pub use native::{NativeGrant, NativeRequest};
 pub use overlay::OverlayRequest;

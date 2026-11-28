@@ -421,11 +421,6 @@ impl NativeViewProvider for FakeNativeProvider {
     }
 
     fn take_text_edits(&mut self) -> Vec<TextEdit> {
-        std::mem::take(
-            &mut self
-                .queued_text_edits
-                .lock()
-                .expect("command log poisoned"),
-        )
+        std::mem::take(&mut self.queued_text_edits.lock().expect("command log poisoned"))
     }
 }
