@@ -307,10 +307,8 @@ impl<R: Presenter> AppRunner<R> {
                 .set_native_text_state(slot, applied, edit.selection);
             repaint = true;
         }
-        if repaint {
-            if let Some(window) = self.primary {
-                self.request_repaint(platform, window);
-            }
+        if repaint && let Some(window) = self.primary {
+            self.request_repaint(platform, window);
         }
     }
 
