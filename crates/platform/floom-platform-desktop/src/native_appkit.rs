@@ -277,7 +277,7 @@ impl NativeParent {
     }
 
     /// The view itself, for this crate's own use.
-    fn view(&self) -> &NSView {
+    pub(crate) fn view(&self) -> &NSView {
         &self.0
     }
 

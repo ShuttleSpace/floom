@@ -298,10 +298,30 @@ impl<P: floom_renderer::Presenter + 'static> floom_platform_desktop::winit_backe
 {
     fn window_created(
         &mut self,
-        _platform: &mut floom_platform_desktop::winit_backend::WinitPlatform,
-        _window: floom_types::WindowId,
+        platform: &mut floom_platform_desktop::winit_backend::WinitPlatform,
+        window: floom_types::WindowId,
     ) {
         let mut host = floom_app::WidgetHost::new();
+        // The SDK owns the AppKit seam, so an app that asks for a `TextInput`
+        // gets the platform field without wiring a provider: the same rule the
+        // iOS host follows. A window without a handle yet is not an error —
+        // the painted fallback still works.
+        #[cfg(target_os = "macos")]
+        {
+            match platform.native_view_parent(window) {
+                Ok(parent) => {
+                    let provider = floom_platform_desktop::MacTextProvider::new(parent);
+                    if let Err(err) = host.register_native_provider(
+                        Box::new(provider),
+                        &[floom_native::NativeViewKind::TextInput],
+                    ) {
+                        eprintln!("floom: native text provider not registered: {err:?}");
+                    }
+                }
+                Err(err) => eprintln!("floom: no native text provider: {err}"),
+            }
+        }
+        let _ = (platform, window);
         match self.build.take() {
             Some(build) => build(&mut host),
             // A reloading app has no `FnOnce` to spend: the first tree is just
@@ -330,6 +350,14 @@ impl<P: floom_renderer::Presenter + 'static> floom_platform_desktop::winit_backe
     }
 
     fn poll_interval(&self) -> Option<std::time::Duration> {
+        // A native text field changes on AppKit's thread without raising a winit
+        // event, so the loop has to wake up on its own while one is mounted. The
+        // interval is short enough to look immediate and only costs anything
+        // while a field exists.
+        #[cfg(target_os = "macos")]
+        if floom_platform_desktop::text::live_fields() > 0 {
+            return Some(std::time::Duration::from_millis(50));
+        }
         // 200 ms: fast enough that a reload feels immediate, slow enough that an
         // idle reloading app still costs a quarter of nothing.
         self.changed

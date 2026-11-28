@@ -57,6 +57,18 @@ objc2-app-kit = { version = "0.3", default-features = false, features = [
     "NSView",
     "NSResponder",
     "NSWindow",
+    # The text provider's two controls (src/text.rs): a field for one line, a
+    # text view for many, and the colour/font pair that matches the framework's
+    # painted field.
+    "NSTextField",
+    "NSTextView",
+    "NSText",
+    "NSTextInputClient",
+    "NSControl",
+    "NSCell",
+    "NSScrollView",
+    "NSColor",
+    "NSFont",
     # Freezing a participant into a texture (Phase 16, task 16.4 step 3) needs
     # to read the view's rendered pixels back out of the window server. Both
     # features are required together: `bitmapImageRepForCachingDisplayInRect`

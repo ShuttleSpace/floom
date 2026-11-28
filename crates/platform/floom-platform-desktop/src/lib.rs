@@ -13,6 +13,12 @@ pub mod native;
 #[cfg(target_os = "macos")]
 pub mod native_appkit;
 
+/// Text fields macOS hosts for Floom: the platform control owns drawing,
+/// clipping, scrolling and its context menu, and the framework carries the text
+/// in and the range edits out.
+#[cfg(target_os = "macos")]
+pub mod text;
+
 /// The session clipboard: `NSPasteboard` on macOS, the Win32 clipboard on
 /// Windows, a `wl-clipboard`/`xclip`/`xsel` command on Linux. Split out because
 /// it is the one part of this adapter that reaches the session rather than a
@@ -38,6 +44,9 @@ pub use winit_backend::{WinitApp, WinitPlatform, run};
 pub use native_appkit::{
     MacNativeViewHost, NativeParent, NativeViewUnavailable, ViewFactory, ViewFrame,
 };
+
+#[cfg(target_os = "macos")]
+pub use text::MacTextProvider;
 
 pub use native::{
     DesktopNativeBridge, NativeViewHost, Origin, ViewFrames, ViewPlacement, desktop_capabilities,
