@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: The Floem Authors -->
 # TextInput 的原生适配：SDK API
 
-状态：**已实现**；provider 有 OpenHarmony 和 Android 两个，其他平台继续使用自绘 fallback。
+状态：**已实现**；provider 有 OpenHarmony、Android、iOS 三个，其他平台继续使用自绘 fallback。
 
 ## 目标
 
@@ -135,16 +135,50 @@ C plugin ABI v1 本版不改：外部 C provider 暂时不能提供 TextInput；
 - UTF-16 → UTF-8 的换算在 `text_offsets`：`diff_range` 求前后缀差异并回收字符边界，`utf16_index` / `byte_offset` 做单位换算；这些是纯函数，主机侧有测试。
 - 已知限制：长按仍无法拉起系统的文本选择 ActionMode，logcat 打印 `W TextView: TextView does not support text selection. Selection cancelled.`。原因是选择菜单由 activity 的窗口承载，而输入框在子窗口里；要修得么把输入框放回 activity 内容视图（会撕裂），要么自己承载一个浮动菜单。复制/粘贴因此暂不可用，普通输入、删除、单行横向滚动、多行折行与纵向滚动、CJK 均已在真机验证。
 
+## iOS 适配器（第三个平台）
+
+- Rust 侧：`floom-platform-ios` 的 `IosTextProvider` 实现 `NativeViewProvider`，单行用 `UITextField`、多行用 `UITextView`，都挂在 Floom 自己的 `UIView` 上（`UIApplication` → key window → `rootViewController.view`）。
+- 自动注册：`crates/app/floom/src/platform.rs` 的 `ios_host::start` 在装配 host 时注册 provider，所以 iOS 应用不需要写任何注册代码。这一点和 OHOS/Android 不同：那两边的宿主是宿主代码，这里是 SDK 自己的宿主。
+- UIKit 侧没有单独的语言半边（不像 Android 有 Java）：iOS 应用本来就是 UIKit 应用，直接用 `objc2` 发消息。
+- 换算复用 `floom_types::text_offsets`（`diff_range` / `utf16_index` / `byte_offset`），这个模块从 Android 平台 crate 上移到了 `floom-types`，两个适配器共用。
+- 已知限制：
+  - 系统文本选择菜单（长按）未做自动化验证。模拟器没有命令行触摸/按键注入，脚本只能走下面那条 `UIKeyInput` 通道；菜单本身由系统 `UITextField`/`UITextView` 提供。
+  - `UITextView` 没有 placeholder 属性，多行字段的提示语只在单行字段生效。
+
+### 模拟器上的验证方式（自动化部分）
+
+`xcrun simctl` 不能注入触摸或按键，所以验证脚本用两步代替人手，其余全是真实路径：
+
+1. demo 在首帧把焦点给单行字段：`host.native_text_focused()` 为假时取 `host.node_at(2)`，`set_focus(host.node_id(node))` —— 和一次点击走同一条路径，provider 因此收到 `focus(slot)` 并 `becomeFirstResponder`。
+2. 之后用 `[[UIApplication sharedApplication] sendAction:@selector(insertText:) to:nil from:@"abc" forEvent:nil]` 和 `deleteBackward` 打字 —— 这正是 UIKit 在按键时发给第一响应者的消息，不是直接改 Rust 侧字符串。
+
+`simctl` 侧只做截图与取日志。证据（iPhone 17 模拟器，`simctl launch --console-pty` 原文）：
+
+```
+floom-ios: text field created slot=0
+floom-ios: text field created slot=1
+floom-ios: text focus slot=0 became=true
+floom-ios: text edit slot=0 range=0..0 insert="abc" caret=3
+floom-demo: host buffer: "abc" / ""
+floom-ios: text edit slot=0 range=2..3 insert="" caret=2        # deleteBackward
+floom-demo: host buffer: "ab" / ""
+floom-ios: text edit slot=0 range=2..2 insert="汉字😀" caret=12
+floom-ios: text edit slot=0 range=12..12 insert=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvwxyz" caret=75
+floom-ios: text edit slot=1 range=0..0 insert="the quick brown fox jumps over the lazy dog. …" caret=145
+```
+
+截图显示：单行字段把 `ab 汉字…` 截断（`UITextField` 自己裁剪并横向滚动），多行字段在固定高度的框里折行并纵向滚动，host 的 buffer 标签同时显示两个字段的完整值 —— 说明 range edit 落到共享 buffer，而不是重画。
+
 ## 非目标
 
 - 不新增 `NativeTextInput` 类型。
 - 不重写 framework-painted fallback 的 clip/scroll/多行；无 provider 时仍保留现有已知限制。
 - 不实现通用原生选择手柄、菜单 UI；菜单由各平台原生控件提供。
-- 不在本版同时接 iOS/Desktop/Web provider；它们继续用 fallback，后续按同一协议补（Android 已接）。
+- 不在本版同时接 Desktop/Web provider；它们继续用 fallback，后续按同一协议补（Android、iOS 已接）。
 - 不改 `ImeCommit` 的旧语义；旧路径仍兼容，原生 TextInput 不再走那条 insert-only 路径。
 
 ## 验证门槛
 
 - headless：`floom-native` / `floom-app` 测试覆盖 grant/refuse、create/apply/set_text/focus/blur/destroy、range edit 应用、非法 offset 拒绝、multiline 配置透传。
-- device：用现有 `TextInput` 的 demo 复验删除、emoji/符号、单行横向滚动、多行纵向滚动、长按菜单；hilog 必须看到 range edit 而不是整段 append。
+- device：用现有 `TextInput` 的 demo 复验删除、emoji/符号、单行横向滚动、多行纵向滚动、长按菜单；hilog/logcat/控制台必须看到 range edit 而不是整段 append。
 - gate：`scripts/gate.sh` 全绿；OHOS HAP 构建、签名、安装成功。

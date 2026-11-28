@@ -107,3 +107,24 @@ OpenHarmony 已注册 `HarmonyTextProvider`，ArkUI 侧按命令创建 `TextInpu
 - 未通过：长按拉不出系统文本选择菜单，logcat 为 `W TextView: TextView does not support text selection. Selection cancelled.`。原因是选择菜单挂在 activity 窗口上，而输入框在子窗口里；复制/粘贴因此暂不可用，已记入 `docs/api/native-text-input.md` 的已知限制。
 
 命令证据：`cargo test -p floom-platform-android --lib`（15 passed，含 `text_offsets` 的 4 个纯函数用例）、`cargo ndk -t arm64-v8a check -p floom-android-example` 无 error、`bash examples/floom-android/scripts/build-apk.sh` 出包、`adb install -r`（MIUI 需在 1.6 s 后点“继续安装”）+ `am start` 成功。
+
+## 8. 2026-11-28 iOS 接入原生文本控件
+
+同一套 SDK API 的第三个 provider：`IosTextProvider`（`crates/platform/floom-platform-ios/src/text.rs`）。业务代码不变，`TextInput` 在 iOS 上从“自绘 fallback”变成“系统 `UITextField`/`UITextView` 承担编辑”。
+
+关键结构决定：
+
+- **注册在 SDK 里，不在应用里**。iOS 的宿主就是 SDK（`crates/app/floom/src/platform.rs` 的 `ios_host::start`），所以 provider 直接在那里注册；OHOS 和 Android 的注册点在各自宿主/示例里，因为那两边的宿主不是 SDK。
+- **没有第二语言半边**。Android 需要一个 Java 类（窗口操作必须在 UI 线程、需要 Looper），iOS 的宿主本来就是 UIKit 应用，Rust 直接 `objc2` 发消息即可。
+- **偏移换算上移**。`text_offsets`（`diff_range` / `utf16_index` / `byte_offset`）从 Android 平台 crate 移到 `floom-types`，两个适配器共用，主机侧测试跟着走。
+- **两个运行时坑**，都表现为 `msg_send!` 直接 panic 而不是编译错误：`-[UIColor CGColor]` 的返回类型码必须是 `^{CGColor=}`（所以干脆不用图层边框，单行用 `UITextBorderStyleLine`、多行用浅底）；`resignFirstResponder` 返回 `BOOL`，声明成 `()` 会在 blur 时 `expected return to have type code 'B', but found 'v'`。
+
+模拟器验证（iPhone 17、iOS 27 模拟器，`simctl launch --console-pty` 原文）：
+
+- 建字段：`floom-ios: text field created slot=0` / `slot=1`；焦点 `text focus slot=0 became=true`。
+- 输入：`text edit slot=0 range=0..0 insert="abc" caret=3` → buffer `"abc"`；删除 `range=2..3 insert="" caret=2` → `"ab"`；CJK/emoji `range=2..2 insert="汉字😀" caret=12`。
+- 单行裁剪：追加 62 字符后 `range=12..12 insert=" ABC…xyz" caret=75`，字段显示 `ab 汉字…`，不出框。
+- 多行折行与滚动：`slot=1 range=0..0 insert="the quick brown fox…" caret=145`，固定高度框内折行并纵向滚动。
+- 自动化边界：模拟器没有命令行触摸/按键注入，脚本用“demo 自己调 `set_focus`”代替点击、用 `sendAction:@selector(insertText:)` / `deleteBackward`（UIKit 按键时发给第一响应者的消息）代替键盘；其余（OS 控件、range edit、共享 buffer）都是真实路径。系统长按选择菜单未做自动化验证，已记入 `docs/api/native-text-input.md`。
+
+命令证据：`cargo test -p floom-types text_offsets`（4 passed）、`cargo test -p floom-platform-android --lib`（11 passed）、`cargo test -p floom-app --test native`（33 passed）、`cargo check -p floom-platform-ios --target aarch64-apple-ios-sim` 无 error、`cargo clippy -p floom-platform-ios -p floom-types -p floom-platform-android` 无 warning、`cargo fmt --all -- --check` 通过、`floom package --platform ios` 出包 + `simctl install/launch` 成功。
