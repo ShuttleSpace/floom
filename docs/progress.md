@@ -128,3 +128,29 @@ OpenHarmony 已注册 `HarmonyTextProvider`，ArkUI 侧按命令创建 `TextInpu
 - 自动化边界：模拟器没有命令行触摸/按键注入，脚本用“demo 自己调 `set_focus`”代替点击、用 `sendAction:@selector(insertText:)` / `deleteBackward`（UIKit 按键时发给第一响应者的消息）代替键盘；其余（OS 控件、range edit、共享 buffer）都是真实路径。系统长按选择菜单未做自动化验证，已记入 `docs/api/native-text-input.md`。
 
 命令证据：`cargo test -p floom-types text_offsets`（4 passed）、`cargo test -p floom-platform-android --lib`（11 passed）、`cargo test -p floom-app --test native`（33 passed）、`cargo check -p floom-platform-ios --target aarch64-apple-ios-sim` 无 error、`cargo clippy -p floom-platform-ios -p floom-types -p floom-platform-android` 无 warning、`cargo fmt --all -- --check` 通过、`floom package --platform ios` 出包 + `simctl install/launch` 成功。
+
+## 9. 2026-11-28 macOS 接入原生文本控件
+
+同一套 SDK API 的第四个 provider：`MacTextProvider`（`crates/platform/floom-platform-desktop/src/text.rs`）。桌面应用不改一行：`WinitClosureApp::window_created` 在 SDK 里注册 provider。
+
+关键结构决定：
+
+- **注册在 SDK 里**。和 iOS 相同，桌面宿主是 SDK 自己的（`crates/app/floom/src/platform.rs`），所以注册点在 `window_created`，用 `platform.native_view_parent(window)` 拿 parent。
+- **唤醒靠 poll，不靠线程**。AppKit 的编辑在主线程发生且不产生 winit 事件；`poll_interval` 在 `live_fields() > 0` 时返回 50 ms 即可，Android 的 `request_redraw` 线程在这里是多余的。
+- **单行的两行 bug**。只设 `setUsesSingleLineMode(true)` 时 `NSTextField` 仍然折行（cell 决定），必须 `cell.setWraps(false)` + `setScrollable(true)`，否则“单行框”会变成两行小文本框。
+- **拼音候选串会被当成编辑**。组合期间字段里有 marked text，先在 `hasMarkedText` 为真时跳过，否则 `"a"`、`"a b"`、`"a b c"` 会逐条上报。`hasMarkedText` 的返回类型码是 `B`，绑定成 `i8` 会在运行时报 `expected return to have type code 'B', but found 'c'`。
+- **焦点要等窗口**。第一帧就请求焦点的字段还没进 window，`makeFirstResponder` 无效；把焦点请求记在 `wants_focus` 上，等 `place()` 真正 `addSubview` 之后再补发。另外 `firstResponder` 是共享 field editor，不是 `NSTextField` 本身，拿它判等永远是 false。
+- **多行要自带容器**。`NSTextView::initWithFrame` 没有 text container，正确形状是 `NSTextView::scrollableTextView` 的 documentView。换 view（单行↔多行）之后必须清掉 `last_place` 并按 `last_state` 立刻重放一次布局，否则新控件停在零尺寸。
+
+本机验证（Redmi 那台手机之外的第一台桌面机，真实按键注入）：
+
+```
+floom-macos: text edit last="" current="a" range=0..0 insert="a" caret=1
+floom-macos: text edit last="a" current="ab" range=1..1 insert="b" caret=2
+floom-macos: text edit last="abc" current="ab" range=2..3 insert="" caret=2      # key code 51
+floom-macos: text edit last="" current="你好" range=0..0 insert="你好" caret=6    # 拼音输入法
+```
+
+截图：62 字符单行只在框内露出一段（原生裁剪 + 横向滚动），多行在 96 pt 框里折成 4 行；`mactext: buffer = [] [abc… twelve]` 与字段一致。emoji 的渲染用初值 `😀汉 emoji` 验证（彩色 emoji 正常显示）；emoji 的**输入**未验证：这套 shell 没有主菜单所以 `Cmd+V` 不触发 `paste:`，`System Events` 的 `keystroke` 只认 ASCII（发 `"😀汉"` 实际输入 `a`）。
+
+命令证据：`cargo test -p floom-platform-desktop --lib text::`（2 passed）、`cargo test -p floom-app --test native`（33 passed）、`cargo clippy -p floom-platform-desktop -p floom --all-targets` 无新增 warning、`cargo fmt` 通过。

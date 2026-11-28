@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: The Floem Authors -->
 # TextInput 的原生适配：SDK API
 
-状态：**已实现**；provider 有 OpenHarmony、Android、iOS 三个，其他平台继续使用自绘 fallback。
+状态：**已实现**；provider 有 OpenHarmony、Android、iOS、macOS 四个，其他平台继续使用自绘 fallback。
 
 ## 目标
 
@@ -170,12 +170,37 @@ floom-ios: text edit slot=1 range=0..0 insert="the quick brown fox jumps over th
 
 截图显示：单行字段把 `ab 汉字…` 截断（`UITextField` 自己裁剪并横向滚动），多行字段在固定高度的框里折行并纵向滚动，host 的 buffer 标签同时显示两个字段的完整值 —— 说明 range edit 落到共享 buffer，而不是重画。
 
+## macOS 适配器（第四个平台）
+
+- Rust 侧：`floom-platform-desktop` 的 `MacTextProvider`（`crates/platform/floom-platform-desktop/src/text.rs`，仅 macOS）实现 `NativeViewProvider`；单行用 `NSTextField`，多行用放进 `NSScrollView` 的 `NSTextView`（`NSTextView::scrollableTextView`），都挂在窗口 content view 下。
+- 自动注册：`crates/app/floom/src/platform.rs` 的 `WinitClosureApp::window_created` 先 `platform.native_view_parent(window)` 拿到 parent，再注册 provider。桌面宿主同样属于 SDK，应用不写平台代码。
+- 唤醒：AppKit 的编辑在主线程发生且不产生 winit 事件，所以 `poll_interval` 在有字段存活（`live_fields() > 0`）时返回 50 ms，让 runner 及时 drain range edit。Android 那套 `request_redraw` 线程在这里不需要。
+- 单行必须同时 `cell().setWraps(false)` 和 `setScrollable(true)`：只设 `setUsesSingleLineMode(true)` 仍会折成两行，等于把单行框变成了小文本框。
+- 输入法：拼音组合期间字段里有 marked text，此时跳过取编辑（`hasMarkedText`），否则 `"a"`、`"a b"` 这种候选串会被当成编辑上报。绑定 `hasMarkedText` 必须用 `bool`，用 `i8` 运行时报 `expected return to have type code 'B', but found 'c'`。
+- 已知限制：
+  - Floom 生成的应用外壳没有主菜单，`Cmd+V` 不会被翻译成 `paste:`，所以粘贴（包括粘贴 emoji）在这套 shell 里走不通；系统 emoji 面板（⌃⌘Space）在本机也没打开。
+  - `System Events` 的 `keystroke` 只能注入 ASCII：发 `"😀汉"` 实际输入的是 `a`。所以 macOS 上 emoji 的**渲染**已验证（把 `😀汉 emoji` 作为初值送进原生字段，截图里是彩色 emoji），**输入**未验证。
+  - 多行字段没有 placeholder：`NSTextView` 没有这个概念，提示语只在单行字段生效。
+
+### 本机验证证据
+
+真实按键注入（`osascript` 的 `System Events`），窗口 360×272 pt：
+
+```
+floom-macos: text edit last="" current="a" range=0..0 insert="a" caret=1
+floom-macos: text edit last="a" current="ab" range=1..1 insert="b" caret=2
+floom-macos: text edit last="abc" current="ab" range=2..3 insert="" caret=2      # key code 51
+floom-macos: text edit last="" current="你好" range=0..0 insert="你好" caret=6    # 拼音输入法
+```
+
+截图：62 字符的单行输入只在框内露出一段（原生字段裁剪并横向滚动），多行字段在 96 pt 高的框里折成 4 行；host buffer 与字段内容一致。
+
 ## 非目标
 
 - 不新增 `NativeTextInput` 类型。
 - 不重写 framework-painted fallback 的 clip/scroll/多行；无 provider 时仍保留现有已知限制。
 - 不实现通用原生选择手柄、菜单 UI；菜单由各平台原生控件提供。
-- 不在本版同时接 Desktop/Web provider；它们继续用 fallback，后续按同一协议补（Android、iOS 已接）。
+- 不在本版同时接 Web provider；它继续用 fallback，后续按同一协议补（Android、iOS、macOS 已接）。
 - 不改 `ImeCommit` 的旧语义；旧路径仍兼容，原生 TextInput 不再走那条 insert-only 路径。
 
 ## 验证门槛

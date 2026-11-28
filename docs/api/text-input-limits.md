@@ -23,6 +23,9 @@
 `NativeTextState` 的 `NativeRequest::new(NativeViewKind::TextInput)`，宿主把
 请求交给实现了 `text_input` 能力的 `NativeViewProvider`。
 
+OpenHarmony、Android、iOS 与 macOS 都有 provider（注册点分别是演示宿主、示例
+宿主、`ios_host::start` 和 `window_created`）；其余平台继续用自绘回退。
+
 托管成功后，编辑、选区、光标、emoji、上下文菜单、裁剪和滚动由对应平台的原生
 控件负责；Floom 不再绘制该字段，也不再把 `ImeCommit` 当成新字符逐个插入。
 原生控件通过 UTF-8 字节区间的 `TextEdit` 汇报变更，宿主据此更新共享缓冲区并
