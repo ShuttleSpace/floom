@@ -46,3 +46,17 @@
 - CJK：`21ad7c87` 把不存在的 `/system/fonts/HarmonyOS_Sans_SC_Regular.ttf` 换成 `/system/fonts/HarmonyOS_Sans_SC.ttf`；`FloomHarmony: ime commit "汉字abc"`（17:03:59.403）+ 截图里汉字可见，不是第二处字体上下文。
 - 键盘驱动姿势（免得再卡一次）：`uitest uiInput inputText <x> <y> <text>` 是先点坐标再输入，报 `29201` 是用错命令；字段已聚焦时用 `uitest uiInput text '汉字abc'`。XComponent 触摸 y = 设备 y − 121（状态栏）。
 - 账本同步：`docs/gates/ohos.md` item 2 `partial` → `pass`，三个未决标注“已收口”，sign-off 增加同日复验行。
+
+## 5. 2026-11-28 文本输入接入原生控件
+
+SDK 层把复杂系统输入控件收进现有 API，而不是新增 `NativeTextInput` 类型：`floom_widgets::TextInput` 增加 `.multiline(bool)`，每帧通过 `NativeViewKind::TextInput` 发送 `NativeTextState`；`NativeViewProvider` 增加 `text_input` 能力、`set_text_input` 和 `take_text_edits`。宿主把原生控件报告的 UTF-8 区间 `TextEdit` 应用到共享缓冲区，继续触发原有 `on_change(String)`；原生字段聚焦时不再把整串 IME 提交当成插入。没有 provider 或 provider 未声明能力时，仍走原来的自绘回退路径。边界细节见 [docs/api/text-input-limits.md](api/text-input-limits.md)。
+
+OpenHarmony 已注册 `HarmonyTextProvider`，ArkUI 侧按命令创建 `TextInput`/`TextArea`；C ABI v1 和公开控件集合不变。设备复验（DevEco 模拟器 `127.0.0.1:5557`，日志中的 `native text edit` 与截图）：
+
+- 单行输入后按删除键，编辑依次为 `range=1..1 insert=c caret=2`、`range=1..2 insert= caret=1`，字段显示 `ab`，不再重复插入整串；
+- `😀@#%&*[]{}` 通过 `range=0..0 insert=😀@#%&*[]{} caret=13` 上屏，emoji 和特殊符号可见；
+- 62 字符输入到尾部时 `range=60..60 insert=z caret=61`，文本裁剪在字段内并横向滚动，光标可见；
+- 第二个字段以 `multiline=true` 请求创建，ArkUI 渲染 `TextArea`；长文本按行折行并在固定高度内滚动；
+- 长按单行字段出现系统上下文菜单（粘贴、全选、自动填充等）和选择手柄。
+
+命令证据：`cargo test -p floom-platform-harmony`、`cargo check --workspace --all-targets`、`git diff --check` 均通过；HAP `assembleHap` → `sign.sh` → `hdc install -r` 成功。完整门禁以本次收尾运行记录为准。
