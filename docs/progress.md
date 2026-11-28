@@ -86,3 +86,24 @@ OpenHarmony 已注册 `HarmonyTextProvider`，ArkUI 侧按命令创建 `TextInpu
 - 顺带清掉死接口：`nativeTextFocus` / `nativeTextBlur` / `nativeTextDestroy` 与 `floom_harmony_text_slot_event` 删除（焦点回声本来就是空操作，destroy 会把命令回推给发起方）；`native text commands` 日志只在非空时打印，不再每帧 60 次。
 
 命令证据：`cargo test -p floom-app --test native`（33 passed，含新用例）、`cargo test -p floom-native`（21/34/7/6 passed）、`cargo test -p floom-platform-harmony`（11 passed）、`cargo check --workspace --all-targets` 无 error、`hvigorw assembleHap` + `sign.sh` + `hdc install -r` 成功。
+
+## 7. 2026-11-28 Android 接入原生文本控件
+
+同一套 SDK API 的第二个 provider：`AndroidTextProvider`（`crates/platform/floom-platform-android/src/text.rs`）+ Java 半边 `dev.floom.android.FloomTextField`。业务代码不变，`TextInput` 在 Android 上从“自绘 + append-only IME”变成“系统 `EditText` 承担编辑”。
+
+关键结构决定：
+
+- **一个 activity 一个窗口装所有输入框**。Floom 的 Android surface 就是 `NativeActivity` 的窗口 surface，兄弟 view 会撕裂，所以只能用 `TYPE_APPLICATION_PANEL` 子窗口；而输入法跟“有焦点的窗口”走，子窗口被点击不会抢回焦点。先按“每字段一个窗口”实现，真机上是首个字段永远收不到输入；改成共享窗口后正常。
+- **唤醒**。原生输入框的文本变化没有 winit 事件，事件循环停在 `ControlFlow::Wait`，不唤醒就得等下一次触摸。`about_to_wait` + `wait_duration` 试过无效（winit Android 只在启动和事件后调它），改为 provider 持有一个进程级线程，每 50 ms 调 `floom_platform_android::request_redraw()`。
+- **Java 半边随 crate 走**。`scripts/android-plugin-modules.py` 会扫描依赖闭包里带 `android/src/main/java` 的 crate 并编译进 `classes.dex`，所以这半边不需要上层写 Java、也不需要额外配置。
+
+真机证据（Redmi K30 Pro Zoom / Android 12，`adb -s 3acc2e3b`，包名 `com.example.floom`，logcat 原文）：
+
+- 输入：`text edit slot=0 range=0..0 insert="a" caret=1` → `range=1..1 insert="bc" caret=3`，且示例自己的日志 `text field text="abc…"` 证明 host 的 buffer 跟着变。
+- 删除：`input keyevent 67` → `text edit slot=0 range=56..57 insert="" caret=56`（是区间删除，不是整段重插）。
+- 单行裁剪与横向滚动：62 字符输入后框内只显示尾部 `…9abcdefghijklmnopqrstuvwxyz`，光标可见，文字不出框。
+- 多行：`.multiline(true)` 字段自动折行，行数超过框高后纵向滚动，前面的行滚出框外、光标仍在框内。
+- CJK：中文输入法的候选字经原生字段进入 host buffer（`text field text="abc还好…会贝vv"`）。
+- 未通过：长按拉不出系统文本选择菜单，logcat 为 `W TextView: TextView does not support text selection. Selection cancelled.`。原因是选择菜单挂在 activity 窗口上，而输入框在子窗口里；复制/粘贴因此暂不可用，已记入 `docs/api/native-text-input.md` 的已知限制。
+
+命令证据：`cargo test -p floom-platform-android --lib`（15 passed，含 `text_offsets` 的 4 个纯函数用例）、`cargo ndk -t arm64-v8a check -p floom-android-example` 无 error、`bash examples/floom-android/scripts/build-apk.sh` 出包、`adb install -r`（MIUI 需在 1.6 s 后点“继续安装”）+ `am start` 成功。

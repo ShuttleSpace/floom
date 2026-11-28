@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: The Floem Authors -->
 # TextInput 的原生适配：SDK API
 
-状态：**已实现**；首个 provider 为 OpenHarmony，其他平台继续使用自绘 fallback。
+状态：**已实现**；provider 有 OpenHarmony 和 Android 两个，其他平台继续使用自绘 fallback。
 
 ## 目标
 
@@ -126,12 +126,21 @@ provider 取，OHOS provider 的全局队列按 slot 过滤，其他字段的 ed
 
 C plugin ABI v1 本版不改：外部 C provider 暂时不能提供 TextInput；Rust provider 和 OHOS N-API 适配器可以先落地。C ABI 扩展另开一次变更。
 
+## Android 适配器（第二个平台）
+
+- Rust 侧：`floom-platform-android` 的 `AndroidTextProvider` 实现 `NativeViewProvider`；每个 slot 一个 `EditText`，由 JNI 建、放、配、写、读。文本与选区由 Java 侧 `TextWatcher` 抄进 volatile 字段，Rust 线程只读字段，不碰 view。
+- Java 侧：`crates/platform/floom-platform-android/android/src/main/java/dev/floom/android/FloomTextField.java`，由 `scripts/build-apk.sh` 自动编译进 `classes.dex`（`scripts/android-plugin-modules.py` 会扫描依赖闭包里带 `android/src/main/java` 的 crate），所以任何链接该平台 crate 的应用都自带这一半，不需要上层写 Java。
+- 为什么是一个窗口装所有输入框：Floom 的 Android surface 就是 `NativeActivity` 的窗口 surface，渲染器直接画进去，兄弟 `View` 会撕裂；`TYPE_APPLICATION_PANEL` 子窗口是唯一能叠在上面的位置。而输入法跟着“有焦点的窗口”走，子窗口被点击不会把焦点抢回来——每个输入框一个窗口会让除最后一个之外的输入框都收不到输入。所以同一 activity 的所有输入框共享一个按并集定位的窗口，焦点、光标、键盘在窗口内部按 Android 常规行为移动。
+- 唤醒：原生输入框的文本变化不产生 winit 事件，而事件循环停在 `ControlFlow::Wait`。provider 在有输入框时起一个进程级线程，每 50 ms 调 `floom_platform_android::request_redraw()`（`android.rs` 里保存的窗口句柄），循环因此按帧把 range edit 取走。
+- UTF-16 → UTF-8 的换算在 `text_offsets`：`diff_range` 求前后缀差异并回收字符边界，`utf16_index` / `byte_offset` 做单位换算；这些是纯函数，主机侧有测试。
+- 已知限制：长按仍无法拉起系统的文本选择 ActionMode，logcat 打印 `W TextView: TextView does not support text selection. Selection cancelled.`。原因是选择菜单由 activity 的窗口承载，而输入框在子窗口里；要修得么把输入框放回 activity 内容视图（会撕裂），要么自己承载一个浮动菜单。复制/粘贴因此暂不可用，普通输入、删除、单行横向滚动、多行折行与纵向滚动、CJK 均已在真机验证。
+
 ## 非目标
 
 - 不新增 `NativeTextInput` 类型。
 - 不重写 framework-painted fallback 的 clip/scroll/多行；无 provider 时仍保留现有已知限制。
 - 不实现通用原生选择手柄、菜单 UI；菜单由各平台原生控件提供。
-- 不在本版同时接 iOS/Android/Desktop/Web provider；它们继续用 fallback，后续按同一协议补。
+- 不在本版同时接 iOS/Desktop/Web provider；它们继续用 fallback，后续按同一协议补（Android 已接）。
 - 不改 `ImeCommit` 的旧语义；旧路径仍兼容，原生 TextInput 不再走那条 insert-only 路径。
 
 ## 验证门槛
