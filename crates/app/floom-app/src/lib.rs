@@ -5096,7 +5096,15 @@ impl NativeGrantSink<'_> {
             let mode = existing.mode;
             if unchanged {
                 if let Some(participant) = self.participants.get_mut(position) {
-                    participant.text = request.text.clone();
+                    if let (Some(existing), Some(incoming)) =
+                        (participant.text.as_mut(), request.text.as_ref())
+                    {
+                        let selection = existing.selection.clone();
+                        *existing = incoming.clone();
+                        existing.selection = selection;
+                    } else {
+                        participant.text = request.text.clone();
+                    }
                 }
                 return NativeGrant::Granted(mode);
             }

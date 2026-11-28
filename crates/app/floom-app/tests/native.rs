@@ -1436,6 +1436,36 @@ fn host_applies_range_edit_and_preserves_on_change() {
 }
 
 #[test]
+fn native_edit_selection_reaches_the_provider() {
+    let mut app = empty_app();
+    let (_fake, log) = provider();
+    app.host_mut()
+        .register_native_provider(_fake, &[NativeViewKind::TextInput])
+        .unwrap();
+    let seen = Rc::new(RefCell::new(Vec::new()));
+    let field = TestTextField::new("abc", seen, false);
+    let root = app.root();
+    let node = app.host_mut().mount(root, at(0.0, 0.0, 320.0, 44.0), field);
+    app.frame();
+    app.focus(node);
+    log.queue_text_edits(vec![TextEdit {
+        range: 0..0,
+        insert: "汉".into(),
+        selection: TextSelection {
+            anchor: 3,
+            focus: 3,
+        },
+    }]);
+    app.pump();
+    app.frame();
+    let inputs = log.text_inputs();
+    let last = inputs
+        .last()
+        .expect("the field must be pushed to its provider");
+    assert_eq!(last.1.selection.focus, 3);
+}
+
+#[test]
 fn native_text_focus_suppresses_framework_ime() {
     let mut app = empty_app();
     let (_fake, _log) = provider();

@@ -27,6 +27,7 @@ struct HostView {
     generation: u32,
     rect: (f64, f64, f64, f64),
     state: NativeTextState,
+    pending_value: Option<String>,
     visible: bool,
 }
 
@@ -116,6 +117,7 @@ impl NativeViewProvider for HarmonyTextProvider {
                 multiline: false,
                 enabled: true,
             },
+            pending_value: None,
             visible: false,
         };
         push_command(view_command("create", id, &view));
@@ -183,6 +185,7 @@ impl NativeViewProvider for HarmonyTextProvider {
             return;
         }
         view.state = state.clone();
+        view.pending_value = None;
         push_command(view_command("set", id, view));
     }
 
@@ -244,13 +247,13 @@ pub unsafe extern "C" fn floom_harmony_text_edit(
     let Ok(insert) = std::str::from_utf8(insert_bytes) else {
         return false;
     };
-    let Ok(views) = views().lock() else {
+    let Ok(mut views) = views().lock() else {
         return false;
     };
-    let Some(view) = views.get(&slot) else {
+    let Some(view) = views.get_mut(&slot) else {
         return false;
     };
-    let value = &view.state.value;
+    let value = view.pending_value.as_deref().unwrap_or(&view.state.value);
     if start > end || end > value.len() {
         return false;
     }
@@ -264,6 +267,7 @@ pub unsafe extern "C" fn floom_harmony_text_edit(
     if caret > updated.len() || !updated.is_char_boundary(caret) {
         return false;
     }
+    view.pending_value = Some(updated);
     drop(views);
     if let Ok(mut edits) = TEXT_EDITS.lock() {
         edits.push(TextEdit {

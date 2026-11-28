@@ -838,6 +838,9 @@ mod text_provider_tests {
         NativeSlot, NativeTextState, NativeViewKind, NativeViewProvider, TextSelection,
     };
     use floom_types::NativeViewId;
+    use std::sync::{Mutex, MutexGuard};
+
+    static TEST_LOCK: Mutex<()> = Mutex::new(());
 
     fn slot() -> NativeSlot {
         NativeSlot {
@@ -846,7 +849,11 @@ mod text_provider_tests {
         }
     }
 
-    fn seed(value: &str) {
+    fn seed(value: &str) -> MutexGuard<'static, ()> {
+        let guard = TEST_LOCK
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        take_text_edits();
         let mut provider = HarmonyTextProvider::new();
         provider
             .create(slot(), NativeViewKind::TextInput)
@@ -864,11 +871,12 @@ mod text_provider_tests {
                 enabled: true,
             },
         );
+        guard
     }
 
     #[test]
     fn harmony_text_edits_are_taken_once() {
-        seed("abc");
+        let _guard = seed("abc");
         let insert = "中";
         assert!(unsafe { floom_harmony_text_edit(1, 1, 3, insert.as_ptr(), insert.len(), 4) });
         let edits = take_text_edits();
@@ -881,8 +889,21 @@ mod text_provider_tests {
 
     #[test]
     fn harmony_text_edit_rejects_out_of_bounds_range() {
-        seed("abc");
+        let _guard = seed("abc");
         assert!(!unsafe { floom_harmony_text_edit(1, 0, 4, b"x".as_ptr(), 1, 1) });
         assert!(take_text_edits().is_empty());
+    }
+
+    #[test]
+    fn harmony_accepts_sequential_edits_before_host_sync() {
+        let _guard = seed("abc");
+        assert!(unsafe { floom_harmony_text_edit(1, 3, 3, b"d".as_ptr(), 1, 4) });
+        assert!(unsafe { floom_harmony_text_edit(1, 4, 4, b"e".as_ptr(), 1, 5) });
+        let edits = take_text_edits();
+        assert_eq!(edits.len(), 2);
+        assert_eq!(edits[0].range, 3..3);
+        assert_eq!(edits[0].insert, "d");
+        assert_eq!(edits[1].range, 4..4);
+        assert_eq!(edits[1].insert, "e");
     }
 }

@@ -337,7 +337,6 @@ impl FakeNativeProvider {
     }
 
     /// Queue edits the next `take_text_edits` call will drain.
-    /// Queue edits the next `take_text_edits` call will drain.
     pub fn queue_text_edits(&self, edits: Vec<TextEdit>) {
         self.queued_text_edits
             .lock()

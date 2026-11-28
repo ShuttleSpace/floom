@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!-- SPDX-FileCopyrightText: The Floem Authors -->
-# TextInput 的原生适配：SDK API 设计草案
+# TextInput 的原生适配：SDK API
 
-状态：**草案，等待确认后才实现**。
+状态：**已实现**；首个 provider 为 OpenHarmony，其他平台继续使用自绘 fallback。
 
 ## 目标
 
