@@ -337,6 +337,10 @@ impl FakeNativeProvider {
     }
 
     /// Queue edits the next `take_text_edits` call will drain.
+    ///
+    /// The queue is slot-agnostic on purpose: a test double does not need to
+    /// model which of its views produced what, and every test here drives one
+    /// text field at a time.
     pub fn queue_text_edits(&self, edits: Vec<TextEdit>) {
         self.queued_text_edits
             .lock()
@@ -419,7 +423,8 @@ impl NativeViewProvider for FakeNativeProvider {
         });
     }
 
-    fn take_text_edits(&mut self) -> Vec<TextEdit> {
+    fn take_text_edits(&mut self, slot: NativeSlot) -> Vec<TextEdit> {
+        let _ = slot;
         std::mem::take(&mut self.queued_text_edits.lock().expect("command log poisoned"))
     }
 }

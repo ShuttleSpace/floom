@@ -14,8 +14,8 @@ use std::borrow::Cow;
 
 use floom_native::{
     ClipSupport, FakeNativeProvider, InputMode, InputModes, NativeCapabilities, NativeCommand,
-    NativeCompositionMode, NativeError, NativeState, NativeTextState, NativeViewController,
-    NativeViewKind, NativeViewPool, Rect, TextEdit, TextSelection,
+    NativeCompositionMode, NativeError, NativeSlot, NativeState, NativeTextState,
+    NativeViewController, NativeViewKind, NativeViewPool, Rect, TextEdit, TextSelection,
 };
 
 const OVERLAY: NativeCompositionMode = NativeCompositionMode::Overlay;
@@ -780,6 +780,8 @@ fn provider_text_edits_are_drained() {
     };
     c.provider_mut().queue_text_edits(vec![edit.clone()]);
 
-    assert_eq!(c.take_text_edits(), vec![edit]);
-    assert!(c.take_text_edits().is_empty());
+    let mut pool = slots();
+    let slot = pool.acquire(0);
+    assert_eq!(c.take_text_edits(slot), vec![edit]);
+    assert!(c.take_text_edits(slot).is_empty());
 }

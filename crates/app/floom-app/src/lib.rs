@@ -4221,12 +4221,31 @@ impl WidgetHost {
             .unwrap_or_default()
     }
 
-    /// Drain range edits reported by native text providers.
-    pub fn take_native_text_edits(&mut self) -> Vec<TextEdit> {
-        self.native
-            .as_mut()
-            .map(|registry| registry.take_text_edits())
-            .unwrap_or_default()
+    /// Drain range edits reported by native text providers, each paired with
+    /// the field it came from.
+    ///
+    /// The slot is what selects the shared buffer the edit applies to: the OS
+    /// field owns focus when a person types into it, so the host's own focus is
+    /// not a reliable clue about which field produced an edit.
+    pub fn take_native_text_edits(&mut self) -> Vec<(NativeSlot, TextEdit)> {
+        let slots: Vec<NativeSlot> = self
+            .participants
+            .iter()
+            .filter(|p| p.kind == NativeViewKind::TextInput)
+            .map(|p| p.slot)
+            .collect();
+        let Some(registry) = self.native.as_mut() else {
+            return Vec::new();
+        };
+        slots
+            .into_iter()
+            .flat_map(|slot| {
+                registry
+                    .take_text_edits(slot)
+                    .into_iter()
+                    .map(move |edit| (slot, edit))
+            })
+            .collect()
     }
 
     /// Whether the focused native participant is a text field.
@@ -4241,9 +4260,8 @@ impl WidgetHost {
         })
     }
 
-    /// The buffer of the focused native text field, if it bound one.
-    pub fn native_text_buffer(&self) -> Option<Arc<Mutex<String>>> {
-        let slot = self.native_focus?;
+    /// The buffer of one native text field, if it bound one.
+    pub fn native_text_buffer(&self, slot: NativeSlot) -> Option<Arc<Mutex<String>>> {
         self.participants
             .iter()
             .find(|p| p.slot == slot && p.kind == NativeViewKind::TextInput)
@@ -4262,10 +4280,12 @@ impl WidgetHost {
 
     /// Record the value and selection produced by a native range edit and ask
     /// for the frame that will let the widget observe the shared buffer.
-    pub fn set_native_text_state(&mut self, value: String, selection: TextSelection) {
-        let Some(slot) = self.native_focus else {
-            return;
-        };
+    pub fn set_native_text_state(
+        &mut self,
+        slot: NativeSlot,
+        value: String,
+        selection: TextSelection,
+    ) {
         let Some(participant) = self
             .participants
             .iter_mut()

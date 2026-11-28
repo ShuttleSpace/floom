@@ -177,13 +177,12 @@ impl NativeProviderRegistry {
         }
     }
 
-    /// Drain range edits reported by every provider, in registration order.
-    pub fn take_text_edits(&mut self) -> Vec<TextEdit> {
-        let mut edits = Vec::new();
-        for entry in &mut self.entries {
-            edits.extend(entry.controller.take_text_edits());
+    /// Drain range edits reported by the provider that owns `slot`.
+    pub fn take_text_edits(&mut self, slot: NativeSlot) -> Vec<TextEdit> {
+        match self.owner.get(&slot) {
+            Some(&index) => self.entries[index].controller.take_text_edits(slot),
+            None => Vec::new(),
         }
-        edits
     }
 
     /// Hand OS focus to a bound participant.

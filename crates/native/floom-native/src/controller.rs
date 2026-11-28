@@ -74,9 +74,10 @@ impl<P: NativeViewProvider> NativeViewController<P> {
         self.provider.set_text_input(slot, state);
     }
 
-    /// Drain text edits reported by the provider since the last call.
-    pub fn take_text_edits(&mut self) -> Vec<TextEdit> {
-        self.provider.take_text_edits()
+    /// Drain text edits reported by the provider for one field since the last
+    /// call.
+    pub fn take_text_edits(&mut self, slot: NativeSlot) -> Vec<TextEdit> {
+        self.provider.take_text_edits(slot)
     }
 
     /// Bind a participant, negotiating its composition mode.
@@ -345,8 +346,8 @@ impl<P: NativeViewProvider + ?Sized> NativeViewProvider for Box<P> {
         (**self).set_text_input(slot, state)
     }
 
-    fn take_text_edits(&mut self) -> Vec<TextEdit> {
-        (**self).take_text_edits()
+    fn take_text_edits(&mut self, slot: NativeSlot) -> Vec<TextEdit> {
+        (**self).take_text_edits(slot)
     }
 }
 

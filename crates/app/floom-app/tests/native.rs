@@ -1501,3 +1501,35 @@ fn text_input_capability_is_required() {
         "a provider that cannot edit text must not be granted a text field"
     );
 }
+
+#[test]
+fn native_edit_lands_in_the_field_that_is_not_focused() {
+    // The OS field owns focus: a tap goes to it, not to the Floom widget, so the
+    // host's own focus is still elsewhere when the edit arrives.
+    let mut app = empty_app();
+    let (_fake, log) = provider();
+    app.host_mut()
+        .register_native_provider(_fake, &[NativeViewKind::TextInput])
+        .unwrap();
+    let seen = Rc::new(RefCell::new(Vec::new()));
+    let field = TestTextField::new("abc", seen.clone(), false);
+    let buffer = field.buffer.clone();
+    let root = app.root();
+    app.host_mut().mount(root, at(0.0, 0.0, 320.0, 44.0), field);
+    app.frame();
+    assert!(
+        !app.host().native_text_focused(),
+        "the field is not focused"
+    );
+    log.queue_text_edits(vec![TextEdit {
+        range: 3..3,
+        insert: "d".into(),
+        selection: TextSelection {
+            anchor: 4,
+            focus: 4,
+        },
+    }]);
+    app.pump();
+    assert_eq!(*buffer.lock().expect("poisoned"), "abcd");
+    assert_eq!(seen.borrow().as_slice(), &["abcd".to_string()]);
+}

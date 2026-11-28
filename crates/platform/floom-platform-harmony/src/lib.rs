@@ -37,7 +37,7 @@ use floom_types::PlatformId;
 mod text;
 pub use text::{
     HarmonyTextProvider, floom_harmony_free_string, floom_harmony_take_text_commands_json,
-    floom_harmony_text_edit, floom_harmony_text_slot_event, take_text_edits,
+    floom_harmony_text_edit, take_text_edits,
 };
 
 /// The platform id the app sees on HarmonyOS (matches the ABI stand-in).
@@ -853,7 +853,7 @@ mod text_provider_tests {
         let guard = TEST_LOCK
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
-        take_text_edits();
+        take_text_edits(1);
         let mut provider = HarmonyTextProvider::new();
         provider
             .create(slot(), NativeViewKind::TextInput)
@@ -879,19 +879,19 @@ mod text_provider_tests {
         let _guard = seed("abc");
         let insert = "中";
         assert!(unsafe { floom_harmony_text_edit(1, 1, 3, insert.as_ptr(), insert.len(), 4) });
-        let edits = take_text_edits();
+        let edits = take_text_edits(1);
         assert_eq!(edits.len(), 1);
         assert_eq!(edits[0].range, 1..3);
         assert_eq!(edits[0].insert, insert);
         assert_eq!(edits[0].selection.focus, 4);
-        assert!(take_text_edits().is_empty(), "take means take");
+        assert!(take_text_edits(1).is_empty(), "take means take");
     }
 
     #[test]
     fn harmony_text_edit_rejects_out_of_bounds_range() {
         let _guard = seed("abc");
         assert!(!unsafe { floom_harmony_text_edit(1, 0, 4, b"x".as_ptr(), 1, 1) });
-        assert!(take_text_edits().is_empty());
+        assert!(take_text_edits(1).is_empty());
     }
 
     #[test]
@@ -899,7 +899,7 @@ mod text_provider_tests {
         let _guard = seed("abc");
         assert!(unsafe { floom_harmony_text_edit(1, 3, 3, b"d".as_ptr(), 1, 4) });
         assert!(unsafe { floom_harmony_text_edit(1, 4, 4, b"e".as_ptr(), 1, 5) });
-        let edits = take_text_edits();
+        let edits = take_text_edits(1);
         assert_eq!(edits.len(), 2);
         assert_eq!(edits[0].range, 3..3);
         assert_eq!(edits[0].insert, "d");

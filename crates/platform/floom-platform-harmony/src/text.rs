@@ -37,7 +37,7 @@ fn views() -> &'static Mutex<HashMap<u32, HostView>> {
     TEXT_VIEWS.get_or_init(|| Mutex::new(HashMap::new()))
 }
 static TEXT_COMMANDS: Mutex<Vec<Value>> = Mutex::new(Vec::new());
-static TEXT_EDITS: Mutex<Vec<TextEdit>> = Mutex::new(Vec::new());
+static TEXT_EDITS: Mutex<Vec<(u32, TextEdit)>> = Mutex::new(Vec::new());
 
 fn slot_id(slot: NativeSlot) -> u32 {
     slot.id.index() as u32
@@ -189,16 +189,31 @@ impl NativeViewProvider for HarmonyTextProvider {
         push_command(view_command("set", id, view));
     }
 
-    fn take_text_edits(&mut self) -> Vec<TextEdit> {
-        take_text_edits()
+    fn take_text_edits(&mut self, slot: NativeSlot) -> Vec<TextEdit> {
+        take_text_edits(slot_id(slot))
     }
 }
 
-/// Drain the edits ArkUI reported since the last frame.
-pub fn take_text_edits() -> Vec<TextEdit> {
+/// Drain the edits ArkUI reported for one slot since the last frame.
+///
+/// Edits for other fields stay queued: ArkUI can report into a field the
+/// framework no longer holds focus on, and draining those would drop them.
+pub fn take_text_edits(slot: u32) -> Vec<TextEdit> {
     TEXT_EDITS
         .lock()
-        .map(|mut edits| std::mem::take(&mut *edits))
+        .map(|mut edits| {
+            let mut kept = Vec::with_capacity(edits.len());
+            let mut taken = Vec::new();
+            for (queued, edit) in edits.drain(..) {
+                if queued == slot {
+                    taken.push(edit);
+                } else {
+                    kept.push((queued, edit));
+                }
+            }
+            *edits = kept;
+            taken
+        })
         .unwrap_or_default()
 }
 
@@ -270,31 +285,17 @@ pub unsafe extern "C" fn floom_harmony_text_edit(
     view.pending_value = Some(updated);
     drop(views);
     if let Ok(mut edits) = TEXT_EDITS.lock() {
-        edits.push(TextEdit {
-            range: start..end,
-            insert: insert.to_string(),
-            selection: TextSelection {
-                anchor: caret,
-                focus: caret,
+        edits.push((
+            slot,
+            TextEdit {
+                range: start..end,
+                insert: insert.to_string(),
+                selection: TextSelection {
+                    anchor: caret,
+                    focus: caret,
+                },
             },
-        });
+        ));
     }
     true
-}
-
-/// Lifecycle notification from the ArkUI host: 1 focus, 2 blur, 3 destroy.
-#[unsafe(no_mangle)]
-pub extern "C" fn floom_harmony_text_slot_event(slot: u32, event: u8) {
-    match event {
-        // ArkUI focus is reported to the host; echoing it as a command would
-        // make the two sides request focus from each other forever.
-        1 | 2 => {}
-        3 => {
-            if let Ok(mut views) = views().lock() {
-                views.remove(&slot);
-            }
-            push_command(json!({ "kind": "destroy", "slot": slot }));
-        }
-        _ => {}
-    }
 }

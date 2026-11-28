@@ -36,7 +36,7 @@ use std::collections::HashMap;
 
 use crate::services::{Scope, Services};
 use floom_core::error::{ErrorBoundary, Outcome};
-use floom_native::TextEdit;
+use floom_native::{NativeSlot, TextEdit};
 use floom_platform::{Platform, PlatformEvent, SurfaceTarget};
 use floom_renderer::{
     AttachedSurface, ExternalFrame, Presenter, RendererCapabilities, SurfaceHandles,
@@ -272,19 +272,24 @@ impl<R: Presenter> AppRunner<R> {
     /// The OS field owns the edit; this only mirrors it into the shared buffer
     /// the widget reads, so `on_change` sees one consistent result instead of
     /// a replay of keystrokes the field already handled.
-    fn apply_native_text_edits<P: Platform>(&mut self, platform: &mut P, edits: Vec<TextEdit>) {
-        let Some(buffer) = self.host.native_text_buffer() else {
-            debug_assert!(false, "a native text edit arrived without a bound buffer");
-            return;
-        };
-        let mut value = match buffer.lock() {
-            Ok(text) => text.clone(),
-            Err(_) => {
-                debug_assert!(false, "a native text buffer was poisoned");
-                return;
-            }
-        };
-        for edit in edits {
+    fn apply_native_text_edits<P: Platform>(
+        &mut self,
+        platform: &mut P,
+        edits: Vec<(NativeSlot, TextEdit)>,
+    ) {
+        let mut repaint = false;
+        for (slot, edit) in edits {
+            let Some(buffer) = self.host.native_text_buffer(slot) else {
+                debug_assert!(false, "a native text edit arrived without a bound buffer");
+                continue;
+            };
+            let mut value = match buffer.lock() {
+                Ok(text) => text,
+                Err(_) => {
+                    debug_assert!(false, "a native text buffer was poisoned");
+                    continue;
+                }
+            };
             let start = edit.range.start;
             let end = edit.range.end;
             let valid = start <= end
@@ -296,14 +301,16 @@ impl<R: Presenter> AppRunner<R> {
                 continue;
             }
             value.replace_range(start..end, &edit.insert);
+            let applied = value.clone();
+            drop(value);
             self.host
-                .set_native_text_state(value.clone(), edit.selection);
+                .set_native_text_state(slot, applied, edit.selection);
+            repaint = true;
         }
-        if let Ok(mut text) = buffer.lock() {
-            *text = value;
-        }
-        if let Some(window) = self.primary {
-            self.request_repaint(platform, window);
+        if repaint {
+            if let Some(window) = self.primary {
+                self.request_repaint(platform, window);
+            }
         }
     }
 

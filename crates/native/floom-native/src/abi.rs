@@ -501,9 +501,14 @@ pub trait NativeViewProvider {
         let _ = (slot, state);
     }
 
-    /// Drain provider-reported range edits since the last call. Default empty:
-    /// providers that cannot edit text have none.
-    fn take_text_edits(&mut self) -> Vec<TextEdit> {
+    /// Drain provider-reported range edits for one text field since the last
+    /// call. Default empty: providers that cannot edit text have none.
+    ///
+    /// The slot is part of the question because one provider can host several
+    /// fields at once, and an edit only makes sense against the field it came
+    /// from — the host has no other way to pick the buffer it belongs in.
+    fn take_text_edits(&mut self, slot: NativeSlot) -> Vec<TextEdit> {
+        let _ = slot;
         Vec::new()
     }
 }
