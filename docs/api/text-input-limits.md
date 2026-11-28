@@ -32,15 +32,28 @@ OpenHarmony、Android、iOS 与 macOS 都有 provider（注册点分别是演示
 触发原有 `on_change(String)`。缺少 provider 或 provider 未声明该能力时，控件
 继续使用原来的自绘回退路径。
 
-## 自绘回退的限制
+## 自绘回退的行为与限制
 
-以下限制只适用于没有原生文本 provider 的平台：
+以下内容只适用于没有原生文本 provider 的平台：
 
+- **文本裁剪到框内，并横向滚动。** 控件声明 `ClipShape::Box`
+  （`crates/widgets/floom-widgets/src/text_input.rs` 的 `Widget::clip`），宿主据此在
+  该节点自己的绘制前后写入 `ClipPush`/`ClipPop`，渲染器照此裁剪。光标列用
+  `text_width_at(&shown[..caret])` 量到光标处，滚动量只取"让光标留在框内"所需的
+  最小值；未聚焦时光标不画，字段显示开头。与各平台单行输入框一致：值比框宽时
+  显示的是尾部，而不是把字画到框外。
 - **点击不能定位光标。** `EventContext` 有 `cursor_position` 和 `bounds`，但没有文本
   测量能力，无法把 x 坐标换算成字节偏移。点击只会聚焦并把光标放在末尾；打字、
   退格、Delete、方向键、Home/End、Enter 都能从当前光标继续工作。
-- **文本不裁剪到框内。** `PaintContext` 没有裁剪操作，尽管宿主已有场景操作
-  （`floom-types` 中的 `write_clip_push` 和 `resolve_clip`），所以这是缺失的方法，
-  不是缺失的能力。窄于文本的字段会把文字画到自身边界之外。
+- **多行回退仍按单行绘制。** `.multiline(true)` 只改变发给 provider 的语义请求；
+  没有 provider 时字段仍是一条横向滚动的单行文本，不会自动折行。
 
-在回退路径获得选择手柄之前，应先补上这两项。
+三条证据分别在控件层（`crates/widgets/floom-widgets/tests/text_input.rs` 的
+`a_long_value_asks_to_be_clipped_to_the_field` 与
+`a_long_value_scrolls_so_the_caret_stays_visible`）、宿主层
+（`crates/app/floom-app/tests/fallback_text_input.rs` 断言 `ClipPush` 夹住该字段自己的
+文本、且裁剪区域就是字段的框）与渲染层
+（`crates/render/floom-renderer-software/tests/text_clip.rs` 断言裁剪后框外没有墨迹，
+并用"去掉裁剪标记则框外一定有墨迹"作对照）。
+
+在回退路径获得选择手柄之前，应先补上点击定位光标。

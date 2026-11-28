@@ -154,3 +154,34 @@ floom-macos: text edit last="" current="你好" range=0..0 insert="你好" caret
 截图：62 字符单行只在框内露出一段（原生裁剪 + 横向滚动），多行在 96 pt 框里折成 4 行；`mactext: buffer = [] [abc… twelve]` 与字段一致。emoji 的渲染用初值 `😀汉 emoji` 验证（彩色 emoji 正常显示）；emoji 的**输入**未验证：这套 shell 没有主菜单所以 `Cmd+V` 不触发 `paste:`，`System Events` 的 `keystroke` 只认 ASCII（发 `"😀汉"` 实际输入 `a`）。
 
 命令证据：`cargo test -p floom-platform-desktop --lib text::`（2 passed）、`cargo test -p floom-app --test native`（33 passed）、`cargo clippy -p floom-platform-desktop -p floom --all-targets` 无新增 warning、`cargo fmt` 通过。
+
+## 10. 2026-11-29 自绘回退的文本输入：裁剪 + 横向滚动
+
+原生 provider 覆盖了 OpenHarmony、Android、iOS、macOS；其余平台仍然走
+`floom_widgets::TextInput` 的自绘回退，而回退此前会把比框宽的值直接画到框外。
+这一轮补上裁剪与横向滚动，没有新增 API，也没有新的绘制操作。
+
+- **裁剪不是新能力，是没接上**。场景已有 `SceneNode::ClipPush { region }` /
+  `ClipPop`，宿主已有 `write_clip_push`/`write_clip_pop`/`resolve_clip`
+  （`crates/app/floom-app/src/lib.rs:3486`），软件与 vello 后端都已按标记裁剪。
+  缺的只是控件没有声明：`Widget::clip` 默认返回 `None`。控件现在返回
+  `Some(ClipShape::Box)`，宿主就会把该节点自己的绘制夹在一对标记之间——这正是
+  旧文档以为"`PaintContext` 没有裁剪操作"而绕开的那一步。
+- **滚动量取最小值**。光标列用 `text_width_at(&shown[..caret])` 量到光标处，
+  滚动量 = `(光标列 + 光标宽 - 内宽).max(0)`；未聚焦不画光标也就没有滚动，
+  字段显示开头。与各平台单行框一致：值比框宽时露出的尾部，不是画到框外。
+- **三层证据**，缺一层就可能"看起来对"：
+  - 控件层 `crates/widgets/floom-widgets/tests/text_input.rs`：
+    `a_long_value_asks_to_be_clipped_to_the_field`、`a_long_value_scrolls_so_the_caret_stays_visible`
+    （修复前快照是 `Text (12.0, 12.0) …` + 200 宽框上的 `Rect (1612.0, 12.0, 1613.0, 28.0)`）；
+  - 宿主层 `crates/app/floom-app/tests/fallback_text_input.rs`：`ClipPush` 夹住字段自己的
+    文本、且裁剪区域就是 260×40 的字段框，不是整窗；
+  - 渲染层 `crates/render/floom-renderer-software/tests/text_clip.rs`：裁剪后框外零墨迹，
+    并用"去掉标记则框外一定有墨迹"作对照，避免夹具根本不溢出却静默通过。
+- **仍缺点击定位光标**：`EventContext` 没有文本测量，无法把 x 换成字节偏移。
+- **多行回退仍是单行绘制**：`.multiline(true)` 只改发给 provider 的语义请求。
+
+命令证据：`cargo test -p floom-widgets --test text_input`（37 passed）、
+`cargo test -p floom-app --test fallback_text_input`（2 passed）、
+`cargo test -p floom-renderer-software --test text_clip`（2 passed）、
+`bash scripts/gate.sh` → `gate: 21 passed, 0 skipped, 0 failed`。
