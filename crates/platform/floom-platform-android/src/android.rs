@@ -27,7 +27,7 @@
 #![cfg(target_os = "android")]
 
 use std::collections::HashMap;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
 use winit::application::ApplicationHandler;
@@ -43,6 +43,23 @@ use winit::raw_window_handle::{HasDisplayHandle, HasWindowHandle};
 use winit::window::{
     ImeRequest, ImeRequestData, Window as WinitWindow, WindowAttributes, WindowId as WinitWindowId,
 };
+
+/// The window any thread may ask for a frame on.
+///
+/// `Window::request_redraw` is callable from any thread; keeping the handle here
+/// is what lets a platform text field (whose text changes with no winit event)
+/// wake the loop that is otherwise blocked in `ControlFlow::Wait`.
+static REDRAW_WINDOW: OnceLock<Arc<dyn WinitWindow>> = OnceLock::new();
+
+/// Ask for a frame from a thread that does not have the [`Platform`].
+///
+/// Does nothing before a window exists, which is also when there is nothing to
+/// draw.
+pub fn request_redraw() {
+    if let Some(window) = REDRAW_WINDOW.get() {
+        window.request_redraw();
+    }
+}
 
 /// What the IME produced, as read back from the anchor view.
 use crate::packages::keyboard::soft_input::ImeInput as SoftInput;
@@ -249,6 +266,9 @@ impl AndroidPlatform {
             .with_surface_size(logical)
             .with_resizable(config.resizable);
         let native = Arc::<dyn WinitWindow>::from(active.create_window(attributes).ok()?);
+        // Kept for `request_redraw`: a platform text field changes on a thread
+        // that has no `Platform`, and the loop it has to wake is this one.
+        let _ = REDRAW_WINDOW.set(native.clone());
 
         let mut window = AndroidWindow::new(id, native.clone());
         window.title = config.title;

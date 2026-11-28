@@ -27,6 +27,7 @@ floom-app = { workspace = true }
 floom-core = { workspace = true }
 floom-layout = { workspace = true }
 floom-platform = { workspace = true }
+floom-native = { workspace = true }
 floom-platform-android = { workspace = true }
 floom-renderer-vello = { workspace = true, optional = true }
 floom-types = { workspace = true }

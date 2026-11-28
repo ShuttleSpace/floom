@@ -355,9 +355,28 @@ mod android {
             })
             .push_layout(LayoutRequest::new().width(260.0).height(40.0), || {
                 Box::new(TextInput::with_text("").placeholder("tap me, then type"))
+            })
+            // The same widget with `multiline`: the platform control wraps and
+            // scrolls vertically instead of sideways.
+            .push_layout(LayoutRequest::new().width(260.0).height(96.0), || {
+                Box::new(
+                    TextInput::with_text("")
+                        .placeholder("multiline…")
+                        .multiline(true),
+                )
             });
 
         host.mount_root(LayoutStyle::default(), root);
+
+        // Let Android's own `EditText` host the text field: clipping, horizontal
+        // scroll, the context menu and emoji come from the platform instead of
+        // the painted fallback's known limits.
+        if let Err(err) = host.register_native_provider(
+            Box::new(floom_platform_android::AndroidTextProvider::new()),
+            &[floom_native::NativeViewKind::TextInput],
+        ) {
+            eprintln!("floom-android: native text provider not registered: {err:?}");
+        }
 
         let presenter = match VelloGpuPresenter::new() {
             Some(p) => p,

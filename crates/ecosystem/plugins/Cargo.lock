@@ -786,6 +786,7 @@ dependencies = [
  "android_logger",
  "floem-winit",
  "floom-accessibility",
+ "floom-native",
  "floom-platform",
  "floom-types",
  "jni",

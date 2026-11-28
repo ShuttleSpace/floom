@@ -12,6 +12,11 @@ pub mod accessibility;
 pub mod jni;
 pub mod logging;
 pub mod packages;
+#[cfg(target_os = "android")]
+pub mod text;
+/// Offset arithmetic for the Android text host. Unconditional so its tests run
+/// on the host, where the JNI half cannot.
+pub mod text_offsets;
 
 use floom_platform::{HostPlatform, PlatformCapabilities};
 use floom_types::PlatformId;
@@ -41,6 +46,10 @@ pub use winit::platform::android::activity::AndroidApp;
 /// stand-in. See the module for the `android_main` entry-point seam.
 #[cfg(target_os = "android")]
 pub use android::{AndroidPlatform, AndroidRunner, run, set_android_app};
+
+/// Native Android text fields (`EditText`), hosted by this platform.
+#[cfg(target_os = "android")]
+pub use text::AndroidTextProvider;
 
 #[cfg(target_os = "android")]
 mod android;
