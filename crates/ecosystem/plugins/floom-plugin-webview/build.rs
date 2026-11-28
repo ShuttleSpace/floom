@@ -24,6 +24,10 @@ fn main() {
         std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR is set by cargo"),
     );
     let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+    let host_os = std::env::var("HOST").unwrap_or_default();
+    // Check-only cross builds have no Windows SDK; native code is compiled by
+    // the real Windows build, not by this host's `cargo check --target`.
+    let windows_cross_check = target_os == "windows" && !host_os.contains("windows");
     let out_dir = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR is set by cargo"));
     let common = manifest.join("native").join("common");
 
@@ -130,7 +134,7 @@ fn main() {
                 }
             }
         }
-        "windows" => {
+        "windows" if !windows_cross_check => {
             let source = manifest
                 .join("native")
                 .join("windows")

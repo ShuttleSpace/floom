@@ -89,13 +89,13 @@ Facade and compatibility:
 
 ## Performance, size and scale gates
 
-**Size** (release, unstripped, `aarch64-apple-darwin`), recorded per release:
+**Size** (release, unstripped, `aarch64-apple-darwin`, Rust 1.99.1), recorded per release:
 
 | example | bytes |
 | --- | --- |
-| `floom-native-plugin` | 485,904 (≈ 0.5 MiB) — the headless floor |
-| `floom-showcase` | 12,488,476 (≈ 11.9 MiB) — the application: desktop + GPU + three kit crates + the editor |
-| `floom-window` (`--features real`) | 11,626,912 (≈ 11.1 MiB) — desktop + GPU |
+| `floom-native-plugin` | 537,560 (≈ 0.5 MiB) — the headless floor |
+| `floom-showcase` | 13,867,600 (≈ 13.2 MiB) — the application: desktop + GPU + three kit crates + the editor |
+| `floom-window` (`--features real`) | 12,717,328 (≈ 12.1 MiB) — desktop + GPU |
 
 A release that grows the headless floor by more than 10 % without a written
 reason is a question, not a merge. Since WS-3.2 (2026-11-09) it is also a check:

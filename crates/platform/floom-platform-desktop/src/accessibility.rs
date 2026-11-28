@@ -58,7 +58,11 @@ pub fn attach(window: &dyn winit::window::Window, actions: ActionQueue) -> Optio
     #[cfg(target_os = "macos")]
     {
         let view = macos::ns_view(window)?;
-        Some(Bridge::Mac(macos::MacBridge::attach(view, actions)))
+        // SAFETY: `view` comes from this window's `NSView` and the bridge does
+        // not outlive the caller's window handle.
+        Some(Bridge::Mac(unsafe {
+            macos::MacBridge::attach(view, actions)
+        }))
     }
     #[cfg(target_os = "windows")]
     {

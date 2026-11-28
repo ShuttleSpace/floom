@@ -82,6 +82,10 @@ fn main() {
         std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR is set by cargo"),
     );
     let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+    let host_os = std::env::var("HOST").unwrap_or_default();
+    // Check-only cross builds have no Windows SDK; native code is compiled by
+    // the real Windows build, not by this host's `cargo check --target`.
+    let windows_cross_check = target_os == "windows" && !host_os.contains("windows");
 
     match target_os.as_str() {
         "macos" => compile_native(
@@ -100,7 +104,7 @@ fn main() {
             &["UIKit", "Foundation", "AVFoundation"],
             &[],
         ),
-        "windows" => compile_native(
+        "windows" if !windows_cross_check => compile_native(
             &manifest,
             "native/windows",
             "floom_camera.cpp",

@@ -32,7 +32,12 @@ impl MacBridge {
     ///
     /// Must be called on the main thread. The view is the window's content
     /// view; AppKit reaches the accessibility tree through it.
-    pub fn attach(view: *mut std::ffi::c_void, actions: ActionQueue) -> Self {
+    ///
+    /// # Safety
+    ///
+    /// `view` must be a live `NSView` that remains alive while this adapter
+    /// exists.
+    pub unsafe fn attach(view: *mut std::ffi::c_void, actions: ActionQueue) -> Self {
         // SAFETY: the caller passes a live `NSView` from winit's window handle,
         // on the main thread, and keeps the window alive while this adapter
         // exists.
