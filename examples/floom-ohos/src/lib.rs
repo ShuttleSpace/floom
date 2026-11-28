@@ -33,6 +33,11 @@ pub extern "C" fn floom_demo_start(width_px: i32, height_px: i32, density: f32) 
                 height_px as f64 / density as f64,
             ),
             |host| {
+                host.register_native_provider(
+                    Box::new(floom_platform_harmony::HarmonyTextProvider::new()),
+                    &[floom_native::NativeViewKind::TextInput],
+                )
+                .expect("the Harmony text provider must be installable");
                 let column = host.mount_root(
                     floom_layout::LayoutStyle {
                         flex_direction: floom_layout::FlexDirection::Column,

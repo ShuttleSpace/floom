@@ -1329,6 +1329,7 @@ dependencies = [
  "floom",
  "floom-core",
  "floom-layout",
+ "floom-native",
  "floom-platform-harmony",
  "floom-types",
  "floom-widgets",
@@ -1392,8 +1393,10 @@ dependencies = [
 name = "floom-platform-harmony"
 version = "0.2.0"
 dependencies = [
+ "floom-native",
  "floom-platform",
  "floom-types",
+ "serde_json",
 ]
 
 [[package]]

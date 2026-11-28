@@ -34,6 +34,12 @@ use std::sync::Mutex;
 use floom_platform::PlatformCapabilities;
 use floom_types::PlatformId;
 
+mod text;
+pub use text::{
+    HarmonyTextProvider, floom_harmony_free_string, floom_harmony_take_text_commands_json,
+    floom_harmony_text_edit, floom_harmony_text_slot_event, take_text_edits,
+};
+
 /// The platform id the app sees on HarmonyOS (matches the ABI stand-in).
 pub const HARMONY_PLATFORM_ID: PlatformId = PlatformId::new(12, 1);
 
@@ -822,5 +828,61 @@ mod input_tests {
         unsafe { floom_harmony_text_input(b"x".as_ptr(), 0) };
         unsafe { floom_harmony_text_input([0xFFu8, 0xFE].as_ptr(), 2) };
         assert!(take_ime_commits().is_empty());
+    }
+}
+
+#[cfg(test)]
+mod text_provider_tests {
+    use super::*;
+    use floom_native::{
+        NativeSlot, NativeTextState, NativeViewKind, NativeViewProvider, TextSelection,
+    };
+    use floom_types::NativeViewId;
+
+    fn slot() -> NativeSlot {
+        NativeSlot {
+            id: NativeViewId::new(1, 1),
+            generation: 1,
+        }
+    }
+
+    fn seed(value: &str) {
+        let mut provider = HarmonyTextProvider::new();
+        provider
+            .create(slot(), NativeViewKind::TextInput)
+            .expect("text slots are supported");
+        provider.set_text_input(
+            slot(),
+            &NativeTextState {
+                value: value.to_string(),
+                selection: TextSelection {
+                    anchor: value.len(),
+                    focus: value.len(),
+                },
+                placeholder: String::new(),
+                multiline: false,
+                enabled: true,
+            },
+        );
+    }
+
+    #[test]
+    fn harmony_text_edits_are_taken_once() {
+        seed("abc");
+        let insert = "中";
+        assert!(unsafe { floom_harmony_text_edit(1, 1, 3, insert.as_ptr(), insert.len(), 4) });
+        let edits = take_text_edits();
+        assert_eq!(edits.len(), 1);
+        assert_eq!(edits[0].range, 1..3);
+        assert_eq!(edits[0].insert, insert);
+        assert_eq!(edits[0].selection.focus, 4);
+        assert!(take_text_edits().is_empty(), "take means take");
+    }
+
+    #[test]
+    fn harmony_text_edit_rejects_out_of_bounds_range() {
+        seed("abc");
+        assert!(!unsafe { floom_harmony_text_edit(1, 0, 4, b"x".as_ptr(), 1, 1) });
+        assert!(take_text_edits().is_empty());
     }
 }

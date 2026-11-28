@@ -34,6 +34,11 @@ extern "C" void floom_harmony_touch(double x, double y, uint8_t phase);
 extern "C" void floom_harmony_text_input(const uint8_t* bytes, size_t len);
 extern "C" void floom_harmony_back();
 extern "C" bool floom_harmony_wants_ime();
+extern "C" char* floom_harmony_take_text_commands_json();
+extern "C" void floom_harmony_free_string(char* ptr);
+extern "C" bool floom_harmony_text_edit(uint32_t slot, size_t start, size_t end,
+                                        const uint8_t* bytes, size_t len, size_t caret);
+extern "C" void floom_harmony_text_slot_event(uint32_t slot, uint8_t event);
 
 namespace {
 
@@ -180,6 +185,84 @@ napi_value WantsIme(napi_env env, napi_callback_info info) {
   return result;
 }
 
+bool ReadU32(napi_env env, napi_value value, uint32_t* out) {
+  return napi_get_value_uint32(env, value, out) == napi_ok;
+}
+
+// The provider's commands are JSON because ArkUI parses JSON natively and the
+// C++ seam stays one line: no C struct with owned strings crosses this edge.
+napi_value NativeTextInit(napi_env env, napi_callback_info info) {
+  (void)info;
+  char* json = floom_harmony_take_text_commands_json();
+  napi_value result = nullptr;
+  if (json != nullptr) {
+    napi_create_string_utf8(env, json, strlen(json), &result);
+    floom_harmony_free_string(json);
+  }
+  if (result == nullptr) {
+    napi_get_null(env, &result);
+  }
+  return result;
+}
+
+napi_value NativeTextSet(napi_env env, napi_callback_info info) {
+  size_t argc = 5;
+  napi_value argv[5];
+  napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+  uint32_t slot = 0, start = 0, end = 0, caret = 0;
+  if (argc < 5 || !ReadU32(env, argv[0], &slot) || !ReadU32(env, argv[1], &start) ||
+      !ReadU32(env, argv[2], &end) || !ReadU32(env, argv[4], &caret)) {
+    return nullptr;
+  }
+  size_t len = 0;
+  if (napi_get_value_string_utf8(env, argv[3], nullptr, 0, &len) != napi_ok) {
+    return nullptr;
+  }
+  std::string text(len, '\0');
+  if (len > 0 &&
+      napi_get_value_string_utf8(env, argv[3], text.data(), len + 1, &len) != napi_ok) {
+    return nullptr;
+  }
+  bool ok = floom_harmony_text_edit(slot, start, end,
+                                    reinterpret_cast<const uint8_t*>(text.data()), len, caret);
+  napi_value result = nullptr;
+  napi_get_boolean(env, ok, &result);
+  return result;
+}
+
+napi_value NativeTextFocus(napi_env env, napi_callback_info info) {
+  size_t argc = 1;
+  napi_value argv[1];
+  napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+  uint32_t slot = 0;
+  if (argc >= 1 && ReadU32(env, argv[0], &slot)) {
+    floom_harmony_text_slot_event(slot, 1);
+  }
+  return nullptr;
+}
+
+napi_value NativeTextBlur(napi_env env, napi_callback_info info) {
+  size_t argc = 1;
+  napi_value argv[1];
+  napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+  uint32_t slot = 0;
+  if (argc >= 1 && ReadU32(env, argv[0], &slot)) {
+    floom_harmony_text_slot_event(slot, 2);
+  }
+  return nullptr;
+}
+
+napi_value NativeTextDestroy(napi_env env, napi_callback_info info) {
+  size_t argc = 1;
+  napi_value argv[1];
+  napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+  uint32_t slot = 0;
+  if (argc >= 1 && ReadU32(env, argv[0], &slot)) {
+    floom_harmony_text_slot_event(slot, 3);
+  }
+  return nullptr;
+}
+
 napi_value Init(napi_env env, napi_value exports) {
   napi_value xcObj = nullptr;
   napi_get_named_property(env, exports, OH_NATIVE_XCOMPONENT_OBJ, &xcObj);
@@ -198,6 +281,11 @@ napi_value Init(napi_env env, napi_value exports) {
       {"textInput", nullptr, TextInput, nullptr, nullptr, nullptr, napi_default, nullptr},
       {"back", nullptr, Back, nullptr, nullptr, nullptr, napi_default, nullptr},
       {"wantsIme", nullptr, WantsIme, nullptr, nullptr, nullptr, napi_default, nullptr},
+      {"nativeTextInit", nullptr, NativeTextInit, nullptr, nullptr, nullptr, napi_default, nullptr},
+      {"nativeTextSet", nullptr, NativeTextSet, nullptr, nullptr, nullptr, napi_default, nullptr},
+      {"nativeTextFocus", nullptr, NativeTextFocus, nullptr, nullptr, nullptr, napi_default, nullptr},
+      {"nativeTextBlur", nullptr, NativeTextBlur, nullptr, nullptr, nullptr, napi_default, nullptr},
+      {"nativeTextDestroy", nullptr, NativeTextDestroy, nullptr, nullptr, nullptr, napi_default, nullptr},
   };
   napi_define_properties(env, exports, sizeof(exported) / sizeof(exported[0]), exported);
   LOGI("Init component=%{public}p RegisterCallback=%{public}d", g_component, reg);
