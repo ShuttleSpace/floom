@@ -144,7 +144,7 @@ C plugin ABI v1 本版不改：外部 C provider 暂时不能提供 TextInput；
 - 已知限制：
   - 系统文本选择菜单（长按）未做自动化验证。模拟器没有命令行触摸/按键注入，脚本只能走下面那条 `UIKeyInput` 通道；菜单本身由系统 `UITextField`/`UITextView` 提供。
   - `UITextView` 没有 placeholder 属性，多行字段的提示语只在单行字段生效。
-  - 顺带确认了一个与 provider 无关的旧缺陷：Floom 自绘文本（label）在 iOS 上不渲染 emoji，buffer 里有 `😀` 但画面上是空白；原生字段本身正常显示彩色 emoji。这与 OHOS 的 emoji 字形缺失同类，属于自绘文本的字体注册问题。
+  - 顺带确认了一个与 provider 无关的旧缺陷：Floom 自绘文本（label）在 iOS 上不渲染 emoji，buffer 里有 `😀` 但画面上是空白；原生字段本身正常显示彩色 emoji。**2026-11-29 已修**：根因不在字体注册，而在软件渲染器只接受 8-bit alpha 掩码，彩色字形被整块跳过（见 `docs/progress.md` §11）。OHOS 上仍缺 emoji 字体注册：`OHOS_FACES` 只登记思源黑体，而设备上有 `/system/fonts/HMOSColorEmojiCompat.ttf`。
 
 ### 模拟器上的验证方式（自动化部分）
 

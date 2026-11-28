@@ -185,3 +185,41 @@ floom-macos: text edit last="" current="你好" range=0..0 insert="你好" caret
 `cargo test -p floom-app --test fallback_text_input`（2 passed）、
 `cargo test -p floom-renderer-software --test text_clip`（2 passed）、
 `bash scripts/gate.sh` → `gate: 21 passed, 0 skipped, 0 failed`。
+
+## 11. 2026-11-29 自绘文本的彩色字形（emoji）
+
+**问题**：`😀` 在 buffer 里、在原生控件里都正常，但 Floom 自己画的文本（label、
+没有原生 provider 时的 `TextInput`）上是空白。上一节把它记成"字体注册问题"，
+实测根因在**光栅化**。
+
+**根因**：`crates/widgets/floom-text/src/glyph.rs` 只返回 alpha 掩码，
+`rasterize_glyph` 在 `image.content != Content::Mask` 时返回 `None`；软件渲染器
+随即 `continue`，于是彩色字形（sbix / CBDT / COLR）被静默丢弃。掩码路径把 pictogram
+压成一个实心色块也画不对，彩色字形必须以 RGBA 位图走。
+
+**改法**：
+
+- `floom-text::glyph` 新增 `GlyphColor`（RGBA8，预乘）与
+  `GlyphImage::{Mask, Color}`，以及 `rasterize_glyph_image`：按 swash 的顺序试
+  `ColorOutline` → `ColorBitmap` → `Outline`，按返回的 `Content` 分流。
+  `rasterize_glyph` 保留为"只要掩码"的薄包装，彩色字形返回 `None`。
+- 软件渲染器（`crates/render/floom-renderer-software/src/lib.rs`）的字形缓存改成
+  `Arc<GlyphImage>`，绘制时 `Mask` 走原来的 `blend`，`Color` 走新增的
+  `blend_rgba`（预乘 RGBA、src-over、同样受裁剪栈的分数覆盖率约束）。彩色字形
+  不使用 run 的 `color`：用文本色画 emoji 只会得到剪影。
+
+**证据**：
+
+- `crates/render/floom-renderer-software/tests/emoji_pixels.rs::an_emoji_reaches_the_surface_in_colour`
+  （macOS，彩色面在这台机器上由 fontique 的 fallback 解析到；用
+  `latin_text_paints_in_a_single_colour` 作对照，确保测的是颜色而不是"有墨迹"）。
+- vello 后端本来就画得出彩色字形，现已用
+  `crates/render/floom-renderer-vello/tests/gpu_pixels.rs::an_emoji_is_drawn_in_colour_by_the_gpu_presenter`
+  固定（需要 GPU adapter，`--features gpu -- --ignored`）。
+- `cargo test -p floom-text -p floom-renderer-software` 全部通过；`cargo fmt`、
+  `cargo clippy` 干净。
+
+**仍缺**：OHOS 没有 fontique 后端，`crates/widgets/floom-text/src/system_fonts.rs`
+的 `OHOS_FACES` 只登记 `HarmonyOS_Sans_SC.ttf` 与 `HarmonyOS_Sans.ttf`，设备上的
+`/system/fonts/HMOSColorEmojiCompat.ttf` 没有登记，所以自绘文本在 OHOS 上仍然没有
+emoji。本次没有设备可验（`hdc list targets` 为空），故未写无法验证的注册代码。
