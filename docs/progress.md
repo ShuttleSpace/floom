@@ -60,3 +60,29 @@ OpenHarmony 已注册 `HarmonyTextProvider`，ArkUI 侧按命令创建 `TextInpu
 - 长按单行字段出现系统上下文菜单（粘贴、全选、自动填充等）和选择手柄。
 
 命令证据：`cargo test -p floom-platform-harmony`、`cargo check --workspace --all-targets`、`git diff --check` 均通过；HAP `assembleHap` → `sign.sh` → `hdc install -r` 成功。完整门禁在干净副本、Rust 1.99.1 下运行：21 项全部通过，0 失败。此前失败的 3 项已修复：macOS 辅助功能桥接明确 `unsafe` 边界；Windows 跨目标 `cargo check` 不再尝试在 macOS 主机编译 Windows 原生代码；体积基线按 Rust 1.99.1 重新生成，本次改动相对同工具链基线仅增长 0～0.2%。
+## 6. 2026-11-28 收尾：原生文本编辑真正进到 host
+
+§5 的设备证据只证明了 ArkUI 那一半：字段里看得到字、`nativeTextSet` 也收到区间，但 **host 侧的共享 buffer 从未变化**（日志里只有启动那一批 `"kind":"set"`，编辑之后没有新的 set，`on_change` 也不触发）。原因是路由而不是渲染：`TextEdit` 不带 slot，provider 排的是一个全局队列，runner 用 `host.native_text_buffer()` 按“当前聚焦字段”取 buffer；而人手点原生字段时 ArkUI 自己拿焦点，Floom 侧的 `native_focus` 是 `None`，于是每条 edit 都撞在
+`debug_assert!(false, "a native text edit arrived without a bound buffer")` 上——debug 崩，release 静默丢。
+
+修法（最小面）：把 slot 变成 drain 的入参而不是 `TextEdit` 的字段。
+
+- `NativeViewProvider::take_text_edits(&mut self, slot: NativeSlot) -> Vec<TextEdit>`；`NativeViewController`、`Box<P>` 转发；
+- `NativeProviderRegistry::take_text_edits(slot)` 只问拥有该 slot 的 provider；
+- `WidgetHost::take_native_text_edits()` 返回 `Vec<(NativeSlot, TextEdit)>`，`native_text_buffer(slot)`、`set_native_text_state(slot, …)` 都按 slot；
+- runner `apply_native_text_edits` 对每条 edit 取该 slot 的 buffer，校验 `is_char_boundary` 后 `replace_range`；
+- OHOS provider 的 `TEXT_EDITS` 由 `Vec<TextEdit>` 变为 `Vec<(u32, TextEdit)>`，按 slot 过滤，别的字段的 edit 留在队列里。
+
+同时修掉一个会让 range 整体左移一位的换算错误：ArkTS `codePointOffset` 原来在字符边界返回**上一个**字符的起点（`if (next >= offset) return units`），末尾插入会被算成 `0..0`。现在返回 ≤ offset 的最大边界。这个错误在 §5 时被“buffer 从不更新”掩盖了。
+
+回归测试：`crates/app/floom-app/tests/native.rs` 的 `native_edit_lands_in_the_field_that_is_not_focused`（断言 `!native_text_focused()` 时 edit 仍落到该字段 buffer 并触发一次 `on_change`），加 `cargo test -p floom-native` 的 slot 过滤用例、`cargo test -p floom-platform-harmony` 的按 slot 取/保留用例。
+
+设备复验（DevEco 模拟器 `127.0.0.1:5555`，HAP 5086141 B，`11-28 18:37`，`hilog -x` 原文）：
+
+- 输入 `abc`：`native text edit slot=0 range=0..0 insert=a caret=1 accepted=1` → `native text commands [{"kind":"set",…,"value":"a"}]`，随后 `range=1..1 insert=b caret=2` → `value":"ab"`，`range=2..2 insert=c caret=3` → `value":"abc"`。host buffer 与字段同步。
+- 删除：`uinput -K -d 2055 -u 2055 -i 100` → `range=2..3 insert= caret=2` + `set value="ab"`；再输入 `X` → `range=1..1 insert=X caret=2`，字段 `abX`。
+- 多行：点第二个字段后只有 `slot=1` 的 edit 与 `set`，`slot=0` 仍是 `ab`；`多行输入测试 wrapped lines here to force scrolling inside the box 😀@#%&*[]{}` 自动折行、在固定框内纵向滚动，单行框不串值。
+- emoji：`😀` 在原生字段里出字形；62 字符单行仍裁剪并横向滚动到尾部、光标可见；长按出系统菜单（粘贴/全选/自动填充/拍摄输入/小艺帮写）。
+- 顺带清掉死接口：`nativeTextFocus` / `nativeTextBlur` / `nativeTextDestroy` 与 `floom_harmony_text_slot_event` 删除（焦点回声本来就是空操作，destroy 会把命令回推给发起方）；`native text commands` 日志只在非空时打印，不再每帧 60 次。
+
+命令证据：`cargo test -p floom-app --test native`（33 passed，含新用例）、`cargo test -p floom-native`（21/34/7/6 passed）、`cargo test -p floom-platform-harmony`（11 passed）、`cargo check --workspace --all-targets` 无 error、`hvigorw assembleHap` + `sign.sh` + `hdc install -r` 成功。

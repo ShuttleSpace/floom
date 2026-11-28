@@ -89,7 +89,7 @@ pub struct TextSelection {
 
 ```rust
 fn set_text_input(&mut self, slot: NativeSlot, state: &NativeTextState) {}
-fn take_text_edits(&mut self) -> Vec<TextEdit> { Vec::new() }
+fn take_text_edits(&mut self, slot: NativeSlot) -> Vec<TextEdit> { Vec::new() }
 ```
 
 `NativeCapabilities` 增加 `text_input: bool`。注册 `NativeViewKind::TextInput` 时若该位为 false，host 拒绝 grant。`apply` 仍只负责 rect/clip/scale/visible/z/input/mode，文本状态走独立方法，避免把字符串塞进每帧几何状态。
@@ -105,16 +105,23 @@ pub struct TextEdit {
 host 每帧：
 
 1. 对已 grant 的 TextInput participant 调 `set_text_input`；
-2. 在 runner 取 native captures 的同时 `take_text_edits`；
+2. 在 runner 取 native captures 的同时，按 participant 的 slot 逐个 `take_text_edits(slot)`；
 3. 校验 offset 边界，把 range edit 应用到共享 buffer，更新 caret，标脏；
 4. `TextInput::update` 发现 buffer 变化后触发原有 `on_change(String)`；
 5. 原生 participant focus 时，host 的 framework IME 让位，不再把整段 `ImeCommit` 当字符插入。
+
+**slot 为什么是 drain 的入参，而不是 `TextEdit` 的字段。** 人手点原生字段时，ArkUI 自己拿到焦点，Floom 侧的
+`native_focus` 仍是 `None`；host 若用“当前聚焦字段”去猜 buffer，这条 edit 会被丢掉（release 下是静默 no-op）。
+`TextEdit` 保持只描述“哪段文本被替换成什么”，由 `take_text_edits(slot)` 把“哪个字段”问清楚，
+和 `set_text_input(slot, …)` 对称。实现上 `NativeProviderRegistry::take_text_edits(slot)` 只向拥有该 slot 的
+provider 取，OHOS provider 的全局队列按 slot 过滤，其他字段的 edit 留在队列里等下一帧。
 
 ## OHOS 适配器（第一版唯一新增平台适配器）
 
 - Rust 侧：`floom-platform-harmony` 提供实现 `NativeViewProvider` 的 text-input provider；N-API 负责 create/destroy/apply/focus/blur/set_text，接收 ArkTS 回传的 `TextEdit`。
 - ArkTS 侧：把当前 demo 里的两个硬编码控件抽成可复用的宿主组件（例如 `FloomNativeTextHost`），按 slot 绑定 `TextInput` / `TextArea`，按 `NativeState` 定位，按 `NativeTextState` 更新值。
 - onChange 不再转发整段字符串；使用 ArkUI `TextChangeOptions.oldContent/rangeBefore/rangeAfter`（API 15+）或 insert/delete 回调，计算并回传 `TextEdit`。
+- UTF-16 → UTF-8 的换算必须落在“≤ offset 的最大字符边界”上：把边界算成上一个字符的起点会让每个 range 左移一位（插入变成前插、删除删错字符）。`Index.ets` 的 `codePointOffset` 就是这条规则，别再写成 `if (next >= offset) return units`。
 - demo 只做 provider 注册和展示，不再自己决定怎么放输入框。
 
 C plugin ABI v1 本版不改：外部 C provider 暂时不能提供 TextInput；Rust provider 和 OHOS N-API 适配器可以先落地。C ABI 扩展另开一次变更。
