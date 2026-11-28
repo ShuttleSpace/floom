@@ -223,3 +223,34 @@ floom-macos: text edit last="" current="你好" range=0..0 insert="你好" caret
 的 `OHOS_FACES` 只登记 `HarmonyOS_Sans_SC.ttf` 与 `HarmonyOS_Sans.ttf`，设备上的
 `/system/fonts/HMOSColorEmojiCompat.ttf` 没有登记，所以自绘文本在 OHOS 上仍然没有
 emoji。本次没有设备可验（`hdc list targets` 为空），故未写无法验证的注册代码。
+
+## 12. 2026-11-29 Web 接入原生文本控件
+
+**做法**：`crates/platform/floom-platform-web/src/text.rs` 的 `WebTextProvider` 在 `<canvas>`
+上叠绝对定位的 `<input>`/`<textarea>`。浏览器里这就是"原生控件"：选区、光标移动、横向/纵向滚动、
+IME 组词、右键菜单、自动填充、手机软键盘都是它的，Floom 只摆放和收发 range edit。和 Android/iOS/
+macOS 一样，value 的真相在平台侧，`TextInput` 的 buffer 由 range edit 驱动。
+
+**关键决定**：
+
+- `PlatformCapabilities::web_default` 加上 `NATIVE_VIEW`，并改掉那条"浏览器没有子窗口"的断言：
+  现在有的就是叠加的 DOM 元素，只有 `TextInput` 注册了 provider。
+- 打字不产生 Floom 输入事件，所以字段挂 `input` 监听器 → `crate::wake()` → `runloop::run` 装的钩子
+  推进事件并 `schedule` 一帧。这是浏览器版的 Android redraw pump。
+- `multiline` 变化直接换元素类型（`<input>` ↔ `<textarea>`），不试图用 CSS 伪装单行/多行。
+
+**顺带修掉**：`crates/app/floom/src/platform.rs` 的 web 后端把未定义的 `windows` 传给
+`floom_platform_web::run(canvas_id)`，同时 `WebApp` 里没有注册任何 provider。这两处只有在
+`wasm32-unknown-unknown` 真被编译时才暴露，本机之前没装 target（现已装）。
+
+**证据**：
+
+- `cargo check -p floom-platform-web --target wasm32-unknown-unknown`、
+  `cargo check -p floom --features web --target wasm32-unknown-unknown` 干净。
+- 真实 Chrome（`--headless=new --dump-dom`）里用未入库的 wasm 探针驱动 DOM，逐键得到
+  `range=0..0 insert="a"`、`range=1..1 insert="b"`、`range=2..2 insert="c"`、
+  删除 `range=2..3 insert=""`、emoji `range=2..2 insert="😀" selection=6`（UTF-8 byte）、
+  回写同值不产生 edit、`multiline` 换成 `TEXTAREA` 且值保留、`destroy` 后页面上没有元素。
+  完整输出见 `docs/api/native-text-input.md`。
+
+**未验证**：软键盘唤起、长按菜单、真实 IME 组词；本机没有能注入触摸/组词的浏览器会话。

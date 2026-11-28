@@ -195,12 +195,58 @@ floom-macos: text edit last="" current="你好" range=0..0 insert="你好" caret
 
 截图：62 字符的单行输入只在框内露出一段（原生字段裁剪并横向滚动），多行字段在 96 pt 高的框里折成 4 行；host buffer 与字段内容一致。
 
+## Web 适配器（第五个平台）
+
+`crates/platform/floom-platform-web/src/text.rs` 的 `WebTextProvider`：在 `<canvas>` 上叠一个
+绝对定位的 `<input>` / `<textarea>`。浏览器里"原生文本控件"就是表单元素——只有它拥有编辑会话
+（选区、光标移动、横向滚动、IME 组词、右键/长按菜单、自动填充、手机软键盘）。Floom 只负责
+摆放和 value/selection 往返，value 的真相在 DOM。
+
+- `create` 建 `<input>`，`position: fixed` + `box-sizing: border-box`，样式与其它平台一致；
+  `apply` 用 `state.rect`（逻辑单位＝CSS px）+ `z` + `visible` 写 `left/top/width/height/z-index/display`，
+  状态没变则一次 DOM 写都不做。
+- `set_text_input` 只在 value 不同时才写 `value`（组词中赋值会打断 IME 的 marked text 并把
+  光标甩到末尾）；`multiline` 变化时换成 `<textarea>`（两者互换是等价的，不可能用 CSS 伪装），
+  值随元素替换保留。
+- `take_text_edits` 用 `floom_types::text_offsets::diff_range` 把 DOM 的新值折成 range edit，
+  选区按 UTF-16 unit 读、按 UTF-8 byte 报。
+- 打字不产生 Floom 输入事件，所以每个字段挂一个 `input` 监听器调用 `crate::wake()`；
+  `runloop::run` 装的钩子把事件推进平台队列并 `schedule` 一帧——浏览器版的 Android redraw pump。
+- `PlatformCapabilities::web_default` 因此加上 `NATIVE_VIEW`：网页确实有地方放原生参与者。
+  今天只有 `TextInput` 有 provider，其它 kind 在注册处失败，和桌面后端同形。
+
+顺带修掉一个从未被编译过的缺口：`crates/app/floom/src/platform.rs` 的 web 后端把未定义的
+`windows` 传给 `floom_platform_web::run`，只有装过 `wasm32-unknown-unknown` target 才会暴露。
+
+### 浏览器验证证据
+
+`cargo check -p floom-platform-web --target wasm32-unknown-unknown` 与
+`cargo check -p floom --features web --target wasm32-unknown-unknown` 都干净。
+
+行为验证用一个在仓库外的小 wasm 探针（依赖本 crate 的 path，`wasm-bindgen 0.2.126` 与本机 CLI
+同版本），在真实 Chrome（`--headless=new --dump-dom`）里跑 DOM：
+
+```
+tag=INPUT  left=10px  top=20px  display=block  placeholder=Some("type here")
+type "a"   -> TextEdit { range: 0..0, insert: "a",  selection: { anchor: 1, focus: 1 } }
+type "ab"  -> TextEdit { range: 1..1, insert: "b",  selection: { anchor: 2, focus: 2 } }
+type "abc" -> TextEdit { range: 2..2, insert: "c",  selection: { anchor: 3, focus: 3 } }
+delete     -> TextEdit { range: 2..3, insert: "",   selection: { anchor: 2, focus: 2 } }
+emoji      -> TextEdit { range: 2..2, insert: "😀",  selection: { anchor: 6, focus: 6 } }
+unchanged  -> []
+multiline tag=TEXTAREA  multiline value="ab😀"  after destroy, field in page=false
+```
+
+emoji 那行是 offset 的关口：`"ab😀"` 的尾端在 DOM 里是 4 个 UTF-16 unit，在 Rust 里是 6 个 byte，
+报出来的是 6。**未验证**：软键盘、长按菜单、真实 IME 组词——那需要一个能注入触摸/组词的浏览器会话，
+本机没有。
+
 ## 非目标
 
 - 不新增 `NativeTextInput` 类型。
 - 不重写 framework-painted fallback 的 clip/scroll/多行；无 provider 时仍保留现有已知限制。
 - 不实现通用原生选择手柄、菜单 UI；菜单由各平台原生控件提供。
-- 不在本版同时接 Web provider；它继续用 fallback，后续按同一协议补（Android、iOS、macOS 已接）。
+- 不重写 Web 后端的输入管线；Web 用叠加的表单元素，不经 `Ime` 接口（OHOS、Android、iOS、macOS、Web 已接）。
 - 不改 `ImeCommit` 的旧语义；旧路径仍兼容，原生 TextInput 不再走那条 insert-only 路径。
 
 ## 验证门槛
