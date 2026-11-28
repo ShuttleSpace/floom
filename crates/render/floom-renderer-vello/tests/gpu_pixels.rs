@@ -651,3 +651,57 @@ fn the_presenter_counts_the_filter_scope_it_drew() {
         "and it skipped none: the claim and the behaviour agree"
     );
 }
+
+/// An emoji is drawn by the GPU presenter, and drawn in colour.
+///
+/// Vello draws glyph *outlines* filled with the run's brush, and a colour
+/// strike has no outline — asking it for the emoji's outline hands back
+/// nothing, so the pictogram simply does not appear while every other glyph
+/// does. That is the failure this test pins: the software backend already
+/// blits colour glyphs (`tests/emoji_pixels.rs` there), so a scene that paints
+/// with one backend and not the other is a backend bug, not a font problem.
+#[test]
+#[ignore = "needs a GPU adapter; run with --features gpu -- --ignored"]
+#[cfg(target_os = "macos")]
+fn an_emoji_is_drawn_in_colour_by_the_gpu_presenter() {
+    if let Some(reason) = no_adapter_reason() {
+        eprintln!("SKIP: {reason}");
+        return;
+    }
+
+    let mut resources = ResourceRegistry::new();
+    let nodes = text_nodes(
+        "😀",
+        32.0,
+        floom_types::Point::new(4.0, 4.0),
+        &mut resources,
+    );
+    let rgba = render_at(nodes, &resources, 64, 1.0);
+
+    let mut inked = 0;
+    let mut coloured = 0;
+    for y in 0..64 {
+        for x in 0..64 {
+            let index = ((y as usize) * 64 + x as usize) * 4;
+            let p = [
+                rgba[index],
+                rgba[index + 1],
+                rgba[index + 2],
+                rgba[index + 3],
+            ];
+            if p[3] <= 8 {
+                continue;
+            }
+            inked += 1;
+            if p[0].abs_diff(p[1]) > 8 || p[1].abs_diff(p[2]) > 8 {
+                coloured += 1;
+            }
+        }
+    }
+
+    assert!(inked > 0, "the emoji produced no ink at all");
+    assert!(
+        coloured > 0,
+        "the emoji painted as a single colour: its strike was drawn as an outline fill"
+    );
+}

@@ -29,7 +29,7 @@ pub use presenter::SoftwarePresenter;
 
 use floom_renderer::{FrameInfo, RenderTarget, Renderer, RendererCapabilities};
 use floom_scene::{DamageRegion, Rect, ResourceKind, ResourceRegistry, Scene, SceneNode};
-use floom_text::glyph::{GlyphMask, rasterize_glyph};
+use floom_text::glyph::{GlyphImage, rasterize_glyph_image};
 use floom_types::{Brush, Color, Filter, Point, Polyline, Shadow, Transform};
 use raster::{ClipStack, Scissor};
 use std::collections::HashMap;
@@ -92,7 +92,7 @@ pub struct SoftwareRenderer {
     /// clock stamp of its most recent use — the LRU order. UI glyphs repeat
     /// massively across frames and nodes — without this every frame pays a
     /// full outline-to-mask pass per visible glyph.
-    glyph_cache: HashMap<GlyphCacheKey, (peniko::Blob<u8>, std::sync::Arc<GlyphMask>, u64)>,
+    glyph_cache: HashMap<GlyphCacheKey, (peniko::Blob<u8>, std::sync::Arc<GlyphImage>, u64)>,
     /// Mask bytes currently held by `glyph_cache` (sum of every entry's mask).
     glyph_cache_bytes: usize,
     /// Maximum number of cached masks; the least-recently-used entries are
@@ -303,7 +303,7 @@ impl SoftwareRenderer {
             .glyph_cache
             .iter()
             .min_by_key(|(_, value)| value.2)
-            .map(|(key, value)| (*key, value.1.data.len()));
+            .map(|(key, value)| (*key, value.1.len()));
         if let Some((key, bytes)) = oldest {
             self.glyph_cache.remove(&key);
             self.glyph_cache_bytes = self.glyph_cache_bytes.saturating_sub(bytes);
@@ -376,6 +376,32 @@ impl SoftwareRenderer {
             return;
         }
         self.blend_pixel(x, y, color, coverage * clip);
+    }
+
+    /// src-over blend of one premultiplied RGBA pixel onto one pixel, under the
+    /// clip stack — the colour-glyph counterpart of [`Self::blend`].
+    fn blend_rgba(&mut self, x: u32, y: u32, rgba: [u8; 4]) {
+        let clip = self.clips.coverage(x, y, self.scale);
+        if clip <= 0.0 {
+            return;
+        }
+        let i = ((y * self.width + x) as usize) * 4;
+        // The clip's fractional coverage scales the source alpha; a colour
+        // glyph's colours are premultiplied, so they scale with it.
+        let sa = f32::from(rgba[3]) / 255.0 * clip;
+        let da = f32::from(self.pixels[i + 3]) / 255.0;
+        let out_a = sa + da * (1.0 - sa);
+        if out_a <= 0.0 {
+            self.pixels[i..i + 4].fill(0);
+            return;
+        }
+        for (channel, &source) in rgba[..3].iter().enumerate() {
+            let src = f32::from(source) / 255.0 * clip;
+            let dst = f32::from(self.pixels[i + channel]) / 255.0 * da;
+            let out = (src + dst * (1.0 - sa)) / out_a;
+            self.pixels[i + channel] = (out * 255.0).round().clamp(0.0, 255.0) as u8;
+        }
+        self.pixels[i + 3] = (out_a * 255.0).round().clamp(0.0, 255.0) as u8;
     }
 
     /// src-over blend of `color` at fractional `coverage` onto one pixel.
@@ -558,58 +584,80 @@ impl SoftwareRenderer {
                     font_size.to_bits(),
                     glyph.id,
                 );
-                let mask = if let Some((_, mask, stamp)) = self.glyph_cache.get_mut(&cache_key) {
+                let image = if let Some((_, image, stamp)) = self.glyph_cache.get_mut(&cache_key) {
                     self.glyph_cache_clock += 1;
                     *stamp = self.glyph_cache_clock;
                     self.glyph_cache_hits += 1;
-                    std::sync::Arc::clone(mask)
+                    std::sync::Arc::clone(image)
                 } else {
                     self.glyph_cache_misses += 1;
-                    let Some(mask) = rasterize_glyph(font_ref, font_size, glyph.id) else {
-                        // Colour glyphs (emoji) have no alpha-mask form;
-                        // not cached, retried (and skipped) each frame.
+                    let Some(image) = rasterize_glyph_image(font_ref, font_size, glyph.id) else {
                         continue;
                     };
-                    let mask = std::sync::Arc::new(mask);
+                    let image = std::sync::Arc::new(image);
                     // The FontData clone pins the font bytes, so the
                     // key's pointer stays valid and un-aliasable while
                     // the entry lives.
-                    self.admit_glyph_cache_entry(mask.data.len());
+                    self.admit_glyph_cache_entry(image.len());
                     self.glyph_cache_clock += 1;
                     self.glyph_cache.insert(
                         cache_key,
                         (
                             run.font.data.clone(),
-                            std::sync::Arc::clone(&mask),
+                            std::sync::Arc::clone(&image),
                             self.glyph_cache_clock,
                         ),
                     );
-                    mask
+                    image
                 };
                 // swash placement: left is origin→image-left; top is
                 // image-top→baseline (y-down), so the image's top-left lands
                 // at (baseline_x + left, baseline_y - top). Same convention
                 // tiny-skia's adapter uses (`new_y.floor() - cached.top`).
-                let px = (bx + glyph.x * font_scale).floor() as i32 + mask.placement.left;
-                let py = (by + glyph.y * font_scale).floor() as i32 - mask.placement.top;
+                let placement = image.placement();
+                let px = (bx + glyph.x * font_scale).floor() as i32 + placement.left;
+                let py = (by + glyph.y * font_scale).floor() as i32 - placement.top;
                 let (cx0, cy0, cx1, cy1) = clip;
-                for row in 0..mask.placement.height as i32 {
+                let width = placement.width as i32;
+                for row in 0..placement.height as i32 {
                     let dy = py + row;
                     if dy < 0 || dy < cy0 as i32 || dy >= cy1 as i32 || dy >= self.height as i32 {
                         continue;
                     }
-                    for col in 0..mask.placement.width as i32 {
+                    for col in 0..width {
                         let dx = px + col;
                         if dx < 0 || dx < cx0 as i32 || dx >= cx1 as i32 || dx >= self.width as i32
                         {
                             continue;
                         }
-                        let alpha = mask.data[(row * mask.placement.width as i32 + col) as usize];
-                        if alpha == 0 {
-                            continue;
+                        let index = (row * width + col) as usize;
+                        match &*image {
+                            GlyphImage::Mask(mask) => {
+                                let alpha = mask.data[index];
+                                if alpha == 0 {
+                                    continue;
+                                }
+                                let coverage = f32::from(alpha) / 255.0;
+                                self.blend(dx as u32, dy as u32, color, coverage);
+                            }
+                            GlyphImage::Color(glyph_color) => {
+                                // The glyph carries its own colour, so the
+                                // run's `color` is deliberately unused here:
+                                // an emoji painted in the text colour is a
+                                // silhouette, not a pictogram.
+                                let start = index * 4;
+                                let rgba = [
+                                    glyph_color.data[start],
+                                    glyph_color.data[start + 1],
+                                    glyph_color.data[start + 2],
+                                    glyph_color.data[start + 3],
+                                ];
+                                if rgba[3] == 0 {
+                                    continue;
+                                }
+                                self.blend_rgba(dx as u32, dy as u32, rgba);
+                            }
                         }
-                        let coverage = f32::from(alpha) / 255.0;
-                        self.blend(dx as u32, dy as u32, color, coverage);
                         self.glyphs_drawn += 1;
                     }
                 }

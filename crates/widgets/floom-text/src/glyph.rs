@@ -21,12 +21,61 @@ pub struct GlyphMask {
     pub data: Vec<u8>,
 }
 
-/// Rasterises one glyph as an 8-bit alpha mask at `font_size` device pixels.
-pub fn rasterize_glyph(
+/// One rasterised colour glyph: RGBA8, premultiplied, the form every backend
+/// blits.
+///
+/// Emoji arrive this way. A colour strike (CBDT / sbix / COLR) has no alpha
+/// mask — flattening it to one would paint the pictogram in the *text* colour,
+/// i.e. one solid blob — so it has to travel as an image and keep its own
+/// colours.
+pub struct GlyphColor {
+    pub placement: swash::zeno::Placement,
+    pub data: Vec<u8>,
+}
+
+/// What a glyph rasterised to: coverage, or colour.
+///
+/// One type rather than two entry points so a caller that caches glyphs — every
+/// renderer does — has one entry shape to store and one match to draw. A glyph
+/// is one or the other; there is no glyph that is both.
+pub enum GlyphImage {
+    Mask(GlyphMask),
+    Color(GlyphColor),
+}
+
+impl GlyphImage {
+    /// Bytes the image holds, for a renderer's cache accounting.
+    pub fn len(&self) -> usize {
+        match self {
+            Self::Mask(mask) => mask.data.len(),
+            Self::Color(color) => color.data.len(),
+        }
+    }
+
+    /// Whether the image holds no bytes at all — the case a cache should treat
+    /// as "nothing to store".
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    pub fn placement(&self) -> swash::zeno::Placement {
+        match self {
+            Self::Mask(mask) => mask.placement,
+            Self::Color(color) => color.placement,
+        }
+    }
+}
+
+/// Rasterises one glyph at `font_size` device pixels, as a mask or as colour.
+///
+/// The sources are tried in swash's own preference order — COLR/COLRv1 outline
+/// layers, then a colour bitmap strike, then the plain outline — so a font that
+/// ships both forms gets the one it considers best.
+pub fn rasterize_glyph_image(
     font: swash::FontRef<'_>,
     font_size: f32,
     glyph_id: u32,
-) -> Option<GlyphMask> {
+) -> Option<GlyphImage> {
     use swash::scale::image::Content;
     use swash::scale::{Render, ScaleContext, Source, StrikeWith};
     use swash::zeno::Format;
@@ -45,15 +94,35 @@ pub fn rasterize_glyph(
         ]);
         render.format(Format::Alpha);
         let image = render.render(&mut scaler, glyph_id as u16)?;
-        if image.content != Content::Mask {
-            // Colour glyphs (emoji) have no representation in an alpha mask.
-            return None;
+        match image.content {
+            Content::Mask => Some(GlyphImage::Mask(GlyphMask {
+                placement: image.placement,
+                data: image.data,
+            })),
+            Content::Color => Some(GlyphImage::Color(GlyphColor {
+                placement: image.placement,
+                data: image.data,
+            })),
+            // Subpixel masks are only produced when `Format::Subpixel` is
+            // asked for, which this rasteriser never does.
+            _ => None,
         }
-        Some(GlyphMask {
-            placement: image.placement,
-            data: image.data,
-        })
     })
+}
+
+/// Rasterises one glyph as an 8-bit alpha mask at `font_size` device pixels.
+///
+/// The alpha-only form, for callers that cannot blit colour (and for tests that
+/// want to state "this glyph has no mask"). A colour glyph answers `None`.
+pub fn rasterize_glyph(
+    font: swash::FontRef<'_>,
+    font_size: f32,
+    glyph_id: u32,
+) -> Option<GlyphMask> {
+    match rasterize_glyph_image(font, font_size, glyph_id)? {
+        GlyphImage::Mask(mask) => Some(mask),
+        GlyphImage::Color(_) => None,
+    }
 }
 
 /// [`rasterize_glyph`] from a run's font blob, the form both renderers hold.
