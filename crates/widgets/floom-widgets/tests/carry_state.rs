@@ -2,7 +2,7 @@
 //! widget's.
 
 use floom_core::{Widget, WidgetAny};
-use floom_widgets::{Scroll, Switch, Text, TextInput};
+use floom_widgets::{Switch, Text, TextInput};
 
 #[test]
 fn a_rebuilt_label_keeps_what_the_app_put_in_it() {
