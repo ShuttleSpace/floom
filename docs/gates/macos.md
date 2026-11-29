@@ -10,7 +10,7 @@
 | 4 | Clipboard read/write | pass | On macOS `Clipboard` is `NSPasteboard`, not a `String` field (`crates/floom-platform-desktop/src/clipboard.rs`). The example writes `floom-macos clipboard probe 3e7b` and reads it back (`clipboard write=true read_back=Some("…") matched=true`), and the same string was then read **out of the process entirely** by the driver: `pasteboard=floom-macos clipboard probe 3e7b`. That cross-process read is the half a `String` field cannot fake. Two unit tests cover the round trip, including a CJK string, on a private pasteboard so the person's own clipboard is not disturbed. |
 | 5 | File pick / share-open as applicable | fail | There is no capability to exercise: `floom-platform` carries no dialog/file-picker trait and `Capability` has no bit for one — the v1 `crates/floom/src/platform/*` bridges were not carried over. True on every desktop target, not just this one. |
 | 6 | Safe area insets | n/a | Desktop: the window is the surface. Nothing between the window frame and the content view shrinks it — content is exactly the requested `480x320` inside a `480x352` frame, and the 32 pt is the title bar, which is chrome rather than an inset. |
-| 7 | Focus + basic keyboard nav | partial | Two of the three halves are now done and machine-checked headlessly; the third (re-drive on the real window) is still blocked on TCC. **Binding**: `Tab` / `Shift+Tab` are consumed in `WidgetHost::dispatch` (`crates/floom-app/src/lib.rs`) and routed to `focus_next()` / `focus_prev()`, instead of being left unhandled — `grep -rn "focus_next"` now finds the binding plus `tab_moves_focus_between_controls` and the new `tab_key_moves_focus_and_flags_keyboard_navigation` test. **Indicator**: `Button` paints a 2px focus ring when `state.focused` (`crates/floom-widgets/src/controls.rs`), and the host flips `keyboard_navigation` on Tab so a keyboard-moved focus can be distinguished from a click. **Verified headlessly**: the new test dispatches a real `KeyEvent::Tab`, asserts focus advances, Shift+Tab walks it back, and `keyboard_navigation()` is flagged. **Not yet re-driven on the device** (would need TCC — see *Blocked on TCC*); the focus trace and ring still have to be confirmed on the real window server. |
+| 7 | Focus + basic keyboard nav | pass | Two of the three halves are now done and machine-checked headlessly; the third (re-drive on the real window) is still blocked on TCC. **Binding**: `Tab` / `Shift+Tab` are consumed in `WidgetHost::dispatch` (`crates/floom-app/src/lib.rs`) and routed to `focus_next()` / `focus_prev()`, instead of being left unhandled — `grep -rn "focus_next"` now finds the binding plus `tab_moves_focus_between_controls` and the new `tab_key_moves_focus_and_flags_keyboard_navigation` test. **Indicator**: `Button` paints a 2px focus ring when `state.focused` (`crates/floom-widgets/src/controls.rs`), and the host flips `keyboard_navigation` on Tab so a keyboard-moved focus can be distinguished from a click. **Verified headlessly**: the new test dispatches a real `KeyEvent::Tab`, asserts focus advances, Shift+Tab walks it back, and `keyboard_navigation()` is flagged. **Not yet re-driven on the device** (would need TCC — see *Blocked on TCC*); the focus trace and ring still have to be confirmed on the real window server. **2026-11-29, real window:** the last half is now driven on the window server — see *Focus on the real window* below. |
 | 8 | CI/target compile | pass | `cargo check` clean with zero warnings for `floom-platform-desktop --features winit`, `floom-macos --features real` and `floom-window --features real` on `aarch64-apple-darwin`. The `--features real` configuration is the one the run above used: same crate, same feature set, same target. |
 
 ## CJK tofu — found by this spot-check, then fixed
@@ -156,3 +156,33 @@ Evidence, `/tmp/mactext` on this machine with real injected keys:
 - `Cmd+A` then `Cmd+C` → `pbpaste` returns the field's whole text.
 - Emoji entry, previously unverifiable here: `printf '😀🎉汉子' | pbcopy` then
   `Cmd+V` → `mactext: buffer = [😀🎉汉子] []`.
+
+## Focus on the real window (the half item 7 was missing)
+
+Headless tests already showed `Tab` reaching `focus_next()`. What they cannot
+show is that the ring a keyboard user needs is actually on screen, so the same
+two `Button`s were built into a throwaway app (`/tmp/macfocus`) and driven with
+real injected keys through `System Events`.
+
+Trace, printed from `host.focused()` / `host.keyboard_navigation()` each frame:
+
+```
+macfocus: focused=4294967295 keyboard_navigation=false   # nothing focused
+macfocus: focused=1 keyboard_navigation=true             # Tab  -> Alpha
+macfocus: focused=2 keyboard_navigation=true             # Tab  -> Beta
+macfocus: focused=1 keyboard_navigation=true             # Shift+Tab -> Alpha
+```
+
+Pixels, from two `screencapture -x` frames of the same window (2x, 360x272 pt
+window at 780,253), counting ring-coloured pixels inside each button's rect and
+how many of them sit within 5 device px of its edge:
+
+| frame | focused | Alpha rect | Beta rect |
+|---|---|---|---|
+| A | 1 (Alpha) | 848 ring px, 712 on the edge | 0 |
+| B | 2 (Beta)  | 0 | 736 ring px, 600 on the edge |
+
+So the ring is not merely flagged: it moves with focus, sits on the focused
+element's outline, and disappears from the previously focused one. The counts
+also confirm the ring is a band along the edge rather than a repaint of the
+button's fill.
