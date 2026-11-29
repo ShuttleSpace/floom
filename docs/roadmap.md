@@ -45,7 +45,7 @@
 
 **P0-2 平台状态从 1 tested 推到 ≥3 tested（含 ≥1 移动端）。** 优先 macOS→Linux→Android（Android 已是 4 pass / 1 partial，边际成本最低）。退出判据：`release-policy` targets 表三行改 `tested`；对应 `gates/*.md` 无 `fail`。
 
-**P0-3 OHOS 后端选型。** 二选一，不许再并行维护两个半成品：`floom-winit-ohos`（有事件循环/输入/IME，但需解 N-API 单模块约束）或 `floom-platform-harmony`（只有上屏，需补 ~5 个 C 导出 + 事件注入）。退出判据：写进 [platforms.md](platforms.md) §4 的一个决定 + 一条能收 touch 的路径。
+**P0-3 OHOS 后端选型。** → **已完成**（2026-11-29 定稿，取代 11-27 与 11-21 两版）：只维护 `floom-platform-harmony` 的 N-API 路径，`crates/vendor/floom-winit-ohos/` 保持 frozen 不复活；决定与代价写在 [platforms.md](platforms.md) §4。两条退出判据都成立：决定落在 §4；能收 touch 的路径是 `DispatchTouchEvent` → `floom_harmony_touch` → 每帧 drain → `host.activate`（`gates/ohos.md` item 1）。当时写下的代价（没有 IME 入口）已由原生视图 provider 这条通用缝付掉，设备证据见 `gates/ohos.md` item 2。
 
 **P1-1 插件 `abi_version`。** ~~修很小，拖着就锁不住 vtable。~~ → **已完成**（此前核实）：`crates/native/floom-native-ffi/src/abi.rs:106` 的 `FloomNativeProviderV1` 首字段就是 `abi_version`，`src/provider.rs:196` 的 `check()` 在版本不符时返回 `CProviderError::AbiMismatch`（消息为“the native provider speaks ABI version {provider}, this side speaks {expected}”），负例在`tests/c_vtable.rs:317 a_provider_with_the_wrong_abi_version_is_refused`；`docs/plugins.md:57` 也记着同一结论。原退出判据里的“重新编译插件”字样在错误文本中没有出现——这句建议是有意留给调用方文档的，错误本身只说两侧版本号。
 
