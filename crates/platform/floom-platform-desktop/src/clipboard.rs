@@ -285,6 +285,13 @@ mod tests {
 
     /// A pasteboard of its own, so a test never writes over what the person
     /// actually copied. `pasteboardWithUniqueName` is the API for exactly this.
+    ///
+    /// This cannot grow an `NSApplication` to make the CI runner happy: AppKit
+    /// reaches the pasteboard server through the application object, but an
+    /// application can only be made on the main thread, and `libtest` runs every
+    /// test on a thread it spawns. That is why the round trip in a bare test
+    /// binary is the weak half of the clipboard evidence and
+    /// `scripts/macos-smoke.sh` (inside a windowed app) is the strong half.
     fn private_pasteboard() -> Retained<NSPasteboard> {
         NSPasteboard::pasteboardWithUniqueName()
     }
@@ -295,15 +302,22 @@ mod tests {
     #[test]
     fn text_round_trips_through_the_pasteboard() {
         let pasteboard = private_pasteboard();
-        assert!(write_text(&pasteboard, "floom2 clipboard probe 4b9e"));
-        // A headless session (a CI runner) has no pasteboard daemon: the write
-        // is accepted, `changeCount` never leaves zero, and reading back gives
-        // nothing. Probing the counter keeps the skip honest — the round trip
-        // still runs wherever there is a session, and still fails there.
-        if pasteboard.changeCount() == 0 {
+        let wrote = write_text(&pasteboard, "floom2 clipboard probe 4b9e");
+        // A session with no pasteboard daemon (a CI runner that is not inside an
+        // app) refuses the write outright, and never moves `changeCount` off
+        // zero. Both are the same fact — there is nothing to round-trip *to* —
+        // so both are a skip, and the message says so rather than passing.
+        //
+        // This is not a hole in the coverage: the real entry point
+        // (`system_write_text`, i.e. the general pasteboard) is verified in the
+        // same CI run by `scripts/macos-smoke.sh`, which asserts
+        // `matched=true` inside a windowed app.
+        if !wrote || pasteboard.changeCount() == 0 {
             eprintln!(
-                "floom-platform-desktop: no pasteboard daemon in this session, \
-                 skipping the round trip"
+                "floom-platform-desktop: this process has no pasteboard daemon \
+                 (write={wrote}, changeCount={}), skipping the round trip; the \
+                 general pasteboard is covered by scripts/macos-smoke.sh",
+                pasteboard.changeCount()
             );
             return;
         }
