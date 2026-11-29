@@ -283,6 +283,33 @@ macOS 一样，value 的真相在平台侧，`TextInput` 的 buffer 由 range ed
 **验证**：`cargo test -p floom-text` 全部通过（29 + 15）；OHOS 交叉编译、`hvigorw assembleHap`、
 `sign.sh`、`hdc install` 均成功。
 
+## 14. 2026-11-29 CI 第一次真跑：三次红，都是本地看不见的缺陷
+
+`github` remote 一直存在（`ShuttleSpace/floom`），但 local main 领先 47 个 commit，所以从 2026-11-27 之后
+workflow 一次没跑过。这次推上去，CI core 连红三轮，每一轮都是本地 `gate: 22 passed` 看不见的东西：
+
+1. **gate 的包列表比 CI 少 16 个**（41 vs 24）。少掉的正好是 `cfg(target_os/env)` 藏在后面的那些 crate，
+   于是 `floom-platform-harmony` 在本地每个 `ohos` 交叉检查里都绿，却在 host 构建上撞 `-D warnings`
+   （`static BACK_REQUESTS is never used`、`u32 as u32`）。补齐后又冒出 9 条 `floom` 的真实警告
+   （死掉的 `run_os_frames`、没名字的 observer 类型、可合并的 `if`、冗余闭包、三条缺文档）。
+   `scripts/check-gate-parity.sh` 现在比较两份包列表，下一次这种漂移会在本地就红。
+2. **两个测试抢同一个全局 IME 队列**（`floom-platform-harmony` 的 `input_tests`）。队列是进程级的，
+   因为 shell 从自己的线程往里推；两个测试并行 drain 它，谁先谁就吃掉对方的提交。macOS/Ubuntu 靠调度运气过，
+   Windows 红了。用一个锁把两个测试串起来，并在拿锁时先清空上一轮残留。
+3. **剪贴板测试在"先断言、后判断"**：它在 `changeCount() == 0` 时跳过往返，但先 `assert!(write_text(...))`，
+   而 CI 的 macOS runner 恰恰写不进去。现在两种症状（写被拒 / 计数不动）都当跳过，并把话说清楚：
+   本机实测 `write=true, changeCount=0` —— 唯一命名 pasteboard 接受了文本但从不计数，
+   因为 AppKit 通过 `NSApplication` 连 pasteboard 服务，而 `libtest` 在它自己 spawn 的线程上跑测试。
+   强证据不在单测里，在 `scripts/macos-smoke.sh`：同一个 job 里它报 `matched=true`。
+4. 顺手：GPU 探针改成 `#[ignore]`。没有适配器的机器上 `VelloGpuPresenter::new()` 不会优雅返回 `None`，
+   wgpu 走 DX12 枚举，Windows 直接 `STATUS_ACCESS_VIOLATION` —— 一个测量探针不该让跑不动测量的机器变红。
+
+最终那次运行（https://github.com/ShuttleSpace/floom/actions/runs/46276607790）三个系统的 `cargo test`
+加上 Clippy/Rustfmt/MSRV/Typos/Cargo deny/Size budgets/GPU pixels/bundles 全绿，
+`CI platform`、`CI plugins`、`Deploy documentation` 也是绿的。P0-1 因此收口：
+**公开的绿 build 有了，而且它是三次修出来的，不是第一次就绿。**
+
+
 ## 14. 2026-11-29 macOS 应用外壳补上标准 Edit 菜单
 
 macOS 上 `Cmd+V` 不会变成按键事件：Cocoa 先把它翻译成菜单动作 `paste:`，没有对应的菜单项就什么也不发生。
@@ -372,3 +399,15 @@ macfd: pick_directory = Ok(None)                                     # 目录面
 `NSOpenPanel` 需要 `NSApplication` 才能把面板放出来。这条反证也解释了为什么这一项必须用应用
 验证，而不是像其它几项那样写成单元测试；插件里两处"用 floom-capabilities 画廊的按钮验证"的
 注释（`src/lib.rs`、`src/macos.rs`）指向的消费者并不存在，已改成指向上面这段记录。
+
+## 15. 2026-11-29 门禁账本的自查：路径全是 2.x 的
+
+`docs/gates/` 下六个平台账本是"发布时能拿来对账"的唯一凭据，但它们里的证据路径几乎都还是 2.x 布局（`crates/floom/*`、`crates/floom-platform-desktop/*`、`crates/floom-renderer-*/*`），照着一行也打不开。这一轮把每个被引用的路径对着 3.x 的树核了一遍，凡 3.x 不存在的文件，句子改成说明现状，而不是留一个死链接：
+
+- 重命名映射（`crates/floom/*` → `crates/app/floom/*` 等）已批量核对，映射目标存在才替换。
+- 3.x 里根本没有的文件：`crates/floom/src/event/dispatch.rs`（键盘/IME 派发现在是 `crates/app/floom-app/src/runner.rs`）、`crates/floom-platform-desktop/src/ime/`（现在是 `winit_backend.rs`）、`crates/floom/src/platform/ios_file.rs` 与 `ios_receive.rs`、`crates/floom/src/platform/ohos_bridge.rs`（现在是 `crates/platform/floom-platform-harmony/src/lib.rs`）。
+- 一个判定真的变了：iOS 第 5 条（文件选择）从 `device-gated` 改成 `fail`。2.x 的 `ios_file.rs`/`ios_receive.rs` 不存在了，`Capability::FILE_DIALOG` 随 `floom-plugin-file-dialog` 落地被删，而该插件把 `"ios"` 放在 `phone:` 臂里，即明确拒绝（缺结果通道，`crates/ecosystem/plugins/floom-plugin-file-dialog/src/lib.rs:149`）。这不是设备问题，是先缺实现。
+- iOS 第 3 条（无障碍）的"零 frame"是 2.x 结论：3.x 的记录带 bounds，宿主模板写了 `accessibilityFrameInContainerSpace`；判定仍是 `device-gated`，因为没重新读回。
+- `docs/gates/README.md` 原来只列 `pass`/`fail`/`n/a` 三种状态，而账本里实际用了 `partial` 和 `device-gated`；现在把这五个值的含义写清楚，并写明"`device-gated` 不是安静的 `pass`"。
+
+证据：`bash scripts/gate.sh parity` → `PASS parity`；`git diff --check` 干净。这一轮没起模拟器、没装 `idb`，所以 iOS 的 1/4/6/7 条和 2/3 的客户端半边都还是原样。

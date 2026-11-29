@@ -10,7 +10,7 @@
 
 | # | 门槛 | 级别 | 现状 | 差距 |
 | --- | --- | --- | --- | --- |
-| G1 | 逐平台 CI 实测（≥3 tested，含 ≥1 移动端） | 必达 | ✗ 1 tested / 8 gated | 见 §2 |
+| G1 | 逐平台 CI 实测（≥3 tested，含 ≥1 移动端） | 必达 | △ 公开绿 build 已有（2026-11-29，三系统 `cargo test` + iOS 模拟器 smoke 在同一图里）；`release-policy` 里 `tested` 的行是三系统桌面 + iOS 模拟器 | 设备行为（a11y/IME/安全区）仍只有人工证据 |
 | G2 | 版本承诺 + 破坏性变更政策 | 必达 | ✗ 0.2.0 | semver 面写死、breaking 流程 |
 | G3 | 许可尽调 | 必达 | ✓ MIT | — |
 | G4 | `llms.txt` | 必达 | **✓ 已有**（旧清单标 ✗） | 有 1 条死链：`npm/@types/floom/index.d.ts` |
@@ -30,7 +30,7 @@
 
 | 声明 | 实际 |
 | --- | --- |
-| "CI 门禁在跑" | origin 是 Gitee，`.github/workflows/` 从不执行；本地 `just gate` 才是真门禁 |
+| "CI 门禁在跑" | ~~origin 是 Gitee，`.github/workflows/` 从不执行~~（2026-11-29 已修：`github` remote 会跑，见 P0-1）；仍然成立的一半是"CI 绿 ≠ 产品对"——设备上的行为只有设备证据能证明 |
 | "`check`/`test` 是完整生命周期" | 两个子命令只是 `cargo` 转发 |
 | "`npm/@types/floom` 已发布 898 行类型" | 仓库无 `npm/` 目录 |
 | "渲染后端有 vger / Skia-anyrender / tiny-skia" | 实际是 `-software`、`-vello`、`-web`、`-tui`；Skia 只是 `floom-renderer::skia_abi` 录制模块 |
@@ -40,8 +40,8 @@
 
 ## 3. 顺序（按阻塞关系，不按好听程度）
 
-**P0-1 让 CI 真的会跑。** 把仓库镜像到 GitHub 并推 workflow，或改用可访问的 runner。退出判据：一条公开的绿 build（macOS + Linux + Windows 三系统 `cargo test`）。
-在这之前 G1 全阻塞，任何"已支持"都只是本地事实。
+**P0-1 让 CI 真的会跑。** → **已完成**（2026-11-29）：`github` remote 指向 `ShuttleSpace/floom`，workflow 每次 push 都执行；退出判据成立的那次运行是 https://github.com/ShuttleSpace/floom/actions/runs/46276607790 —— `Floom 2.0 on macos-latest` / `ubuntu-24.04` / `windows-latest` 三个 `cargo test` 全绿，同一运行里 Clippy 三系统、Rustfmt、MSRV、Typos、Cargo deny、Size budgets、GPU pixels、bundles 也是绿的；`CI platform` / `CI plugins` / `Deploy documentation` 三条同样绿。
+顺带暴露的不是 CI 的问题而是本仓库的问题：第一次真跑，CI core 连红三次，每次都是本地 gate 看不见的缺陷（gate 的包列表比 CI 少 16 个、harmony 的两个 `-D warnings`、两个测试抢同一个全局 IME 队列、剪贴板测试在没有 pasteboard daemon 的进程里先断言后判断）。这些都已修，`scripts/check-gate-parity.sh` 现在会比较两份包列表，所以下一次"CI 红、gate 绿"会在本地就先红。
 
 **P0-2 平台状态从 1 tested 推到 ≥3 tested（含 ≥1 移动端）。** 优先 macOS→Linux→Android（Android 已是 4 pass / 1 partial，边际成本最低）。退出判据：`release-policy` targets 表三行改 `tested`；对应 `gates/*.md` 无 `fail`。
 
