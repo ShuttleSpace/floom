@@ -6,7 +6,7 @@
 |---|------|--------|----------|
 | 1 | Official example starts + basic interaction | pass | `examples/floom-macos --features real`, hand-driven on the real window server. Startup: `GPU adapter: Apple M4 Pro (Metal)`, `widget tree mounted (4 nodes)`, window `x:720 y:183 w:480 h:352` on screen (320 pt of content plus a 32 pt title bar). Two clicks on the button produced `focus Some("TextField@2") -> Button@3` — the press hit-tested onto the button, not the field — followed by `pointer -> button click, counter = 1` and `counter = 2`, and the screenshot of the window reads `clicked 2 times`. |
 | 2 | IME Latin + one CJK | pass | Both halves in a single run, through the real input method (Pinyin), hand-driven. **Latin**: `text="n"` → `"ni"` → `"nih"` → `"niha"` → `"nihao"`, every line `composing=false`, then backspaced away one character at a time. **CJK**: `preedit="n"` → `"ni"` → `"ni h"` → `"ni ha"` → `"ni hao"` all with `composing=true` (a live composition, correctly *not* the field's text), then the commit — `text="你好" preedit="" composing=false`. That is OS IME → winit `WindowEvent::Ime(Preedit/Commit)` → `PlatformEvent::ImePreedit/ImeCommit` → runner → focused `TextField`: the same seam `docs/gates/android.md` records for Android, reached through a completely different backend. The characters arrive **and are drawn**: the field's preloaded `你好世界` now renders as real Han glyphs (screenshot), where it used to be four tofu boxes — see *CJK tofu* below. |
-| 3 | a11y label + Default action | partial | The bridge exists as of 2026-11-23: `crates/platform/floom-platform-desktop/src/accessibility/macos.rs` attaches `accesskit_macos` to the winit window's `NSView` at window creation, pushes the frame on change, drains AppKit's actions back through `perform_action`, and `Capability::ACCESSIBILITY` follows the bridge. The tree itself is `DesktopAccessibilityAdapter::tree_update()` (roles, labels, bounds, `Click`, children filtered to published nodes, focus defaulting to the root), covered by 7 unit tests. Runtime smoke: `examples/floom-macos --features real` builds a real window with the adapter attached and keeps rendering, focusing and using the clipboard (`floom-macos: focus None -> TextInput@2`). **Not verified: what an assistive client actually reads** — Accessibility Inspector / VoiceOver readback was not exercised and no automated check asserts the OS-visible tree, so the claim is `attached`, not `VoiceOver sees it`. The legacy AppKit bridge was deleted with v1. |
+| 3 | a11y label + Default action | pass | An assistive client now reads *and operates* the tree (2026-11-29). `System Events` lists `group 1 of window 1` with `button "Alpha"` and `button "Beta"` inside it, each reporting `AXButton`, a screen position, a size and the action `AXPress`; performing `AXPress` runs the widget's own `on_click` (`macfocus: alpha pressed`, then `macfocus: beta pressed`), so a screen reader's press reaches the same handler a mouse does. Two defects had to be fixed for that: the bridge used the plain `accesskit_macos::Adapter`, which assumes the view already answers `accessibilityChildren` — winit's does not, so AppKit never asked for the tree and the window exposed its title bar alone (now `SubclassingAdapter` + an `ActivationHandler` that keeps the latest tree for the client that activates it); and no widget ever published an action, so nothing was pressable (`build_semantics_node` now adds `SemanticsAction::Activate` for clickable roles, `Platform::take_accessibility_actions` carries the OS's request to the runner, which delivers it through `WidgetHost::activate`). Details and the earlier `partial` history are under "The accessibility bridge" below. |
 | 4 | Clipboard read/write | pass | On macOS `Clipboard` is `NSPasteboard`, not a `String` field (`crates/floom-platform-desktop/src/clipboard.rs`). The example writes `floom-macos clipboard probe 3e7b` and reads it back (`clipboard write=true read_back=Some("…") matched=true`), and the same string was then read **out of the process entirely** by the driver: `pasteboard=floom-macos clipboard probe 3e7b`. That cross-process read is the half a `String` field cannot fake. Two unit tests cover the round trip, including a CJK string, on a private pasteboard so the person's own clipboard is not disturbed. |
 | 5 | File pick / share-open as applicable | fail | There is no capability to exercise: `floom-platform` carries no dialog/file-picker trait and `Capability` has no bit for one — the v1 `crates/floom/src/platform/*` bridges were not carried over. True on every desktop target, not just this one. |
 | 6 | Safe area insets | n/a | Desktop: the window is the surface. Nothing between the window frame and the content view shrinks it — content is exactly the requested `480x320` inside a `480x352` frame, and the 32 pt is the title bar, which is chrome rather than an inset. |
@@ -186,3 +186,60 @@ So the ring is not merely flagged: it moves with focus, sits on the focused
 element's outline, and disappears from the previously focused one. The counts
 also confirm the ring is a band along the edge rather than a repaint of the
 button's fill.
+
+## The accessibility bridge, read by a real client
+
+Item 3 sat at `partial` because nothing had ever asked AppKit what it exposes.
+`System Events` is an AX client, so the same throwaway `/tmp/macfocus` window
+answer it directly:
+
+```
+$ osascript -e 'tell application "System Events" to tell process "macfocus" to get entire contents of window 1'
+group 1 of window macfocus, button "Alpha" of group 1 of window macfocus,
+button "Beta" of group 1 of window macfocus, button 1 of window macfocus, …
+```
+
+Before the fix the same command listed the title bar and `static text macfocus`
+only — no `group`, no buttons. Two separate defects produced that.
+
+**The view never answered AppKit.** The bridge used the plain
+`accesskit_macos::Adapter`, whose contract is that the caller's view already
+implements `accessibilityChildren`, `accessibilityFocusedUIElement` and
+`accessibilityHitTest:`. winit's `NSView` subclass implements none of them, so
+AppKit never asked for a tree and nothing was ever activated: an instrumented
+build counted 143 consecutive pushes with the adapter still inactive. The fix is
+`SubclassingAdapter`, which installs those methods on the view's class, plus an
+`ActivationHandler` that hands over the latest tree — the client that activates
+the adapter can arrive many frames after the frame that produced the tree, and
+`update_if_active` drops anything pushed before that.
+
+**Nothing was pressable.** Every node published a role, a label and bounds, and
+no action, so `System Events` reported an empty action list and pressing did
+nothing. `WidgetHost::build_semantics_node` now adds
+`SemanticsAction::Activate` for the roles a click acts on (button, image button,
+link, checkbox, radio, switch, tab, menu item — not text fields, whose edit path
+is a value change), `Platform::take_accessibility_actions` carries AppKit's
+request across the seam, and the runner delivers it through
+`WidgetHost::activate`, which synthesises the pointer sequence a finger would
+produce instead of an a11y-only path that could drift from it.
+
+Round trip, in one window:
+
+```
+$ … perform action "AXPress" of button "Alpha" of group 1 of window 1
+macfocus: alpha pressed
+$ … perform action "AXPress" of button "Beta" of group 1 of window 1
+macfocus: beta pressed
+```
+
+Each press reached its own widget, so the element-id mapping is exercised in
+both directions rather than by one lucky node. What is still unverified is what
+VoiceOver *speaks* (there is no speech readback here); the tree and the press are
+the parts an automated client can prove.
+
+Regression cover for the publication half:
+`crates/app/floom-app/tests/semantics.rs::a_button_offers_the_press_a_screen_reader_delivers`
+(one button publishes `Activate`, one label does not). The AppKit halves —
+`SubclassingAdapter` and the action round trip — need a window and an AX client,
+which is why the evidence above is a script rather than a unit test, the same
+arrangement item 7 uses for the focus ring.

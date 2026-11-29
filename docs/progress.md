@@ -306,3 +306,45 @@ vendored winit 的菜单条只装了 About / Services / Hide / Quit（`crates/ve
 - emoji **输入**（此前唯一的 macOS 缺口）：`printf '😀🎉汉子' | pbcopy` + `Cmd+V` → `mactext: buffer = [😀🎉汉子] []`。
 
 **验证**：`cargo check -p floom-platform-desktop` 干净；`cargo build`（`/tmp/mactext`）后按上面的键序列复现。
+
+## 15. 2026-11-29 macOS 无障碍：辅助技术既读得到也按得下
+
+`docs/gates/macos.md` 第 3 项此前只能是 `partial`：桥接装上了，但没人问过 AppKit 到底暴露了什么。
+`System Events` 本身就是 AX 客户端，直接读同一个窗口就能回答——修复前它只列出标题栏和
+`static text macfocus`，修复后是：
+
+```
+group 1 of window macfocus, button "Alpha" of group 1 of window macfocus,
+button "Beta" of group 1 of window macfocus, …
+```
+
+两个独立缺陷叠在一起：
+
+1. **视图从没实现 AppKit 的 AX 方法。** 桥接用的是裸 `accesskit_macos::Adapter`，它的约定是
+   调用方的视图**已经**实现了 `accessibilityChildren` 等方法；winit 的 `NSView` 子类一个都没实现，
+   于是 AppKit 从不来取树。插桩后实测连推 143 帧，适配器全程 `inactive`。
+   改用 `SubclassingAdapter`（它把方法装到视图的类上）并配一个 `ActivationHandler`：
+   `update_if_active` 在客户端激活前会丢弃更新，所以最近一帧的树必须留在桥里等对方来取——
+   激活可能发生在产生这帧树的很多帧之后。
+2. **没有任何节点声明动作。** 角色、标签、坐标都有，`actions` 恒为空，于是
+   `System Events` 报不出 `AXPress`，按下也没反应。现在 `WidgetHost::build_semantics_node` 对
+   “点击真会做事”的角色（按钮、图像按钮、链接、复选、单选、开关、标签页、菜单项；文本输入框
+   除外，它的编辑路径是改值）补上 `SemanticsAction::Activate`；
+   `Platform::take_accessibility_actions` 把 AppKit 的请求带过接缝；runner 用
+   `WidgetHost::activate` 交付——它合成的是一次真实指针 press，而不是一条会与鼠标路径漂移的
+   无障碍专用通道。
+
+往返证据（同一窗口、逐个按钮）：
+
+```
+$ … perform action "AXPress" of button "Alpha" of group 1 of window 1
+macfocus: alpha pressed
+$ … perform action "AXPress" of button "Beta" of group 1 of window 1
+macfocus: beta pressed
+```
+
+**回归覆盖**：`crates/app/floom-app/tests/semantics.rs::a_button_offers_the_press_a_screen_reader_delivers`
+（按钮发布 `Activate`、纯文本标签不发布）。AppKit 那两半需要真实窗口和 AX 客户端，证据与第 7 项
+的焦点环同一套路：脚本 + 截图，而不是单元测试。
+
+**未验证**：VoiceOver 实际“说什么”（本机没有语音回读）；能自动化的部分是树和按下。
