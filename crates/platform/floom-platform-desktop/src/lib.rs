@@ -19,6 +19,12 @@ pub mod native_appkit;
 #[cfg(target_os = "macos")]
 pub mod text;
 
+/// The standard Edit menu (`Cmd+C/V/X/A/Z`). A macOS app without one has no
+/// `paste:` item, and Cocoa turns `Cmd+V` into a menu action rather than a key
+/// event, so the keystroke reaches no control at all.
+#[cfg(target_os = "macos")]
+pub mod macos_menu;
+
 /// The session clipboard: `NSPasteboard` on macOS, the Win32 clipboard on
 /// Windows, a `wl-clipboard`/`xclip`/`xsel` command on Linux. Split out because
 /// it is the one part of this adapter that reaches the session rather than a
@@ -44,6 +50,9 @@ pub use winit_backend::{WinitApp, WinitPlatform, run};
 pub use native_appkit::{
     MacNativeViewHost, NativeParent, NativeViewUnavailable, ViewFactory, ViewFrame,
 };
+
+#[cfg(target_os = "macos")]
+pub use macos_menu::install_edit_menu;
 
 #[cfg(target_os = "macos")]
 pub use text::MacTextProvider;

@@ -69,6 +69,12 @@ objc2-app-kit = { version = "0.3", default-features = false, features = [
     "NSScrollView",
     "NSColor",
     "NSFont",
+    # The standard Edit menu (src/macos_menu.rs): without it Cocoa turns
+    # Cmd+C/V/X/A/Z into menu actions that have no item to land on.
+    "NSApplication",
+    "NSMenu",
+    "NSMenuItem",
+    "NSEvent",
     # Freezing a participant into a texture (Phase 16, task 16.4 step 3) needs
     # to read the view's rendered pixels back out of the window server. Both
     # features are required together: `bitmapImageRepForCachingDisplayInRect`

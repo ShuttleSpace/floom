@@ -302,6 +302,11 @@ impl<P: floom_renderer::Presenter + 'static> floom_platform_desktop::winit_backe
         window: floom_types::WindowId,
     ) {
         let mut host = floom_app::WidgetHost::new();
+        // The menu bar is the shell's, not the app's: without an Edit menu
+        // Cocoa turns `Cmd+V` into a menu action that has no item to land on,
+        // so paste reaches nothing — including the native text field below.
+        #[cfg(target_os = "macos")]
+        floom_platform_desktop::install_edit_menu();
         // The SDK owns the AppKit seam, so an app that asks for a `TextInput`
         // gets the platform field without wiring a provider: the same rule the
         // iOS host follows. A window without a handle yet is not an error —
