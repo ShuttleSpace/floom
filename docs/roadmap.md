@@ -21,7 +21,7 @@
 | G9 | 可视化回归进 CI | 必达 | △ GPU 像素测试仍 `#[ignore]` | 进 CI |
 | G10 | 生态钉版 | 必达 | △ 兼容矩阵在 `release-policy.md` 的 targets 表（逐个标 tested/device-gated）；docs 索引已有（`README.md`）；`flameo` 从未存在于本仓库，声明已删 | 剩：生态 crate 钉版本号 |
 | G11 | 体积 | 必达 | △ 3 档 10% 已落地 | 第 4 档（desktop+software）、发布记录表 |
-| G12 | 资源（CPU/内存/GPU/分配） | 必达 | △ 空闲 frames/CPU 有；RSS 与逐帧分配已有基线与门禁（`just gate resources`，2026-11-29）；GPU 时间未测 | GPU 时间/显存采集（P7）；其余已收口 |
+| G12 | 资源（CPU/内存/GPU/分配） | 必达 | △ 空闲 frames/CPU 有；RSS 与逐帧分配有基线与门禁（`just gate resources`）；GPU 帧成本有探针与单机数字（`scripts/probe-gpu-time.sh`，7.6 ms median/Metal），无阈值；显存未测 | 显存采集（wgpu 无 VRAM API）；GPU 阈值待多机样本 |
 | G13 | 渲染性能 | 必达 | △ 11 bench + 10% 脚本能绿能红 | 帧预算接真实 loop、数字进发布记录 |
 
 细则：体积/资源/性能的指标定义与当前数字见 [performance.md](performance.md)；平台状态权威源是 [release-policy.md](release-policy.md)；逐平台证据在 [gates/](gates/)。

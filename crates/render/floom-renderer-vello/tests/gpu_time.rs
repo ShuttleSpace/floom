@@ -1,0 +1,189 @@
+// SPDX-License-Identifier: MIT
+//! P7 — what a GPU frame costs on this machine.
+//!
+//! `docs/performance.md` has listed GPU time as "未测" since the ledger was
+//! written, for a good reason: a number nobody can reproduce is worse than no
+//! number. This test is the probe that makes one reproducible — it renders a
+//! fixed scene through the same encode/submit/readback path a window uses and
+//! prints what each frame cost.
+//!
+//! ## What is being measured, exactly
+//!
+//! Wall time around `render_offscreen_scaled`, which ends by polling the device
+//! until the work is done and mapping the readback buffer. So the number
+//! includes encoding on the CPU, the submit, the GPU actually finishing, and
+//! one copy of the pixels back to memory. It is **not** the GPU's own idea of
+//! its execution time: that needs timestamp queries, and this presenter asks
+//! for no device features (`DeviceDescriptor::default()`), so claiming
+//! "GPU time" would be claiming something the probe does not measure.
+//!
+//! Readback is in the number because the alternative — timing a submit that a
+//! GPU finishes after the timer has already stopped — reads fast and says
+//! nothing. A window frame presents instead of reading back, so treat these
+//! numbers as an upper bound on present cost, not as the window's frame time.
+//!
+//! ## Why it asserts almost nothing
+//!
+//! Machine speed varies by orders of magnitude between adapters, so a threshold
+//! here would be a threshold for one laptop. The assertions are about the probe
+//! being *valid* — an adapter, a frame that drew something, a finite number —
+//! and the budget question stays where a baseline can be recorded per host.
+//!
+//! ```text
+//! cargo test -p floom-renderer-vello --features gpu --test gpu_time -- --nocapture
+//! ```
+
+#![cfg(feature = "gpu")]
+
+use std::time::Instant;
+
+use floom_renderer_vello::VelloGpuPresenter;
+use floom_scene::{ResourceRegistry, Scene, SceneNode};
+use floom_types::{Brush, Color, Point, Rect};
+
+/// 1280×800 at 2× — a full-screen window on a HiDPI display, i.e. the extent
+/// the encoder actually sees on a laptop.
+const W: u32 = 1280;
+const H: u32 = 800;
+const SCALE: f64 = 2.0;
+
+/// Warm-up frames fill the fragment and glyph caches; the measured frames are
+/// the settled ones a running app spends its time in.
+const WARMUP: usize = 3;
+const FRAMES: usize = 30;
+
+const INK: Color = Color::rgb(220, 40, 40);
+const PANEL: Color = Color::rgb(24, 24, 28);
+
+fn rect(x0: f64, y0: f64, x1: f64, y1: f64) -> Rect {
+    Rect { x0, y0, x1, y1 }
+}
+
+fn fill(bounds: Rect, color: Color, radius: f32) -> SceneNode {
+    SceneNode::Rect {
+        bounds,
+        fill: Brush::from(color),
+        radius,
+        shadow: None,
+    }
+}
+
+/// A scene with the shapes a real screen has: a full-window background, a grid
+/// of rounded cards, text runs, and a clip scope around part of the grid.
+///
+/// One of each cost class on purpose — flat fills are cheap, rounded rects and
+/// clips are not, glyphs are a different pipeline — so the median is a frame
+/// rather than a microbenchmark of one primitive.
+fn frame(resources: &mut ResourceRegistry) -> Scene {
+    let mut scene = Scene::new();
+    scene.begin_update();
+    let _ = scene.insert(fill(rect(0.0, 0.0, 1280.0, 800.0), PANEL, 0.0));
+
+    let mut shaper = floom_text::TextShaper::new();
+    for row in 0..10 {
+        for column in 0..10 {
+            let x = 24.0 + column as f64 * 124.0;
+            let y = 24.0 + row as f64 * 76.0;
+            if (row + column) % 3 == 0 {
+                let _ = scene.insert(fill(rect(x, y, x + 112.0, y + 64.0), INK, 8.0));
+            } else {
+                let _ = scene.insert(fill(rect(x, y, x + 112.0, y + 64.0), PANEL, 4.0));
+            }
+
+            // Text is the expensive half of a real UI; a frame without it
+            // measures the rect pipeline only.
+            let laid = shaper.shape(
+                "floom 文本 0123",
+                &floom_text::TextLayoutOptions {
+                    font_size: 14.0,
+                    ..Default::default()
+                },
+            );
+            if laid.runs.is_empty() {
+                continue;
+            }
+            let glyphs = resources.insert(floom_scene::Resource {
+                kind: floom_scene::ResourceKind::glyph_runs_with_text(
+                    laid.runs.clone(),
+                    "floom 文本 0123",
+                ),
+            });
+            let _ = scene.insert(SceneNode::Text {
+                origin: Point {
+                    x: x + 8.0,
+                    y: y + 20.0,
+                },
+                size: laid.size,
+                glyphs,
+                color: INK,
+            });
+        }
+    }
+
+    // A clip scope re-encodes the nodes inside it every frame, which is where
+    // a scene spends its time when a list scrolls under a header.
+    let _ = scene.insert(SceneNode::ClipPush {
+        region: floom_types::ClipRegion::rect(rect(0.0, 0.0, 640.0, 400.0)),
+    });
+    for i in 0..40 {
+        let x = 16.0 + (i % 8) as f64 * 76.0;
+        let y = 416.0 + (i / 8) as f64 * 40.0;
+        let _ = scene.insert(fill(rect(x, y, x + 68.0, y + 32.0), INK, 6.0));
+    }
+    let _ = scene.insert(SceneNode::ClipPop);
+
+    scene.finish_update();
+    scene
+}
+
+#[test]
+fn a_frame_of_a_realistic_scene_has_a_measurable_cost() {
+    let Some(mut gpu) = VelloGpuPresenter::new() else {
+        eprintln!(
+            "SKIP: no GPU adapter (VelloGpuPresenter::new() returned None), so there is no \
+             frame cost to measure — this is a skip, not a pass"
+        );
+        return;
+    };
+    let adapter = gpu.adapter_info();
+    let mut resources = ResourceRegistry::new();
+    let scene = frame(&mut resources);
+
+    for _ in 0..WARMUP {
+        gpu.render_offscreen_scaled(&scene, &resources, W, H, SCALE)
+            .expect("the warm-up frame renders and reads back");
+    }
+
+    let mut samples = Vec::with_capacity(FRAMES);
+    for _ in 0..FRAMES {
+        let started = Instant::now();
+        let pixels = gpu
+            .render_offscreen_scaled(&scene, &resources, W, H, SCALE)
+            .expect("the timed frame renders and reads back");
+        samples.push(started.elapsed().as_secs_f64() * 1_000.0);
+        // A frame that drew nothing is fast and meaningless; this keeps a
+        // broken encoder from reporting an excellent time.
+        assert!(
+            pixels.iter().any(|byte| *byte != 0),
+            "the timed frame carried no ink, so its time is not a frame time"
+        );
+    }
+
+    samples.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    let median = samples[samples.len() / 2];
+    let p95 = samples[(samples.len() * 95) / 100];
+    let worst = samples[samples.len() - 1];
+    let stats = gpu.stats();
+
+    println!(
+        "gpu-time: adapter=\"{adapter}\" extent={W}x{H} scale={SCALE} \
+         frames={FRAMES} median={median:.2}ms p95={p95:.2}ms worst={worst:.2}ms \
+         rects={} glyph_runs={}",
+        stats.rects, stats.glyph_runs
+    );
+
+    assert!(
+        median.is_finite() && median > 0.0,
+        "the median frame time is {median}, which is not a measurement"
+    );
+}

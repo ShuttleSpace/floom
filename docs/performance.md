@@ -15,14 +15,14 @@
 | P4 | 空闲帧数 | 无输入 8 s 内的重绘次数 | **2** | 冒烟测试，人工比对 | `FLOOM2_WINDOW_IDLE=1 FLOOM2_WINDOW_IDLE_SECS=8 cargo run -p floom-window --features real` |
 | P5 | 空闲 CPU | 同上区间的 CPU 时间 | **0.15 s（≈0.5% 核）** | 同上 | 同上 |
 | P6 | RSS / 峰值内存 | 常驻与峰值 | **峰值 14.8 MiB**（1,000 行树 + 300 帧后 15.0）；`WidgetHost` 基线 9 MiB（字体上下文） | 有（`just gate resources`：峰值 ≤ 基线 +10%，基线 15,908,864 B；单测另有 300 帧增长 < 8 MiB） | `crates/app/floom-app/tests/memory.rs` + `docs/superpowers/benchmarks/floom-2-resource-baseline.json` |
-| P7 | GPU 时间 / 显存 | 每帧 submit→present | **未测**（像素正确性已在 Metal 与 lavapipe 两套后端上跑） | **无** | — |
+| P7 | GPU 时间 / 显存 | 每帧 submit→readback 的墙钟时间（含一次像素拷贝） | **7.6 ms median / 9.0 ms p95**（Apple M4 Pro / Metal，1280×800 @2×，141 rect + 300 glyph run，30 帧）；显存 **未测**（wgpu 不暴露 VRAM 查询） | **无**（探针有数字，阈值待多机样本） | `scripts/probe-gpu-time.sh` + `crates/render/floom-renderer-vello/tests/gpu_time.rs` |
 | P8 | 逐帧分配 | 稳定态每帧 heap 分配次数 | 稳定态帧 **1 次分配**（预算 ≤8），到 100k 节点不随节点增长（10/100/1k/10k 组 × 10 叶） | 有（`just gate resources` 按 1 次/帧的基线卡，单测另有 ≤8 的断言） | `crates/app/floom-app/tests/allocation.rs` + `floom-2-resource-baseline.json` |
 | P9 | 帧时间 | 热基准 median，10% 阈值 | 9 条预算 best-of-N 全绿，能绿能红 | `scripts/check-perf-budgets.sh` | `floom-2-budget-baseline.json` |
 | P10 | 首帧 | 启动→首次绘制 | 2,000 节点树首帧 **≤1 帧**内全部绘制，之后无欠账（本机 6.4 ms，无头） | 有（帧数） | `crates/app/floom-app/tests/latency.rs` |
 | P11 | 输入延迟 | tap → 画面提交 | tap **不需要额外帧**：点击自身的那一帧就把新状态画进场景（本机 308 µs，无头）；提交后 `needs_frame` 与 damage 均为空 | 有（帧数） | `crates/app/floom-app/tests/latency.rs` |
 | P12 | 损伤面积 | 一帧内脏矩形占比 | `DamageRegion` ≥8 区溢出为整帧；`SceneFrameQueue` 有界、丢最旧 | 隐含在 P4 | `crates/core/floom-scene` |
 
-**判据**：P1–P6、P8–P11 已有门禁；P6/P8 的门禁是 `just gate resources`（2026-11-29 起有基线、能绿能红）；P7（GPU/VRAM）是 1.0 的必达缺口（G12）。P12 只有机制，没有量化。
+**判据**：P1–P6、P8–P11 已有门禁；P6/P8 的门禁是 `just gate resources`（2026-11-29 起有基线、能绿能红）；P7 现在有**探针**（2026-11-29，单机可复现数字）但没有阈值——阈值要等多机样本，否则就是一台笔记本的阈值。显存仍是缺口：wgpu 没有 VRAM 查询接口。P12 只有机制，没有量化。
 
 ## 基准清单（Criterion，9 组预算 + 11 个 bench 目标）
 
@@ -61,6 +61,7 @@
 just gate size                        # P1/P2，3 档 10%
 just gate resources                   # P6/P8，峰值 RSS +10%，稳定态分配次数
 ./scripts/check-resource-budgets.sh --update   # 重录基线（连测三次取最差）
+./scripts/probe-gpu-time.sh           # P7，真实适配器上的帧成本（探针，无阈值）
 just gate perf                        # P9，读基线 JSON
 ./scripts/check-perf-budgets.sh       # 直接跑热基准
 FLOOM2_WINDOW_IDLE=1 FLOOM2_WINDOW_IDLE_SECS=8 \
@@ -79,7 +80,12 @@ FLOOM2_WINDOW_IDLE=1 FLOOM2_WINDOW_IDLE_SECS=8 \
    （2026-11-29）：`scripts/check-resource-budgets.sh` 跑两个测试、读它们打印的数字、与
    `floom-2-resource-baseline.json` 比（RSS 允许 +10%，分配按绝对次数），退出码 0/1/2 与体积
    门禁一致；`--update` 连测三次取最差，因为峰值 RSS 单次采样会被后续运行反超。
-2. GPU 时间与显存采集（P7）——先做能出数字的探针，再谈门禁。像素**正确性**已不再只靠 Metal：`GPU pixels on lavapipe` 在 Mesa 的软件 Vulkan 上跑同一批 11 个测试，所以"vello 的画法在第二个后端上也对"是机器证据。
+2. GPU 时间与显存采集（P7）——**探针已落地**（2026-11-29）：`scripts/probe-gpu-time.sh` 跑
+   `crates/render/floom-renderer-vello/tests/gpu_time.rs`，在真实适配器上渲染固定场景 30 帧并打印
+   `median/p95/worst`。数字含 CPU 编码、submit、GPU 完成与一次 readback 拷贝，所以它是**窗口上屏成本的上界**，
+   不是 GPU 自己的执行时间（那需要 timestamp query；当前 presenter 不申请任何 device feature，称它"GPU 时间"
+   会是在说一件探针没测的事）。显存仍未测：wgpu 不暴露 VRAM。阈值待多机样本。
+   像素**正确性**已不再只靠 Metal：`GPU pixels on lavapipe` 在 Mesa 的软件 Vulkan 上跑同一批 11 个测试。
 3. ~~首帧与输入延迟基线（P10、P11）~~ → 已用**帧数**而非毫秒落地（`tests/latency.rs`）：毫秒数在无头 runner 上不可持守，帧数跨机器成立；真机毫秒仍待设备。
 4. `floom-devtools` 的 `budget_exceeded` / 分配计数从 headless 协议接到真实 window loop（当前 app wiring pending）。
 5. 体积第 4 档（desktop + software 组合）。
@@ -92,7 +98,7 @@ FLOOM2_WINDOW_IDLE=1 FLOOM2_WINDOW_IDLE_SECS=8 \
 
 | 版本 | 体积（headless 下限 / showcase / desktop-gpu macOS / Linux） | 空闲 | 内存（1000 行峰値） | 帧时间 | 分配（settled 帧） | GPU |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0.2.0（未发布，2026-11-25） | 485,904 B / 11.9 MiB / 11,626,912 B / 20,115,008 B | 8 s 内 2 帧，CPU 0.15 s | 14.8 MiB | 2000 行首帧 6.427 ms；tap→提交 308 µs | ≤8 次/帧 | 未测（P7 决定不做） |
+| 0.2.0（未发布，2026-11-25） | 485,904 B / 11.9 MiB / 11,626,912 B / 20,115,008 B | 8 s 内 2 帧，CPU 0.15 s | 14.8 MiB | 2000 行首帧 6.427 ms；tap→提交 308 µs | ≤8 次/帧 | 7.6 ms median（M4 Pro/Metal，1280×800@2×，含 readback；显存未测） |
 
 ## 体积门禁现在两套宿主各一份（2026-11-23）
 
