@@ -22,9 +22,12 @@
 //! exception, and Rust cannot catch foreign exceptions, so the test binary
 //! died at the first `msg_send!`. The arm's real audience is a Floom app,
 //! where the application object exists by the time a widget can press
-//! anything. The honest coverage a host build can give this arm is
-//! compilation plus the gallery's action button inside a real app — which is
-//! the same verification path `open-url` documents.
+//! anything — and a console process proves the point from the other side: it
+//! blocks inside `runModal` with no panel on screen at all. So the coverage a
+//! host build can give this arm is compilation, and the proof is a button in a
+//! real app (recorded in `docs/gates/macos.md` item 5: `Ok(Some(path))` for the
+//! pick, `Ok(None)` for Escape on all three panels) — the same verification
+//! path `open-url` documents.
 
 use super::Options;
 use objc2::runtime::AnyObject;

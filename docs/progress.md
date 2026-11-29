@@ -348,3 +348,27 @@ macfocus: beta pressed
 的焦点环同一套路：脚本 + 截图，而不是单元测试。
 
 **未验证**：VoiceOver 实际“说什么”（本机没有语音回读）；能自动化的部分是树和按下。
+
+## 16. 2026-11-29 macOS 文件选择：不是缺失，是改由插件承担
+
+`docs/gates/macos.md` 第 5 项一直写着 `fail`，理由是没有可执行的能力：`floom-platform` 里没有
+对话框 trait，`Capability` 也没有对应的位。这个理由今天已经不成立——文件对话框在
+`crates/ecosystem/plugins/floom-plugin-file-dialog` 里，`SUPPORTED`、`pick_file`、
+`pick_save_file`、`pick_directory` 齐备，macOS/Linux/Windows 三臂都有实现。`Capability::FILE_DIALOG`
+是当年把它交给插件时**主动删掉**的（`docs/plugins.md` §8.3），所以这项不是"没做"，而是"检查表
+问的还是旧的接缝"。
+
+在真实应用里跑了一遍（`/tmp/macfd`，三个按钮分别调三个函数，按钮用 AXPress 点，面板用
+`System Events` 回键）：
+
+```
+macfd: pick_file = Ok(Some("/Users/humphrey/Documents/hiddify.csr"))   # Return 选中
+macfd: pick_file = Ok(None)                                          # Escape 取消
+macfd: pick_save_file = Ok(None)                                     # Save 面板，Escape
+macfd: pick_directory = Ok(None)                                     # 目录面板，Escape
+```
+
+同一份代码在控制台进程里调用则**什么都看不到**：进程停在 `runModal` 里，屏幕上没有窗口——
+`NSOpenPanel` 需要 `NSApplication` 才能把面板放出来。这条反证也解释了为什么这一项必须用应用
+验证，而不是像其它几项那样写成单元测试；插件里两处"用 floom-capabilities 画廊的按钮验证"的
+注释（`src/lib.rs`、`src/macos.rs`）指向的消费者并不存在，已改成指向上面这段记录。

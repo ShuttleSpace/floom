@@ -206,10 +206,11 @@ mod tests {
     }
 
     // Like `open-url`, there is deliberately no happy-path test: a successful
-    // pick shows a real modal dialog and waits for a human. The verification
-    // path is the `floom-capabilities` gallery's action button, which a human
-    // presses and answers. What *is* testable is the refusal vocabulary, and
-    // only on a target that has one.
+    // pick shows a real modal dialog and waits for a human, and the dialog
+    // cannot even be created without an `NSApplication`. The verification path
+    // is a button in a real app, pressed and answered by a human — recorded in
+    // `docs/gates/macos.md` item 5. What *is* testable is the refusal
+    // vocabulary, and only on a target that has one.
     #[cfg(any(target_os = "android", target_os = "ios"))]
     #[test]
     fn the_refusal_names_the_missing_plumbing() {
