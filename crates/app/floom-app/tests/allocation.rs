@@ -117,6 +117,9 @@ fn a_settled_frame_does_not_allocate_per_node() {
         host.frame();
         host.frame();
         let (allocs, stats) = measure(|| host.frame());
+        // Printed so the resource budget can compare a number instead of
+        // re-deriving one; the assertion below stays the contract.
+        println!("settled frame allocations: {nodes} nodes -> {allocs}");
         assert_eq!(
             stats.updated, 0,
             "{nodes}-node tree should be settled before the measured frame"

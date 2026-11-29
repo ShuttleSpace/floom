@@ -352,6 +352,7 @@ windows    the plugins with real Windows arms compile for x86_64-pc-windows-msvc
 ohos       the HarmonyOS backend + plugins compile for aarch64-unknown-linux-ohos
 golden     the pixel-golden examples
 size       release binary sizes within 10% of the checked-in baseline
+resources  peak RSS and settled-frame allocations within the checked-in baseline
 components the three design systems agree on each widget's token tables
 style      no colour literals in the design-system widget trees
 module-paths  every module is a src/name.rs, never a src/name/mod.rs
@@ -646,6 +647,12 @@ has_check golden && run_check golden "" ./scripts/run-golden-examples.sh
 # someone may have read. Single-host baseline, so this runs locally rather than
 # as a PR merge gate — see docs/release-policy.md.
 has_check size && run_check size "" ./scripts/check-size-budgets.sh
+
+# --- resources (G12) ---------------------------------------------------------
+# P6 and P8 in docs/performance.md. The numbers were measured by two tests for a
+# while; what was missing is a baseline to drift away from, which is what makes
+# a check able to go red. Single-host numbers, so local like the size gate.
+has_check resources && run_check resources "" ./scripts/check-resource-budgets.sh
 
 # --- design tokens (S2.3) ----------------------------------------------------
 # A widget that paints `Color::rgb(...)` ignores the theme it was given. The

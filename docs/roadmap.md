@@ -21,7 +21,7 @@
 | G9 | 可视化回归进 CI | 必达 | △ GPU 像素测试仍 `#[ignore]` | 进 CI |
 | G10 | 生态钉版 | 必达 | △ 兼容矩阵在 `release-policy.md` 的 targets 表（逐个标 tested/device-gated）；docs 索引已有（`README.md`）；`flameo` 从未存在于本仓库，声明已删 | 剩：生态 crate 钉版本号 |
 | G11 | 体积 | 必达 | △ 3 档 10% 已落地 | 第 4 档（desktop+software）、发布记录表 |
-| G12 | 资源（CPU/内存/GPU/分配） | 必达 | △ 只有空闲 frames/CPU | RSS、GPU、逐帧分配预算 |
+| G12 | 资源（CPU/内存/GPU/分配） | 必达 | △ 空闲 frames/CPU 有；RSS 与逐帧分配已有基线与门禁（`just gate resources`，2026-11-29）；GPU 时间未测 | GPU 时间/显存采集（P7）；其余已收口 |
 | G13 | 渲染性能 | 必达 | △ 11 bench + 10% 脚本能绿能红 | 帧预算接真实 loop、数字进发布记录 |
 
 细则：体积/资源/性能的指标定义与当前数字见 [performance.md](performance.md)；平台状态权威源是 [release-policy.md](release-policy.md)；逐平台证据在 [gates/](gates/)。
@@ -49,7 +49,10 @@
 
 **P1-1 插件 `abi_version`。** 修很小，拖着就锁不住 vtable。退出判据：旧 provider 在运行期被拒绝并给出"重新编译插件"的错误。
 
-**P1-2 资源门禁（G12）。** RSS / 逐帧分配 / GPU 时间三类基线与阈值。退出判据：`just gate resources` 能绿能红。
+**P1-2 资源门禁（G12）。** ~~RSS / 逐帧分配 / GPU 时间三类基线与阈值。~~ → **2026-11-29 落地两类**：
+`just gate resources` 跑两个既有测试、读它们打印的数字、与
+`docs/superpowers/benchmarks/floom-2-resource-baseline.json` 比（峰值 RSS +10%，稳定态分配按绝对次数），
+退出码 0/1/2 与体积门禁一致，已实测能绿（0）、能红（1，改小基线）、缺基线报 2。剩下的是 GPU 时间/显存（P7）。
 
 **P1-3 组件 token 门禁。** 清零 82 处硬编码颜色（26/29/27），再上 `just gate style`。退出判据：门禁存在且绿。详见 [components.md](components.md)。
 

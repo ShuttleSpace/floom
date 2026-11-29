@@ -99,10 +99,15 @@ fn frames_do_not_raise_the_memory_high_water_mark() {
     let after = peak_rss_bytes().expect("the reading worked after the frames");
     let growth = after.saturating_sub(before);
 
+    // One line, and both units: the MiB reading is the one a person compares
+    // against a competitor's number, the byte count is the one a budget gate
+    // can compare without rounding error (`scripts/check-resource-budgets.sh`).
     println!(
-        "peak RSS: {:.1} MiB before, {:.1} MiB after 300 frames ({:+.2} MiB)",
+        "peak RSS: {:.1} MiB before ({} bytes), {:.1} MiB after 300 frames ({} bytes, {:+.2} MiB)",
         before as f64 / (1024.0 * 1024.0),
+        before,
         after as f64 / (1024.0 * 1024.0),
+        after,
         growth as f64 / (1024.0 * 1024.0),
     );
 

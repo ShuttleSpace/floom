@@ -1,0 +1,7 @@
+{
+  "_comment": "Single-host numbers; regenerate with scripts/check-resource-budgets.sh --update",
+  "peak_rss_before_bytes": 15663104,
+  "peak_rss_after_300_frames_bytes": 15908864,
+  "settled_frame_allocations": 1,
+  "threshold_pct": 10
+}
