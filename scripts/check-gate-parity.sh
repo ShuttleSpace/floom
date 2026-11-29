@@ -21,4 +21,24 @@ for gate in $mapped; do
   fi
 done
 if [ "$status" -ne 0 ]; then exit 1; fi
-echo "ok: $(echo "$real" | wc -l | tr -d ' ') gates, every one of them says where it runs"
+# The two package lists must agree as well. They describe the same intent —
+# "the 2.0 track" — and when they drifted, the gate linted 16 packages fewer
+# than CI and stayed green while CI failed.
+ci_list="$(sed -n '/FLOOM2_PACKAGES: >-/,/^    steps:/p' "$root/.github/workflows/ci-core.yml" \
+  | grep -oE '\-\-package=[A-Za-z0-9_-]+' | sort -u)"
+gate_list="$(sed -n '/^FLOOM2_PACKAGES=(/,/^)/p' "$root/scripts/gate.sh" \
+  | grep -oE '\-\-package=[A-Za-z0-9_-]+' | sort -u)"
+missing_from_gate="$(comm -23 <(echo "$ci_list") <(echo "$gate_list"))"
+missing_from_ci="$(comm -13 <(echo "$ci_list") <(echo "$gate_list"))"
+if [ -n "$missing_from_gate" ]; then
+  echo "FAIL parity: CI lints these packages and the gate does not:"
+  echo "$missing_from_gate"
+  status=1
+fi
+if [ -n "$missing_from_ci" ]; then
+  echo "FAIL parity: the gate lints these packages and CI does not:"
+  echo "$missing_from_ci"
+  status=1
+fi
+if [ "$status" -ne 0 ]; then exit 1; fi
+echo "ok: $(echo "$real" | wc -l | tr -d ' ') gates, every one of them says where it runs; $(echo "$gate_list" | wc -l | tr -d ' ') packages, the same set CI lints"

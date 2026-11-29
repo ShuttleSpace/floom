@@ -21,7 +21,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-out="$(cargo test -p floom-renderer-vello --features gpu --test gpu_time -- --nocapture 2>&1)" || {
+out="$(cargo test -p floom-renderer-vello --features gpu --test gpu_time -- --ignored --nocapture 2>&1)" || {
   echo "FAIL probe: the GPU time test did not run" >&2
   printf '%s\n' "$out" | tail -20 >&2
   exit 2

@@ -12,10 +12,15 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 
 /// A cargo subcommand installed via `cargo install <crate>`.
+///
+/// Only the ones a pack plan actually runs are here. iOS used to have a
+/// `CargoIosOrXcode` variant that accepted either `cargo ios` or `cargo xcode`;
+/// nothing ever constructed it, because `pack_ios` links the static library with
+/// `swiftc` and needs no cargo subcommand at all. A variant no plan asks for is
+/// a claim the provisioning layer can handle something it never meets.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CargoTool {
     Ndk,
-    CargoIosOrXcode,
     WasmBindgen,
 }
 
@@ -25,21 +30,15 @@ impl CargoTool {
     pub fn install_name(&self) -> &'static str {
         match self {
             CargoTool::Ndk => "cargo-ndk",
-            CargoTool::CargoIosOrXcode => "cargo-xcode",
             CargoTool::WasmBindgen => "wasm-bindgen-cli",
         }
     }
 
     /// A cargo subcommand is present when `cargo <sub> --version` succeeds.
-    /// `CargoIosOrXcode` accepts either spelling, since both generate an Xcode
-    /// project and either may be the one installed.
     pub fn is_present(&self) -> bool {
         match self {
             CargoTool::Ndk => cargo_subcommand_present("ndk"),
             CargoTool::WasmBindgen => command_succeeds("wasm-bindgen", &["--version"]),
-            CargoTool::CargoIosOrXcode => {
-                cargo_subcommand_present("ios") || cargo_subcommand_present("xcode")
-            }
         }
     }
 }

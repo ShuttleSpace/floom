@@ -266,6 +266,14 @@ static NO_BACKEND: NoBackend = NoBackend;
 /// draining and the "no presenter" report are the same code, and only the
 /// presenter differs. `missing` is that report, worded for whichever entry the
 /// caller came through.
+/// What a caller can watch after every pump — a test hook, not a UI feature.
+/// Named because spelling it inline twice is what `clippy::type_complexity`
+/// objects to, and because the name is the explanation.
+type Observer<P> = Box<dyn FnMut(&mut floom_app::AppRunner<P>)>;
+
+/// How a caller rebuilds the tree in place for in-process reload.
+type Rebuilder = Box<dyn Fn(&mut floom_app::WidgetHost)>;
+
 #[cfg(all(
     feature = "desktop",
     any(feature = "renderer-gpu", feature = "renderer-software"),
@@ -279,10 +287,10 @@ struct WinitClosureApp<P: floom_renderer::Presenter + 'static> {
     missing: &'static str,
     /// Called after every pump. The seam the smoke tests use to watch frames
     /// from a public entry; `None` costs nothing.
-    observe: Option<Box<dyn FnMut(&mut floom_app::AppRunner<P>)>>,
+    observe: Option<Observer<P>>,
     /// How to rebuild the tree in place. Present only for callers that asked for
     /// in-process reload; `floom::run` keeps its `FnOnce` build.
-    rebuild: Option<Box<dyn Fn(&mut floom_app::WidgetHost)>>,
+    rebuild: Option<Rebuilder>,
     /// Asked once per idle turn: "are the sources newer than the tree?"
     changed: Option<Box<dyn FnMut() -> bool>>,
 }
@@ -377,10 +385,10 @@ impl<P: floom_renderer::Presenter + 'static> floom_platform_desktop::winit_backe
         // Sources are checked here rather than on a timer thread: the loop is
         // already idle, and a rebuild has to happen on the thread that owns the
         // tree.
-        if self.changed.as_mut().is_some_and(|changed| changed()) {
-            if let (Some(rebuild), Some(runner)) = (self.rebuild.as_ref(), self.runner.as_mut()) {
-                runner.host_mut().remount(|host| rebuild(host));
-            }
+        if self.changed.as_mut().is_some_and(|changed| changed())
+            && let (Some(rebuild), Some(runner)) = (self.rebuild.as_ref(), self.runner.as_mut())
+        {
+            runner.host_mut().remount(|host| rebuild(host));
         }
         // Drain once more so redraws requested during `events` are picked up
         // before the loop blocks.
@@ -450,8 +458,12 @@ pub mod desktop_software {
     use floom_platform_desktop::winit_backend::run as winit_run;
     use floom_renderer_software::SoftwarePresenter;
 
-    use super::{AppRequest, BuildFn, PlatformBackend, PlatformCapabilities, WinitClosureApp};
+    use super::{
+        AppRequest, BuildFn, Observer, PlatformBackend, PlatformCapabilities, WinitClosureApp,
+    };
 
+    /// The portable desktop backend: a winit window painting through the CPU
+    /// renderer. `floom::run` picks the GPU one when both features are on.
     pub struct DesktopSoftwareBackend;
 
     impl PlatformBackend for DesktopSoftwareBackend {
@@ -481,7 +493,7 @@ pub mod desktop_software {
     pub fn run_observed(
         request: AppRequest,
         build: BuildFn,
-        observe: Option<Box<dyn FnMut(&mut floom_app::AppRunner<SoftwarePresenter>)>>,
+        observe: Option<Observer<SoftwarePresenter>>,
     ) -> Result<(), String> {
         winit_run(
             WinitClosureApp {
@@ -507,7 +519,7 @@ pub mod desktop_software {
     /// caller's watcher — this module does not know what a source file is, which
     /// is what keeps `floom` free of a hot-reload dependency.
     #[allow(clippy::too_many_arguments)]
-    pub fn run_watched<F, C>(request: AppRequest, build: F, mut changed: C) -> Result<(), String>
+    pub fn run_watched<F, C>(request: AppRequest, build: F, changed: C) -> Result<(), String>
     where
         F: Fn(&mut floom_app::WidgetHost) + 'static,
         C: FnMut() -> bool + 'static,
@@ -522,7 +534,7 @@ pub mod desktop_software {
                 missing: "floom::run_desktop_software: the software presenter did not start",
                 observe: None,
                 rebuild: Some(build),
-                changed: Some(Box::new(move || changed())),
+                changed: Some(Box::new(changed)),
             },
             vec![WindowConfig {
                 title: request.title,
@@ -1038,7 +1050,11 @@ fn run_os_frames_with_input(
     Ok(())
 }
 
-#[cfg(any(feature = "harmony", feature = "ios"))]
+// Only `IosBackend::run` calls this. The `any(feature = "harmony", ...)` it used
+// to carry compiled it on a macOS host whenever the features were on, where
+// nothing could reach it — `-D warnings` said so, and was right: HarmonyOS went
+// to `run_os_frames_with_input` because its touches arrive from ArkTS.
+#[cfg(all(feature = "ios", target_os = "ios"))]
 fn run_os_frames(
     request: AppRequest,
     build: BuildFn,

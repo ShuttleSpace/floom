@@ -297,6 +297,11 @@ macro_rules! ohos_app {
 
 /// Run a Floom app — the one unified entry point.
 ///
+/// The handle `android_main` receives. Re-exported so an app can write the
+/// entry point without depending on the winit fork Floom pins.
+#[cfg(all(feature = "mobile", target_os = "android"))]
+pub use floom_platform_android::AndroidApp;
+
 /// `build` mounts the app's widget tree into the host; the rest (the backend's
 /// event loop, window realisation, input mapping, frame loop) is handled by the
 /// platform backend that is compiled in. This is the single external API the
@@ -328,11 +333,6 @@ macro_rules! ohos_app {
 /// # Ok(())
 /// # }
 /// ```
-/// The handle `android_main` receives. Re-exported so an app can write the
-/// entry point without depending on the winit fork Floom pins.
-#[cfg(all(feature = "mobile", target_os = "android"))]
-pub use floom_platform_android::AndroidApp;
-
 pub fn run<F>(title: &str, size: floom_types::Size, build: F) -> Result<(), String>
 where
     F: FnOnce(&mut floom_app::WidgetHost) + 'static,
@@ -432,6 +432,11 @@ where
     )
 }
 
+/// The software desktop window with an observer attached.
+///
+/// `observe` is called after every pump with the runner, which is how the smoke
+/// scripts look at frames and pixels from outside the crate. `floom::run` is
+/// this with `None`; nothing in the framework calls it, and nothing should.
 #[cfg(all(feature = "desktop", feature = "renderer-software"))]
 pub fn run_desktop_software_observed<F, O>(
     title: &str,

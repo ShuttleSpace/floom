@@ -40,7 +40,7 @@ static TEXT_COMMANDS: Mutex<Vec<Value>> = Mutex::new(Vec::new());
 static TEXT_EDITS: Mutex<Vec<(u32, TextEdit)>> = Mutex::new(Vec::new());
 
 fn slot_id(slot: NativeSlot) -> u32 {
-    slot.id.index() as u32
+    slot.id.index()
 }
 
 fn push_command(command: Value) {

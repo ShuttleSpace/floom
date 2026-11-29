@@ -119,6 +119,20 @@ FLOOM2_PACKAGES=(
   --package=floom-accessibility
   --package=floom-animation
   --package=floom-widgets --package=floom-app --package=floom-testkit
+  # The rest of what `.github/workflows/ci-core.yml` lints. Sixteen packages used
+  # to be listed there and not here, and the gap was not theoretical: CI caught
+  # `floom-platform-harmony` failing `-D warnings` on a host build (`static
+  # BACK_REQUESTS is never used`, a `u32 as u32`) while the gate went green,
+  # because that crate's `cfg(target_env = "ohos")` arms only exist under the
+  # cross-check. `scripts/check-gate-parity.sh` now compares the two lists.
+  --package=floom-signal --package=floom-accuracy
+  --package=floom-dsl --package=floom-tsx --package=floom-widgets-data
+  --package=floom-platform-tui --package=floom-platform-embedded
+  --package=floom-platform-harmony --package=floom-platform-ios
+  --package=floom-ui-events-winit
+  --package=floom-devtools --package=floom-hot-reload --package=floom-inspector
+  --package=floom-snapshot
+  --package=floom-cli --package=floom-mcp --package=floom
 )
 
 # The capability plugins, one crate each. `android-check` and `ios-check` compile

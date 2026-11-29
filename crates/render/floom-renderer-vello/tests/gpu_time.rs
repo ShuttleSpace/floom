@@ -30,8 +30,16 @@
 //! and the budget question stays where a baseline can be recorded per host.
 //!
 //! ```text
-//! cargo test -p floom-renderer-vello --features gpu --test gpu_time -- --nocapture
+//! scripts/probe-gpu-time.sh
 //! ```
+//!
+//! It is `#[ignore]`d on purpose, and not because it is slow. On a machine with
+//! no adapter — the Windows runner in CI is one — `VelloGpuPresenter::new()`
+//! does not return `None` politely; wgpu walks the DX12 enumeration and the
+//! process dies with `STATUS_ACCESS_VIOLATION`, which no `Option` can catch.
+//! A measurement probe has no business reddening a test suite on a machine that
+//! cannot measure, so it runs when asked: `scripts/probe-gpu-time.sh` passes
+//! `--ignored`.
 
 #![cfg(feature = "gpu")]
 
@@ -137,6 +145,7 @@ fn frame(resources: &mut ResourceRegistry) -> Scene {
 }
 
 #[test]
+#[ignore = "measures the adapter it runs on; run scripts/probe-gpu-time.sh (passes --ignored)"]
 fn a_frame_of_a_realistic_scene_has_a_measurable_cost() {
     let Some(mut gpu) = VelloGpuPresenter::new() else {
         eprintln!(

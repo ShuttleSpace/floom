@@ -260,6 +260,7 @@ pub unsafe extern "C" fn floom_harmony_text_input(ptr: *const u8, len: usize) {
     }
 }
 
+#[cfg(target_env = "ohos")]
 static BACK_REQUESTS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 
 /// Records one "go back" and returns. Called from the shell's back handler.
