@@ -137,3 +137,22 @@ bar.
 - This is the second gate file to be filled in (Android was the first). The
   remaining files in this directory are untouched, which is not a claim that
   they are fine.
+
+## 2026-11-29: the Edit menu, and paste into a focused field
+
+Item 4 above proved the `NSPasteboard` bridge from the app's side. What it could
+not prove was the *other* half: `Cmd+V` inside a Floom window did nothing,
+because the shell installed no Edit menu and Cocoa turns that chord into the menu
+action `paste:` rather than a key event. `crates/platform/floom-platform-desktop/src/macos_menu.rs`
+now appends `Undo/Redo/Cut/Copy/Paste/Select All` (target `nil`, responder chain),
+called from `WinitClosureApp::window_created`.
+
+Evidence, `/tmp/mactext` on this machine with real injected keys:
+
+- `System Events` reports the menu bar as `Apple, mactext, Edit`, and `Edit`
+  carries `Undo Typing, Redo, —, Cut, Copy, Paste, Select All, —, AutoFill,
+  Start Dictation…, Emoji & Symbols` (the last three are macOS appending its own).
+- `printf 'PASTED' | pbcopy` then `Cmd+V` → `mactext: buffer = [PASTED] []`.
+- `Cmd+A` then `Cmd+C` → `pbpaste` returns the field's whole text.
+- Emoji entry, previously unverifiable here: `printf '😀🎉汉子' | pbcopy` then
+  `Cmd+V` → `mactext: buffer = [😀🎉汉子] []`.

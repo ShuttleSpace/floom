@@ -151,7 +151,7 @@ floom-macos: text edit last="abc" current="ab" range=2..3 insert="" caret=2     
 floom-macos: text edit last="" current="你好" range=0..0 insert="你好" caret=6    # 拼音输入法
 ```
 
-截图：62 字符单行只在框内露出一段（原生裁剪 + 横向滚动），多行在 96 pt 框里折成 4 行；`mactext: buffer = [] [abc… twelve]` 与字段一致。emoji 的渲染用初值 `😀汉 emoji` 验证（彩色 emoji 正常显示）；emoji 的**输入**未验证：这套 shell 没有主菜单所以 `Cmd+V` 不触发 `paste:`，`System Events` 的 `keystroke` 只认 ASCII（发 `"😀汉"` 实际输入 `a`）。
+截图：62 字符单行只在框内露出一段（原生裁剪 + 横向滚动），多行在 96 pt 框里折成 4 行；`mactext: buffer = [] [abc… twelve]` 与字段一致。emoji 的渲染用初值 `😀汉 emoji` 验证（彩色 emoji 正常显示）；emoji 的**输入**在当时未验证：`System Events` 的 `keystroke` 只认 ASCII（发 `"😀汉"` 实际输入 `a`），而 `Cmd+V` 因为外壳没有主菜单而不触发 `paste:`。主菜单问题已在 §14 修掉，emoji 输入随之验证通过。
 
 命令证据：`cargo test -p floom-platform-desktop --lib text::`（2 passed）、`cargo test -p floom-app --test native`（33 passed）、`cargo clippy -p floom-platform-desktop -p floom --all-targets` 无新增 warning、`cargo fmt` 通过。
 
@@ -282,3 +282,27 @@ macOS 一样，value 的真相在平台侧，`TextInput` 的 buffer 由 range ed
 
 **验证**：`cargo test -p floom-text` 全部通过（29 + 15）；OHOS 交叉编译、`hvigorw assembleHap`、
 `sign.sh`、`hdc install` 均成功。
+
+## 14. 2026-11-29 macOS 应用外壳补上标准 Edit 菜单
+
+macOS 上 `Cmd+V` 不会变成按键事件：Cocoa 先把它翻译成菜单动作 `paste:`，没有对应的菜单项就什么也不发生。
+vendored winit 的菜单条只装了 About / Services / Hide / Quit（`crates/vendor/floem-winit/winit-appkit/src/menu.rs`），
+于是**任何 Floom macOS 应用都粘贴不了**，包括 SDK 自己装的原生文本字段；这也正是此前「macOS 上 emoji 输入无法验证」
+的真正原因，不是模拟器限制。
+
+- 新文件 `crates/platform/floom-platform-desktop/src/macos_menu.rs`：`install_edit_menu()` 在菜单条上追加一个
+  `Edit` 子菜单（Undo / Redo / Cut / Copy / Paste / Select All），每一项 target 为 `nil`，交给响应链决定谁处理。
+  幂等（已有 Edit 子菜单就跳过）、只在主线程执行（拿不到 `MainThreadMarker` 或菜单条还没建成就返回）。
+- 调用点在 SDK 的桌面后端 `WinitClosureApp::window_created`（`crates/app/floom/src/platform.rs`），
+  和原生文本 provider 的注册放在一起：菜单条属于外壳，不属于应用。
+- `objc2-app-kit` 补 feature：`NSApplication` / `NSMenu` / `NSMenuItem` / `NSEvent`。
+
+**本机证据**（`/tmp/mactext`，窗口 360×272 pt，`osascript` 注入真实按键）：
+
+- 菜单条：`Apple, mactext, Edit`；`Edit` 的子项是 `Undo Typing, Redo, —, Cut, Copy, Paste, Select All, —, AutoFill, Start Dictation…, Emoji & Symbols`
+  —— 后三项是系统自己追加的，说明这确实是它认得的 Edit 菜单。
+- 粘贴：`printf 'PASTED' | pbcopy` + `Cmd+V` → `mactext: buffer = [PASTED] []`。
+- 全选 + 复制：`Cmd+A` + `Cmd+C` 之后 `pbpaste` 返回字段全文 `PASTEDx y z`。
+- emoji **输入**（此前唯一的 macOS 缺口）：`printf '😀🎉汉子' | pbcopy` + `Cmd+V` → `mactext: buffer = [😀🎉汉子] []`。
+
+**验证**：`cargo check -p floom-platform-desktop` 干净；`cargo build`（`/tmp/mactext`）后按上面的键序列复现。

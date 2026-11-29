@@ -177,9 +177,13 @@ floom-ios: text edit slot=1 range=0..0 insert="the quick brown fox jumps over th
 - 唤醒：AppKit 的编辑在主线程发生且不产生 winit 事件，所以 `poll_interval` 在有字段存活（`live_fields() > 0`）时返回 50 ms，让 runner 及时 drain range edit。Android 那套 `request_redraw` 线程在这里不需要。
 - 单行必须同时 `cell().setWraps(false)` 和 `setScrollable(true)`：只设 `setUsesSingleLineMode(true)` 仍会折成两行，等于把单行框变成了小文本框。
 - 输入法：拼音组合期间字段里有 marked text，此时跳过取编辑（`hasMarkedText`），否则 `"a"`、`"a b"` 这种候选串会被当成编辑上报。绑定 `hasMarkedText` 必须用 `bool`，用 `i8` 运行时报 `expected return to have type code 'B', but found 'c'`。
+- Edit 菜单：`crates/platform/floom-platform-desktop/src/macos_menu.rs` 的 `install_edit_menu()` 给外壳装上
+  `Undo/Redo/Cut/Copy/Paste/Select All`（target 为 `nil`，走响应链），由 `WinitClosureApp::window_created` 调用。
+  没有它 Cocoa 把 `Cmd+V` 当成菜单动作而不是按键事件，任何控件都粘贴不了 —— 这是 macOS 上「粘贴/emoji 输入走不通」
+  的真正原因，不是模拟器限制。系统随后会自动追加 `AutoFill`、`Start Dictation…`、`Emoji & Symbols`。
 - 已知限制：
-  - Floom 生成的应用外壳没有主菜单，`Cmd+V` 不会被翻译成 `paste:`，所以粘贴（包括粘贴 emoji）在这套 shell 里走不通；系统 emoji 面板（⌃⌘Space）在本机也没打开。
-  - `System Events` 的 `keystroke` 只能注入 ASCII：发 `"😀汉"` 实际输入的是 `a`。所以 macOS 上 emoji 的**渲染**已验证（把 `😀汉 emoji` 作为初值送进原生字段，截图里是彩色 emoji），**输入**未验证。
+  - `System Events` 的 `keystroke` 只能注入 ASCII：发 `"😀汉"` 实际输入的是 `a`。emoji 的输入改走剪贴板：
+    `printf '😀🎉汉子' | pbcopy` 后 `Cmd+V` → `mactext: buffer = [😀🎉汉子]`。
   - 多行字段没有 placeholder：`NSTextView` 没有这个概念，提示语只在单行字段生效。
 
 ### 本机验证证据
