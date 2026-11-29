@@ -254,3 +254,31 @@ macOS 一样，value 的真相在平台侧，`TextInput` 的 buffer 由 range ed
   完整输出见 `docs/api/native-text-input.md`。
 
 **未验证**：软键盘唤起、长按菜单、真实 IME 组词；本机没有能注入触摸/组词的浏览器会话。
+
+## 13. 2026-11-29 OHOS 自绘文本：彩色 emoji 与符号
+
+**症状**：emoji 与 `✓` 这类符号在 OHOS 上不出现（缓冲区里有、`ime commit` 里有，画面上是空白），拉丁与汉字正常。
+
+**根因分两层**：
+
+1. fontique 没有 OpenHarmony 后端，只有我们自己登记的面可见。`HarmonyOS_Sans_SC` 不含 pictograph，emoji 面根本没被登记。
+2. 光登记还不够：parley 的按脚本 fallback 走 `collection.fallback_families`，那条路要系统后端，OHOS 上没有。所以**登记的面必须被字体栈点名**才会被用到。
+
+**做法**：
+
+- `OHOS_LAST_RESORT_FACES` 登记 `/system/fonts/HMOSColorEmojiCompat.ttf`、`HMOSColorEmojiFlags.ttf`、
+  `NotoSansSymbols-Regular.ttf`、`NotoSansSymbols2-Regular.ttf`，并把它们挂到 `GenericFamily::Emoji`。
+- `DEFAULT_FONT_STACK` 末尾加 `FontFamily::Generic(GenericFamily::Emoji)`（所有平台都加）：只有前面
+  所有面都不覆盖的字形才会走到这里，其它平台由各自后端解析成系统 emoji 面。
+- 代价写进了注释：emoji 面 16.8 MB 常驻，只在这一步无路可走的平台上付。
+
+**证据**（模拟器 127.0.0.1:5555，`Pura 90 Pro`，`uitest screenCap`）：
+
+- 改之前：label 只有 `汉字   emoji`，emoji 与 `✓` 都是空白。
+- 只登记 emoji 面、不动字体栈：仍空白 —— 这条中间结论就是上面第 2 层的证据。
+- 挂上 `Emoji` 通用族之后：`😀🎉👍 汉字 ✓→★ emoji` 全部出字形，emoji 是彩色的。
+- 这个 label 由 Floom 自绘（不是 ArkUI 原生字段），所以证明的是 framework 画出来的 emoji。
+- 截图：`/tmp/emoji2.png`（只登记 emoji 面，仍有空白）、`/tmp/label3_small.png`（全绿）。
+
+**验证**：`cargo test -p floom-text` 全部通过（29 + 15）；OHOS 交叉编译、`hvigorw assembleHap`、
+`sign.sh`、`hdc install` 均成功。
