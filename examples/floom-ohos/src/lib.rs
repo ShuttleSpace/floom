@@ -14,7 +14,7 @@ pub use floom_platform_harmony::{
 };
 
 use floom_types::Size;
-use floom_widgets::{Button, Stack};
+use floom_widgets::{Button, Stack, Text};
 
 /// Start the demo on its own thread.
 ///
@@ -56,6 +56,20 @@ pub extern "C" fn floom_demo_start(width_px: i32, height_px: i32, density: f32) 
                                 Box::new(Button::new("Floom on OpenHarmony").on_click(|| {
                                     floom_platform_harmony::log("tapped");
                                 }))
+                            },
+                        ))
+                        // Floom's own painter, not a native field: this label is
+                        // what proves colour emoji reach the surface on a device
+                        // whose text face has no pictographic coverage.
+                        .child(floom_core::Child::new(
+                            floom_core::ChildKey::index(2),
+                            floom_core::LayoutRequest::new().width(320.0).height(28.0),
+                            || {
+                                Box::new(
+                                    Text::new("😀🎉👍 汉字 ✓→★ emoji")
+                                        .size(20.0)
+                                        .color(floom_types::Color::rgb(0xFF, 0xFF, 0xFF)),
+                                )
                             },
                         ))
                         // The gate needs a field that can take composition: tap it,

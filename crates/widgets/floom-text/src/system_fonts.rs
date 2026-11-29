@@ -19,6 +19,12 @@
 //! of RSS for text that already worked, which is the opposite of what this
 //! library is for.
 //!
+//! The exception is the last-resort chain on OpenHarmony: no other backend
+//! there can find a pictographic or dingbat face, so [`OHOS_LAST_RESORT_FACES`]
+//! are registered *besides* the text face. They are only reached through the
+//! final `Emoji` entry of the default stack, so the Han/Latin face keeps winning
+//! for the text itself.
+//!
 //! **Not on macOS**, because the backend's own paths do reach a CJK face there
 //! (`/Library/Fonts/Arial Unicode.ttf` on a stock machine), so macOS rendered
 //! Han text before this module existed. Only the platforms that ship their fonts
@@ -76,6 +82,27 @@ const OHOS_FACES: &[&str] = &[
     // A wrong path here is silent -- text still measures, just without Han.
     "/system/fonts/HarmonyOS_Sans_SC.ttf",
     "/system/fonts/HarmonyOS_Sans.ttf",
+];
+
+/// Faces registered *besides* the text face on OpenHarmony, as one last-resort
+/// chain: pictographs, then the two symbol faces.
+///
+/// The HarmonyOS text faces carry no pictographic and little dingbat coverage,
+/// and fontique has no OpenHarmony backend to discover anything else, so `😀`
+/// and `✓` shaped to nothing while Latin and Han were fine. These are pointed at
+/// `GenericFamily::Emoji`, the last entry of the default stack, and deliberately
+/// not at the generic sans name: the shaper reaches them only for the code points
+/// the text face does not cover.
+///
+/// The cost is real -- the emoji face alone is 16.8 MB, which `Blob` keeps
+/// resident -- and it is paid only on this platform, where there is no
+/// alternative: every other backend lets fontique find these faces itself.
+#[cfg(target_env = "ohos")]
+const OHOS_LAST_RESORT_FACES: &[&str] = &[
+    "/system/fonts/HMOSColorEmojiCompat.ttf",
+    "/system/fonts/HMOSColorEmojiFlags.ttf",
+    "/system/fonts/NotoSansSymbols-Regular.ttf",
+    "/system/fonts/NotoSansSymbols2-Regular.ttf",
 ];
 
 /// Records which face was registered, for the hilog line the demo prints.
@@ -140,6 +167,31 @@ pub(crate) fn register(cx: &mut FontContext) {
             None => eprintln!(
                 "floom-text: none of {OHOS_FACES:?} could be read; text will not shape here"
             ),
+        }
+
+        // Emoji, on top of the text face. A missing emoji face is not fatal --
+        // text still shapes -- so nothing is logged when the image has none.
+        //
+        // Registering alone is not enough here either: per-script fallback goes
+        // through fontique's system backend, which does not exist on this
+        // platform, so a registered face is never *reached* unless the stack
+        // names it. [`crate::layout`] puts `GenericFamily::Emoji` at the end of
+        // the default stack, and pointing that generic at the faces below is
+        // what turns `😀` from tofu into a glyph.
+        let mut last_resort: Vec<parley::fontique::FamilyId> = Vec::new();
+        for path in OHOS_LAST_RESORT_FACES {
+            if let Ok(bytes) = std::fs::read(path) {
+                last_resort.extend(
+                    cx.collection
+                        .register_fonts(Blob::from(bytes), None)
+                        .into_iter()
+                        .map(|(id, _)| id),
+                );
+            }
+        }
+        if !last_resort.is_empty() {
+            cx.collection
+                .set_generic_families(parley::GenericFamily::Emoji, last_resort.into_iter());
         }
     }
     #[cfg(all(not(target_vendor = "apple"), not(target_env = "ohos")))]

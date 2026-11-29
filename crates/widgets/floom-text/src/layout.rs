@@ -74,6 +74,11 @@ static DEFAULT_FONT_STACK: &[FontFamily<'static>] = &[
     FontFamily::Named(Cow::Borrowed("Source Han Sans SC")),
     FontFamily::Named(Cow::Borrowed("WenQuanYi Zen Hei")),
     FontFamily::Named(Cow::Borrowed("Droid Sans Fallback")),
+    // Emoji last, because only pictographic clusters should reach it. On the
+    // platforms whose backend knows the generic, this resolves to the system's
+    // colour emoji face; on OpenHarmony `system_fonts` points it at the face it
+    // registered, since a registered face is unreachable without a name here.
+    FontFamily::Generic(GenericFamily::Emoji),
 ];
 
 /// The default [`FontStack`] used when a caller does not specify one.
