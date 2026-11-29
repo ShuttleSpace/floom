@@ -814,9 +814,28 @@ mod tests {
 #[cfg(test)]
 mod input_tests {
     use super::*;
+    use std::sync::{Mutex, MutexGuard};
+
+    /// The queue is process-wide by design — the shell pushes into it from its
+    /// own thread — so two tests that both drain it are not independent. They
+    /// ran in parallel and passed on macOS and Linux by scheduling luck; on the
+    /// Windows runner one drained the other's commit and both failed. Sharing a
+    /// lock is the honest fix: it says out loud that only one test may hold the
+    /// queue at a time.
+    static QUEUE_LOCK: Mutex<()> = Mutex::new(());
+
+    fn take_the_queue() -> MutexGuard<'static, ()> {
+        let guard = QUEUE_LOCK
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
+        // Whatever a previous holder left behind is not this test's input.
+        let _ = take_ime_commits();
+        guard
+    }
 
     #[test]
     fn a_commit_reaches_the_queue_and_is_taken_once() {
+        let _queue = take_the_queue();
         let text = "汉字 and ascii";
         unsafe { floom_harmony_text_input(text.as_ptr(), text.len()) };
         assert_eq!(take_ime_commits(), vec![text.to_string()]);
@@ -825,6 +844,7 @@ mod input_tests {
 
     #[test]
     fn junk_is_refused_rather_than_queued() {
+        let _queue = take_the_queue();
         unsafe { floom_harmony_text_input(std::ptr::null(), 4) };
         unsafe { floom_harmony_text_input(b"x".as_ptr(), 0) };
         unsafe { floom_harmony_text_input([0xFFu8, 0xFE].as_ptr(), 2) };
