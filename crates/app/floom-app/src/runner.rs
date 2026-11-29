@@ -249,7 +249,25 @@ impl<R: Presenter> AppRunner<R> {
             self.handle(platform, event);
         }
         self.deliver_semantics(platform);
+        self.deliver_accessibility_actions(platform);
         self.stats
+    }
+
+    /// Deliver what an assistive client asked for, the way a click delivers it.
+    ///
+    /// The OS names a semantic element; [`WidgetHost::activate`] turns that into
+    /// the pointer sequence a finger would produce, so a button reached through
+    /// VoiceOver runs the same handler as one reached by a mouse.
+    fn deliver_accessibility_actions<P: Platform>(&mut self, platform: &mut P) {
+        for (element, action) in platform.take_accessibility_actions() {
+            // `SetValue` needs a value the platform did not carry across; the
+            // request is dropped rather than half-applied.
+            if matches!(action, floom_accessibility::SemanticsAction::Activate)
+                && self.host.activate(element)
+            {
+                self.stats.events += 1;
+            }
+        }
     }
 
     /// Hand this frame's semantics changes to the platform's adapter.

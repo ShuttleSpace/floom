@@ -695,6 +695,26 @@ impl Default for WidgetHost {
 
 // --- layout intent lowering ------------------------------------------------
 
+/// Whether a click on this role does something, so an assistive client should
+/// be able to send one.
+///
+/// A text field is deliberately absent: its edit path is `SetValue`, not a
+/// click, and offering "press" on it would be a lie a screen reader repeats.
+fn role_takes_activation(role: SemanticsRole) -> bool {
+    use SemanticsRole as C;
+    matches!(
+        role,
+        C::Button
+            | C::ImageButton
+            | C::Link
+            | C::CheckBox
+            | C::Radio
+            | C::Switch
+            | C::Tab
+            | C::MenuItem
+    )
+}
+
 fn to_a11y_role(role: SemanticsRole) -> floom_accessibility::SemanticsRole {
     use SemanticsRole as C;
     use floom_accessibility::SemanticsRole as A;
@@ -3778,6 +3798,16 @@ impl WidgetHost {
         let mut semantics_node = SemanticsNode::new(role)
             .with_state(state)
             .with_bounds(node.bounds);
+        // Roles a click activates say so, because an assistive client can only
+        // press what the tree offers: without this the OS draws the button,
+        // names it, and gives VoiceOver nothing to do with it.
+        if hint
+            .as_ref()
+            .is_some_and(|hint| role_takes_activation(hint.role))
+        {
+            semantics_node =
+                semantics_node.with_action(floom_accessibility::SemanticsAction::Activate);
+        }
         if let Some(label) = hint.and_then(|hint| hint.label) {
             semantics_node = semantics_node.with_label(label);
         }

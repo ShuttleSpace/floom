@@ -301,6 +301,8 @@ pub struct WinitPlatform {
     /// Actions AppKit asked for, drained on the next poll.
     #[cfg(any(target_os = "macos", target_os = "windows"))]
     a11y_actions: crate::accessibility::ActionQueue,
+    /// Actions drained from the OS, waiting for the runner to deliver them.
+    a11y_requests: Vec<(floom_types::ElementId, floom_accessibility::SemanticsAction)>,
 }
 
 impl std::fmt::Debug for WinitPlatform {
@@ -338,6 +340,7 @@ impl WinitPlatform {
             a11y_bridges: HashMap::new(),
             #[cfg(any(target_os = "macos", target_os = "windows"))]
             a11y_actions: std::sync::Arc::new(std::sync::Mutex::new(Vec::new())),
+            a11y_requests: Vec::new(),
         }
     }
 
@@ -530,13 +533,12 @@ impl WinitPlatform {
                 let element = crate::accessibility::element_id(request.target_node);
                 let action = match request.action {
                     accesskit::Action::Click => SemanticsAction::Activate,
+                    // Focus and value changes are not delivered yet; dropping
+                    // them here is honest, where a silent `Activate` would not
+                    // be.
                     _ => continue,
                 };
-                floom_accessibility::AccessibilityAdapter::perform_action(
-                    &mut self.accessibility,
-                    element,
-                    action,
-                );
+                self.a11y_requests.push((element, action));
             }
             if self.a11y_version != self.accessibility.version() {
                 self.a11y_version = self.accessibility.version();
@@ -817,6 +819,12 @@ impl Platform for WinitPlatform {
 
     fn accessibility(&mut self) -> Option<&mut dyn floom_accessibility::AccessibilityAdapter> {
         Some(&mut self.accessibility)
+    }
+
+    fn take_accessibility_actions(
+        &mut self,
+    ) -> Vec<(floom_types::ElementId, floom_accessibility::SemanticsAction)> {
+        std::mem::take(&mut self.a11y_requests)
     }
 
     fn ime(&mut self, _window: WindowId) -> Option<&mut dyn Ime> {

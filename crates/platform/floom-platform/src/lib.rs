@@ -89,6 +89,18 @@ pub trait Platform {
     fn accessibility(&mut self) -> Option<&mut dyn floom_accessibility::AccessibilityAdapter> {
         None
     }
+
+    /// Actions an assistive client asked for since the last call.
+    ///
+    /// The OS addresses a semantic element, not a widget API: draining them
+    /// here lets the runner deliver the same thing a click delivers, so a
+    /// screen reader's press cannot drift from the pointer's. Empty for
+    /// backends that resolve actions themselves.
+    fn take_accessibility_actions(
+        &mut self,
+    ) -> Vec<(floom_types::ElementId, floom_accessibility::SemanticsAction)> {
+        Vec::new()
+    }
 }
 
 /// Clipboard service (capability-gated).
