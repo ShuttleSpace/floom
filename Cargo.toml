@@ -194,6 +194,12 @@ floom-ui-events-winit = { path = "crates/platform/floom-ui-events-winit", packag
 # crates/vendor/README.md. Declared as a plain path dependency rather than a
 # `[patch]`, because the fork is package-renamed and a `[patch]` entry must
 # keep the name of the package it replaces.
+#
+# FROZEN (decided 2026-11-29, docs/platforms.md §4): nothing depends on this
+# crate. OHOS ships through `floom-platform-harmony`'s N-API layer, whose input
+# arrives from ArkTS rather than from an event loop. Kept because it is the only
+# layer in the tree with a real OHOS event loop, and reviving it is a decision
+# that needs device evidence, not a dependency line.
 floom-winit-ohos = { path = "crates/vendor/floom-winit-ohos" }
 dpi = { version = "0.1.2", default-features = false }
 rustc-hash = "2.1"

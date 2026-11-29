@@ -48,7 +48,7 @@
 
 ## 4. OHOS：已定位缺陷（按严重度）
 
-1. ~~没有输入入口~~（2026-11-27 部分解决：touch 有入口，键盘/IME 仍没有）。`floom-platform-harmony` 只导出上屏三件套，没有 touch/key/IME/剪贴板/安全区导出；ArkTS 侧无处可送事件。而 `harmony_default()` 声明了 `TOUCH`。
+1. ~~没有输入入口~~（2026-11-29 收口：touch、IME、返回键都有入口了，剪贴板/安全区/无障碍仍没有）。起点是 `floom-platform-harmony` 只导出上屏三件套；现在多出 `floom_harmony_touch`、`floom_harmony_text_input`（整套提交）、`floom_harmony_back`，以及原生视图那组的 `floom_harmony_take_text_commands_json` / `floom_harmony_text_edit` / `floom_harmony_text_slot_event`。证据在 `docs/gates/ohos.md` item 2（IME 与原生文本框）与 `docs/progress.md` 的 §6/§13。
 2. **有输入能力的那一层被弃用（2026-11-27：标注 frozen，见下面的决定）**：`crates/vendor/floom-winit-ohos/`（3,049 行，含 touch `.notify_touch`、mouse `.notify_mouse`、键盘、`request_ime_update`）**没有任何 crate 依赖它**，只有 workspace 声明（`Cargo.toml:184`）与一句注释。当前在用的是无输入的 N-API 上屏层。
 3. ~~**缓冲队列泄漏**~~：`RequestBuffer` 之后的所有早退路径（handle 空 / `size<=0` / `fd<0` / `mmap` 失败 / 拷贝失败）现在都 `OH_NativeWindow_NativeWindowAbortBuffer` 归还缓冲；只有成功拷贝才 `Flush`。
 4. ~~**脏帧上屏**~~：拷贝失败改为 abort，不再先把半帧 `Flush` 给合成器。
@@ -56,7 +56,17 @@
 6. ~~**尺寸必须精确相等**~~：`present_frame` 改用**帧自己的**宽高（每次 present 都 `SET_BUFFER_GEOMETRY`），bind 只剩"有没有窗口"这一个作用。旋转/分屏竞态不再丢帧。
 7. ~~**`stride` 单位可疑**~~：`stride_bytes(reported, width)` 先按字节读；小于一行时按像素读（×4）；仍不够则退回行宽，不再把帧拒掉。语义有单元测试，**设备上仍是待验项**（真正读数只有真机才给）。
 
-**决定（2026-11-27，覆盖下面 2026-11-21 的决定）**：2.x 继续用 `floom-platform-harmony` 的 N-API 路径，而不是 `floom-winit-ohos`。理由来自设备证据而不是偏好：这条路上树已经按 3.125 画对、点击已经进 `host.activate`（`docs/gates/ohos.md` item 1 的 2026-11-27 段），而 winit 路径一行设备证据都没有，切过去等于把已验的东西换成未验的。代价写在明处：键盘/IME 仍然没有入口，而 `floom-winit-ohos` 是仓库里唯一带 IME 的层 —— 所以它被**标注为 frozen**（不在任何默认构建里），将来做 IME 时要么复活它，要么沿 touch 已经跑通的模式加 `floom_harmony_ime_*` 桥。§4 第 1 条因此降级为"只有 touch 有入口"。
+**决定（2026-11-29，取代 2026-11-27 与 2026-11-21 两版；结论不变，代价的那一半已经付掉）**
+
+2.x 只维护 `floom-platform-harmony` 的 N-API 路径，`crates/vendor/floom-winit-ohos/` 保持 frozen（不在任何默认构建里），也不打算复活它。理由和 11-27 那版一样——设备证据在谁手里就用谁——但当时写下的代价（"键盘/IME 仍然没有入口，而 winit 是仓库里唯一带 IME 的层"）**已经用另一条路还清了**，所以这个决定的失败模式不再是"没有 IME"：
+
+- 2026-11-28：IME 走的不是 winit，而是原生视图 provider 这条通用缝。ArkTS 侧把 ArkUI 的 `TextInput`/`TextArea` 放在画布之上，Rust 侧 `HarmonyTextProvider` 下达 create/layout/set/focus 命令，ArkUI 把编辑结果按**范围**回传（`floom_harmony_text_edit`），宿主写进共享缓冲区。设备上 `slot=0 range=1..1 insert=b caret=2`、删除 `range=3..4 insert=""`、emoji 与 CJK 都成立（`docs/gates/ohos.md` item 2，`docs/progress.md` §6）。
+- 2026-11-27：返回键走 `EntryAbility.onBackPressed` → `floom_harmony_back` → `PlatformEvent::Back`，设备上 `FloomHarmony: back` 有日志。
+- 2026-11-29：自绘文本的 CJK/emoji/符号在该平台上补齐（§4 上面第 1 条），所以"没有输入"这个理由对文本也消失了。
+
+也就是说，2026-11-21 选 winit 的理由（"谁拥有事件循环只能有一个答案，手工转事件要两边各写一遍"）在这条路上被接受了一次：**事件确实要两边各写一遍，但每次只写一个事件类型，而且每一笔都有设备日志**。等哪天要 IME 之外的输入（手柄、多指手势的完整序列）再回头看这条取舍，而不是现在为了"抽象干净"去复活一个没有一行设备证据的循环。
+
+退出判据里的"一条能收 touch 的路径"在 2026-11-27 就已经成立：`DispatchTouchEvent` → `floom_harmony_touch(x, y, phase)` → 队列 → 每帧 drain → `host.activate`（`docs/gates/ohos.md` item 1）。
 
 落地形态（现状）：`examples/floom-ohos` → `floom_demo_start` → `run_os_frames_with_input`；输入走 `DispatchTouchEvent` → `floom_harmony_touch(x, y, phase)` →队列→ 每帧 drain。
 
