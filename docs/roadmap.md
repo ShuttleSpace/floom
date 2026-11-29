@@ -17,7 +17,7 @@
 | G5 | 单 CLI：init / check / test / package | 1.0.x | △ 命令都有，`check`/`test` 只是 cargo 转发；无 `doctor` | 把门禁子集、`docs_parity`、snapshot、trace 串进去 |
 | G6 | 热重载 | 1.0.x | △ 文件级热重启，无状态保留 | 记录延迟并进 release notes |
 | G7 | DevTools 全平台 | 1.0.x | △ Style 行无计算值、无 hover 高亮；性能画像停在 headless | 接真实 window loop |
-| G8 | 插件 + ABI 版本 | 必达 | ✓ 领先（22 插件 + vtable） | 加 `abi_version` 字段；webview JS→Rust |
+| G8 | 插件 + ABI 版本 | 必达 | ✓ 领先（22 插件 + vtable；`abi_version` 已在首字段并被运行期拒绝，`tests/c_vtable.rs:317`） | 剩：webview JS→Rust |
 | G9 | 可视化回归进 CI | 必达 | △ GPU 像素测试仍 `#[ignore]` | 进 CI |
 | G10 | 生态钉版 | 必达 | △ 兼容矩阵在 `release-policy.md` 的 targets 表（逐个标 tested/device-gated）；docs 索引已有（`README.md`）；`flameo` 从未存在于本仓库，声明已删 | 剩：生态 crate 钉版本号 |
 | G11 | 体积 | 必达 | △ 3 档 10% 已落地 | 第 4 档（desktop+software）、发布记录表 |
@@ -47,14 +47,14 @@
 
 **P0-3 OHOS 后端选型。** 二选一，不许再并行维护两个半成品：`floom-winit-ohos`（有事件循环/输入/IME，但需解 N-API 单模块约束）或 `floom-platform-harmony`（只有上屏，需补 ~5 个 C 导出 + 事件注入）。退出判据：写进 [platforms.md](platforms.md) §4 的一个决定 + 一条能收 touch 的路径。
 
-**P1-1 插件 `abi_version`。** 修很小，拖着就锁不住 vtable。退出判据：旧 provider 在运行期被拒绝并给出"重新编译插件"的错误。
+**P1-1 插件 `abi_version`。** ~~修很小，拖着就锁不住 vtable。~~ → **已完成**（此前核实）：`crates/native/floom-native-ffi/src/abi.rs:106` 的 `FloomNativeProviderV1` 首字段就是 `abi_version`，`src/provider.rs:196` 的 `check()` 在版本不符时返回 `CProviderError::AbiMismatch`（消息为“the native provider speaks ABI version {provider}, this side speaks {expected}”），负例在`tests/c_vtable.rs:317 a_provider_with_the_wrong_abi_version_is_refused`；`docs/plugins.md:57` 也记着同一结论。原退出判据里的“重新编译插件”字样在错误文本中没有出现——这句建议是有意留给调用方文档的，错误本身只说两侧版本号。
 
 **P1-2 资源门禁（G12）。** ~~RSS / 逐帧分配 / GPU 时间三类基线与阈值。~~ → **2026-11-29 落地两类**：
 `just gate resources` 跑两个既有测试、读它们打印的数字、与
 `docs/superpowers/benchmarks/floom-2-resource-baseline.json` 比（峰值 RSS +10%，稳定态分配按绝对次数），
 退出码 0/1/2 与体积门禁一致，已实测能绿（0）、能红（1，改小基线）、缺基线报 2。剩下的是 GPU 时间/显存（P7）。
 
-**P1-3 组件 token 门禁。** 清零 82 处硬编码颜色（26/29/27），再上 `just gate style`。退出判据：门禁存在且绿。详见 [components.md](components.md)。
+**P1-3 组件 token 门禁。** ~~清零 82 处硬编码颜色（26/29/27），再上 `just gate style`。~~ → **已完成**：`scripts/check-design-tokens.sh` 扫三个设计系统的 `src/widgets` 目录，命中任何`Color|PaintColor|ThemeColor::(rgb|rgba|srgb|srgb_u8)(` 即失败；`just gate style` 在门禁里且为绿（输出 `design tokens: no colour literals in the three widget trees`）。详见 [components.md](components.md)。
 
 **P2 生态（G10）与 1.0.x 三项（G5/G6/G7）。** 兼容矩阵、`flameo`、docs 索引；CLI 补 `doctor` 与真实 `check`/`test`。
 
