@@ -371,6 +371,7 @@ components the three design systems agree on each widget's token tables
 style      no colour literals in the design-system widget trees
 module-paths  every module is a src/name.rs, never a src/name/mod.rs
 parity     every gate above says where it runs (scripts/gate-ci-map.txt)
+gates      every path the platform ledgers cite exists
 EOF
   exit 0
 fi
@@ -674,6 +675,8 @@ has_check resources && run_check resources "" ./scripts/check-resource-budgets.s
 has_check components && run_check components "" ./scripts/check-component-contract.sh
 has_check style && run_check style "" ./scripts/check-design-tokens.sh
 has_check module-paths && run_check module-paths "" ./scripts/check-module-paths.sh
+has_check gates && run_check gates "" ./scripts/check-gate-paths.sh
+
 has_check parity && run_check parity "" ./scripts/check-gate-parity.sh
 
 echo

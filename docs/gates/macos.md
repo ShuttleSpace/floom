@@ -47,9 +47,10 @@ stack covers macOS / Windows / Linux / Android. A regression test
 (`cjk_glyphs_are_not_tofu`) asserts no Han glyph resolves to `.notdef`; it would
 have been red before the fix, when the ids were `[0, 0, 0, 0]`.
 
-This was not one of the eight rows (they are fixed by
-`docs/superpowers/specs/2026-08-31-floom-industrial-1.0-design.md`, and this was a
-rendering defect rather than a macOS integration one) — but it **blocked 1.0 for
+This was not one of the gate rows (those are defined in `docs/platforms.md` §8 and consumed by
+`docs/release-policy.md`; the 2.x design doc `docs/superpowers/specs/2026-08-31-floom-industrial-1.0-design.md`
+is not in the tree), and this
+was a rendering defect rather than a macOS integration one — but it **blocked 1.0 for
 any user who types Chinese, Japanese or Korean**, so it is recorded here as a
 finding this gate surfaced, now closed.
 

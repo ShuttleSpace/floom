@@ -411,3 +411,5 @@ macfd: pick_directory = Ok(None)                                     # 目录面
 - `docs/gates/README.md` 原来只列 `pass`/`fail`/`n/a` 三种状态，而账本里实际用了 `partial` 和 `device-gated`；现在把这五个值的含义写清楚，并写明"`device-gated` 不是安静的 `pass`"。
 
 证据：`bash scripts/gate.sh parity` → `PASS parity`；`git diff --check` 干净。这一轮没起模拟器、没装 `idb`，所以 iOS 的 1/4/6/7 条和 2/3 的客户端半边都还是原样。
+
+于是它现在是一个门禁：`scripts/check-gate-paths.sh` 扫 `docs/gates/*.md` 里反引号包裹的仓库路径，凡指向不存在的文件就退出 1；说 `2.x` 的行豁免，因为那些句子存在的目的正是"这个旧路径已经没了"。能变红才算门禁，所以给它做过红测：往 `docs/gates/linux.md` 加一行 `crates/does/not/exist.rs` → `docs/gates/linux.md:22 cites a path that does not exist`，退出码 1；删掉后 `ok: every path the platform ledgers cite exists`。门禁数 22 → 23。
