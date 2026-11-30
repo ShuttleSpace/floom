@@ -922,6 +922,35 @@ pub mod ios_host {
             true
         })
     }
+
+    /// Forward one hardware key: `usage` is UIKit's `UIKeyboardHIDUsage` raw
+    /// value, `pressed` is down/up, and `modifiers` carries the four
+    /// [`Modifiers`] bits the host translated `UIKeyModifierFlags` into.
+    ///
+    /// Returns false when the usage has no canonical key, so the host knows the
+    /// framework ignored it and can pass the press on to UIKit.
+    pub fn key(usage: u32, pressed: bool, modifiers: u8) -> bool {
+        let code = floom_platform_ios::key_code_from_hid(usage);
+        if code == floom_platform::KeyCode::NONE {
+            return false;
+        }
+        APP.with(|slot| {
+            let mut slot = slot.borrow_mut();
+            let Some(app) = slot.as_mut() else {
+                return false;
+            };
+            let window = app.window;
+            app.platform.push_event(PlatformEvent::Key {
+                window,
+                code,
+                pressed,
+                repeat: false,
+                modifiers: Modifiers::from_bits(modifiers),
+            });
+            app.platform.request_frame(window);
+            true
+        })
+    }
 }
 
 /// The OHOS driver that owns the event loop in Rust (see the module docs).

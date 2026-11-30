@@ -114,6 +114,67 @@ pub fn capabilities() -> PlatformCapabilities {
     PlatformCapabilities::ios_default()
 }
 
+/// The canonical key a UIKit `UIKeyboardHIDUsage` names.
+///
+/// UIKit tells the host a USB HID keyboard usage number (the `rawValue` of
+/// `UIKey.keyCode`); the canonical space lives in [`floom_platform::KeyCode`],
+/// and a backend's job is to do exactly one match into it rather than let an OS
+/// enumeration reach the app layer. Printable usages are the **US layout**,
+/// which is what a simulator hardware keyboard sends; a layout-aware mapping
+/// would need the host to send `UIKey.characters` instead.
+///
+/// Unmapped usages (media keys, keypad, non-US punctuation) return
+/// [`floom_platform::KeyCode::NONE`], which the runner drops.
+pub fn key_code_from_hid(usage: u32) -> floom_platform::KeyCode {
+    use floom_platform::KeyCode;
+    match usage {
+        // `a`..=`z`, lower-case for `from_char`, which upper-cases.
+        0x04..=0x1D => KeyCode::from_char((b'a' + (usage - 0x04) as u8) as char),
+        // `1`..=`9` then `0`.
+        0x1E..=0x27 => {
+            let digit = if usage == 0x27 {
+                b'0'
+            } else {
+                b'1' + (usage - 0x1E) as u8
+            };
+            KeyCode::from_char(digit as char)
+        }
+        0x28 => KeyCode::ENTER,
+        0x29 => KeyCode::ESCAPE,
+        0x2A => KeyCode::BACKSPACE,
+        0x2B => KeyCode::TAB,
+        0x2C => KeyCode::SPACE,
+        0x2D => KeyCode::from_char('-'),
+        0x2E => KeyCode::from_char('='),
+        0x2F => KeyCode::from_char('['),
+        0x30 => KeyCode::from_char(']'),
+        0x31 => KeyCode::from_char('\\'),
+        0x33 => KeyCode::from_char(';'),
+        0x34 => KeyCode::from_char('\''),
+        0x35 => KeyCode::from_char('`'),
+        0x36 => KeyCode::from_char(','),
+        0x37 => KeyCode::from_char('.'),
+        0x38 => KeyCode::from_char('/'),
+        0x39 => KeyCode::CAPS_LOCK,
+        0x3A..=0x45 => KeyCode::function((usage - 0x3A + 1) as u8),
+        0x49 => KeyCode::INSERT,
+        0x4A => KeyCode::HOME,
+        0x4B => KeyCode::PAGE_UP,
+        0x4C => KeyCode::DELETE,
+        0x4D => KeyCode::END,
+        0x4E => KeyCode::PAGE_DOWN,
+        0x4F => KeyCode::ARROW_RIGHT,
+        0x50 => KeyCode::ARROW_LEFT,
+        0x51 => KeyCode::ARROW_DOWN,
+        0x52 => KeyCode::ARROW_UP,
+        0xE0 | 0xE4 => KeyCode::CONTROL,
+        0xE1 | 0xE5 => KeyCode::SHIFT,
+        0xE2 | 0xE6 => KeyCode::ALT,
+        0xE3 | 0xE7 => KeyCode::META,
+        _ => KeyCode::NONE,
+    }
+}
+
 /// Copy a tightly-packed RGBA8 frame into a `CGBitmapContext` drawable whose
 /// rows are padded to `dst_stride` bytes. Refuses short frames/buffers rather
 /// than copying half a frame. Pure Rust so stride handling is host-testable.
@@ -281,5 +342,24 @@ mod tests {
             assert!(!floom_ios_present_frame(frame.as_ptr(), frame.len(), 3, 2));
         }
         floom_ios_release_drawable();
+    }
+
+    #[test]
+    fn hid_usages_map_to_the_canonical_key_codes() {
+        use floom_platform::KeyCode;
+        // Letters upper-case, digits keep their identity, `0` is not `10`'s
+        // neighbour in the usage table (`0x27`), and the named keys stay named.
+        assert_eq!(key_code_from_hid(0x04), KeyCode::from_char('a'));
+        assert_eq!(key_code_from_hid(0x1D), KeyCode::from_char('z'));
+        assert_eq!(key_code_from_hid(0x1E), KeyCode::from_char('1'));
+        assert_eq!(key_code_from_hid(0x27), KeyCode::from_char('0'));
+        assert_eq!(key_code_from_hid(0x28), KeyCode::ENTER);
+        assert_eq!(key_code_from_hid(0x2A), KeyCode::BACKSPACE);
+        assert_eq!(key_code_from_hid(0x2B), KeyCode::TAB);
+        assert_eq!(key_code_from_hid(0x2C), KeyCode::SPACE);
+        assert_eq!(key_code_from_hid(0x3C), KeyCode::function(3));
+        assert_eq!(key_code_from_hid(0x51), KeyCode::ARROW_DOWN);
+        // A media key has no canonical identity; it must not become `a`.
+        assert_eq!(key_code_from_hid(0xE9), KeyCode::NONE);
     }
 }

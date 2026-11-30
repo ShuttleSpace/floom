@@ -51,6 +51,16 @@ impl Modifiers {
     pub const fn bits(self) -> u8 {
         self.0
     }
+
+    /// Build a set from a bit pattern, dropping bits no modifier owns.
+    ///
+    /// A host that receives a platform's own modifier flags translates them to
+    /// these four bits; masking here means a stray bit cannot fabricate a
+    /// modifier the app never checks for.
+    #[inline]
+    pub const fn from_bits(bits: u8) -> Self {
+        Self(bits & 0b1111)
+    }
 }
 
 /// Which device produced a pointer event.

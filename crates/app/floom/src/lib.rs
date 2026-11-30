@@ -223,6 +223,14 @@ macro_rules! ios_app {
         pub extern "C" fn floom_ios_app_touch(x: f64, y: f64, phase: u32) -> bool {
             $crate::platform::ios_host::touch(x, y, phase)
         }
+
+        /// Forward one hardware key: `usage` is UIKit's `UIKeyboardHIDUsage`,
+        /// `modifiers` carries the four `Modifiers` bits. Returns false when the
+        /// usage has no canonical key, so the host can hand the press to UIKit.
+        #[unsafe(no_mangle)]
+        pub extern "C" fn floom_ios_app_key(usage: u32, pressed: bool, modifiers: u8) -> bool {
+            $crate::platform::ios_host::key(usage, pressed, modifiers)
+        }
     };
 }
 

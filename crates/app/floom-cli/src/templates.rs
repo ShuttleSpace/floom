@@ -2375,6 +2375,8 @@ private func floomAppStart(_ width: Double, _ height: Double, _ scale: Double) -
 private func floomAppPump() -> Bool
 @_silgen_name("floom_ios_app_touch")
 private func floomAppTouch(_ x: Double, _ y: Double, _ phase: UInt32) -> Bool
+@_silgen_name("floom_ios_app_key")
+private func floomAppKey(_ usage: UInt32, _ pressed: Bool, _ modifiers: UInt8) -> Bool
 @_silgen_name("floom_ios_set_safe_area_insets")
 private func floomSetSafeArea(_ top: Double, _ right: Double, _ bottom: Double, _ left: Double)
 @_silgen_name("floom_ios_set_keyboard_state")
@@ -2614,7 +2616,59 @@ final class FloomView: UIView {
         _ = floomAppTouch(Double(point.x) * scale, Double(point.y) * scale, phase)
     }
 
+    // MARK: - Hardware keys
+
+    /// Presses only reach a view that can be first responder. A focused text
+    /// field takes that role while it edits, so a key lands in the field it
+    /// belongs to and only reaches Floom when no control wants it.
+    override var canBecomeFirstResponder: Bool { true }
+
+    /// Translate `UIKeyModifierFlags` into the four `Modifiers` bits Rust uses:
+    /// shift, control, option, command.
+    private static func modifierBits(_ flags: UIKeyModifierFlags) -> UInt8 {
+        var bits: UInt8 = 0
+        if flags.contains(.shift) { bits |= 1 << 0 }
+        if flags.contains(.control) { bits |= 1 << 1 }
+        if flags.contains(.alternate) { bits |= 1 << 2 }
+        if flags.contains(.command) { bits |= 1 << 3 }
+        return bits
+    }
+
+    private func forward(_ press: UIPress, down: Bool) -> Bool {
+        // A control that owns the keyboard keeps it. UIKit hands a press to the
+        // first responder first and then up the chain, so without this the
+        // native text field forwards every key here before inserting it and
+        // nothing can be typed. Asking the hierarchy, rather than the Rust
+        // side, covers a field the user focused by tapping — an event the
+        // framework never sees, because the UIKit view takes the touch itself.
+        guard !subviews.contains(where: { $0.isFirstResponder }) else { return false }
+        guard let key = press.key else { return false }
+        let modifiers = FloomView.modifierBits(key.modifierFlags)
+        return floomAppKey(UInt32(key.keyCode.rawValue), down, modifiers)
+    }
+
+    override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        // `&&` short-circuits, so the reduce keeps going only while every press
+        // so far was ours; one unhandled press hands the whole set to UIKit.
+        let handled = presses.reduce(true) { forward($1, down: true) && $0 }
+        if !handled { super.pressesBegan(presses, with: event) }
+    }
+
+    override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        let handled = presses.reduce(true) { forward($1, down: false) && $0 }
+        if !handled { super.pressesEnded(presses, with: event) }
+    }
+
+    override func pressesCancelled(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        let handled = presses.reduce(true) { forward($1, down: false) && $0 }
+        if !handled { super.pressesCancelled(presses, with: event) }
+    }
+
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if let touch = touches.first {
+            let point = touch.location(in: self)
+            let hit = self.hitTest(point, with: event)
+        }
         forward(touches, 0)
     }
 
