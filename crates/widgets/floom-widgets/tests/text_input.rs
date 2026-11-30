@@ -663,6 +663,19 @@ fn the_field_publishes_a_text_field_role() {
     assert_eq!(hint.label.as_deref(), Some("hello"), "named by its value");
 }
 
+/// An empty field is named by its placeholder, not by nothing.
+///
+/// A client that announces "text field" with no name is a client whose user
+/// cannot tell one field from another; the placeholder is the only name an
+/// unlabelled empty field has.
+#[test]
+fn an_empty_field_is_named_by_its_placeholder() {
+    let field = TextInput::with_text("").placeholder("type here");
+    let hint = <TextInput as WidgetAny>::semantics_hint(&field).expect("a field has a hint");
+    assert_eq!(hint.role, floom_core::SemanticsRole::TextField);
+    assert_eq!(hint.label.as_deref(), Some("type here"));
+}
+
 /// And the hint follows the value, so a stale name is not published.
 #[test]
 fn the_published_name_follows_the_value() {

@@ -161,8 +161,7 @@ fn activating_a_semantics_node_runs_what_a_click_would() {
 #[test]
 fn a_button_offers_the_press_a_screen_reader_delivers() {
     // A tree an assistive client cannot press is a description, not a control.
-    // The role decides: a button can be activated, a label cannot, and a text
-    // field's edit path is a value change rather than a click.
+    // The role decides: a button can be activated, a label cannot.
     use floom_accessibility::SemanticsAction;
     use floom_core::{Axis, Child, ChildKey, LayoutRequest};
     use floom_widgets::{Stack, Text};
@@ -207,4 +206,38 @@ fn a_button_offers_the_press_a_screen_reader_delivers() {
     }
     assert_eq!(pressed, 1, "the button publishes one node");
     assert_eq!(labelled, 1, "the label publishes one node");
+}
+
+/// A text field can be pressed too: that is how a client starts editing.
+#[test]
+fn a_text_field_offers_the_press_that_starts_editing() {
+    use floom_accessibility::SemanticsAction;
+    use floom_core::{Axis, Child, ChildKey, LayoutRequest};
+    use floom_widgets::{Stack, TextInput};
+
+    let mut host = floom_app::WidgetHost::new();
+    host.mount_root(
+        LayoutStyle {
+            width: Some(Length::Px(200.0)),
+            height: Some(Length::Px(64.0)),
+            ..LayoutStyle::default()
+        },
+        Stack::new(Axis::Vertical).child(Child::new(
+            ChildKey::index(0),
+            LayoutRequest::new(),
+            || Box::new(TextInput::with_text("").placeholder("type here")),
+        )),
+    );
+    host.frame();
+
+    let field = host
+        .semantics()
+        .iter()
+        .find(|(_, node)| node.label == "type here")
+        .map(|(_, node)| node)
+        .expect("the field publishes itself under its placeholder");
+    assert!(
+        field.actions.contains(&SemanticsAction::Activate),
+        "a field with no action is one a screen reader can find but never open"
+    );
 }

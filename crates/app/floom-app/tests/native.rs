@@ -1485,6 +1485,30 @@ fn native_text_focus_suppresses_framework_ime() {
     assert_eq!(*buffer.lock().expect("poisoned"), "abc");
 }
 
+/// Activating a text participant takes its focus, which is what an assistive
+/// client's "press" means on a field: the same pointer sequence a finger makes,
+/// routed through the same grant, so the OS control ends up owning the keyboard.
+#[test]
+fn activating_a_text_participant_takes_its_focus() {
+    let mut app = empty_app();
+    let (_fake, _log) = provider();
+    app.host_mut()
+        .register_native_provider(_fake, &[NativeViewKind::TextInput])
+        .unwrap();
+    let field = TestTextField::new("abc", Rc::new(RefCell::new(Vec::new())), false);
+    let root = app.root();
+    let node = app.host_mut().mount(root, at(0.0, 0.0, 320.0, 44.0), field);
+    app.frame();
+    let id = app.host().node_id(node);
+    assert!(!app.host().native_text_focused(), "nothing is focused yet");
+    app.host_mut().activate(id);
+    app.frame();
+    assert!(
+        app.host().native_text_focused(),
+        "a press on a field must open it, not describe it"
+    );
+}
+
 #[test]
 fn text_input_capability_is_required() {
     let mut app = empty_app();

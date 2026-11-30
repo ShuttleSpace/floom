@@ -698,8 +698,12 @@ impl Default for WidgetHost {
 /// Whether a click on this role does something, so an assistive client should
 /// be able to send one.
 ///
-/// A text field is deliberately absent: its edit path is `SetValue`, not a
-/// click, and offering "press" on it would be a lie a screen reader repeats.
+/// A text field is here because pressing a field is how a client starts
+/// editing: the host sends the same pointer sequence a finger would, which is
+/// what focuses the control and raises the keyboard. Its richer edit path,
+/// [`SemanticsAction::SetValue`], has no producer or consumer yet, so leaving
+/// the field with no action at all would be the lie — a control a screen reader
+/// can find but never open.
 fn role_takes_activation(role: SemanticsRole) -> bool {
     use SemanticsRole as C;
     matches!(
@@ -712,6 +716,8 @@ fn role_takes_activation(role: SemanticsRole) -> bool {
             | C::Switch
             | C::Tab
             | C::MenuItem
+            | C::TextField
+            | C::TextView
     )
 }
 

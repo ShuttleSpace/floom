@@ -306,13 +306,20 @@ impl TextInput {
 
     /// The widget's accessibility description.
     ///
-    /// A text field is a `TextField` whose name is its current value. The value *as*
-    /// the name is a compromise, and it is the same one a missing label forces: a
-    /// field's accessible name should be its label, and this widget
-    /// has no separate label, so it publishes what it holds rather than nothing.
-    /// Recorded here rather than left to be discovered.
+    /// A text field is a `TextField` whose name is its current value, and an
+    /// empty field has no value, so it publishes its placeholder instead: a
+    /// control a client announces as nothing is a control nobody finds. The
+    /// value *as* the name stays a compromise — a field's accessible name
+    /// should be its label, and this widget has no separate label — and it is
+    /// recorded here rather than left to be discovered.
     fn hint(&self) -> crate::primitives::SemanticsHint {
-        crate::primitives::SemanticsHint::labeled(crate::primitives::Role::TextField, self.text())
+        let value = self.text();
+        let label = if value.is_empty() {
+            self.placeholder.clone().unwrap_or_default()
+        } else {
+            value
+        };
+        crate::primitives::SemanticsHint::labeled(crate::primitives::Role::TextField, label)
     }
 
     pub fn resolved_style(&self) -> TextInputStyle {
