@@ -426,3 +426,27 @@ iOS 账本第 7 条（焦点 + 基本键盘导航）一直挂着 `fail`，理由
 - 两者并存的证据（同一次运行）：点框 → `idb ui text "ab"` → `text edit slot=0 range=0..0 insert="A" caret=1`、`range=1..1 insert="b" caret=2`；重启后再按 Tab/Enter，焦点移动与激活照旧。
 
 证据：`cargo test -p floom-platform-ios -p floom-types`（12 + 102 通过）；`cargo fmt --all`；`cargo clippy -p floom-platform-ios -p floom -p floom-cli --all-targets` 无新告警。
+
+## 17. 2026-11-30 无障碍：空文本框没有名字，也不发布动作
+
+iOS 账本第 3 条（a11y 标签 + 默认动作）留着两个缺口，都出在共用的语义层，而不是 iOS 适配器：
+
+- **空字段没有名字**。`crates/widgets/floom-widgets/src/text_input.rs` 的 `hint()` 用字段的**值**当名字
+  （`SemanticsHint::labeled(Role::TextField, self.text())`），空值的字段于是发布一个空 `AXLabel`——客户端念
+  "文本栏"，用户分不出它是哪一个。现在空值回落到 placeholder：`idb ui describe-all` 从
+  `GenericElement ""` 变成 `GenericElement "type here"`，frame 不变（`{{0,144},{92,36}}`）。
+  测试：`an_empty_field_is_named_by_its_placeholder`。
+- **字段不发布动作**。`crates/app/floom-app/src/lib.rs` 的 `role_takes_activation` 把 TextField 排除在外，注释理由是
+  "编辑走 `SetValue`"——但 `SemanticsAction::SetValue` 至今既没有生产者也没有消费者，实际效果是"客户端能找到、
+  却永远打不开"。现在 TextField/TextView 也发布 `Activate`，宿主按下时走的是和手指一样的指针序列，即
+  `yield_native_focus` → provider `focus` → 原生控件拿到键盘。
+  测试：`a_text_field_offers_the_press_that_starts_editing`（发布）、
+  `activating_a_text_participant_takes_its_focus`（按下后 `native_text_focused()` 为真）。
+
+第 3 条仍未 `pass`，差的只有"真客户端按一下"：模拟器里能把 VoiceOver 打开
+（`xcrun simctl spawn <udid> defaults write com.apple.Accessibility VoiceOverTouchEnabled -bool true`），
+但 `idb ui key … --control --option` 无法稳定驱动 VO 的焦点移动与激活（`VO+Space` 之后 `native_text=false`），
+所以这一轮的证据停在客户端会调用的宿主边界。这一条记在账本里，而不是靠"看起来能按"结案。
+
+证据：`cargo test -p floom-app --test semantics`（5 通过）、`cargo test -p floom-app --test native`（34 通过）、
+`cargo test -p floom-widgets --test text_input`（38 通过）、`cargo test -p floom-snapshot`（golden 无变化）。
