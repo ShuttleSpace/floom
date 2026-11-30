@@ -413,3 +413,16 @@ macfd: pick_directory = Ok(None)                                     # 目录面
 证据：`bash scripts/gate.sh parity` → `PASS parity`；`git diff --check` 干净。这一轮没起模拟器、没装 `idb`，所以 iOS 的 1/4/6/7 条和 2/3 的客户端半边都还是原样。
 
 于是它现在是一个门禁：`scripts/check-gate-paths.sh` 扫 `docs/gates/*.md` 里反引号包裹的仓库路径，凡指向不存在的文件就退出 1；说 `2.x` 的行豁免，因为那些句子存在的目的正是"这个旧路径已经没了"。能变红才算门禁，所以给它做过红测：往 `docs/gates/linux.md` 加一行 `crates/does/not/exist.rs` → `docs/gates/linux.md:22 cites a path that does not exist`，退出码 1；删掉后 `ok: every path the platform ledgers cite exists`。门禁数 22 → 23。
+
+## 16. 2026-11-30 iOS 硬件键：给框架接键盘，同时别把键盘从文本框手里抢走
+
+iOS 账本第 7 条（焦点 + 基本键盘导航）一直挂着 `fail`，理由是"宿主没有按键入口"——`crates/app/floom-cli/src/templates.rs` 里既没有 `pressesBegan` 也没有 `UIKeyCommand`，`crates/app/floom/src/platform.rs` 也没有导出给 Swift 调的函数，所以硬件键进了原生 `UITextField` 就停在那里（旧记录里那四个 `\t` 就是这么来的）。
+
+这一轮把这条链接上了，但在做的过程中撞到一个方向相反的问题，值得记下来：**框架一旦接管所有按键，原生文本框就再也收不到键**。
+
+- 入口：`crates/platform/floom-platform-ios/src/lib.rs` 新增 `key_code_from_hid`（USB HID usage → `KeyCode`，认不出的返回 `NONE`，宿主据此把按键交回 UIKit）；`crates/app/floom/src/platform.rs` 新增 `ios_host::key`，把按下/抬起与四个修饰位合成 `PlatformEvent::Key`；`crates/app/floom/src/lib.rs` 的 `ios_app!` 导出 `floom_ios_app_key`；模板里 `FloomView` 变成 `canBecomeFirstResponder = true`，并用 `pressesBegan/pressesEnded/pressesCancelled` 转发。
+- 设备实测（iPhone 17 / iOS 27.0）：`idb ui key 43` 让 `focused` 从 `None` 走到 `4294967297`、`keyboard_nav=true`，再一次走到 `4294967298`；`idb ui key 40`（Enter）按下焦点按钮，`Count: 0` → `Count: 1`；截图里焦点环是 2px。
+- 反方向的坑：加完按键入口后，点进文本框打字**一个字都进不去**，日志里只有 `presses [4] [5]`。原因是 UIKit 把按键先交给第一响应者，`UITextField` 处理不了之后再沿响应链往上抛，于是 `FloomView.pressesBegan` 先把它当成 `Key::Char` 收走了。修法是在 `forward` 里先问层级：`guard !subviews.contains(where: { $0.isFirstResponder }) else { return false }`——有控件持有第一响应者就让位。这一条问的是 UIKit 的真相，而不是 Rust 的 `native_text_focused()`，因为用户点文本框时 UIKit 自己就把第一响应者交出去了，框架根本看不到那个 touch。
+- 两者并存的证据（同一次运行）：点框 → `idb ui text "ab"` → `text edit slot=0 range=0..0 insert="A" caret=1`、`range=1..1 insert="b" caret=2`；重启后再按 Tab/Enter，焦点移动与激活照旧。
+
+证据：`cargo test -p floom-platform-ios -p floom-types`（12 + 102 通过）；`cargo fmt --all`；`cargo clippy -p floom-platform-ios -p floom -p floom-cli --all-targets` 无新告警。
