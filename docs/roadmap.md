@@ -56,6 +56,14 @@
 
 **P1-3 组件 token 门禁。** ~~清零 82 处硬编码颜色（26/29/27），再上 `just gate style`。~~ → **已完成**：`scripts/check-design-tokens.sh` 扫三个设计系统的 `src/widgets` 目录，命中任何`Color|PaintColor|ThemeColor::(rgb|rgba|srgb|srgb_u8)(` 即失败；`just gate style` 在门禁里且为绿（输出 `design tokens: no colour literals in the three widget trees`）。详见 [components.md](components.md)。
 
+**P0-4 一套驱动词汇表（对标 Expo Exact 的 agent driver）。** 进行中（2026-12-01 起）。现在的账本靠
+`idb` / `adb` / `hdc uitest` / `osascript` 四套手写命令逐条证，同一件事问法不同、结论不可横向比较。
+第一步已落地：`crates/app/floom-app/src/drive.rs` 定义 `tree` / `state` / `tap` / `type` / `key` / `settle`，
+每个操作合成真实 `PlatformEvent`，被驱动的 app 分不清是手指还是驱动；`tree()` 按布局盒排成阅读顺序，
+所以同一 app 两次运行给出同一个列表。退出判据：macOS / iOS / Android / OpenHarmony 四个 host 各自把
+这组调用搬过自己的边界（dev 构建里开一个本地通道即可），`gates/*.md` 的每一行证据都指向一次 driven run。
+竞品拆解见 [competitors/expo-exact.md](competitors/expo-exact.md)。
+
 **P2 生态（G10）与 1.0.x 三项（G5/G6/G7）。** 兼容矩阵、`flameo`、docs 索引；CLI 补 `doctor` 与真实 `check`/`test`。
 
 ## 4. 风险
