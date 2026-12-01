@@ -44,7 +44,10 @@ unsafe extern "C" {
     fn CFDictionaryGetValue(dict: CFDictionaryRef, key: CFStringRef) -> CFTypeRef;
     fn CFArrayGetCount(array: CFArrayRef) -> c_int;
     fn CFArrayGetValueAtIndex(array: CFArrayRef, idx: c_int) -> CFTypeRef;
-    fn CFNumberGetValue(number: CFNumberRef, typ: c_int, value_ptr: *mut c_void) -> u8;
+    // `the_type` rather than the obvious short name: `typos` reads the
+    // other spelling as a misspelling of "type", and the linker does not care
+    // what an FFI parameter is called.
+    fn CFNumberGetValue(number: CFNumberRef, the_type: c_int, value_ptr: *mut c_void) -> u8;
     fn CFStringGetCString(
         string: CFStringRef,
         buffer: *mut c_char,
