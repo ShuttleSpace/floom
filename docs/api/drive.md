@@ -1,0 +1,77 @@
+# 驱动一套 Floom 应用
+
+> 2026-12-01。凡是本文件说的"能"，都有 `crates/app/floom-app/tests/drive.rs`、`tests/drive_server.rs` 或一次真实运行的输出在后面；说"还不能"的地方也写清楚。
+
+## 1. 为什么要一套词汇表
+
+在 2026-11 之前，同一个问题在四个平台上要问四遍：iOS 用 `idb`，Android 用 `adb`，OpenHarmony 用 `hdc` 加 `uitest`，macOS 用 `osascript`。四套命令的措辞、坐标含义、成功判据都不一样，于是 `docs/gates/*.md` 里的证据不可横向比较，也常常过期。
+
+Expo 的 Exact 把这件事做成了一个 driver：`tree`、`screenshot`、`tap`、`type`、`state`、`settle` 等操作，每个 host 只负责把调用搬过自己的边界（见 `docs/competitors/expo-exact.md`）。Floom 抄的是这一层，不抄它的 DSL、JS 逻辑层和自研布局引擎。
+
+**判据**：驱动不是录屏回放。每个操作合成的都是真实的 `PlatformEvent`，应用分不清是手指还是驱动。
+
+## 2. 词汇表
+
+定义在 `crates/app/floom-app/src/drive.rs`：
+
+| 操作 | 参数 | 回答 |
+|---|---|---|
+| `tree` | — | 每个节点一行：`index\|role\|label\|value\|x0,y0,x1,y1\|actions`，按 (y0, x0, label) 排序 |
+| `state` | — | `focused=… nodes=… keyboard_nav=… native_text=… native_slot=…` |
+| `tap` | `x y` | 在该逻辑坐标按下并抬起 |
+| `tap-label` | `label` | 按名字命中控件再点 |
+| `type` | 文本 | 向持有键盘的输入框输入 |
+| `key` | `tab`/`enter`/`escape`/`backspace`/`space`/`arrow-*`/单字符，可加 `shift` | 一次按下 |
+| `settle` | 帧数上限 | 跑到应用不再要求新帧为止，返回跑了多少帧 |
+
+`tree` 按坐标排序而不是按元素 id，因为 id 每次运行都不同，账本要引用的是"第几行的哪个控件"。
+
+`type` 有两条路，因为应用真的有两套文本框：框架自绘的框走 `ImeCommit`；**系统控件持有的框**走向共享缓冲区的区间编辑——和平台自己的输入法报上来的形状一样。对系统控件合成按键是故意被丢掉的（框架不许编辑平台正在编辑的文本），所以驱动如果只会"发按键"，就会输进空气并把它当作通过。
+
+## 3. 怎么用
+
+应用侧：启动时带上环境变量即可，宿主在 `window_created` 里绑定 socket 并在每一轮循环处理请求。
+
+```sh
+FLOOM_DRIVE=/tmp/app.sock ./target/debug/myapp
+```
+
+驱动侧（`crates/app/floom-cli/src/drive.rs`）：
+
+```sh
+floom drive tree                      # 不问环境变量，也可以 --socket /tmp/app.sock
+floom drive tap-label Increment
+floom drive type "hello"
+floom drive state
+floom drive settle
+```
+
+线上格式刻意不是 JSON：一行请求进去，若干行回答出来，最后一行是单独的 `.`（SMTP 的形状）。原因有二——`floom-app` 没有 serde 依赖，以及驱动输出要被人和 agent 直接读、直接抄进账本，`button|Increment|0,0,78,22|activate` 比 JSON 好读。
+
+未知命令必须回答而不是忽略：`tpa 1 2` 得到 `unknown=tpa 1 2`。驱动拿到沉默就会去怪应用。
+
+## 4. 已经证明的
+
+- 通道本身在真的 socket 上跑通（`crates/app/floom-app/tests/drive_server.rs`，5 个测试）：请求到达才回答、`tree` 到的是有序的管道行、**按 `tree` 给出的矩形中心点一下就能按下那个按钮**（驱动不需要知道布局）、未知命令有回答、`Server` 销毁时删掉 socket 文件。
+- 词汇表本身（`crates/app/floom-app/tests/drive.rs`，4 个测试）：按名字按按钮并观察到回调、按占位符找到输入框并输入、`key tab` 点亮键盘焦点环并移动焦点、**输进系统控件持有的输入框**（`typing_reaches_a_field_the_os_owns`：`FakeNativeProvider` 授权后点开框，`type "hi"` 落进共享缓冲区）。
+- 真机（macOS，`/tmp/mactext`，2026-12-01）：`floom drive tree` 返回 `0|group|||0,0,360,240|`、`2|text_field|😀汉 emoji||0,22,320,66|activate`、`3|text_field|multiline||0,74,320,170|activate`；`tap` 返回 `tapped=true`；`state` 返回 `native_text=true native_slot=Some(0)`；`type` 返回 `typed=true` 且缓冲区确实被写（同一次运行里 `mactext: buffer = …` 与驱动写入的指针一致）。
+
+## 5. 顺带修掉的两个真缺陷
+
+- `WidgetHost::set_native_text_state` 改了共享缓冲区却**不请求新帧**。平台那边编辑文本时不发 winit 事件，此前靠 50 ms 的轮询遮住了，于是"改了文本但标签/`on_frame` 还是上一帧"。现在它置 `content_dirty`，一次编辑必然换来一帧。
+- `NativeTextState` 的语义标签只在控件自己重建节点时更新。所以**账本要引用输入后的值，必须读应用状态，不要读 `tree` 那一行的 label**（测试里明确写了这一点）。
+
+## 6. 还不能的
+
+- **只有一个宿主接上了**。目前是桌面（winit）路径：`crates/app/floom/src/platform.rs` 的 `WinitClosureApp::window_created` 绑定、`answer_driver` 应答。iOS、Android、OpenHarmony 的循环还没有各自调 `poll()`/`serv()`，路线图 P0-4 的"四个 host 都把调用搬过边界"因此只完成了四分之一。
+- **`screenshot` 还没有**。Exact 的驱动能截图、能出胶片（filmstrip）；Floom 的驱动目前只能读树和状态，要看画面还得走系统截图工具。
+- **没有可寻址时钟**。`settle` 只等应用自己不再要求帧，不能把时间往前拨 60 秒去跳过动画。
+- **账本还没有一行引用驱动跑出来的结果**。`docs/gates/*.md` 里 2026-12-01 之前的行仍然是 `idb`/`adb`/`hdc`/`osascript` 的记录。
+- **`type` 在系统控件上的回读仍是间接的**。缓冲区写得进去、帧会被调度，但 macOS 演示应用里紧接着出现了一次由 AppKit 字段编辑器回灌的替换（`HI` 两个字符），原因未查清。因此**在查清之前，不要把"驱动输入"写进任何平台的账本行**。
+
+## 7. 下一步
+
+1. iOS / Android / OpenHarmony 的循环各接一次 `Server`（每个 host 一次 `poll` + `answer`，词汇表本身不用动）。
+2. `screenshot`：给 `Presenter` 一个"读回当前帧"的入口，驱动返回 PNG 路径。
+3. 账本改造：每行的证据改写成"一条驱动命令 + 它的输出"，并把当前那批手工命令标注为历史记录。
+4. 收掉 §6 最后一条：查清 AppKit 字段编辑器的回灌，让"驱动输入"能直接作为证据。

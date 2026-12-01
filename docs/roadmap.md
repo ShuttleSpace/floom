@@ -58,10 +58,19 @@
 
 **P0-4 一套驱动词汇表（对标 Expo Exact 的 agent driver）。** 进行中（2026-12-01 起）。现在的账本靠
 `idb` / `adb` / `hdc uitest` / `osascript` 四套手写命令逐条证，同一件事问法不同、结论不可横向比较。
-第一步已落地：`crates/app/floom-app/src/drive.rs` 定义 `tree` / `state` / `tap` / `type` / `key` / `settle`，
-每个操作合成真实 `PlatformEvent`，被驱动的 app 分不清是手指还是驱动；`tree()` 按布局盒排成阅读顺序，
-所以同一 app 两次运行给出同一个列表。退出判据：macOS / iOS / Android / OpenHarmony 四个 host 各自把
-这组调用搬过自己的边界（dev 构建里开一个本地通道即可），`gates/*.md` 的每一行证据都指向一次 driven run。
+
+- 词汇表：`crates/app/floom-app/src/drive.rs` 定义 `tree` / `state` / `tap` / `tap-label` / `type` / `key` / `settle`，
+  每个操作合成真实 `PlatformEvent`，被驱动的 app 分不清是手指还是驱动；`tree()` 按布局盒排成阅读顺序，
+  所以同一 app 两次运行给出同一个列表。
+- 通道：`crates/app/floom-app/src/drive/server.rs` 是框架自己的 socket 服务端（一行请求进去、若干行回答出来、
+  末行 `.` 终止），宿主只要在循环里 `poll()` 一次、把每个请求交给 `serve()`；客户端是 `floom drive [--socket PATH] <命令>`。
+  应用侧只需要环境变量 `FLOOM_DRIVE=/tmp/app.sock`。
+- 已接上的宿主：**桌面（winit）** 一个 —— `WinitClosureApp::window_created` 绑定、`answer_driver` 应答、空闲时 20 ms 醒一次。
+  iOS / Android / OpenHarmony 的循环还没各接一次。
+- 顺带修的真缺陷：`set_native_text_state` 改缓冲区却不请求新帧（平台编辑不发 winit 事件，此前靠轮询遮住）。
+
+退出判据不变：macOS / iOS / Android / OpenHarmony 四个 host 各自把调用搬过自己的边界，
+`gates/*.md` 的每一行证据都指向一次 driven run。细节与"还不能的"见 [api/drive.md](api/drive.md)；
 竞品拆解见 [competitors/expo-exact.md](competitors/expo-exact.md)。
 
 **P2 生态（G10）与 1.0.x 三项（G5/G6/G7）。** 兼容矩阵、`flameo`、docs 索引；CLI 补 `doctor` 与真实 `check`/`test`。

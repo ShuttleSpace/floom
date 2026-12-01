@@ -450,3 +450,30 @@ iOS 账本第 3 条（a11y 标签 + 默认动作）留着两个缺口，都出�
 
 证据：`cargo test -p floom-app --test semantics`（5 通过）、`cargo test -p floom-app --test native`（34 通过）、
 `cargo test -p floom-widgets --test text_input`（38 通过）、`cargo test -p floom-snapshot`（golden 无变化）。
+
+## 17. 2026-12-01 一套驱动词汇表：从四个平台四套命令，到一条 socket
+
+账本这些年最贵的一课是"证据会过期，而且不可比较"：同一件事在 iOS 用 `idb`、Android 用 `adb`、
+OpenHarmony 用 `hdc uitest`、macOS 用 `osascript`，坐标含义和成功判据都不同。读了 Expo 的 Exact 之后，
+先把它的 agent driver 这一层抄下来（存进 `docs/competitors/expo-exact.md`），其余部分明确不抄。
+
+本轮落地的是**词汇表 + 通道**两件：
+
+1. `crates/app/floom-app/src/drive.rs`：`tree` / `state` / `tap` / `tap-label` / `type` / `key` / `settle`。
+   每个操作合成真实 `PlatformEvent`；`tree()` 按 (y0, x0, label) 排序，因为元素 id 每次运行都不同。
+2. `crates/app/floom-app/src/drive/server.rs`：框架自己的 socket 服务端，一行请求、若干行回答、末行 `.`。
+   刻意不用 JSON（`floom-app` 没有 serde，且输出要被人和 agent 直接读）。宿主只需 `poll()` + `serve()`，
+   所以"接一个平台"是几行代码，不是一套新命令。
+3. `crates/app/floom-cli/src/drive.rs`：`floom drive [--socket PATH] tree|state|tap|tap-label|type|key|settle`，
+   默认 socket 取 `FLOOM_DRIVE`。应用侧只加一个环境变量。
+
+真机证据（macOS，`/tmp/mactext`）：`tree` 返回四行（group、两个 text_field、一个 static_text），
+`tap` 返回 `tapped=true`，`state` 返回 `native_text=true native_slot=Some(0)`，`type` 返回 `typed=true`
+且共享缓冲区确实被写（驱动写入的 `Arc` 指针与应用打印的指针一致）。
+
+顺带修掉一个真缺陷：`WidgetHost::set_native_text_state` 改写缓冲区后不置 `content_dirty`，
+于是文本变了却没有新帧——平台的编辑不发 winit 事件，此前被 50 ms 轮询掩盖。现在一次编辑必然换来一帧。
+
+诚实的边界：只有桌面宿主接上了；`screenshot` 和可寻址时钟还没有；账本还没有一行引用 driven run；
+`type` 打进系统控件之后，macOS 演示应用里出现过一次由 AppKit 字段编辑器回灌的替换（`HI`），原因未查清，
+所以在查清之前不把"驱动输入"写进任何平台的账本行。这些写在 [api/drive.md](api/drive.md) 第 6 节。
