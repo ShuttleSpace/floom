@@ -269,6 +269,46 @@ static BACK_REQUESTS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU3
 ///
 /// Touches only an atomic, so it is safe to call from any thread; `unsafe` only
 /// because the shell's foreign-function declaration makes it so.
+/// The address ArkTS handed over for the drive channel.
+///
+/// An OpenHarmony ability cannot be given an environment variable and a system
+/// property is not writable from a shell here, so the launch parameters are the
+/// honest channel: `aa start ... --ps floom_drive 127.0.0.1:7912` reaches
+/// `want.parameters`, ArkTS forwards it once, and this is where it waits.
+#[cfg(target_env = "ohos")]
+static DRIVE_ADDRESS: Mutex<Option<String>> = Mutex::new(None);
+
+/// Records the address a driver should reach this app on.
+///
+/// # Safety
+///
+/// `ptr` must point at `len` initialised bytes, as every `floom_harmony_*`
+/// string export requires.
+#[cfg(target_env = "ohos")]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn floom_harmony_drive(ptr: *const u8, len: usize) {
+    if ptr.is_null() || len == 0 || len > 256 {
+        return;
+    }
+    let bytes = unsafe { std::slice::from_raw_parts(ptr, len) };
+    let Ok(text) = std::str::from_utf8(bytes) else {
+        return;
+    };
+    let text = text.trim();
+    if text.is_empty() {
+        return;
+    }
+    if let Ok(mut slot) = DRIVE_ADDRESS.lock() {
+        *slot = Some(text.to_string());
+    }
+}
+
+/// The recorded drive address, if ArkTS forwarded one.
+#[cfg(target_env = "ohos")]
+pub fn drive_address() -> Option<String> {
+    DRIVE_ADDRESS.lock().ok().and_then(|slot| slot.clone())
+}
+
 #[cfg(target_env = "ohos")]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn floom_harmony_back() {

@@ -8,6 +8,14 @@ const TAG = 'FloomOHOS';
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     hilog.info(0x0000, TAG, '%{public}s', 'Floom Ability onCreate');
+    // A driven run names its address on the launch line
+    // (`aa start ... --ps floom_drive 127.0.0.1:7912`): an ability cannot be
+    // given an environment variable, and `param set` refuses `debug.*` here.
+    const drive = want.parameters?.['floom_drive'];
+    if (typeof drive === 'string' && drive.length > 0) {
+      hilog.info(0x0000, TAG, 'driving on %{public}s', drive);
+      nativeApi.drive(drive);
+    }
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {

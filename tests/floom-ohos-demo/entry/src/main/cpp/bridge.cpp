@@ -33,6 +33,7 @@ extern "C" void floom_demo_start(int32_t width, int32_t height, float density);
 extern "C" void floom_harmony_touch(double x, double y, uint8_t phase);
 extern "C" void floom_harmony_text_input(const uint8_t* bytes, size_t len);
 extern "C" void floom_harmony_back();
+extern "C" void floom_harmony_drive(const uint8_t* bytes, size_t len);
 extern "C" bool floom_harmony_wants_ime();
 extern "C" char* floom_harmony_take_text_commands_json();
 extern "C" void floom_harmony_free_string(char* ptr);
@@ -172,6 +173,24 @@ napi_value TextInput(napi_env env, napi_callback_info info) {
   return nullptr;
 }
 
+napi_value Drive(napi_env env, napi_callback_info info) {
+    size_t argc = 1;
+    napi_value argv[1];
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < 1) {
+        return nullptr;
+    }
+    size_t len = 0;
+    napi_get_value_string_utf8(env, argv[0], nullptr, 0, &len);
+    if (len == 0) {
+        return nullptr;
+    }
+    std::string text(len, '\0');
+    napi_get_value_string_utf8(env, argv[0], text.data(), len + 1, &len);
+    floom_harmony_drive(reinterpret_cast<const uint8_t*>(text.data()), len);
+    return nullptr;
+}
+
 napi_value Back(napi_env env, napi_callback_info info) {
   (void)env; (void)info;
   floom_harmony_back();
@@ -255,6 +274,7 @@ napi_value Init(napi_env env, napi_value exports) {
   napi_property_descriptor exported[] = {
       {"textInput", nullptr, TextInput, nullptr, nullptr, nullptr, napi_default, nullptr},
       {"back", nullptr, Back, nullptr, nullptr, nullptr, napi_default, nullptr},
+      {"drive", nullptr, Drive, nullptr, nullptr, nullptr, napi_default, nullptr},
       {"wantsIme", nullptr, WantsIme, nullptr, nullptr, nullptr, napi_default, nullptr},
       {"nativeTextInit", nullptr, NativeTextInit, nullptr, nullptr, nullptr, napi_default, nullptr},
       {"nativeTextSet", nullptr, NativeTextSet, nullptr, nullptr, nullptr, napi_default, nullptr},

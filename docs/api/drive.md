@@ -101,6 +101,30 @@ floom-android: driving on 127.0.0.1:7912
 
 `tap-label "click me"` → `tapped=true`，再读 `tree` 得到 `clicked 1 times`；`tap-label "tap me, then type"` → `native_text=true native_slot=Some(0)`；`type "abc"` → 设备截图里字段就是 `abc`。一处诚实的说明：`type` 当场返回 `typed=false`，因为写进文本框要走 UI 线程，两帧之内读不回来；停一下再读 `tree` 是 `3|text_field|abc|`。
 
+## 6.2 OpenHarmony：启动参数
+
+ability 既没有可继承的环境变量，`param set debug.*` 在模拟器上也报 `errNum 1001`。所以地址走启动参数：
+
+```bash
+hdc shell "aa start -a EntryAbility -b com.honorbox.reminder --ps floom_drive 127.0.0.1:7912"
+hdc fport tcp:7912 tcp:7912
+floom drive --at 127.0.0.1:7912 tree
+```
+
+`EntryAbility.onCreate` 从 `want.parameters['floom_drive']` 取出，经 `nativeApi.drive(address)`（`floom_harmony_drive`）存进 Rust 侧的一个静态量，`drive_server()` 在 `FLOOM_DRIVE` 缺席时读它。绑定监听套接字需要 `ohos.permission.INTERNET`。
+
+2026-12-01 在 DevEco 模拟器（`127.0.0.1:5555`）上跑通：
+
+```
+0|group|||0,0,707,707|
+2|button|Floom on OpenHarmony||0,0,173,24|activate
+3|static_text|😀🎉👍 汉字 ✓→★ emoji||0,24,320,52|
+4|text_field|输入 CJK…||0,52,320,96|activate
+5|text_field|多行输入…||0,96,320,192|activate
+```
+
+`tap-label "Floom on OpenHarmony"` → hilog `FloomHarmony: tapped`；`tap-label "输入 CJK…"` → `native_text=true native_slot=Some(0)`，ArkTS 侧 `native text commands [{"kind":"focus","slot":0}]`；`type "hi"` → `typed=true`，命令 `{"kind":"set",…,"value":"hi","selection":{"anchor":2,"focus":2}}` —— 值真的到了 ArkUI 的输入框里。
+
 ## 7. 下一步
 
 1. iOS / Android / OpenHarmony 的循环各接一次 `Server`（每个 host 一次 `poll` + `answer`，词汇表本身不用动）。

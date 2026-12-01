@@ -1453,7 +1453,16 @@ fn drive_server() -> Option<floom_app::drive::server::Server> {
     let at = std::env::var("FLOOM_DRIVE")
         .ok()
         .or_else(floom_platform_android::drive::drive_property)?;
-    #[cfg(not(all(feature = "mobile", target_os = "android")))]
+    // OpenHarmony has neither: the ability reads the launch parameters and
+    // forwards the address through the C ABI (`--ps floom_drive <addr>`).
+    #[cfg(all(feature = "harmony", target_env = "ohos"))]
+    let at = std::env::var("FLOOM_DRIVE")
+        .ok()
+        .or_else(crate::platform_harmony::drive_address)?;
+    #[cfg(not(any(
+        all(feature = "mobile", target_os = "android"),
+        all(feature = "harmony", target_env = "ohos")
+    )))]
     let at = std::env::var("FLOOM_DRIVE").ok()?;
     match floom_app::drive::server::Server::bind(&at) {
         Ok(server) => {

@@ -4,6 +4,8 @@
 declare const api: {
   wantsIme(): boolean;
   back(): void;
+  /** Tells the app where a driver is waiting (`debug.floom.drive` equivalent). */
+  drive(address: string): void;
   textInput(value: string): void;
   nativeTextInit(): string;
   nativeTextSet(

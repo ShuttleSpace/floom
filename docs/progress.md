@@ -495,3 +495,11 @@ macOS 演示里输入一段超长多行文本后，画面上有字形落在窗�
 设备证据（Redmi K30 Pro，Android 12）：`floom-android: driving on 127.0.0.1:7912`，`tree` 返回 5 行；`tap-label "click me"` 后 `clicked 1 times`；`tap-label "tap me, then type"` 后 `native_text=true native_slot=Some(0)`；`type "abc"` 之后截图里字段是 `abc`。
 
 **一处必须说清的地方**：`type` 当场返回 `typed=false`。原因是写入走 Android UI 线程，两帧内读不回来；停一下再读就是 `3|text_field|abc|`。也就是说 `typed=true` 的含义是"宿主知道的缓冲已经变了"，不是"屏幕已经画出来了"——这条在 `docs/api/drive.md` 里写着了。
+
+## 19. 2026-12-01 驱动通道接上 OpenHarmony
+
+第四个宿主，也是最难传地址的一个：ability 没有可继承的环境变量，`param set debug.floom.drive` 在模拟器上返回 `errNum 1001`（`persist.` 同样不行）。最后用启动参数：`aa start … --ps floom_drive 127.0.0.1:7912` → `EntryAbility.onCreate` 的 `want.parameters` → `nativeApi.drive()` → `floom_harmony_drive` 存进静态量 → `drive_server()` 读它。绑定监听套接字要 `ohos.permission.INTERNET`。
+
+设备证据（DevEco 模拟器）：`tree` 返回 6 行；`tap-label "Floom on OpenHarmony"` 后 hilog 出现 `FloomHarmony: tapped`；`tap-label "输入 CJK…"` 后 `native_text=true native_slot=Some(0)`，ArkTS 收到 `{"kind":"focus","slot":0}`；`type "hi"` 之后收到 `{"kind":"set",…,"value":"hi","selection":{"anchor":2,"focus":2}}` —— 这和 OHOS 自己的 IME 走的是同一条命令流，所以 `typed=true` 在这里比 Android 更硬。
+
+**踩到的坑**：给 `floom_harmony_drive` 加 `#[unsafe(no_mangle)]` 时，把原来贴给 `floom_harmony_back` 的那行属性挤掉了，`back` 于是丢了 C 导出符号，HAP 链接报 `undefined symbol: floom_harmony_back`。Rust 里属性贴在下一个 item 上——插入函数要在属性行之前，不是之后。
