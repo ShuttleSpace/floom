@@ -33,11 +33,13 @@ that were shaped; the host interns them and paints them.
 
 2026-12-01 起 `Text` 自己声明 `ClipShape::Box`（`crates/widgets/floom-widgets/src/primitives.rs`），宿主据此在它自己的场景节点两侧写 `ClipPush`/`ClipPop`，和 `TextInput` 是同一个机制：**裁剪是控件的一句声明，不是绘制时的额外操作**。证据是 `crates/app/floom-app/tests/fallback_text_input.rs::a_label_longer_than_its_box_is_bracketed_by_a_clip`（把声明改回 `None`，该测试立刻变红并打印 `got ["Text"]`）。
 
-### 还没做对的一半
+### 还没查清的一半
 
-裁剪只是让墨迹不再越界，**没有让它重新折行**。`fill_text_in` 取的换行宽度是 `max(wrap_width, 盒子宽)`，而 `wrap_width` 来自测量闭包那次「可用宽度」——标签申请了自然宽度，因此绘制时按自然宽度排一遍，再被盒子裁掉，于是长标签是一行被切断，而不是多行折行。
+裁剪修好的是「墨迹跑到盒子外面」，**没有解释演示里那段长文本为什么在第 3 行被切断**。
 
-真要修，需要让「按盒子宽折行」成为一种**控件声明**（`TextInput` 恰恰相反：单行输入框要的是不折行 + 横向滚动 + 裁剪），而不是在 `fill_text_in` 里一刀切；后者会把单行输入框的文字折进框里，那是另一个更严重的回归。
+2026-12-01 现场量过（临时打印 `fill_text_in` 的三个数，量完即删）：长文本那一帧是 `box=360 wrap=360 max=360`，也就是绘制取到的换行宽度**就是盒子宽**，不是自然宽度——所以截断不是「按自然宽度排版再裁掉」造成的，而更像**测量时与绘制时用的宽度不同**（量出的高度按另一种折行算，绘制时多出来的行落到盒子高度之外），或者长 token 的断行机会不同。这条要单独测，不能靠猜。
+
+真要动它，前提是让「按盒子宽折行」成为一种**控件声明**：单行 `TextInput` 要的恰恰相反（不折行 + 横向滚动 + 裁剪），在 `fill_text_in` 里一刀切会把输入框的文字折进框里，那是比截断更严重的回归。
 
 ## Styled ranges
 

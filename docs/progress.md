@@ -485,5 +485,5 @@ macOS 演示里输入一段超长多行文本后，画面上有字形落在窗�
 原因是 `Text` 测量时申请的是不折行的自然宽度，而布局最后给它的盒子是窗口宽度，绘制路径没有任何裁剪。修复是让 `Text` 自己声明 `ClipShape::Box`——和 `TextInput` 同一个机制，宿主按节点自己的边界写 `ClipPush`/`ClipPop`。
 
 - 证据：`crates/app/floom-app/tests/fallback_text_input.rs::a_label_longer_than_its_box_is_bracketed_by_a_clip`（改回 `None` 立刻变红：`got ["Text"]`）；macOS 复现前后同一段文本，越界墨迹消失，多行框仍折行并有滚动条。
-- 只修了一半：裁剪切断了长行，没有让它按盒子宽折行。`fill_text_in` 用的是 `max(wrap_width, 盒子宽)`，而 `wrap_width` 是测量时那次「可用宽度」。按盒子宽折行要成为控件声明，否则单行输入框会被折进框里。
+- 剩下没查清的一半：演示里那段长文本在第 3 行被切断。现场量到 `box=360 wrap=360 max=360`，所以不是「按自然宽度排版再裁掉」；更像测量与绘制用了不同的折行宽度，或长 token 的断行机会不同。要单独测，不能猜。
 - 文档：`docs/api/editor-text-layout.md`「一段比盒子长的文字」。
