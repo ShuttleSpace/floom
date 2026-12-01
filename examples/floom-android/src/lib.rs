@@ -58,6 +58,8 @@ mod android {
         logged: i32,
         /// The realised window, learned from `window_created`.
         window: Option<WindowId>,
+        /// The drive channel, bound on the first frame when the property names one.
+        drive: Option<floom_app::drive::server::Server>,
         /// The text field, once the tree is mounted. Focused by the probe so a
         /// device run has somewhere for typed characters to land.
         field: Option<NodeId>,
@@ -74,12 +76,42 @@ mod android {
         keyboard_seen: bool,
     }
 
+    /// Binds the drive channel when `debug.floom.drive` names an address.
+    ///
+    /// Android forks the app process, so there is no environment to inherit: the
+    /// property is how a debug build is told where a driver is waiting.
+    fn bind_drive() -> Option<floom_app::drive::server::Server> {
+        let at = floom_platform_android::drive::drive_property()
+            .or_else(|| std::env::var("FLOOM_DRIVE").ok())?;
+        match floom_app::drive::server::Server::bind(&at) {
+            Ok(server) => {
+                eprintln!("floom-android: driving on {}", server.at());
+                Some(server)
+            }
+            Err(err) => {
+                eprintln!("floom-android: cannot drive on {at}: {err}");
+                None
+            }
+        }
+    }
+
     impl AndroidRunner for AndroidWindowApp {
         fn window_created(&mut self, _platform: &mut AndroidPlatform, window: WindowId) {
             self.window = Some(window);
         }
 
         fn events(&mut self, platform: &mut AndroidPlatform) {
+            // A driven app answers on the port named by `debug.floom.drive`
+            // before it pumps: a request has to be able to arrive while nothing
+            // else is happening, and the answer has to describe the frame the
+            // driver just caused.
+            if self.drive.is_none() {
+                self.drive = bind_drive();
+            }
+            if let (Some(mut server), Some(window)) = (self.drive.take(), self.window) {
+                floom_app::drive::server::answer(&mut server, &mut self.runner, platform, window);
+                self.drive = Some(server);
+            }
             // The frame hook: drain the platform queue. Input updates the widget
             // tree and requests redraws; `RedrawRequested` runs a frame and
             // presents it through the GPU presenter.
@@ -393,6 +425,7 @@ mod android {
             label: None,
             logged: 0,
             window: None,
+            drive: None,
             field: None,
             last_text: String::new(),
             last_preedit: String::new(),

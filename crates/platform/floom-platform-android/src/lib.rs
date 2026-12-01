@@ -7,6 +7,8 @@
 //! — so the capability bits stay the stub until that exists.
 
 pub mod accessibility;
+/// Where a driven app learns its address.
+pub mod drive;
 // The JNI bridge is Android-only: the `jni` crate is a target-gated dependency.
 #[cfg(target_os = "android")]
 pub mod jni;

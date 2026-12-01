@@ -76,6 +76,31 @@ floom drive settle
   标签还是旧值，还出现过一次由 AppKit 字段编辑器回灌的替换（`HI` 两个字符），原因未查清。
   因此**在查清之前，不要把"驱动输入"写进任何平台的账本行**。
 
+## 6.1 Android：属性而不是环境变量
+
+Android 的应用进程是 shell fork 出来的，没有可以继承的环境变量，所以驱动地址走系统属性：
+
+```bash
+adb shell setprop debug.floom.drive 127.0.0.1:7912
+adb -s <serial> forward tcp:7912 tcp:7912
+floom drive --at 127.0.0.1:7912 tree
+```
+
+属性读取在 `crates/platform/floom-platform-android/src/drive.rs`（`__system_property_get`，`debug.` 前缀无需权限）；`FLOOM_DRIVE` 仍然优先，方便能设环境的宿主。绑定一个监听套接字需要 `android.permission.INTERNET`——这是套接字本身的要求，不是通道加的，所以示例的 manifest 显式声明了它，SDK 不会替应用偷偷加。
+
+2026-12-01 在 Redmi K30 Pro（Android 12，serial `3acc2e3b`）上跑通：
+
+```
+floom-android: driving on 127.0.0.1:7912
+0|group|||0,0,360,640|
+1|static_text|clicked 0 times||0,0,393,23|
+2|button|click me||0,39,160,79|activate
+3|text_field|tap me, then type||0,95,260,135|activate
+4|text_field|multiline…||0,151,260,247|activate
+```
+
+`tap-label "click me"` → `tapped=true`，再读 `tree` 得到 `clicked 1 times`；`tap-label "tap me, then type"` → `native_text=true native_slot=Some(0)`；`type "abc"` → 设备截图里字段就是 `abc`。一处诚实的说明：`type` 当场返回 `typed=false`，因为写进文本框要走 UI 线程，两帧之内读不回来；停一下再读 `tree` 是 `3|text_field|abc|`。
+
 ## 7. 下一步
 
 1. iOS / Android / OpenHarmony 的循环各接一次 `Server`（每个 host 一次 `poll` + `answer`，词汇表本身不用动）。

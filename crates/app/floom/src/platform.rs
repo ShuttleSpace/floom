@@ -919,17 +919,7 @@ pub mod ios_host {
     /// A simulator shares the host's loopback, so the same `floom drive` client
     /// reaches an app inside it; a device needs `iproxy` or a LAN address.
     fn bind_drive() -> Option<floom_app::drive::server::Server> {
-        let at = std::env::var("FLOOM_DRIVE").ok()?;
-        match floom_app::drive::server::Server::bind(&at) {
-            Ok(server) => {
-                eprintln!("floom: driving on {}", server.at());
-                Some(server)
-            }
-            Err(err) => {
-                eprintln!("floom: cannot drive on {at}: {err}");
-                None
-            }
-        }
+        super::drive_server()
     }
 
     /// Run one frame: dispatch whatever the host queued, paint, blit.
@@ -956,15 +946,12 @@ pub mod ios_host {
                 return false;
             };
             apply_safe_area(app);
-            if let Some(mut server) = app.drive.take() {
-                floom_app::drive::server::answer(
-                    &mut server,
-                    &mut app.runner,
-                    &mut app.platform,
-                    app.window,
-                );
-                app.drive = Some(server);
-            }
+            super::answer_drive(
+                &mut app.drive,
+                &mut app.runner,
+                &mut app.platform,
+                app.window,
+            );
             app.runner.pump(&mut app.platform);
             let presenter = app.runner.presenter();
             let (width, height) = (presenter.width(), presenter.height());
@@ -1148,9 +1135,11 @@ fn run_os_frames_with_input(
     let mut host = WidgetHost::new();
     build(&mut host);
     let mut runner = AppRunner::new(host, SoftwarePresenter::new());
+    let mut drive = drive_server();
     platform.request_frame(window);
     loop {
         before_pump(&mut platform, window);
+        answer_drive(&mut drive, &mut runner, &mut platform, window);
         runner.pump(&mut platform);
         let presenter = runner.presenter();
         let (width, height) = (presenter.width(), presenter.height());
@@ -1200,8 +1189,10 @@ fn run_os_frames(
     // standalone/testing entry. Queue the first redraw, then render-and-present
     // until the native present fails (surface released, or none bound in a
     // headless cross-build) so it terminates instead of spinning.
+    let mut drive = drive_server();
     platform.request_frame(window);
     loop {
+        answer_drive(&mut drive, &mut runner, &mut platform, window);
         runner.pump(&mut platform);
         let p = runner.presenter();
         let (w, h) = (p.width(), p.height());
@@ -1357,8 +1348,14 @@ mod android {
                         };
                         self.runner = Some(AppRunner::new(host, presenter));
                     }
+                    if self.drive.is_none() {
+                        self.drive = super::drive_server();
+                    }
                     if let Some(runner) = self.runner.as_mut() {
                         apply_safe_area(&mut self.insets_for, &mut self.insets_probes, runner);
+                        if let Some(window) = runner.primary_window() {
+                            super::answer_drive(&mut self.drive, runner, platform, window);
+                        }
                         runner.pump(platform);
                     }
                 }
@@ -1366,6 +1363,9 @@ mod android {
                 fn about_to_wait(&mut self, platform: &mut AndroidPlatform) {
                     if let Some(runner) = self.runner.as_mut() {
                         apply_safe_area(&mut self.insets_for, &mut self.insets_probes, runner);
+                        if let Some(window) = runner.primary_window() {
+                            super::answer_drive(&mut self.drive, runner, platform, window);
+                        }
                         runner.pump(platform);
                     }
                 }
@@ -1382,6 +1382,7 @@ mod android {
                     runner: None,
                     insets_for: None,
                     insets_probes: 0,
+                    drive: None,
                 },
                 windows,
             )
@@ -1432,4 +1433,57 @@ mod tests {
     fn every_available_backend_has_a_name() {
         assert!(!current().name().is_empty());
     }
+}
+
+/// Binds the drive channel when `FLOOM_DRIVE` names an address.
+///
+/// One helper for every host that runs its own loop: the desktop binds inside
+/// its winit callback, but the OS-hosted platforms each get here with their own
+/// runner, and three copies of "read the variable, bind, print" is how the
+/// four vocabularies this channel exists to replace come back.
+#[cfg(any(
+    all(feature = "mobile", target_os = "android"),
+    all(feature = "ios", target_os = "ios"),
+    all(feature = "harmony", target_env = "ohos")
+))]
+fn drive_server() -> Option<floom_app::drive::server::Server> {
+    // An app the shell forked cannot be given an environment, so Android names
+    // the address with a system property instead (`debug.floom.drive`).
+    #[cfg(all(feature = "mobile", target_os = "android"))]
+    let at = std::env::var("FLOOM_DRIVE")
+        .ok()
+        .or_else(floom_platform_android::drive::drive_property)?;
+    #[cfg(not(all(feature = "mobile", target_os = "android")))]
+    let at = std::env::var("FLOOM_DRIVE").ok()?;
+    match floom_app::drive::server::Server::bind(&at) {
+        Ok(server) => {
+            eprintln!("floom: driving on {}", server.at());
+            Some(server)
+        }
+        Err(err) => {
+            eprintln!("floom: cannot drive on {at}: {err}");
+            None
+        }
+    }
+}
+
+/// Answers every request waiting on `server`, if any.
+#[cfg(any(
+    all(feature = "mobile", target_os = "android"),
+    all(feature = "ios", target_os = "ios"),
+    all(feature = "harmony", target_env = "ohos")
+))]
+fn answer_drive<P>(
+    server: &mut Option<floom_app::drive::server::Server>,
+    runner: &mut floom_app::AppRunner<P>,
+    platform: &mut impl floom_platform::Platform,
+    window: floom_types::WindowId,
+) where
+    P: floom_renderer::Presenter,
+{
+    let Some(mut bound) = server.take() else {
+        return;
+    };
+    floom_app::drive::server::answer(&mut bound, runner, platform, window);
+    *server = Some(bound);
 }

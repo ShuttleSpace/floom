@@ -26,6 +26,13 @@
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
+    <!--
+      The example is a drive target on a device (`debug.floom.drive`), and a
+      socket is a socket: binding one needs INTERNET. An app that never turns
+      the channel on does not need this line.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- OpenGL ES 3.0+ is required by the GPU renderer surface. -->
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
 

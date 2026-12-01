@@ -487,3 +487,11 @@ macOS 演示里输入一段超长多行文本后，画面上有字形落在窗�
 - 证据：`crates/app/floom-app/tests/fallback_text_input.rs::a_label_longer_than_its_box_is_bracketed_by_a_clip`（改回 `None` 立刻变红：`got ["Text"]`）；macOS 复现前后同一段文本，越界墨迹消失，多行框仍折行并有滚动条。
 - 剩下没查清的一半：演示里那段长文本在第 3 行被切断。现场量到 `box=360 wrap=360 max=360`，所以不是「按自然宽度排版再裁掉」；更像测量与绘制用了不同的折行宽度，或长 token 的断行机会不同。要单独测，不能猜。
 - 文档：`docs/api/editor-text-layout.md`「一段比盒子长的文字」。
+
+## 18. 2026-12-01 驱动通道接上 Android
+
+同一条通道，第四个宿主。Android 没有可继承的环境变量（进程是 shell fork 的），所以地址走系统属性 `debug.floom.drive`，`FLOOM_DRIVE` 仍然优先。绑定监听套接字需要 `android.permission.INTERNET` —— 第一次在设备上试就撞在 `Operation not permitted (os error 1)` 上，加权限后通。
+
+设备证据（Redmi K30 Pro，Android 12）：`floom-android: driving on 127.0.0.1:7912`，`tree` 返回 5 行；`tap-label "click me"` 后 `clicked 1 times`；`tap-label "tap me, then type"` 后 `native_text=true native_slot=Some(0)`；`type "abc"` 之后截图里字段是 `abc`。
+
+**一处必须说清的地方**：`type` 当场返回 `typed=false`。原因是写入走 Android UI 线程，两帧内读不回来；停一下再读就是 `3|text_field|abc|`。也就是说 `typed=true` 的含义是"宿主知道的缓冲已经变了"，不是"屏幕已经画出来了"——这条在 `docs/api/drive.md` 里写着了。
