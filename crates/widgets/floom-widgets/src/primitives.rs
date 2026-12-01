@@ -21,7 +21,7 @@ use floom_core::{
     Axis, Brush, Color, CreateContext, Edges, ElementId, Filter, LayoutRequest, PaintContext,
     PaintStyle, Point, Rect, ResourceId, SemanticsContext, Shadow, Size, UpdateContext, Widget,
 };
-use floom_types::{FontFamily, FontWeight, Path, Stroke};
+use floom_types::{ClipShape, FontFamily, FontWeight, Path, Stroke};
 
 /// How an [`Image`] maps its intrinsic size onto the bounds it is given.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -403,6 +403,19 @@ impl Widget for Text {
 
     fn semantics(&self, cx: &mut dyn SemanticsContext, _id: ElementId) {
         emit_semantics(self.semantics_hint(), cx);
+    }
+
+    /// Text stays inside the box layout gave it.
+    ///
+    /// A label asks for its natural width when it is measured, and a box that
+    /// ends up narrower than that would otherwise paint its run straight past
+    /// the edge — onto a sibling, or onto the desktop beside the window (seen
+    /// on macOS with a long URL list in a demo label). Declaring the clip is
+    /// what turns "too long for the box" into a cut-off line instead of ink
+    /// outside the window; the host resolves it against this node's bounds, so
+    /// nothing is pushed to the scene here.
+    fn clip(&self) -> Option<ClipShape> {
+        Some(ClipShape::Box)
     }
 
     /// A run of text is its colour and its size — the whole of what it paints.

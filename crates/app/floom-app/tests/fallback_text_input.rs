@@ -112,3 +112,32 @@ fn the_clip_is_the_fields_own_box() {
         "the clip is not the field's own box: {bounds:?}"
     );
 }
+
+/// A label longer than its box keeps its ink inside the box.
+///
+/// Seen on macOS: a demo label holding a long URL list painted straight past
+/// the window's right edge and onto the desktop, because a `Text` measures its
+/// natural width and a box narrower than that ran the glyphs out through the
+/// gap. The bracket is the fix — without it the run is drawn at its measured
+/// width wherever it lands.
+#[test]
+fn a_label_longer_than_its_box_is_bracketed_by_a_clip() {
+    let mut app = TestApp::new(Size::new(400.0, 300.0), Container::new());
+    let root = app.root();
+    let long = "https://github.com/sld272/Ximalaya-Downloader,".repeat(6);
+    app.host_mut().mount(
+        root,
+        at_field(),
+        floom_widgets::primitives::Text::new(long.clone()),
+    );
+    app.settle();
+
+    let kinds = kinds(&app);
+    let push = kinds.iter().position(|kind| *kind == "ClipPush");
+    let text = kinds.iter().position(|kind| *kind == "Text");
+    let pop = kinds.iter().position(|kind| *kind == "ClipPop");
+    assert!(
+        matches!((push, text, pop), (Some(push), Some(text), Some(pop)) if push < text && text < pop),
+        "a label has to bracket its own run, got {kinds:?}"
+    );
+}

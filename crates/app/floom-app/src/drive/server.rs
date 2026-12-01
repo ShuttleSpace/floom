@@ -95,6 +95,31 @@ fn parse_key(text: &str) -> Option<Request> {
     Some(Request::Key(code, modifiers))
 }
 
+/// Takes every request that has arrived and answers it.
+///
+/// Every host calls this once per loop iteration: the desktop loop from
+/// `about_to_wait`, the UIKit pump, the Android and OpenHarmony pumps. Keeping
+/// it here is what stops four hosts from growing four answer paths.
+///
+/// Returns how many requests were answered, so a loop that had to answer one
+/// can be sure it painted afterwards.
+pub fn answer<R: Presenter, P: Platform>(
+    server: &mut Server,
+    runner: &mut crate::AppRunner<R>,
+    platform: &mut P,
+    window: WindowId,
+) -> usize {
+    server.poll();
+    let mut answered = 0;
+    while let Some((client, request)) = server.next_request() {
+        let reply = serve(runner, platform, window, &request);
+        server.reply(client, &reply);
+        answered += 1;
+    }
+    server.reap();
+    answered
+}
+
 /// Runs one request against a live app and returns the lines to answer with.
 pub fn serve<R: Presenter, P: Platform>(
     runner: &mut AppRunner<R>,

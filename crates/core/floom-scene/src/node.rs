@@ -230,7 +230,12 @@ impl SceneNode {
                 }
                 Some(bounds)
             }
-            SceneNode::ClipPush { .. } | SceneNode::ClipPop => None,
+            // A clip's damage is its own box: changing or removing one can only
+            // change pixels the old or the new region admits, so a text edit
+            // inside a clipped label stays a text-region edit instead of
+            // turning every clip change into a full-frame repaint.
+            SceneNode::ClipPush { region } => Some(region.bounds()),
+            SceneNode::ClipPop => None,
             SceneNode::FilterPush { .. } | SceneNode::FilterPop => None,
             // The blur samples a halo outside the rect it fills, so damage
             // has to cover that halo or the outer edge of the blur is left

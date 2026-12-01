@@ -480,17 +480,12 @@ impl<P: floom_renderer::Presenter + 'static> WinitClosureApp<P> {
         let Some(mut server) = self.drive.take() else {
             return;
         };
-        server.poll();
         let window = self
             .runner
             .as_ref()
             .and_then(floom_app::AppRunner::primary_window);
         if let (Some(runner), Some(window)) = (self.runner.as_mut(), window) {
-            while let Some((client, request)) = server.next_request() {
-                let reply = floom_app::drive::server::serve(runner, platform, window, &request);
-                server.reply(client, &reply);
-            }
-            server.reap();
+            floom_app::drive::server::answer(&mut server, runner, platform, window);
         }
         self.drive = Some(server);
     }
@@ -852,6 +847,8 @@ pub mod ios_host {
         scale: f64,
         /// The safe area the host last pushed into layout.
         insets: floom_types::Insets,
+        /// The drive channel, when `FLOOM_DRIVE` asked for one.
+        drive: Option<floom_app::drive::server::Server>,
     }
 
     thread_local! {
@@ -897,6 +894,7 @@ pub mod ios_host {
                 window,
                 scale: if scale > 0.0 { scale } else { 1.0 },
                 insets: floom_types::Insets::ZERO,
+                drive: bind_drive(),
             };
             apply_safe_area(&mut hosted);
             *slot.borrow_mut() = Some(hosted)
@@ -914,6 +912,24 @@ pub mod ios_host {
             })
         }));
         pump()
+    }
+
+    /// Binds the drive channel when `FLOOM_DRIVE` names an address.
+    ///
+    /// A simulator shares the host's loopback, so the same `floom drive` client
+    /// reaches an app inside it; a device needs `iproxy` or a LAN address.
+    fn bind_drive() -> Option<floom_app::drive::server::Server> {
+        let at = std::env::var("FLOOM_DRIVE").ok()?;
+        match floom_app::drive::server::Server::bind(&at) {
+            Ok(server) => {
+                eprintln!("floom: driving on {}", server.at());
+                Some(server)
+            }
+            Err(err) => {
+                eprintln!("floom: cannot drive on {at}: {err}");
+                None
+            }
+        }
     }
 
     /// Run one frame: dispatch whatever the host queued, paint, blit.
@@ -940,6 +956,15 @@ pub mod ios_host {
                 return false;
             };
             apply_safe_area(app);
+            if let Some(mut server) = app.drive.take() {
+                floom_app::drive::server::answer(
+                    &mut server,
+                    &mut app.runner,
+                    &mut app.platform,
+                    app.window,
+                );
+                app.drive = Some(server);
+            }
             app.runner.pump(&mut app.platform);
             let presenter = app.runner.presenter();
             let (width, height) = (presenter.width(), presenter.height());

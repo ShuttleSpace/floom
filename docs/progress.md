@@ -477,3 +477,13 @@ OpenHarmony 用 `hdc uitest`、macOS 用 `osascript`，坐标含义和成功判�
 诚实的边界：只有桌面宿主接上了；`screenshot` 和可寻址时钟还没有；账本还没有一行引用 driven run；
 `type` 打进系统控件之后，macOS 演示应用里出现过一次由 AppKit 字段编辑器回灌的替换（`HI`），原因未查清，
 所以在查清之前不把"驱动输入"写进任何平台的账本行。这些写在 [api/drive.md](api/drive.md) 第 6 节。
+
+## 18. 2026-12-01 文字画到盒子外面：标签也声明裁剪
+
+macOS 演示里输入一段超长多行文本后，画面上有字形落在窗口右边缘之外，直接画到桌面上（实测：窗口 780.5–1139.0 pt，墨迹到 1238.5 pt，越界 100 pt）。
+
+原因是 `Text` 测量时申请的是不折行的自然宽度，而布局最后给它的盒子是窗口宽度，绘制路径没有任何裁剪。修复是让 `Text` 自己声明 `ClipShape::Box`——和 `TextInput` 同一个机制，宿主按节点自己的边界写 `ClipPush`/`ClipPop`。
+
+- 证据：`crates/app/floom-app/tests/fallback_text_input.rs::a_label_longer_than_its_box_is_bracketed_by_a_clip`（改回 `None` 立刻变红：`got ["Text"]`）；macOS 复现前后同一段文本，越界墨迹消失，多行框仍折行并有滚动条。
+- 只修了一半：裁剪切断了长行，没有让它按盒子宽折行。`fill_text_in` 用的是 `max(wrap_width, 盒子宽)`，而 `wrap_width` 是测量时那次「可用宽度」。按盒子宽折行要成为控件声明，否则单行输入框会被折进框里。
+- 文档：`docs/api/editor-text-layout.md`「一段比盒子长的文字」。
