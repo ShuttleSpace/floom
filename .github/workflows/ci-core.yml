@@ -365,7 +365,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Check for typos
-        uses: crate-ci/typos@v1
+        uses: crate-ci/typos@v1.31.2
 
   # License, advisory and duplicate-dependency policy for the root workspace's
   # dependency graph, config in `deny.toml`. Advisories run separately from the
