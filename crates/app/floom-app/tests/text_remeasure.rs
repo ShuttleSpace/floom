@@ -151,3 +151,42 @@ fn content_edit_damages_only_the_text_region() {
         );
     }
 }
+
+/// A label wider than its box wraps inside the box instead of running past it.
+///
+/// The measured form of the macOS overflow: a `Text` asks for its natural width
+/// (measured at infinity: one 1927 px line for this string), and the question is
+/// whether the box layout hands back is honoured when the run is painted. It is
+/// — the painted node is the box's width and four lines tall — so the ink that
+/// escaped on macOS came from a box that was never clamped, not from the wrap.
+#[test]
+fn a_long_label_wraps_inside_the_box_layout_gave_it() {
+    use floom_core::Axis;
+    use floom_widgets::Stack;
+
+    let text = "host buffer: [https://github.com/sld272/Ximalaya-Downloader,https://github.com/JoanAimer/KS-Downloader,https://github.com/1c7/chinese-independent-developer]";
+    let mut host = WidgetHost::new();
+    host.set_size(Size::new(300.0, 400.0));
+    let root = host.mount_root(LayoutStyle::default(), Stack::new(Axis::Vertical));
+    let label = host.mount(root, LayoutStyle::default(), Text::new(text));
+    host.frame();
+
+    let bounds = host.bounds(label);
+    let painted = host
+        .scene()
+        .iter()
+        .find_map(|(_, node)| match node {
+            floom_scene::SceneNode::Text { size, .. } => Some(*size),
+            _ => None,
+        })
+        .expect("the label paints a run");
+
+    assert!(
+        painted.width <= bounds.width() + 0.5,
+        "the run stays inside the box: run {painted:?} vs box {bounds:?}"
+    );
+    assert!(
+        painted.height > 14.0,
+        "and wraps onto more than one line: {painted:?}"
+    );
+}
