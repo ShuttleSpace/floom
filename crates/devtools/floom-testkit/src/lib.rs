@@ -514,6 +514,15 @@ impl TestApp {
     }
 
     /// Clicks the middle of `node`'s box.
+    /// The driven vocabulary, against this app.
+    ///
+    /// One call site for the operations a gate row or an agent uses, so a script
+    /// reads the same here as it will on a host that carries the calls over its
+    /// own boundary.
+    pub fn drive(&mut self) -> floom_app::drive::Driver<'_, SoftwarePresenter, FakePlatform> {
+        floom_app::drive::Driver::new(&mut self.runner, &mut self.platform, self.window)
+    }
+
     pub fn tap(&mut self, node: impl Into<Selector>) -> bool {
         self.click(self.centre(node))
     }

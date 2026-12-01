@@ -15,6 +15,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod drive;
 pub mod image_codec;
 pub mod persistence;
 pub mod runner;
