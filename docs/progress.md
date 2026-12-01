@@ -461,7 +461,7 @@ OpenHarmony 用 `hdc uitest`、macOS 用 `osascript`，坐标含义和成功判�
 
 1. `crates/app/floom-app/src/drive.rs`：`tree` / `state` / `tap` / `tap-label` / `type` / `key` / `settle`。
    每个操作合成真实 `PlatformEvent`；`tree()` 按 (y0, x0, label) 排序，因为元素 id 每次运行都不同。
-2. `crates/app/floom-app/src/drive/server.rs`：框架自己的 socket 服务端，一行请求、若干行回答、末行 `.`。
+2. `crates/app/floom-app/src/drive/server.rs`：框架自己的服务端（回环端口，一行请求、若干行回答、末行 `.`）。
    刻意不用 JSON（`floom-app` 没有 serde，且输出要被人和 agent 直接读）。宿主只需 `poll()` + `serve()`，
    所以"接一个平台"是几行代码，不是一套新命令。
 3. `crates/app/floom-cli/src/drive.rs`：`floom drive [--socket PATH] tree|state|tap|tap-label|type|key|settle`，

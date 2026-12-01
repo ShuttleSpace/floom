@@ -1,4 +1,4 @@
-//! The command channel: a driven app answers on a unix socket.
+//! The command channel: a driven app answers on a loopback port.
 //!
 //! A host that wants to be drivable does three things and nothing else: bind a
 //! [`Server`] when it is asked to, poll it once per loop iteration, and hand
@@ -9,11 +9,15 @@
 //! single `.` — the shape of SMTP and of anything a person can type into `nc`.
 //! It is deliberately not JSON: a driver's output is read by agents and quoted
 //! into ledgers, and `button|Increment|0,0,78,22|activate` is legible in both.
+//!
+//! A TCP port rather than a unix socket, because the desktop host also runs on
+//! Windows and a channel that only exists on one of its platforms is not the one
+//! vocabulary. `127.0.0.1:0` picks a free port and reports it, so tests and
+//! throwaway runs never collide.
 
 use std::collections::VecDeque;
 use std::io::{BufRead, BufReader, Write};
-use std::os::unix::net::{UnixListener, UnixStream};
-use std::path::{Path, PathBuf};
+use std::net::{SocketAddr, TcpListener, TcpStream};
 
 use floom_platform::{KeyCode, Platform, PlatformEvent};
 use floom_renderer::Presenter;
@@ -141,37 +145,36 @@ pub fn serve<R: Presenter, P: Platform>(
 }
 
 struct Client {
-    reader: BufReader<UnixStream>,
-    writer: UnixStream,
+    reader: BufReader<TcpStream>,
+    writer: TcpStream,
     seen: usize,
 }
 
 /// The listening end of the command channel.
 pub struct Server {
-    listener: UnixListener,
-    path: PathBuf,
+    listener: TcpListener,
+    at: SocketAddr,
     clients: Vec<Client>,
     ready: VecDeque<(usize, Request)>,
 }
 
 impl Server {
-    /// Binds `path`, replacing a socket a previous run left behind.
-    pub fn bind(path: impl AsRef<Path>) -> std::io::Result<Self> {
-        let path = path.as_ref().to_path_buf();
-        let _ = std::fs::remove_file(&path);
-        let listener = UnixListener::bind(&path)?;
+    /// Binds `at` (`host:port`; port `0` asks the OS for a free one).
+    pub fn bind(at: impl AsRef<str>) -> std::io::Result<Self> {
+        let listener = TcpListener::bind(at.as_ref())?;
         listener.set_nonblocking(true)?;
+        let at = listener.local_addr()?;
         Ok(Self {
             listener,
-            path,
+            at,
             clients: Vec::new(),
             ready: VecDeque::new(),
         })
     }
 
-    /// Where a client connects.
-    pub fn path(&self) -> &Path {
-        &self.path
+    /// The address a client connects to, with the port the OS chose.
+    pub fn at(&self) -> SocketAddr {
+        self.at
     }
 
     /// Takes whatever has arrived, without blocking.
@@ -244,12 +247,6 @@ impl Server {
     /// Forgets clients whose peer went away.
     pub fn reap(&mut self) {
         self.clients.retain(|client| client.seen != usize::MAX);
-    }
-}
-
-impl Drop for Server {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.path);
     }
 }
 

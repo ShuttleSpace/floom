@@ -239,7 +239,7 @@ impl<'a, R: Presenter, P: Platform> Driver<'a, R, P> {
         }
         self.runner.host_mut().set_native_text_state(
             slot,
-            value,
+            value.clone(),
             floom_types::TextSelection {
                 anchor: end,
                 focus: end,
@@ -250,7 +250,18 @@ impl<'a, R: Presenter, P: Platform> Driver<'a, R, P> {
         self.runner.pump(self.platform);
         self.runner.pump(self.platform);
         self.settle(4);
-        true
+        // The write is only a write if it is still there afterwards: a platform
+        // that echoes its own text back can undo it, and a driver that reported
+        // success there would record a passing run that typed nothing.
+        //
+        // This checks the buffer the host knows about, NOT what the field shows.
+        // On macOS the two have been seen to disagree, which is why
+        // `docs/api/drive.md` says a driven `type` is not yet ledger evidence.
+        self.runner
+            .host()
+            .native_text_buffer(slot)
+            .and_then(|buffer| buffer.lock().ok().map(|current| *current == value))
+            .unwrap_or(false)
     }
 
     /// A key press with no modifiers.

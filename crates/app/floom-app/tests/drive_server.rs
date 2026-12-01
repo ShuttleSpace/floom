@@ -5,7 +5,7 @@
 //! legible answer, so each test connects, writes a line, and parses the reply.
 
 use std::io::{BufRead, BufReader, Write};
-use std::os::unix::net::UnixStream;
+use std::net::TcpStream;
 
 use floom_app::drive::server::{Request, Server, serve};
 use floom_app::{AppRunner, WidgetHost};
@@ -50,13 +50,23 @@ fn app_with_two_buttons() -> (AppRunner<SoftwarePresenter>, HostPlatform, Window
     (runner, platform, window)
 }
 
-fn socket_path(name: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("floom-drive-{}-{name}", std::process::id()));
-    std::fs::create_dir_all(&dir).expect("a temp dir");
-    dir.join("drive.sock")
+/// Polls until a request arrives.
+///
+/// The channel is deliberately non-blocking, so a request can sit in the
+/// kernel between two polls; a test that polled once would be testing the
+/// scheduler rather than the channel.
+fn until_request(server: &mut Server) -> (usize, Request) {
+    for _ in 0..200 {
+        server.poll();
+        if let Some(next) = server.next_request() {
+            return next;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    panic!("no request arrived");
 }
 
-fn ask(stream: &UnixStream) -> Vec<String> {
+fn ask(stream: &TcpStream) -> Vec<String> {
     let mut reader = BufReader::new(stream);
     let mut lines = Vec::new();
     loop {
@@ -77,18 +87,15 @@ fn ask(stream: &UnixStream) -> Vec<String> {
 /// One line in, one terminated answer out: the shape everything else rests on.
 #[test]
 fn a_line_of_text_is_answered_with_a_terminated_reply() {
-    let path = socket_path("tree");
-    let mut server = Server::bind(&path).expect("a socket");
-    let mut client = UnixStream::connect(&path).expect("a client");
+    let mut server = Server::bind("127.0.0.1:0").expect("a port");
+    let at = server.at();
+    let mut client = TcpStream::connect(at).expect("a client");
     let (mut runner, mut platform, window) = app_with_two_buttons();
 
     client.write_all(b"state\n").expect("a request");
     // Nothing has been polled yet, so nothing may be answered yet.
     assert_eq!(server.pending(), 0);
-    server.poll();
-    let Some((id, request)) = server.next_request() else {
-        panic!("the request should have been read");
-    };
+    let (id, request) = until_request(&mut server);
     let reply = serve(&mut runner, &mut platform, window, &request);
     server.reply(id, &reply);
 
@@ -101,14 +108,13 @@ fn a_line_of_text_is_answered_with_a_terminated_reply() {
 /// The tree is the piece a ledger quotes, so it has to be ordered and readable.
 #[test]
 fn the_tree_arrives_as_piped_rows_in_reading_order() {
-    let path = socket_path("rows");
-    let mut server = Server::bind(&path).expect("a socket");
-    let mut client = UnixStream::connect(&path).expect("a client");
+    let mut server = Server::bind("127.0.0.1:0").expect("a port");
+    let at = server.at();
+    let mut client = TcpStream::connect(at).expect("a client");
     let (mut runner, mut platform, window) = app_with_two_buttons();
 
     client.write_all(b"tree\n").expect("a request");
-    server.poll();
-    let (id, request) = server.next_request().expect("a request");
+    let (id, request) = until_request(&mut server);
     server.reply(id, &serve(&mut runner, &mut platform, window, &request));
 
     let rows = ask(&client);
@@ -131,16 +137,15 @@ fn the_tree_arrives_as_piped_rows_in_reading_order() {
 /// A tap that arrives over the wire runs the same path a finger does.
 #[test]
 fn a_tap_sent_over_the_socket_reaches_the_button() {
-    let path = socket_path("tap");
-    let mut server = Server::bind(&path).expect("a socket");
-    let mut client = UnixStream::connect(&path).expect("a client");
+    let mut server = Server::bind("127.0.0.1:0").expect("a port");
+    let at = server.at();
+    let mut client = TcpStream::connect(at).expect("a client");
     let (mut runner, mut platform, window) = app_with_two_buttons();
 
     // Ask where the button is, then tap that point: the driver has no idea of
     // the layout and must not need one.
     client.write_all(b"tree\n").expect("a request");
-    server.poll();
-    let (id, request) = server.next_request().expect("a request");
+    let (id, request) = until_request(&mut server);
     server.reply(id, &serve(&mut runner, &mut platform, window, &request));
     let rows = ask(&client);
     let alpha = rows
@@ -160,8 +165,7 @@ fn a_tap_sent_over_the_socket_reaches_the_button() {
     client
         .write_all(format!("tap {} {}\n", centre.x, centre.y).as_bytes())
         .expect("a request");
-    server.poll();
-    let (id, request) = server.next_request().expect("a request");
+    let (id, request) = until_request(&mut server);
     let reply = serve(&mut runner, &mut platform, window, &request);
     server.reply(id, &reply);
     assert_eq!(ask(&client), vec!["tapped=true".to_string()]);
@@ -170,26 +174,28 @@ fn a_tap_sent_over_the_socket_reaches_the_button() {
 /// A typo has to answer, not hang: a driver that gets silence blames the app.
 #[test]
 fn an_unknown_command_is_reported_rather_than_ignored() {
-    let path = socket_path("typo");
-    let mut server = Server::bind(&path).expect("a socket");
-    let mut client = UnixStream::connect(&path).expect("a client");
+    let mut server = Server::bind("127.0.0.1:0").expect("a port");
+    let at = server.at();
+    let mut client = TcpStream::connect(at).expect("a client");
     let (mut runner, mut platform, window) = app_with_two_buttons();
 
     client.write_all(b"tpa 1 2\n").expect("a request");
-    server.poll();
-    let (id, request) = server.next_request().expect("a request");
+    let (id, request) = until_request(&mut server);
     assert!(matches!(request, Request::Unknown(_)));
     server.reply(id, &serve(&mut runner, &mut platform, window, &request));
     assert_eq!(ask(&client), vec!["unknown=tpa 1 2".to_string()]);
 }
 
-/// The socket must not outlive the app that owned it.
+/// A dropped server releases its port instead of leaving a listener behind.
 #[test]
-fn dropping_the_server_removes_the_socket() {
-    let path = socket_path("cleanup");
-    {
-        let _server = Server::bind(&path).expect("a socket");
-        assert!(path.exists());
-    }
-    assert!(!path.exists(), "a stale socket breaks the next run");
+fn dropping_the_server_releases_the_port() {
+    let at = {
+        let server = Server::bind("127.0.0.1:0").expect("a port");
+        server.at()
+    };
+    let rebind = Server::bind(at.to_string());
+    assert!(
+        rebind.is_ok(),
+        "a port still held after drop breaks the next run"
+    );
 }

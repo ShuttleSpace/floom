@@ -339,13 +339,13 @@ impl<P: floom_renderer::Presenter + 'static> floom_platform_desktop::winit_backe
         // A driven app answers on a socket the driver names. Binding here
         // rather than in `floom::run` keeps every backend that reaches this
         // loop drivable with the same one call.
-        if let Ok(path) = std::env::var("FLOOM_DRIVE") {
-            match floom_app::drive::server::Server::bind(&path) {
+        if let Ok(at) = std::env::var("FLOOM_DRIVE") {
+            match floom_app::drive::server::Server::bind(&at) {
                 Ok(server) => {
-                    eprintln!("floom: driving on {path}");
+                    eprintln!("floom: driving on {}", server.at());
                     self.drive = Some(server);
                 }
-                Err(err) => eprintln!("floom: cannot drive on {path}: {err}"),
+                Err(err) => eprintln!("floom: cannot drive on {at}: {err}"),
             }
         }
         let _ = (platform, window);

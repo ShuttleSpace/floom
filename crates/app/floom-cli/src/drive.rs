@@ -5,10 +5,10 @@
 //! straight into a ledger row or read by an agent.
 
 use std::io::{BufRead, BufReader, Write};
-use std::os::unix::net::UnixStream;
+use std::net::TcpStream;
 
 const USAGE: &str = "\
-USAGE: floom drive [--socket PATH] <command...>
+USAGE: floom drive [--at HOST:PORT] <command...>
 
   tree                     every node: index|role|label|value|x0,y0,x1,y1|actions
   state                    focused id, node count, keyboard navigation, native field
@@ -18,8 +18,8 @@ USAGE: floom drive [--socket PATH] <command...>
   key <name> [shift]       tab, enter, escape, backspace, space, arrow-*, or one char
   settle [frames]          run frames until the app stops asking for more
 
-The app must have been started with FLOOM_DRIVE=<socket path>. Use --socket to
-name one directly.
+The app must have been started with FLOOM_DRIVE=<host:port>. Use --at to name
+one directly.
 ";
 
 /// Runs the subcommand. `args` are everything after `drive`.
@@ -29,8 +29,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
         match arg.as_str() {
-            "--socket" | "-s" => {
-                path = Some(iter.next().ok_or("--socket needs a path")?.clone());
+            "--at" | "--socket" | "-s" => {
+                path = Some(iter.next().ok_or("--at needs HOST:PORT")?.clone());
             }
             "help" | "-h" | "--help" => {
                 print!("{USAGE}");
@@ -41,14 +41,14 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
     let Some(path) = path else {
         return Err(format!(
-            "no socket to drive: start the app with FLOOM_DRIVE=/tmp/drive.sock, or pass --socket\n\n{USAGE}"
+            "no app to drive: start it with FLOOM_DRIVE=127.0.0.1:7878, or pass --at\n\n{USAGE}"
         ));
     };
     if rest.is_empty() {
         return Err(format!("nothing to ask\n\n{USAGE}"));
     }
 
-    let mut stream = UnixStream::connect(&path)
+    let mut stream = TcpStream::connect(&path)
         .map_err(|err| format!("cannot reach the app at {path}: {err}"))?;
     let line = format!("{}\n", rest.join(" "));
     stream

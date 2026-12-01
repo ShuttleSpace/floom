@@ -30,16 +30,20 @@ Expo 的 Exact 把这件事做成了一个 driver：`tree`、`screenshot`、`tap
 
 ## 3. 怎么用
 
-应用侧：启动时带上环境变量即可，宿主在 `window_created` 里绑定 socket 并在每一轮循环处理请求。
+应用侧：启动时带上环境变量即可，宿主在 `window_created` 里绑定端口并在每一轮循环处理请求。
+端口而不是 unix socket，因为桌面宿主也要在 Windows 上跑，只存在于一个平台上的通道不是"一套"通道。
+写 `:0` 让系统挑一个空闲端口，启动日志会把真正绑上的地址打出来。
 
 ```sh
-FLOOM_DRIVE=/tmp/app.sock ./target/debug/myapp
+FLOOM_DRIVE=127.0.0.1:7878 ./target/debug/myapp
+# 或
+FLOOM_DRIVE=127.0.0.1:0 ./target/debug/myapp     # floom: driving on 127.0.0.1:53412
 ```
 
 驱动侧（`crates/app/floom-cli/src/drive.rs`）：
 
 ```sh
-floom drive tree                      # 不问环境变量，也可以 --socket /tmp/app.sock
+floom drive tree                      # 默认读 FLOOM_DRIVE，也可以 --at 127.0.0.1:7878
 floom drive tap-label Increment
 floom drive type "hello"
 floom drive state
@@ -52,7 +56,7 @@ floom drive settle
 
 ## 4. 已经证明的
 
-- 通道本身在真的 socket 上跑通（`crates/app/floom-app/tests/drive_server.rs`，5 个测试）：请求到达才回答、`tree` 到的是有序的管道行、**按 `tree` 给出的矩形中心点一下就能按下那个按钮**（驱动不需要知道布局）、未知命令有回答、`Server` 销毁时删掉 socket 文件。
+- 通道本身在真的端口上跑通（`crates/app/floom-app/tests/drive_server.rs`，5 个测试）：请求到达才回答、`tree` 到的是有序的管道行、**按 `tree` 给出的矩形中心点一下就能按下那个按钮**（驱动不需要知道布局）、未知命令有回答、`Server` 销毁后端口能被重新绑定。
 - 词汇表本身（`crates/app/floom-app/tests/drive.rs`，4 个测试）：按名字按按钮并观察到回调、按占位符找到输入框并输入、`key tab` 点亮键盘焦点环并移动焦点、**输进系统控件持有的输入框**（`typing_reaches_a_field_the_os_owns`：`FakeNativeProvider` 授权后点开框，`type "hi"` 落进共享缓冲区）。
 - 真机（macOS，`/tmp/mactext`，2026-12-01）：`floom drive tree` 返回 `0|group|||0,0,360,240|`、`2|text_field|😀汉 emoji||0,22,320,66|activate`、`3|text_field|multiline||0,74,320,170|activate`；`tap` 返回 `tapped=true`；`state` 返回 `native_text=true native_slot=Some(0)`；`type` 返回 `typed=true` 且缓冲区确实被写（同一次运行里 `mactext: buffer = …` 与驱动写入的指针一致）。
 
@@ -63,11 +67,14 @@ floom drive settle
 
 ## 6. 还不能的
 
-- **只有一个宿主接上了**。目前是桌面（winit）路径：`crates/app/floom/src/platform.rs` 的 `WinitClosureApp::window_created` 绑定、`answer_driver` 应答。iOS、Android、OpenHarmony 的循环还没有各自调 `poll()`/`serv()`，路线图 P0-4 的"四个 host 都把调用搬过边界"因此只完成了四分之一。
+- **只有一个宿主接上了**。目前是桌面（winit，macOS / Linux / Windows 共用这段）路径：`crates/app/floom/src/platform.rs` 的 `WinitClosureApp::window_created` 绑定、`answer_driver` 应答。iOS、Android、OpenHarmony 的循环还没有各自调 `poll()`/`serv()`，路线图 P0-4 的"四个 host 都把调用搬过边界"因此只完成了四分之一。
 - **`screenshot` 还没有**。Exact 的驱动能截图、能出胶片（filmstrip）；Floom 的驱动目前只能读树和状态，要看画面还得走系统截图工具。
 - **没有可寻址时钟**。`settle` 只等应用自己不再要求帧，不能把时间往前拨 60 秒去跳过动画。
 - **账本还没有一行引用驱动跑出来的结果**。`docs/gates/*.md` 里 2026-12-01 之前的行仍然是 `idb`/`adb`/`hdc`/`osascript` 的记录。
-- **`type` 在系统控件上的回读仍是间接的**。缓冲区写得进去、帧会被调度，但 macOS 演示应用里紧接着出现了一次由 AppKit 字段编辑器回灌的替换（`HI` 两个字符），原因未查清。因此**在查清之前，不要把"驱动输入"写进任何平台的账本行**。
+- **`type` 打进系统控件之后，回读还不可信**。`typed=true` 的确切含义是"宿主知道的那个缓冲区在几帧之后仍然等于写入值"，
+  **不是**"字段上显示出来了"。macOS 演示应用里这两个就会分叉：缓冲区写进去了，控件自己的缓冲区没跟上，
+  标签还是旧值，还出现过一次由 AppKit 字段编辑器回灌的替换（`HI` 两个字符），原因未查清。
+  因此**在查清之前，不要把"驱动输入"写进任何平台的账本行**。
 
 ## 7. 下一步
 

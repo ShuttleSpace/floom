@@ -62,7 +62,7 @@
 - 词汇表：`crates/app/floom-app/src/drive.rs` 定义 `tree` / `state` / `tap` / `tap-label` / `type` / `key` / `settle`，
   每个操作合成真实 `PlatformEvent`，被驱动的 app 分不清是手指还是驱动；`tree()` 按布局盒排成阅读顺序，
   所以同一 app 两次运行给出同一个列表。
-- 通道：`crates/app/floom-app/src/drive/server.rs` 是框架自己的 socket 服务端（一行请求进去、若干行回答出来、
+- 通道：`crates/app/floom-app/src/drive/server.rs` 是框架自己的回环端口服务端（一行请求进去、若干行回答出来、
   末行 `.` 终止），宿主只要在循环里 `poll()` 一次、把每个请求交给 `serve()`；客户端是 `floom drive [--socket PATH] <命令>`。
   应用侧只需要环境变量 `FLOOM_DRIVE=/tmp/app.sock`。
 - 已接上的宿主：**桌面（winit）** 一个 —— `WinitClosureApp::window_created` 绑定、`answer_driver` 应答、空闲时 20 ms 醒一次。
