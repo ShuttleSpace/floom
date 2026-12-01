@@ -36,6 +36,12 @@ pub enum Request {
     Type(String),
     Key(KeyCode, Modifiers),
     Settle(usize),
+    /// A press from an assistive client: the semantic element, not a point.
+    Press(String),
+    /// Read the desktop clipboard.
+    ClipboardGet,
+    /// Replace the desktop clipboard.
+    ClipboardSet(String),
     /// Anything the driver does not know, echoed back so a typo is visible.
     Unknown(String),
 }
@@ -61,6 +67,12 @@ impl Request {
                 None => Self::Unknown(line.to_string()),
             },
             "tap-label" => Self::TapLabel(rest.to_string()),
+            "press" => Self::Press(rest.to_string()),
+            "clipboard" if rest.is_empty() || rest == "get" => Self::ClipboardGet,
+            "clipboard" => match rest.strip_prefix("set ") {
+                Some(text) => Self::ClipboardSet(text.to_string()),
+                None => Self::Unknown(line.to_string()),
+            },
             "key" => parse_key(rest).unwrap_or_else(|| Self::Unknown(line.to_string())),
             _ => Self::Unknown(line.to_string()),
         }
@@ -165,6 +177,12 @@ pub fn serve<R: Presenter, P: Platform>(
             vec![format!("pressed={}", driver.key_with(*code, *modifiers))]
         }
         Request::Settle(limit) => vec![format!("frames={}", driver.settle(*limit))],
+        Request::Press(label) => vec![format!("pressed={}", driver.press(label))],
+        Request::ClipboardGet => vec![match driver.clipboard_get() {
+            Some(text) => format!("clipboard={text:?}"),
+            None => "clipboard=none".to_string(),
+        }],
+        Request::ClipboardSet(text) => vec![format!("set={}", driver.clipboard_set(text))],
         Request::Unknown(line) => vec![format!("unknown={line}")],
     }
 }

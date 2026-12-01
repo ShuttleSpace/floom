@@ -23,6 +23,9 @@ Expo 的 Exact 把这件事做成了一个 driver：`tree`、`screenshot`、`tap
 | `type` | 文本 | 向持有键盘的输入框输入 |
 | `key` | `tab`/`enter`/`escape`/`backspace`/`space`/`arrow-*`/单字符，可加 `shift` | 一次按下 |
 | `settle` | 帧数上限 | 跑到应用不再要求新帧为止，返回跑了多少帧 |
+| `press` | 标签 | 以辅助技术客户端的身份投递 `Activate`（不是点心，是走 `take_accessibility_actions` 那条门） |
+| `clipboard get` | — | 读桌面剪贴板；`clipboard=none` 表示这个后端够不到剪贴板，不是"剪贴板是空的" |
+| `clipboard set` | 余下整行即文本 | 写桌面剪贴板，返回 OS 是否收下 |
 
 `tree` 按坐标排序而不是按元素 id，因为 id 每次运行都不同，账本要引用的是"第几行的哪个控件"。
 
@@ -67,6 +70,8 @@ floom drive settle
 
 ## 6. 还不能的
 
+（2026-12-01 更新：`press` 与 `clipboard` 已经补上，见 §5.1；文件选择仍未补。）
+
 - **只有一个宿主接上了**。目前是桌面（winit，macOS / Linux / Windows 共用这段）路径：`crates/app/floom/src/platform.rs` 的 `WinitClosureApp::window_created` 绑定、`answer_driver` 应答。iOS、Android、OpenHarmony 的循环还没有各自调 `poll()`/`serv()`，路线图 P0-4 的"四个 host 都把调用搬过边界"因此只完成了四分之一。
 - **`screenshot` 还没有**。Exact 的驱动能截图、能出胶片（filmstrip）；Floom 的驱动目前只能读树和状态，要看画面还得走系统截图工具。
 - **没有可寻址时钟**。`settle` 只等应用自己不再要求帧，不能把时间往前拨 60 秒去跳过动画。
@@ -75,6 +80,14 @@ floom drive settle
   **不是**"字段上显示出来了"。macOS 演示应用里这两个就会分叉：缓冲区写进去了，控件自己的缓冲区没跟上，
   标签还是旧值，还出现过一次由 AppKit 字段编辑器回灌的替换（`HI` 两个字符），原因未查清。
   因此**在查清之前，不要把"驱动输入"写进任何平台的账本行**。
+
+## 5.1 三个新 op 为什么存在
+
+账本里有三类行，指针、键盘、文字都到不了：辅助技术的 `AXPress`、剪贴板、文件选择。以前这三行的证据只能靠"人眼看 + 另一个脚本"，于是每次重跑都要重学一遍工具。
+
+- `press <label>`：客户端不是点一下，而是对语义元素要 `Activate`；runner 走 `take_accessibility_actions` → `WidgetHost::activate`，和点击最终落同一个函数。后端没有这道门就返回 `false`（`Platform::push_accessibility_action` 默认实现），而不是假装成功。
+- `clipboard get` / `clipboard set <text>`：`Platform::clipboard()` 返回 `None` 时驱动说 `none`。macOS 上 `clipboard set` 之后 `pbpaste` 能读到，才算真写到系统剪贴板——进程内字符串不算。
+- 文件选择**还没有** op：它要回答"面板弹出来了吗、选了哪个"，而那需要平台把对话结果回传给驱动，比前两个大。
 
 ## 6.1 Android：属性而不是环境变量
 

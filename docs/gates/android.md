@@ -41,6 +41,7 @@ floom drive --at 127.0.0.1:7913 tree
 - 行 1：`tap-label "click me"` → `tapped=true`，再 `tree` → `1|static_text|clicked 1 times||0,0,393,23|`（应用自己的状态动了）。
 - 行 2：`tap-label "tap me, then type"` → `native_text=true native_slot=Some(0)`；`type "hi 汉"` → `tree` 里 `3|text_field|hi 汉||0,95,260,135|activate`，logcat `floom-android: text edit slot=0 range=0..6 insert="" caret=0` 然后 `range=0..0 insert="hi 汉" caret=0`，以及 `text field text="hi 汉" preedit="" composing=false` —— 值是从 `EditText` 回读出来的，不是我们写进去就算。注意 `typed=false`：这一行说的是"host 知道的缓冲变了"，而这个字段在 Android 上是 provider 每次 pump 回读的，回读值经过一次删除+插入，所以与"写进去的那个字符串"逐字相等并不成立。
 - 行 7：`key tab` → `pressed=true`，`state` = `focused=Some(ElementId(GenerationalId { raw: 4294967297 })) nodes=5 keyboard_nav=true native_text=true native_slot=Some(0)`。
+- 行 3/4 仍无驱动面：Android 后端没有 a11y 桥（`push_accessibility_action` 走默认实现，`press` 返回 `false`），剪贴板服务也未接进 `Platform::clipboard()`。这两行的证据仍然是人眼与 `adb` 命令，不是驱动输出 —— 记在这里，免得下次以为"四个宿主都通了"就等于"每一行都通了"。
 
 
 ## Notes

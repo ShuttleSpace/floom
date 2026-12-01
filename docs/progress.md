@@ -513,3 +513,17 @@ P0-4 的退出判据是"每个 `gates/*.md` 行都引用一次被驱动的运行
 驱动表达不了的行留白写明：a11y 客户端的 `AXPress`、剪贴板、文件选择都不是"指针/键盘/文字"能表达的 op。要把这几行也变成驱动证据，得先给 `drive` 加 op，而不是把现有证据改写成看起来像驱动。
 
 一个诚实的细节记在 Android 那节：`type "hi 汉"` 之后 `typed=false`，因为 Android 的字段值由 provider 每帧从 `EditText` 回读，回读经过一次"删除 + 插入"，所以"写进去的串逐字相等"不成立；值到了字段里（`tree` 的 `3|text_field|hi 汉|` 与 logcat 的 `text field text="hi 汉"`）是另一回事。
+
+## 21. 2026-12-01 驱动补了三个 op：客户端按、剪贴板
+
+账本里有三类行指针/键盘/文字都到不了：辅助技术的 `AXPress`、剪贴板、文件选择。以前它们的证据靠人眼 + 另一个脚本，重跑一次就要重学一遍工具。
+
+补了两个（第三个留白，理由写在下面）：
+
+- `press <label>`：不是点心，是把 `Activate` 投进后端那道客户端门（`Platform::push_accessibility_action` → `take_accessibility_actions` → `WidgetHost::activate`）。后端没这道门就返回 `false`，不许假装成功——Android 与 OpenHarmony 目前就是这么返回的，于是它们账本里那两行仍然写着"无驱动面"。
+- `clipboard get` / `clipboard set <text>`：`Platform::clipboard()` 为 `None` 时输出 `clipboard=none`，与"剪贴板是空的"区分开。macOS 上 `clipboard set "driven text 汉字"` 之后宿主 shell 的 `pbpaste` 读到的就是它——进程内字符串不算。
+- 文件选择**没补**：它要回答"面板弹出来了吗、选了哪个"，需要平台把对话结果回传给驱动，比前两个大，而且不想为了账本好看先做一个假的。
+
+设备证据（macOS）：`floom drive --at 127.0.0.1:7915 press Alpha` → `pressed=true`，应用自己打印 `macfocus: alpha pressed`；`clipboard set` → `set=true`，`clipboard get` → `clipboard="driven text 汉字"`，`pbpaste` 同值。
+
+**一个坑**：`cargo test --workspace` 并行跑时 `crates/system/floom-accuracy/tests/agent_bridge.rs` 偶发 `Io("Can't assign requested address (os error 49)")`——纯 `TcpStream::connect(127.0.0.1:port)` 也失败，但同一台机器上 python 立刻能连，重跑三次又全过。把改动 stash 掉在干净 HEAD 上也复现了，所以不是这次改出来的；`--test-threads=1` 必过。

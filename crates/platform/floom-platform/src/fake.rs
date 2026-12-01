@@ -142,6 +142,8 @@ pub struct HostPlatform {
     accessibility: AdapterSlot,
     started: Instant,
     ime_enabled: HashMap<u32, bool>,
+    /// Actions a client asked for, drained the way a real backend drains them.
+    a11y_requests: Vec<(floom_types::ElementId, floom_accessibility::SemanticsAction)>,
     /// Device-pixel scale handed to windows this backend creates. Lets a test
     /// boot onto a Retina display without a Retina display.
     scale: f64,
@@ -183,6 +185,7 @@ impl HostPlatform {
             accessibility: AdapterSlot(None),
             started: Instant::now(),
             ime_enabled: HashMap::new(),
+            a11y_requests: Vec::new(),
             scale: 1.0,
             ime_cursor_area: None,
             frame_wanted: false,
@@ -402,6 +405,25 @@ impl Platform for HostPlatform {
     }
 
     fn ime(&mut self, _window: WindowId) -> Option<&mut dyn Ime> {
+        Some(self)
+    }
+
+    fn take_accessibility_actions(
+        &mut self,
+    ) -> Vec<(floom_types::ElementId, floom_accessibility::SemanticsAction)> {
+        std::mem::take(&mut self.a11y_requests)
+    }
+
+    fn push_accessibility_action(
+        &mut self,
+        element: floom_types::ElementId,
+        action: floom_accessibility::SemanticsAction,
+    ) -> bool {
+        self.a11y_requests.push((element, action));
+        true
+    }
+
+    fn clipboard(&mut self) -> Option<&mut dyn Clipboard> {
         Some(self)
     }
 }

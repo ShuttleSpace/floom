@@ -124,7 +124,9 @@ floom drive --at 127.0.0.1:7914 tree
 - 行 2：`tap-label "<字段的标签>"` → `tapped=true`，`state` = `native_text=true native_slot=Some(0)`；`type "abc"` → `typed=true`（桌面 provider 直接回读 `NSTextField`/`NSTextView`，所以这里 `typed=true` 是硬的）。
 - 行 7：`key tab` → `pressed=true`，`state` = `focused=Some(ElementId(GenerationalId { raw: 4294967297 })) keyboard_nav=true`。
 
-行 3/4/5 的驱动面目前没有对应 op：AX 客户端的 `AXPress`、剪贴板、文件选择都不是键盘/指针/文字能表达的，账本里仍以人眼与脚本证据为准。
+- 行 3（a11y 的 Default action）：`floom drive --at 127.0.0.1:7915 press Alpha` → `pressed=true`，应用自己打印 `macfocus: alpha pressed` —— 走的是客户端的门（`take_accessibility_actions` → `WidgetHost::activate`），不是把点击路径再证一遍。`tree` 里 `1|button|Alpha||0,0,52,22|activate`。
+- 行 4（剪贴板）：`floom drive --at 127.0.0.1:7914 clipboard set "driven text 汉字"` → `set=true`；`clipboard get` → `clipboard="driven text 汉字"`；同时在宿主 shell 里 `pbpaste` 读到的就是 `driven text 汉字` —— 写进的是**系统**剪贴板，不是进程内字符串。
+- 行 5（文件选择）仍没有对应 op：它要回答"面板弹出来了吗、选了哪个"，需要平台把对话结果回传给驱动，账本里仍以 `/tmp/macfd` 那次的输出为准。
 
 
 ## Notes

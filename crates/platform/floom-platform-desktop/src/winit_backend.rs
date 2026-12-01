@@ -827,6 +827,19 @@ impl Platform for WinitPlatform {
         std::mem::take(&mut self.a11y_requests)
     }
 
+    fn push_accessibility_action(
+        &mut self,
+        element: floom_types::ElementId,
+        action: floom_accessibility::SemanticsAction,
+    ) -> bool {
+        self.a11y_requests.push((element, action));
+        true
+    }
+
+    fn clipboard(&mut self) -> Option<&mut dyn floom_platform::Clipboard> {
+        Some(self)
+    }
+
     fn ime(&mut self, _window: WindowId) -> Option<&mut dyn Ime> {
         // The OS input method is offered as a switch only while the focused
         // view is IME-enabled; `WinitPlatform` is the IME bridge, so this is the

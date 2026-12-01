@@ -213,3 +213,59 @@ fn typing_reaches_a_field_the_os_owns() {
         "the label a press was answered from does not repaint by itself"
     );
 }
+
+#[test]
+fn a_press_from_a_client_runs_the_click_it_queues() {
+    // A screen reader does not click: it asks for `Activate` on a semantic
+    // element, the backend queues it, and the runner turns it into whatever
+    // activation means for that widget. Driving `press` exercises that door
+    // instead of proving the pointer path a second time.
+    let presses = Arc::new(AtomicUsize::new(0));
+    let counter = Arc::clone(&presses);
+    let (mut runner, mut platform) = app(
+        Size::new(300.0, 100.0),
+        Stack::new(Axis::Vertical).child(Child::new(
+            ChildKey::index(0),
+            LayoutRequest::new(),
+            move || {
+                Box::new(Button::new("Increment").on_click({
+                    let counter = Arc::clone(&counter);
+                    move || {
+                        counter.fetch_add(1, Ordering::Relaxed);
+                    }
+                }))
+            },
+        )),
+    );
+
+    let mut driver = Driver::new(&mut runner, &mut platform, WindowId::default());
+    assert!(
+        !driver.press("nothing is called this"),
+        "an unknown name queues nothing"
+    );
+    assert!(driver.press("Increment"), "the client's press is accepted");
+    assert_eq!(
+        presses.load(Ordering::Relaxed),
+        1,
+        "the queued action ran the same activation a click runs"
+    );
+}
+
+#[test]
+fn a_backend_without_a_clipboard_says_so_instead_of_inventing_one() {
+    // `HostPlatform` deliberately does not claim CLIPBOARD: a clipboard only
+    // this process can read is not a clipboard. The driver must report that as
+    // "no clipboard", not as "an empty clipboard", because a ledger quoting a
+    // paste needs to tell the two apart.
+    let (mut runner, mut platform) = app(
+        Size::new(300.0, 100.0),
+        Stack::new(Axis::Vertical).child(Child::new(
+            ChildKey::index(0),
+            LayoutRequest::new(),
+            || Box::new(Text::new("a label")),
+        )),
+    );
+    let mut driver = Driver::new(&mut runner, &mut platform, WindowId::default());
+    assert_eq!(driver.clipboard_get(), None);
+    assert!(!driver.clipboard_set("ignored"));
+}

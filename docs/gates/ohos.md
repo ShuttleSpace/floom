@@ -47,6 +47,7 @@ floom drive --at 127.0.0.1:7912 tree
 
 - 行 1（起得来 + 引脚到底）：`floom drive --at 127.0.0.1:7912 tap 100 12` → `tapped=true`，hilog `FloomHarmony: tapped`；`tap-label "Floom on OpenHarmony"` 同样 `tapped=true`。
 - 行 2（Latin + 一次 CJK）：`tap-label "输入 CJK…"` → `state` 给出 `native_text=true native_slot=Some(0)`，ArkTS 侧 `native text commands [{"kind":"focus","slot":0}]`；随后 `type "hi"` → `typed=true`，ArkTS 侧 `{"enabled":true,…,"kind":"set","multiline":false,"placeholder":"输入 CJK…","selection":{"anchor":2,"focus":2},"slot":0,"value":"hi","visible":true,"width":320.0,"x":0.0,"y":52.0}`。值走的是 OHOS 自己 IME 的同一条命令流。
+- 行 3/4/5 仍无驱动面：OpenHarmony 后端没有 a11y 桥、没有剪贴板适配、没有文件选择能力，`press`/`clipboard` 在这条链上到不了东西。
 - 行 7（焦点 + 键盘导航）：`key tab` → `pressed=true`，随后 `state` = `focused=Some(ElementId(GenerationalId { raw: 4294967298 })) nodes=6 keyboard_nav=true native_text=true native_slot=Some(0)`。**焦点确实移动了、ring 由 `HostPaintContext` 画（`keyboard_nav=true` 才画）**，但这一轮没有截到 ring 的图（截图时机 app 已退到后台），所以这一行保持 `device-gated`，只把"能驱动"这半记下来。
 
 

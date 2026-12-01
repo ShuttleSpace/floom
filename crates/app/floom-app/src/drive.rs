@@ -282,6 +282,42 @@ impl<'a, R: Presenter, P: Platform> Driver<'a, R, P> {
         dispatched
     }
 
+    /// What the desktop clipboard holds, when this backend has one.
+    ///
+    /// `None` is "this backend cannot reach a clipboard", which the ledger
+    /// needs to tell apart from "the clipboard is empty".
+    pub fn clipboard_get(&mut self) -> Option<String> {
+        self.platform.clipboard()?.get_text()
+    }
+
+    /// Replaces the desktop clipboard and reports whether the OS took it.
+    pub fn clipboard_set(&mut self, text: &str) -> bool {
+        match self.platform.clipboard() {
+            Some(clipboard) => clipboard.set_text(text),
+            None => false,
+        }
+    }
+
+    /// Queues `Activate` for the node called `label`, the way a client does.
+    ///
+    /// This is not `tap-label`: a screen reader addresses the semantic element
+    /// and the runner turns that into whatever activation means for the widget,
+    /// including taking focus for a text field. Driving the same door is how a
+    /// ledger row can claim the client path rather than the pointer path twice.
+    pub fn press(&mut self, label: &str) -> bool {
+        let Some(node) = self.find(label) else {
+            return false;
+        };
+        if !node.actions.contains(&"activate") {
+            return false;
+        }
+        let queued = self
+            .platform
+            .push_accessibility_action(node.id, SemanticsAction::Activate);
+        self.refresh();
+        queued
+    }
+
     /// Pumps until the app stops asking for frames.
     ///
     /// A driven run does not sleep: every wait is "the work I asked for has run

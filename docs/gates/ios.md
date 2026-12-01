@@ -43,7 +43,7 @@ floom drive --at 127.0.0.1:7911 tree
 - 行 2：`tap-label "type here"` → `state` 给 `native_text=true native_slot=Some(0)`；`type "hi"` → `typed=true`，`tree` 里 `4|text_field|hi|`、`5|static_text|buffer: hi|`。
 - 行 7：`key tab` → `pressed=true`，`state` = `focused=Some(ElementId(GenerationalId { raw: 4294967297 })) keyboard_nav=true`。
 
-行 3 的客户端 `AXPress` 与行 5 的文件选择仍无对应 op（见 `docs/api/drive.md` §6 的"还没接"）。
+行 3 的客户端 `AXPress` 仍然只能靠人眼：iOS 宿主没有实现 `push_accessibility_action`，`press` 返回 `false`（`docs/api/drive.md` §5.1 说明了为什么后端没有这道门时不许假装成功）。行 5 的文件选择无 op。
 
 
 ## Notes

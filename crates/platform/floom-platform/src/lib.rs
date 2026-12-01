@@ -101,6 +101,29 @@ pub trait Platform {
     ) -> Vec<(floom_types::ElementId, floom_accessibility::SemanticsAction)> {
         Vec::new()
     }
+
+    /// Queue an action as if an assistive client had asked for it.
+    ///
+    /// A screen reader's press is not a click and does not arrive as one; it
+    /// arrives here and is delivered by [`take_accessibility_actions`]. Exposing
+    /// the same door to a driver is what lets a script prove the client path
+    /// instead of proving the pointer twice.
+    /// Reports whether this backend has that door at all.
+    fn push_accessibility_action(
+        &mut self,
+        _element: floom_types::ElementId,
+        _action: floom_accessibility::SemanticsAction,
+    ) -> bool {
+        false
+    }
+
+    /// The platform clipboard, when the backend has one.
+    ///
+    /// Same rule as [`Self::accessibility`]: `None` means "this backend cannot
+    /// reach a desktop clipboard", not "the clipboard is empty".
+    fn clipboard(&mut self) -> Option<&mut dyn Clipboard> {
+        None
+    }
 }
 
 /// Clipboard service (capability-gated).

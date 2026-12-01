@@ -199,3 +199,22 @@ fn dropping_the_server_releases_the_port() {
         "a port still held after drop breaks the next run"
     );
 }
+
+#[test]
+fn the_wire_carries_a_client_press_and_the_clipboard() {
+    assert_eq!(
+        Request::parse("press Increment"),
+        Request::Press("Increment".to_string())
+    );
+    assert_eq!(Request::parse("clipboard get"), Request::ClipboardGet);
+    assert_eq!(Request::parse("clipboard"), Request::ClipboardGet);
+    assert_eq!(
+        Request::parse("clipboard set two words"),
+        Request::ClipboardSet("two words".to_string()),
+        "the rest of the line is the text, spaces included"
+    );
+    assert_eq!(
+        Request::parse("clipboard poke"),
+        Request::Unknown("clipboard poke".to_string())
+    );
+}
