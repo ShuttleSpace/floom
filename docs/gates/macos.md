@@ -107,6 +107,26 @@ content-relative coordinates are not screen coordinates. That offset is the
 macOS version of the trap `docs/gates/android.md` records for the Android status
 bar.
 
+## 2026-12-01 驱动证据（`floom drive` 命令 + 它的输出）
+
+```bash
+FLOOM_DRIVE=127.0.0.1:7914 ./target/debug/mactext &
+floom drive --at 127.0.0.1:7914 tree
+```
+
+```
+0|group|||0,0,360,240|
+1|static_text|host buffer: [httpsa//github.com/sld272/Ximalaya-Downloader,…] […]||0,0,360,70|
+2|text_field|httpsa//github.com/sld272/Ximalaya-Downloader,…||0,78,320,122|activate
+3|text_field|httpsa//github.com/sld272/Ximalaya-Downloader,…||0,130,320,226|activate
+```
+
+- 行 2：`tap-label "<字段的标签>"` → `tapped=true`，`state` = `native_text=true native_slot=Some(0)`；`type "abc"` → `typed=true`（桌面 provider 直接回读 `NSTextField`/`NSTextView`，所以这里 `typed=true` 是硬的）。
+- 行 7：`key tab` → `pressed=true`，`state` = `focused=Some(ElementId(GenerationalId { raw: 4294967297 })) keyboard_nav=true`。
+
+行 3/4/5 的驱动面目前没有对应 op：AX 客户端的 `AXPress`、剪贴板、文件选择都不是键盘/指针/文字能表达的，账本里仍以人眼与脚本证据为准。
+
+
 ## Notes
 
 - Item 4 was a real gap, now closed: the winit backend used to implement

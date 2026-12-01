@@ -503,3 +503,13 @@ macOS 演示里输入一段超长多行文本后，画面上有字形落在窗�
 设备证据（DevEco 模拟器）：`tree` 返回 6 行；`tap-label "Floom on OpenHarmony"` 后 hilog 出现 `FloomHarmony: tapped`；`tap-label "输入 CJK…"` 后 `native_text=true native_slot=Some(0)`，ArkTS 收到 `{"kind":"focus","slot":0}`；`type "hi"` 之后收到 `{"kind":"set",…,"value":"hi","selection":{"anchor":2,"focus":2}}` —— 这和 OHOS 自己的 IME 走的是同一条命令流，所以 `typed=true` 在这里比 Android 更硬。
 
 **踩到的坑**：给 `floom_harmony_drive` 加 `#[unsafe(no_mangle)]` 时，把原来贴给 `floom_harmony_back` 的那行属性挤掉了，`back` 于是丢了 C 导出符号，HAP 链接报 `undefined symbol: floom_harmony_back`。Rust 里属性贴在下一个 item 上——插入函数要在属性行之前，不是之后。
+
+## 20. 2026-12-01 账本改成引用驱动输出
+
+P0-4 的退出判据是"每个 `gates/*.md` 行都引用一次被驱动的运行"。四份账本各加了一节「2026-12-01 驱动证据」：命令、输出、以及哪一行靠它成立，逐字抄的设备输出，不是重新描述。
+
+能驱动的行：起得来 + 引脚（四平台都有 `tree` + `tap`/`tap-label`）、文本输入（`tap-label` → `native_text=true` → `type` → `tree` 里那一行的值）、Tab 焦点（`key tab` → `keyboard_nav=true` + `focused=…`）。
+
+驱动表达不了的行留白写明：a11y 客户端的 `AXPress`、剪贴板、文件选择都不是"指针/键盘/文字"能表达的 op。要把这几行也变成驱动证据，得先给 `drive` 加 op，而不是把现有证据改写成看起来像驱动。
+
+一个诚实的细节记在 Android 那节：`type "hi 汉"` 之后 `typed=false`，因为 Android 的字段值由 provider 每帧从 `EditText` 回读，回读经过一次"删除 + 插入"，所以"写进去的串逐字相等"不成立；值到了字段里（`tree` 的 `3|text_field|hi 汉|` 与 logcat 的 `text field text="hi 汉"`）是另一回事。

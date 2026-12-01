@@ -19,6 +19,30 @@
 - Environment (device/simulator): Android emulator `floom2api34` (API 34, AVD), launched with `emulator -avd floom2api34 -gpu host` on macOS / Apple M4 Pro (host GPU → MoltenVK → Metal, so vello's compute pipelines run). APK: `floom-android-example` (09-24) / `floom-android-example` package `com.example.floom` (09-25), arm64-v8a, `--features real`.
 - Reviewer: automated spot-check — every line above is verbatim logcat / `dumpsys` / screenshot from the run, not a reading of the source.
 
+## 2026-12-01 驱动证据（`floom drive` 命令 + 它的输出）
+
+先开通道，再起 app（`debug.floom.drive` 是系统属性，adb 可写；监听需要 `android.permission.INTERNET`）：
+
+```bash
+adb -s 3acc2e3b shell setprop debug.floom.drive 127.0.0.1:7913
+adb -s 3acc2e3b forward tcp:7913 tcp:7913
+adb -s 3acc2e3b shell am start -n com.example.floom/android.app.NativeActivity
+floom drive --at 127.0.0.1:7913 tree
+```
+
+```
+0|group|||0,0,360,640|
+1|static_text|clicked 0 times||0,0,393,23|
+2|button|click me||0,39,160,79|activate
+3|text_field|tap me, then type||0,95,260,135|activate
+4|text_field|multiline…||0,151,260,247|activate
+```
+
+- 行 1：`tap-label "click me"` → `tapped=true`，再 `tree` → `1|static_text|clicked 1 times||0,0,393,23|`（应用自己的状态动了）。
+- 行 2：`tap-label "tap me, then type"` → `native_text=true native_slot=Some(0)`；`type "hi 汉"` → `tree` 里 `3|text_field|hi 汉||0,95,260,135|activate`，logcat `floom-android: text edit slot=0 range=0..6 insert="" caret=0` 然后 `range=0..0 insert="hi 汉" caret=0`，以及 `text field text="hi 汉" preedit="" composing=false` —— 值是从 `EditText` 回读出来的，不是我们写进去就算。注意 `typed=false`：这一行说的是"host 知道的缓冲变了"，而这个字段在 Android 上是 provider 每次 pump 回读的，回读值经过一次删除+插入，所以与"写进去的那个字符串"逐字相等并不成立。
+- 行 7：`key tab` → `pressed=true`，`state` = `focused=Some(ElementId(GenerationalId { raw: 4294967297 })) nodes=5 keyboard_nav=true native_text=true native_slot=Some(0)`。
+
+
 ## Notes
 
 - Items 1, 2, 4, 7 and 8 are recorded here with evidence rather than left blank:

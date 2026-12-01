@@ -24,6 +24,32 @@
 - Environment (device/simulator): DevEco Studio emulator instance `Mate X7` (HarmonyOS 7.0.0 / API 26 image), on macOS / Apple M4 Pro. HAP: `com.example.ohos`, arm64-v8a, packaged with `cargo ohos-app package --target arm64-v8a --sdk-version 26.0.0`; deployed over `hdc` to `127.0.0.1:5557`. (The 2026-09-27 re-verification rebuilt the HAP with `hvigorw assembleHap` directly and deployed to `127.0.0.1:5555`; the emulator is started with `Emulator -start "Mate X7" -instancePath ~/.Huawei/Emulator/deployed -imageRoot ~/Library/Huawei/EmulatorImages -bootMode coldboot`.)
 - Reviewer: automated spot-check — every line above is verbatim hilog / screenshot from the run, not a reading of the source.
 
+## 2026-12-01 驱动证据（`floom drive` 命令 + 它的输出）
+
+地址走启动参数（ability 没有可继承的环境变量，`param set debug.floom.drive …` 返回 `errNum 1001`）：
+
+```bash
+hdc shell "aa start -a EntryAbility -b com.honorbox.reminder --ps floom_drive 127.0.0.1:7912"
+hdc fport tcp:7912 tcp:7912
+floom drive --at 127.0.0.1:7912 tree
+```
+
+`tree`（行 1 的渲染与命中面、行 2 的两个字段都在里面）：
+
+```
+0|group|||0,0,707,707|
+1|group|||0,0,707,192|
+2|button|Floom on OpenHarmony||0,0,173,24|activate
+3|static_text|😀🎉👍 汉字 ✓→★ emoji||0,24,320,52|
+4|text_field|输入 CJK…||0,52,320,96|activate
+5|text_field|多行输入…||0,96,320,192|activate
+```
+
+- 行 1（起得来 + 引脚到底）：`floom drive --at 127.0.0.1:7912 tap 100 12` → `tapped=true`，hilog `FloomHarmony: tapped`；`tap-label "Floom on OpenHarmony"` 同样 `tapped=true`。
+- 行 2（Latin + 一次 CJK）：`tap-label "输入 CJK…"` → `state` 给出 `native_text=true native_slot=Some(0)`，ArkTS 侧 `native text commands [{"kind":"focus","slot":0}]`；随后 `type "hi"` → `typed=true`，ArkTS 侧 `{"enabled":true,…,"kind":"set","multiline":false,"placeholder":"输入 CJK…","selection":{"anchor":2,"focus":2},"slot":0,"value":"hi","visible":true,"width":320.0,"x":0.0,"y":52.0}`。值走的是 OHOS 自己 IME 的同一条命令流。
+- 行 7（焦点 + 键盘导航）：`key tab` → `pressed=true`，随后 `state` = `focused=Some(ElementId(GenerationalId { raw: 4294967298 })) nodes=6 keyboard_nav=true native_text=true native_slot=Some(0)`。**焦点确实移动了、ring 由 `HostPaintContext` 画（`keyboard_nav=true` 才画）**，但这一轮没有截到 ring 的图（截图时机 app 已退到后台），所以这一行保持 `device-gated`，只把"能驱动"这半记下来。
+
+
 ## Notes
 
 - Items 1 and 8 are recorded with evidence rather than left blank: "it worked last

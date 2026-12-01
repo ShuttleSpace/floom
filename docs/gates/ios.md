@@ -20,6 +20,32 @@
 - 2026-09-27 environment: **iOS Simulator**, device `FloomIPhone` (UDID `5F109B47-7421-4CC9-B3E2-BC80D0176919`), runtime **iOS 27.0 (24A434)**, bundle `floom-ios-example.app`.
 - Reviewer: automated spot-check — every line above is verbatim `idb` / `simctl` / screenshot output from the run, not a reading of the source. Screenshots were captured during the run; they are archived outside this repository.
 
+## 2026-12-01 驱动证据（`floom drive` 命令 + 它的输出）
+
+模拟器与宿主共用 loopback，所以直接把地址塞进子进程环境：
+
+```bash
+SIMCTL_CHILD_FLOOM_DRIVE=127.0.0.1:7911 xcrun simctl launch --console-pty <UDID> com.example.iosgate
+floom drive --at 127.0.0.1:7911 tree
+```
+
+```
+0|group|||0,0,402,874|
+1|static_text|Count: 0||0,62,402,76|
+2|button|Increment||0,84,78,106|activate
+3|button|Decrement||0,114,84,136|activate
+4|text_field|type here||0,144,92,180|activate
+5|static_text|buffer: ||0,188,402,202|
+6|static_text|painted 你好世界 😀 ✓ 汉字||0,210,402,231|
+```
+
+- 行 1：`tap-label Increment` → `tapped=true`，再 `tree` → `1|static_text|Count: 1||…` —— 应用自己的状态动了。
+- 行 2：`tap-label "type here"` → `state` 给 `native_text=true native_slot=Some(0)`；`type "hi"` → `typed=true`，`tree` 里 `4|text_field|hi|`、`5|static_text|buffer: hi|`。
+- 行 7：`key tab` → `pressed=true`，`state` = `focused=Some(ElementId(GenerationalId { raw: 4294967297 })) keyboard_nav=true`。
+
+行 3 的客户端 `AXPress` 与行 5 的文件选择仍无对应 op（见 `docs/api/drive.md` §6 的"还没接"）。
+
+
 ## Notes
 
 - Items 1, 2, 4, 7 and 8 are recorded with evidence rather than left blank: "it compiled" is not a gate result, and this is the first time this backend has been *run* at all — the ten `docs/platforms.md` steps (1–10, plus 8b/9b) were all compile-only until this pass.
