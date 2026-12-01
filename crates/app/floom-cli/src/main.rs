@@ -5,6 +5,7 @@
 //! Rust core under `src/` plus one directory per target platform.
 
 mod doctor;
+mod drive;
 mod native_project;
 mod pack;
 mod package;
@@ -113,6 +114,7 @@ fn run(args: &[String]) -> Result<(), String> {
         "snapshot" => snapshot(&args[1..]),
         "doctor" => doctor::run(&args[1..]),
         "package" => package::run(&args[1..]),
+        "drive" => drive::run(&args[1..]),
         "help" | "-h" | "--help" => {
             print!("{USAGE}");
             Ok(())

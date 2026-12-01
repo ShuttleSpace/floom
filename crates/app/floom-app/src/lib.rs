@@ -4340,6 +4340,10 @@ impl WidgetHost {
         state.value = value;
         state.selection = selection;
         self.nodes[participant.node].dirty = true;
+        // The widget's own text changed without a key event, so nothing else
+        // would ask for a frame: without this the label a driver reads back, and
+        // the app's `on_frame` callback, keep describing the frame before.
+        self.content_dirty = true;
     }
 
     /// The participant holding OS focus, if any.

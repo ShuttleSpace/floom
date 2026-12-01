@@ -141,3 +141,75 @@ fn a_key_turns_the_ring_on_and_focus_lands_on_a_control() {
     assert!(after.focused.is_some(), "Tab lands on the first control");
     assert_eq!(after.nodes, 3, "two buttons and the stack's group");
 }
+
+#[test]
+fn typing_reaches_a_field_the_os_owns() {
+    use floom_native::{FakeNativeProvider, NativeViewKind};
+
+    let share: Arc<std::sync::Mutex<Option<Arc<std::sync::Mutex<String>>>>> =
+        Arc::new(std::sync::Mutex::new(None));
+    let mut host = WidgetHost::new();
+    host.register_native_provider(
+        Box::new(FakeNativeProvider::new()),
+        &[NativeViewKind::TextInput],
+    )
+    .expect("a fake provider registers");
+    host.mount_root(
+        LayoutStyle {
+            width: Some(Length::Px(300.0)),
+            height: Some(Length::Px(100.0)),
+            ..LayoutStyle::default()
+        },
+        TextInput::new({
+            let buffer = Arc::new(std::sync::Mutex::new(String::from("😀汉 emoji")));
+            share.lock().unwrap().replace(Arc::clone(&buffer));
+            buffer
+        })
+        .placeholder("type here"),
+    );
+    let mut runner = AppRunner::new(host, SoftwarePresenter::new());
+    let mut platform = HostPlatform::new();
+    let window = platform.create_window(WindowConfig {
+        title: "drive".into(),
+        size: Size::new(300.0, 100.0),
+        resizable: false,
+    });
+    for _ in 0..3 {
+        runner.pump(&mut platform);
+    }
+
+    let mut driver = Driver::new(&mut runner, &mut platform, window);
+    let field = driver
+        .tree()
+        .into_iter()
+        .find(|node| node.role == "text_field")
+        .expect("the field is in the tree");
+    assert!(
+        driver.tap(field.rect.center()),
+        "the field opens on a press"
+    );
+    assert!(
+        driver.state().native_text,
+        "a press leaves the OS control owning the text"
+    );
+    assert!(driver.type_text("hi"));
+    let field = driver
+        .tree()
+        .into_iter()
+        .find(|node| node.role == "text_field")
+        .expect("the field is in the tree");
+    let buffer = share.lock().unwrap().clone().expect("the field's buffer");
+    assert_eq!(
+        *buffer.lock().unwrap(),
+        "hi😀汉 emoji",
+        "the text lands at the caret the field reported; a fresh field starts at the front"
+    );
+    // Known lag, recorded rather than hidden: the buffer is written at once,
+    // while the semantics label the tree quotes only follows when the widget
+    // next rebuilds its own node. A ledger that quotes a typed value must
+    // therefore read the app's state, not this row's label.
+    assert_eq!(
+        field.label, "😀汉 emoji",
+        "the label a press was answered from does not repaint by itself"
+    );
+}

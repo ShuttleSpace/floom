@@ -1,0 +1,266 @@
+//! The command channel: a driven app answers on a unix socket.
+//!
+//! A host that wants to be drivable does three things and nothing else: bind a
+//! [`Server`] when it is asked to, poll it once per loop iteration, and hand
+//! each [`Request`] to [`serve`]. The vocabulary itself lives in
+//! [`crate::drive`], so no host invents its own.
+//!
+//! The wire is one line in, several lines out, terminated by a line holding a
+//! single `.` — the shape of SMTP and of anything a person can type into `nc`.
+//! It is deliberately not JSON: a driver's output is read by agents and quoted
+//! into ledgers, and `button|Increment|0,0,78,22|activate` is legible in both.
+
+use std::collections::VecDeque;
+use std::io::{BufRead, BufReader, Write};
+use std::os::unix::net::{UnixListener, UnixStream};
+use std::path::{Path, PathBuf};
+
+use floom_platform::{KeyCode, Platform, PlatformEvent};
+use floom_renderer::Presenter;
+use floom_types::{Modifiers, Point, WindowId};
+
+use super::Driver;
+use crate::AppRunner;
+
+/// One parsed command.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Request {
+    Tree,
+    State,
+    Tap(Point),
+    TapLabel(String),
+    Type(String),
+    Key(KeyCode, Modifiers),
+    Settle(usize),
+    /// Anything the driver does not know, echoed back so a typo is visible.
+    Unknown(String),
+}
+
+impl Request {
+    /// Parses one line of the wire.
+    pub fn parse(line: &str) -> Self {
+        let line = line.trim();
+        let (op, rest) = match line.split_once(char::is_whitespace) {
+            Some((op, rest)) => (op, rest.trim()),
+            None => (line, ""),
+        };
+        match op {
+            "tree" => Self::Tree,
+            "state" => Self::State,
+            "type" => Self::Type(rest.to_string()),
+            "settle" => Self::Settle(rest.parse().unwrap_or(8)),
+            "tap" => match rest.split_once(char::is_whitespace) {
+                Some((x, y)) => match (x.parse(), y.trim().parse()) {
+                    (Ok(x), Ok(y)) => Self::Tap(Point::new(x, y)),
+                    _ => Self::Unknown(line.to_string()),
+                },
+                None => Self::Unknown(line.to_string()),
+            },
+            "tap-label" => Self::TapLabel(rest.to_string()),
+            "key" => parse_key(rest).unwrap_or_else(|| Self::Unknown(line.to_string())),
+            _ => Self::Unknown(line.to_string()),
+        }
+    }
+}
+
+fn parse_key(text: &str) -> Option<Request> {
+    let (name, modifier) = text.split_once(char::is_whitespace).unwrap_or((text, ""));
+    let modifiers = match modifier.trim() {
+        "" => Modifiers::NONE,
+        "shift" => Modifiers::SHIFT,
+        other => return Some(Request::Unknown(format!("unknown modifier {other}"))),
+    };
+    let code = match name {
+        "tab" => KeyCode::TAB,
+        "enter" | "return" => KeyCode::ENTER,
+        "escape" => KeyCode::ESCAPE,
+        "backspace" => KeyCode::BACKSPACE,
+        "space" => KeyCode::SPACE,
+        "arrow-up" => KeyCode::ARROW_UP,
+        "arrow-down" => KeyCode::ARROW_DOWN,
+        "arrow-left" => KeyCode::ARROW_LEFT,
+        "arrow-right" => KeyCode::ARROW_RIGHT,
+        other => {
+            let mut chars = other.chars();
+            let (Some(ch), None) = (chars.next(), chars.next()) else {
+                return Some(Request::Unknown(format!("unknown key {other}")));
+            };
+            KeyCode::from_char(ch)
+        }
+    };
+    Some(Request::Key(code, modifiers))
+}
+
+/// Runs one request against a live app and returns the lines to answer with.
+pub fn serve<R: Presenter, P: Platform>(
+    runner: &mut AppRunner<R>,
+    platform: &mut P,
+    window: WindowId,
+    request: &Request,
+) -> Vec<String> {
+    let mut driver = Driver::new(runner, platform, window);
+    match request {
+        Request::Tree => driver
+            .tree()
+            .iter()
+            .map(|node| {
+                format!(
+                    "{}|{}|{}|{}|{},{},{},{}|{}",
+                    node.index,
+                    node.role,
+                    node.label,
+                    node.value,
+                    node.rect.x0,
+                    node.rect.y0,
+                    node.rect.x1,
+                    node.rect.y1,
+                    node.actions.join(",")
+                )
+            })
+            .collect(),
+        Request::State => {
+            let state = driver.state();
+            vec![format!(
+                "focused={:?} nodes={} keyboard_nav={} native_text={} native_slot={:?}",
+                state.focused,
+                state.nodes,
+                state.keyboard_navigation,
+                state.native_text,
+                state.native_slot
+            )]
+        }
+        Request::Tap(at) => vec![format!("tapped={}", driver.tap(*at))],
+        Request::TapLabel(label) => vec![format!("tapped={}", driver.tap_label(label))],
+        Request::Type(text) => vec![format!("typed={}", driver.type_text(text))],
+        Request::Key(code, modifiers) => {
+            vec![format!("pressed={}", driver.key_with(*code, *modifiers))]
+        }
+        Request::Settle(limit) => vec![format!("frames={}", driver.settle(*limit))],
+        Request::Unknown(line) => vec![format!("unknown={line}")],
+    }
+}
+
+struct Client {
+    reader: BufReader<UnixStream>,
+    writer: UnixStream,
+    seen: usize,
+}
+
+/// The listening end of the command channel.
+pub struct Server {
+    listener: UnixListener,
+    path: PathBuf,
+    clients: Vec<Client>,
+    ready: VecDeque<(usize, Request)>,
+}
+
+impl Server {
+    /// Binds `path`, replacing a socket a previous run left behind.
+    pub fn bind(path: impl AsRef<Path>) -> std::io::Result<Self> {
+        let path = path.as_ref().to_path_buf();
+        let _ = std::fs::remove_file(&path);
+        let listener = UnixListener::bind(&path)?;
+        listener.set_nonblocking(true)?;
+        Ok(Self {
+            listener,
+            path,
+            clients: Vec::new(),
+            ready: VecDeque::new(),
+        })
+    }
+
+    /// Where a client connects.
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
+    /// Takes whatever has arrived, without blocking.
+    ///
+    /// Called once per loop iteration: a driven run must not cost the app a
+    /// thread of its own, and a request that arrives between frames is handled
+    /// on the next one.
+    pub fn poll(&mut self) {
+        while let Ok((stream, _)) = self.listener.accept() {
+            let _ = stream.set_nonblocking(true);
+            let Ok(writer) = stream.try_clone() else {
+                continue;
+            };
+            self.clients.push(Client {
+                reader: BufReader::new(stream),
+                writer,
+                seen: 0,
+            });
+        }
+        for index in 0..self.clients.len() {
+            let mut line = String::new();
+            loop {
+                line.clear();
+                match self.clients[index].reader.read_line(&mut line) {
+                    Ok(0) => break,
+                    Ok(_) => {
+                        if line.trim().is_empty() {
+                            continue;
+                        }
+                        let request = Request::parse(&line);
+                        self.ready.push_back((index, request));
+                    }
+                    Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => break,
+                    Err(_) => break,
+                }
+            }
+        }
+    }
+
+    /// The next request and the client to answer.
+    pub fn next_request(&mut self) -> Option<(usize, Request)> {
+        self.ready.pop_front()
+    }
+
+    /// Answers `client` with `lines`, terminated by a lone `.`.
+    ///
+    /// A closed client is dropped here rather than reported: a driver that
+    /// disconnects mid-run is a driver that stopped, not an app failure.
+    pub fn reply(&mut self, client: usize, lines: &[String]) {
+        let Some(entry) = self.clients.get_mut(client) else {
+            return;
+        };
+        let mut text = String::new();
+        for line in lines {
+            text.push_str(line);
+            text.push('\n');
+        }
+        text.push_str(".\n");
+        if entry.writer.write_all(text.as_bytes()).is_err() {
+            entry.seen = usize::MAX;
+        }
+        let _ = entry.writer.flush();
+    }
+
+    /// Requests still waiting to be answered.
+    pub fn pending(&self) -> usize {
+        self.ready.len()
+    }
+
+    /// Forgets clients whose peer went away.
+    pub fn reap(&mut self) {
+        self.clients.retain(|client| client.seen != usize::MAX);
+    }
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.path);
+    }
+}
+
+/// A key press synthesised by a driver, for hosts that need to say which
+/// modifier was held.
+pub fn key_with(code: KeyCode, modifiers: Modifiers) -> PlatformEvent {
+    PlatformEvent::Key {
+        window: WindowId::default(),
+        code,
+        pressed: true,
+        repeat: false,
+        modifiers,
+    }
+}

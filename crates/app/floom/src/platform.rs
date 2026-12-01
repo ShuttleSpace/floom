@@ -293,6 +293,8 @@ struct WinitClosureApp<P: floom_renderer::Presenter + 'static> {
     rebuild: Option<Rebuilder>,
     /// Asked once per idle turn: "are the sources newer than the tree?"
     changed: Option<Box<dyn FnMut() -> bool>>,
+    /// The command channel, when the app was started with `FLOOM_DRIVE`.
+    drive: Option<floom_app::drive::server::Server>,
 }
 
 #[cfg(all(
@@ -334,6 +336,18 @@ impl<P: floom_renderer::Presenter + 'static> floom_platform_desktop::winit_backe
                 Err(err) => eprintln!("floom: no native text provider: {err}"),
             }
         }
+        // A driven app answers on a socket the driver names. Binding here
+        // rather than in `floom::run` keeps every backend that reaches this
+        // loop drivable with the same one call.
+        if let Ok(path) = std::env::var("FLOOM_DRIVE") {
+            match floom_app::drive::server::Server::bind(&path) {
+                Ok(server) => {
+                    eprintln!("floom: driving on {path}");
+                    self.drive = Some(server);
+                }
+                Err(err) => eprintln!("floom: cannot drive on {path}: {err}"),
+            }
+        }
         let _ = (platform, window);
         match self.build.take() {
             Some(build) => build(&mut host),
@@ -363,6 +377,11 @@ impl<P: floom_renderer::Presenter + 'static> floom_platform_desktop::winit_backe
     }
 
     fn poll_interval(&self) -> Option<std::time::Duration> {
+        // A driven app has to answer a request that arrives while nothing else
+        // is happening, so it wakes on its own schedule rather than on an event.
+        if self.drive.is_some() {
+            return Some(std::time::Duration::from_millis(20));
+        }
         // A native text field changes on AppKit's thread without raising a winit
         // event, so the loop has to wake up on its own while one is mounted. The
         // interval is short enough to look immediate and only costs anything
@@ -395,6 +414,7 @@ impl<P: floom_renderer::Presenter + 'static> floom_platform_desktop::winit_backe
         if let Some(runner) = self.runner.as_mut() {
             runner.pump(platform);
         }
+        self.answer_driver(platform);
     }
 }
 
@@ -426,6 +446,7 @@ mod desktop {
                     observe: None,
                     rebuild: None,
                     changed: None,
+                    drive: None,
                     missing: "floom::run: no usable GPU adapter; a desktop window \
                               needs one to paint. `floom::run_desktop_software` \
                               paints without one.",
@@ -437,6 +458,41 @@ mod desktop {
                 }],
             )
         }
+    }
+}
+
+#[cfg(all(
+    feature = "desktop",
+    any(feature = "renderer-gpu", feature = "renderer-software"),
+    not(target_arch = "wasm32"),
+    not(target_os = "android")
+))]
+impl<P: floom_renderer::Presenter + 'static> WinitClosureApp<P> {
+    /// Answers whatever the command channel has received since the last frame.
+    ///
+    /// The server is taken out of `self` for the duration so the runner can be
+    /// borrowed mutably beside it; a request that arrives mid-frame waits one
+    /// frame, which is what keeps a driven run equal to a hand-driven one.
+    fn answer_driver(
+        &mut self,
+        platform: &mut floom_platform_desktop::winit_backend::WinitPlatform,
+    ) {
+        let Some(mut server) = self.drive.take() else {
+            return;
+        };
+        server.poll();
+        let window = self
+            .runner
+            .as_ref()
+            .and_then(floom_app::AppRunner::primary_window);
+        if let (Some(runner), Some(window)) = (self.runner.as_mut(), window) {
+            while let Some((client, request)) = server.next_request() {
+                let reply = floom_app::drive::server::serve(runner, platform, window, &request);
+                server.reply(client, &reply);
+            }
+            server.reap();
+        }
+        self.drive = Some(server);
     }
 }
 
@@ -504,6 +560,7 @@ pub mod desktop_software {
                 observe,
                 rebuild: None,
                 changed: None,
+                drive: None,
             },
             vec![WindowConfig {
                 title: request.title,
@@ -535,6 +592,7 @@ pub mod desktop_software {
                 observe: None,
                 rebuild: Some(build),
                 changed: Some(Box::new(changed)),
+                drive: None,
             },
             vec![WindowConfig {
                 title: request.title,

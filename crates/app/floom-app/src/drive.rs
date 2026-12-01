@@ -16,6 +16,8 @@ use floom_accessibility::{SemanticsAction, SemanticsRole};
 use floom_platform::{KeyCode, Platform, PlatformEvent, PointerButton};
 use floom_types::{ElementId, Modifiers, Point, Rect, WindowId};
 
+pub mod server;
+
 use crate::AppRunner;
 use floom_renderer::Presenter;
 
@@ -53,6 +55,8 @@ pub struct State {
     /// Whether an OS control owns the text, so the framework's own text widget
     /// is not painting.
     pub native_text: bool,
+    /// Which OS control holds the keyboard, when one does.
+    pub native_slot: Option<u32>,
 }
 
 /// Drives a running app through the operations a test or an agent uses.
@@ -125,6 +129,11 @@ impl<'a, R: Presenter, P: Platform> Driver<'a, R, P> {
             nodes: self.runner.host().semantics().iter().count(),
             keyboard_navigation: self.runner.host().keyboard_navigation(),
             native_text: self.runner.host().native_text_focused(),
+            native_slot: self
+                .runner
+                .host()
+                .native_focused()
+                .map(|slot| slot.id.index()),
         }
     }
 
@@ -138,7 +147,38 @@ impl<'a, R: Presenter, P: Platform> Driver<'a, R, P> {
         });
         let pressed = self.button(at, true);
         let released = self.button(at, false);
-        moved || pressed || released
+        // A control the OS owns never sees the framework's pointer events —
+        // that is the point of owning it — so a press on one has to arrive the
+        // way an assistive client sends it: as the node's activation.
+        let activated = match self.node_at(at) {
+            Some(node)
+                if matches!(node.role, "text_field" | "text_view")
+                    && node.actions.contains(&"activate")
+                    && !self.runner.host().native_text_focused() =>
+            {
+                self.runner.host_mut().activate(node.id)
+            }
+            _ => false,
+        };
+        self.refresh();
+        moved || pressed || released || activated
+    }
+
+    /// The smallest node whose rect holds `at`, i.e. what a press would hit.
+    fn node_at(&self, at: Point) -> Option<Node> {
+        self.tree()
+            .into_iter()
+            .filter(|node| {
+                node.rect.x0 <= at.x
+                    && at.x <= node.rect.x1
+                    && node.rect.y0 <= at.y
+                    && at.y <= node.rect.y1
+            })
+            .min_by(|left, right| {
+                let left = left.rect.width() * left.rect.height();
+                let right = right.rect.width() * right.rect.height();
+                left.total_cmp(&right)
+            })
     }
 
     /// A press and release in the middle of a named control.
@@ -149,13 +189,68 @@ impl<'a, R: Presenter, P: Platform> Driver<'a, R, P> {
         }
     }
 
-    /// Committed text — the path a real keyboard's composed input takes.
+    /// Types `text` into whatever is holding the keyboard.
+    ///
+    /// Two paths, because the app really has two: a framework-owned field takes
+    /// an `ImeCommit`, while a field the OS owns takes a range edit into the
+    /// shared buffer — the same shape its own IME reports. Synthesising keys at
+    /// an OS-owned field would be dropped on purpose (the framework must not
+    /// edit text the platform is editing), so a driver that ignored this would
+    /// type into nothing and call it a pass.
     pub fn type_text(&mut self, text: &str) -> bool {
+        if self.runner.host().native_text_focused() {
+            return self.type_into_native(text);
+        }
         let window = self.window;
-        self.send(PlatformEvent::ImeCommit {
+        let typed = self.send(PlatformEvent::ImeCommit {
             window,
             text: text.into(),
-        })
+        });
+        self.refresh();
+        typed
+    }
+
+    fn type_into_native(&mut self, text: &str) -> bool {
+        let host = self.runner.host();
+        let Some(slot) = host.native_focused() else {
+            return false;
+        };
+        let Some(buffer) = host.native_text_buffer(slot) else {
+            return false;
+        };
+        let current = buffer.lock().map(|value| value.clone()).unwrap_or_default();
+        let caret = host
+            .native_text_selection()
+            .map(|selection| selection.focus)
+            .unwrap_or(current.len())
+            .min(current.len());
+        if !current.is_char_boundary(caret) {
+            debug_assert!(false, "a native field reported a caret inside a character");
+            return false;
+        }
+        let mut value = current;
+        value.insert_str(caret, text);
+        let end = caret + text.len();
+        // Both halves, exactly as the platform edit path does it: the shared
+        // buffer is what the app reads, the participant state is what the OS
+        // control is told to show.
+        if let Ok(mut buffer) = buffer.lock() {
+            buffer.clone_from(&value);
+        }
+        self.runner.host_mut().set_native_text_state(
+            slot,
+            value,
+            floom_types::TextSelection {
+                anchor: end,
+                focus: end,
+            },
+        );
+        // Two frames: the first carries the write into the tree, the second
+        // rebuilds the semantics a driver reads back.
+        self.runner.pump(self.platform);
+        self.runner.pump(self.platform);
+        self.settle(4);
+        true
     }
 
     /// A key press with no modifiers.
@@ -165,13 +260,15 @@ impl<'a, R: Presenter, P: Platform> Driver<'a, R, P> {
 
     pub fn key_with(&mut self, code: KeyCode, modifiers: Modifiers) -> bool {
         let window = self.window;
-        self.send(PlatformEvent::Key {
+        let dispatched = self.send(PlatformEvent::Key {
             window,
             code,
             pressed: true,
             repeat: false,
             modifiers,
-        })
+        });
+        self.refresh();
+        dispatched
     }
 
     /// Pumps until the app stops asking for frames.
@@ -179,6 +276,15 @@ impl<'a, R: Presenter, P: Platform> Driver<'a, R, P> {
     /// A driven run does not sleep: every wait is "the work I asked for has run
     /// out", which is what makes it reproducible on a loaded machine. The limit
     /// is a guard against a widget that repaints forever, not a timeout to tune.
+    /// Runs one frame, so a reply reflects the tree the operation just changed.
+    ///
+    /// A driver's answer is read as evidence, and an answer that describes the
+    /// frame *before* the tap is how a passing run gets recorded as a failing
+    /// one — or worse, the reverse.
+    fn refresh(&mut self) {
+        self.runner.pump(self.platform);
+    }
+
     pub fn settle(&mut self, limit: usize) -> usize {
         let mut frames = 0;
         while frames < limit {
