@@ -563,3 +563,20 @@ G2 之前的状态是"semver 面已经写在 `release-policy.md` 的表里，但
 第三条现在就有 26 个废弃项在引用它——它们从 `0.2.0` 起就标着"下一版删"。这个 gate 第一次把它们变成了"到点必须处理"的东西。
 
 规则里也写明了这条 gate **查不到**什么：查不到"一次 API 改动到底有没有被标成 breaking"。那需要拿上一个发布做 public-API diff（`cargo public-api`），本树还没有；路线图 G2 行原文写了这一点，不假装 gate 比它实际更强。
+
+## 25. 2026-12-02 G4 收口：把"文档先说"换成一条能红的门禁
+
+`llms.txt` 里那条死链的真相不是"文件没了"，而是**名字写错**：文档写的是 `npm/@types/floom/index.d.ts`，仓库里的是 `npm/@types-floom/index.d.ts`（1097 行）。所以 898 行、`npm/` 目录不存在这类话也跟着错了三处（`docs/roadmap.md` 的 G4 行与风险表、`docs/ai-first.md` 第 4 条、`docs/developer-experience.md` 的 tsx 段），全部按当前树改掉。
+
+光改字不改机制，下次还会错——`llms.txt` 是 agent 读的第一个文件，而且树里没有任何代码读它，写坏了不会有人报错。所以加了 `scripts/check-llms-links.sh`（门禁 `links`，本地）：同时校验两种写法，markdown 链接 `[text](path)` 和反引号里的仓库路径，跳过 URL、命令和 `{a,b}.rs` 这种简写。
+
+先证明能红：往 `llms.txt` 追加一条 `[the npm types](npm/@types/floom/index.d.ts)` 与一个 `docs/gone.md`，得到
+
+```
+fail: llms.txt links to a path that does not exist: npm/@types/floom/index.d.ts
+fail: llms.txt names a path that does not exist: docs/gone.md
+```
+
+删掉后 `ok: every path llms.txt names exists`。
+
+这样 G4 就不只是"文件存在"，而是"文件里每一条都能打开"——判据从"有 llms.txt"变成"有 llms.txt 且它是对的"。

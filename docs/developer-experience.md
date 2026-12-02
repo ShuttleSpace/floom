@@ -79,7 +79,7 @@ adb logcat -s floom
 
 ## TSX / DSL / 编辑器
 
-- `floom-tsx`：TSX→Rust 前端。**注意**：`llms.txt` 曾声称发布了 `npm/@types/floom/index.d.ts`，仓库里没有 `npm/` 目录 —— 要么补，要么删，不允许文档先说。
+- `floom-tsx`：TSX→Rust 前端。类型面在仓库里：`npm/@types-floom/index.d.ts`（1097 行）。**注意它不是什么**：没有发布到 npm，也没有 `npm/@types/floom` 这个路径——`llms.txt` 曾把它写成后者，门禁 `links` 现在会拦下这类"文档先说"的错误。
 - `floom-dsl`：`codegen` + `ui_ir` 两个模块；IR 是 agent 与热重载的共同底座。
 - `floom-editor`：卫星 crate，富文本/代码编辑，不在 1.0 锁定面。
 

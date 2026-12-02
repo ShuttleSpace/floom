@@ -13,7 +13,7 @@
 | G1 | 逐平台 CI 实测（≥3 tested，含 ≥1 移动端） | 必达 | △ 公开绿 build 已有（2026-11-29，三系统 `cargo test` + iOS 模拟器 smoke 在同一图里）；`release-policy` 里 `tested` 的行是三系统桌面 + iOS 模拟器 | 设备行为（a11y/IME/安全区）仍只有人工证据 |
 | G2 | 版本承诺 + 破坏性变更政策 | 必达 | ✓ 2026-12-02：semver 面在 `release-policy.md` 的表里逐项写死（锁定的 prelude/feature/核心 trait/WidgetHost/组件 API，和"随 minor 变"的 advanced+L5，以及"不做承诺"的 L8 工具链），破坏性变更流程写在同一页（先 `#[deprecated]`、再 `**Breaking:**` + `### Migration`、再按 0.x=minor 升版、并说明谁能碰到） | 唯一没守住的是"改动一定会被标出来"：那要 `cargo public-api` 做 API diff，本树还没有，G2 行里写明了 |
 | G3 | 许可尽调 | 必达 | ✓ MIT | — |
-| G4 | `llms.txt` | 必达 | **✓ 已有**（旧清单标 ✗） | 有 1 条死链：`npm/@types/floom/index.d.ts` |
+| G4 | `llms.txt` | 必达 | **✓ 2026-12-02**：文件已有，那条死链（`npm/@types/floom`，真名 `npm/@types-floom`）已修，并加门禁 `links`（`scripts/check-llms-links.sh`）同时校验 markdown 链接与反引号里的仓库路径 | — |
 | G5 | 单 CLI：init / check / test / package | 1.0.x | △ 命令都有，`check`/`test` 只是 cargo 转发；无 `doctor` | 把门禁子集、`docs_parity`、snapshot、trace 串进去 |
 | G6 | 热重载 | 1.0.x | △ 文件级热重启，无状态保留 | 记录延迟并进 release notes |
 | G7 | DevTools 全平台 | 1.0.x | △ Style 行无计算值、无 hover 高亮；性能画像停在 headless | 接真实 window loop |
@@ -32,7 +32,7 @@
 | --- | --- |
 | "CI 门禁在跑" | ~~origin 是 Gitee，`.github/workflows/` 从不执行~~（2026-11-29 已修：`github` remote 会跑，见 P0-1）；仍然成立的一半是"CI 绿 ≠ 产品对"——设备上的行为只有设备证据能证明 |
 | "`check`/`test` 是完整生命周期" | 两个子命令只是 `cargo` 转发 |
-| "`npm/@types/floom` 已发布 898 行类型" | 仓库无 `npm/` 目录 |
+| "`npm/@types/floom` 已发布 898 行类型" | ~~仓库无 `npm/` 目录~~（2026-12-02 更正：类型面在 `npm/@types-floom/index.d.ts`，1097 行；它是仓库内文件，**没有**发布到 npm，路径也不是 `npm/@types/floom`） |
 | "渲染后端有 vger / Skia-anyrender / tiny-skia" | 实际是 `-software`、`-vello`、`-web`、`-tui`；Skia 只是 `floom-renderer::skia_abi` 录制模块 |
 | "没有 Clip / Group 无实现"（旧 motion 文档） | `floom-scene` 已有 `ClipPush/ClipPop`、`GroupPush{transform}/GroupPop` |
 | "iOS/OHOS 是 `floom-platform` 的 feature" | 已是独立 crate |

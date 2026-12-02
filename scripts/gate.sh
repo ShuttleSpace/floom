@@ -373,6 +373,7 @@ module-paths  every module is a src/name.rs, never a src/name/mod.rs
 parity     every gate above says where it runs (scripts/gate-ci-map.txt)
 gates      every path the platform ledgers cite exists
 release    the version, the release notes and the deprecations agree
+links      every path llms.txt names exists
 EOF
   exit 0
 fi
@@ -683,6 +684,12 @@ has_check gates && run_check gates "" ./scripts/check-gate-paths.sh
 # and a deprecation has to name a release that already happened. None of the
 # three needs a registry or a machine, so it runs everywhere.
 has_check release && run_check release "" ./scripts/check-release-notes.sh
+
+# --- llms.txt (G4) -----------------------------------------------------------
+# The fifteen-minute tier is what an agent reads first. A dead path in it costs
+# a reader a build before they learn the map was wrong, and nothing else in the
+# tree reads that file, so it rots silently without this.
+has_check links && run_check links "" ./scripts/check-llms-links.sh
 
 has_check parity && run_check parity "" ./scripts/check-gate-parity.sh
 

@@ -85,7 +85,7 @@ agent: tap Increment repainted=true
 1. `floom mcp` 一条命令起服务；`tools/list` 至少含 `ui_tree`、`ui_semantics`、`ui_schema`、`ui_screenshot`、`ui_tap`、`ui_type`、`perf_summary`。
 2. 任何一次 `ui_tap` 的返回里带 `expected/actual` 的可比数字（节点 id、矩形、hash），而不是"ok"。
 3. 视觉断言失败时自动落盘三件套到 `target/floom-artifacts/<test>/`。
-4. `llms.txt` 里的每条链接都指向存在的文件（现在有一条指向不存在的 `npm/@types/floom/index.d.ts`）。
+4. `llms.txt` 里的每条链接都指向存在的文件——**已收口（2026-12-02）**：那唯一一条死链（写成 `npm/@types/floom`，真名是 `npm/@types-floom`）已改，并加了 `scripts/check-llms-links.sh`（门禁 `links`）让这类错误红得出来。
 5. 只绑定回环 + token，**永不**监听 `0.0.0.0`。
 
 ## 明确不做
