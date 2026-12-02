@@ -201,6 +201,25 @@ fn dropping_the_server_releases_the_port() {
 }
 
 #[test]
+fn the_wire_keeps_every_space_a_person_could_type() {
+    // A space is a character. `type " world"` is how a caller appends a word to
+    // whatever is already in the field, and trimming the line turned it into
+    // `world`.
+    assert_eq!(
+        Request::parse("type  world\n"),
+        Request::Type(" world".to_string())
+    );
+    assert_eq!(
+        Request::parse("type hello "),
+        Request::Type("hello ".to_string())
+    );
+    assert_eq!(Request::parse("type"), Request::Type(String::new()));
+    // Ops whose trailing text is a name, not text, still tolerate padding.
+    assert_eq!(Request::parse("tree  "), Request::Tree);
+    assert_eq!(Request::parse("settle 4 "), Request::Settle(4));
+}
+
+#[test]
 fn the_wire_carries_a_client_press_and_the_clipboard() {
     assert_eq!(
         Request::parse("press Increment"),

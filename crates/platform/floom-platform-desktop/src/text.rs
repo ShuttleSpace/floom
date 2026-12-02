@@ -107,7 +107,17 @@ impl FieldView {
     fn set_text(&self, value: &str) {
         let string = NSString::from_str(value);
         match self {
-            Self::Single(field) => field.setStringValue(&string),
+            // A field that is being edited keeps its live text in the shared
+            // field editor, and [`Self::text`] reads it from there. Setting only
+            // `stringValue` leaves that copy stale, so the next read reports the
+            // stale text as an edit and the host overwrites what this call just
+            // wrote: a driven `type` then lands and vanishes a frame later.
+            Self::Single(field) => {
+                field.setStringValue(&string);
+                if let Some(editor) = field.currentEditor() {
+                    editor.setString(&string);
+                }
+            }
             Self::Multi { text, .. } => text.setString(&string),
         }
     }

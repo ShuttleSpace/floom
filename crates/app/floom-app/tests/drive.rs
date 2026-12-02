@@ -193,6 +193,11 @@ fn typing_reaches_a_field_the_os_owns() {
         "a press leaves the OS control owning the text"
     );
     assert!(driver.type_text("hi"));
+    assert!(
+        driver.needs_frame(),
+        "a driven write has no window event behind it: the host has to be told \
+         a frame is due, or the app keeps showing the text before the write"
+    );
     let field = driver
         .tree()
         .into_iter()

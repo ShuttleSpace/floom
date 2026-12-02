@@ -415,6 +415,16 @@ impl<P: floom_renderer::Presenter + 'static> floom_platform_desktop::winit_backe
             runner.pump(platform);
         }
         self.answer_driver(platform);
+        // Nothing in the window said "repaint me": a driver wrote a field's
+        // text, or a host-side call marked the content dirty. The runner knows
+        // it wants a frame; the host is the only thing that can ask for one, so
+        // ask here rather than leaving the app showing the frame before.
+        if let Some(runner) = self.runner.as_ref()
+            && let Some(window) = runner.primary_window()
+            && runner.host().needs_frame()
+        {
+            floom_platform::Platform::request_frame(platform, window);
+        }
     }
 }
 

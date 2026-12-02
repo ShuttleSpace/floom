@@ -391,6 +391,15 @@ impl<'a, R: Presenter, P: Platform> Driver<'a, R, P> {
         self.runner.pump(self.platform);
     }
 
+    /// Whether the host still wants a frame.
+    ///
+    /// A driven write raises no window event, so the host is the only thing that
+    /// can ask for the repaint; a driver that is asked "did that reach the
+    /// screen" answers here rather than by counting frames.
+    pub fn needs_frame(&self) -> bool {
+        self.runner.host().needs_frame()
+    }
+
     pub fn settle(&mut self, limit: usize) -> usize {
         let mut frames = 0;
         while frames < limit {

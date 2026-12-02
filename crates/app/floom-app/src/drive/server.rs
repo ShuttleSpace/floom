@@ -51,27 +51,33 @@ pub enum Request {
 impl Request {
     /// Parses one line of the wire.
     pub fn parse(line: &str) -> Self {
-        let line = line.trim();
-        let (op, rest) = match line.split_once(char::is_whitespace) {
-            Some((op, rest)) => (op, rest.trim()),
+        // Only the line terminator is noise: `type` carries text verbatim, and a
+        // leading or trailing space is a character a person can type. Trimming
+        // here is what made `type " world"` arrive as `world`.
+        let line = line.strip_suffix('\n').unwrap_or(line);
+        let line = line.strip_suffix('\r').unwrap_or(line);
+        // Exactly one separator character is dropped: what follows it belongs
+        // to the operation, spaces and all.
+        let (op, rest) = match line.find(char::is_whitespace) {
+            Some(split) => (&line[..split], &line[split + 1..]),
             None => (line, ""),
         };
         match op {
             "tree" => Self::Tree,
             "state" => Self::State,
             "type" => Self::Type(rest.to_string()),
-            "settle" => Self::Settle(rest.parse().unwrap_or(8)),
-            "tap" => match rest.split_once(char::is_whitespace) {
+            "settle" => Self::Settle(rest.trim().parse().unwrap_or(8)),
+            "tap" => match rest.trim().split_once(char::is_whitespace) {
                 Some((x, y)) => match (x.parse(), y.trim().parse()) {
                     (Ok(x), Ok(y)) => Self::Tap(Point::new(x, y)),
                     _ => Self::Unknown(line.to_string()),
                 },
                 None => Self::Unknown(line.to_string()),
             },
-            "tap-label" => Self::TapLabel(rest.to_string()),
-            "press" => Self::Press(rest.to_string()),
-            "screenshot" if !rest.is_empty() => Self::Screenshot(rest.to_string()),
-            "clipboard" if rest.is_empty() || rest == "get" => Self::ClipboardGet,
+            "tap-label" => Self::TapLabel(rest.trim().to_string()),
+            "press" => Self::Press(rest.trim().to_string()),
+            "screenshot" if !rest.trim().is_empty() => Self::Screenshot(rest.trim().to_string()),
+            "clipboard" if rest.trim().is_empty() || rest.trim() == "get" => Self::ClipboardGet,
             "clipboard" => match rest.strip_prefix("set ") {
                 Some(text) => Self::ClipboardSet(text.to_string()),
                 None => Self::Unknown(line.to_string()),

@@ -537,3 +537,15 @@ P0-4 的退出判据是"每个 `gates/*.md` 行都引用一次被驱动的运行
 证据：`cargo test -p floom-app --test drive` 7 passed，其中 `a_screenshot_is_the_pixels_the_presenter_kept` 断言文件以 `BM` 开头、头里的宽度与驱动报告的一致、像素不是一张白纸。
 
 **没做的**：`screenshot` 在图形宿主（Vello + 窗口）上答 `none`。要让账本在真窗口里也能截，得给每个平台接系统截图（macOS `CGWindowListCreateImage`、Android `screencap`、OHOS `uitest screenCap`），那是三条平台路径，不是一条词汇表的事。
+
+## 23. 2026-12-02 在真窗口上驱动：三个只有事件循环才暴露的缺陷
+
+P0-4 的驱动通道此前只在无头 harness 里证明过。用 `/tmp/mactext`（窗口 360×240，两个原生文本框）接上 `floom drive` 之后，一次 `type` 的链路里露出三个缺陷，都是无头测试看不见的：
+
+1. **字段编辑器的第二份文本**。NSTextField 进入编辑后真实文本在共享 field editor 里，provider 的 `text()` 读的就是它；而 `set_text` 只写 `stringValue`。于是驱动写入的值在下一帧被"读回来"当成一次删除编辑，覆盖掉刚写的内容——就是 `docs/api/drive.md` 里那条一直没查清的"AppKit 回灌"。现在 `set_text` 同时写两份。
+2. **写进缓冲区不等于要求一帧**。`set_native_text_state` 置了 `content_dirty`，但事件驱动的 winit 循环只有窗口事件才去要帧，所以屏幕停在写入前的样子（语义树也停在上一帧）。`WinitClosureApp::about_to_wait` 现在在 `needs_frame()` 为真时主动 `request_frame`。
+3. **线上格式吃掉空格**。`Request::parse` 先 `trim()` 再 `trim_start()`，`type " world"` 到宿主手里成了 `world`。现在只去行尾换行、只去一个分隔字符。
+
+证据（同一次运行）：`floom drive --at 127.0.0.1:7928 tap-label "single line"` → `tapped=true`；`type "hello"` → `typed=true`，紧接着 `tree` 的标签行变成 `1|static_text|buffer: [hello] []|`，应用自己打印 `mactext: frame buffer = [hello] []`；再 `type " world"` 得到 `[hello world] []`；切到多行 `tap-label "multiline"` + 两次 `type` 得到 `3|text_field|line one and two|`。没有按键、没有鼠标，画面自己更新了。
+
+测试：`crates/app/floom-app/tests/drive.rs` 的 `typing_reaches_a_field_the_os_owns` 现在断言 `driver.needs_frame()`；`crates/app/floom-app/tests/drive_server.rs::the_wire_keeps_every_space_a_person_could_type` 钉住空格规则。`cargo test -p floom-app -p floom-platform-desktop -p floom-renderer` 全绿。

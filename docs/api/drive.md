@@ -64,9 +64,12 @@ floom drive settle
 - 词汇表本身（`crates/app/floom-app/tests/drive.rs`，4 个测试）：按名字按按钮并观察到回调、按占位符找到输入框并输入、`key tab` 点亮键盘焦点环并移动焦点、**输进系统控件持有的输入框**（`typing_reaches_a_field_the_os_owns`：`FakeNativeProvider` 授权后点开框，`type "hi"` 落进共享缓冲区）。
 - 真机（macOS，`/tmp/mactext`，2026-12-01）：`floom drive tree` 返回 `0|group|||0,0,360,240|`、`2|text_field|😀汉 emoji||0,22,320,66|activate`、`3|text_field|multiline||0,74,320,170|activate`；`tap` 返回 `tapped=true`；`state` 返回 `native_text=true native_slot=Some(0)`；`type` 返回 `typed=true` 且缓冲区确实被写（同一次运行里 `mactext: buffer = …` 与驱动写入的指针一致）。
 
-## 5. 顺带修掉的两个真缺陷
+## 5. 顺带修掉的真缺陷
 
 - `WidgetHost::set_native_text_state` 改了共享缓冲区却**不请求新帧**。平台那边编辑文本时不发 winit 事件，此前靠 50 ms 的轮询遮住了，于是"改了文本但标签/`on_frame` 还是上一帧"。现在它置 `content_dirty`，一次编辑必然换来一帧。
+- **驱动写入之后没有帧**。`content_dirty` 只说明"这一帧的内容变了"，事件驱动的循环（macOS/Windows/Linux 的 winit）仍要有人去要一帧；之前只有窗口事件会去要，于是一次驱动 `type` 写进缓冲区、语义树也更新了，屏幕上却还是上一帧。现在 `WinitClosureApp::about_to_wait` 在 `runner.host().needs_frame()` 为真时主动 `request_frame`（`crates/app/floom/src/platform.rs`），驱动那一侧用 `Driver::needs_frame()` 断言这件事（`tests/drive.rs`）。
+- **macOS 字段编辑器的第二份文本**。NSTextField 进入编辑后，真实文本在共享 field editor 里，`text()` 读的是它；而 `set_text` 只写 `stringValue`，编辑器里那份保持旧值，下一次读回来就是一次"删除"编辑，把刚写进去的内容又覆盖掉。现在 `set_text` 在存在编辑器时同步写两份（`crates/platform/floom-platform-desktop/src/text.rs`）。
+- **线上格式把用户能打的空格吃掉**。`Request::parse` 之前 `trim()` 整行再 `trim_start()` 掉分隔符，于是 `type " world"` 到宿主手里变成 `world`，连打两个空格也只留一个。现在只去掉行尾换行、再只去掉一个分隔字符，`type` 之后的内容原样保留（`tests/drive_server.rs::the_wire_keeps_every_space_a_person_could_type`）。
 - `NativeTextState` 的语义标签只在控件自己重建节点时更新。所以**账本要引用输入后的值，必须读应用状态，不要读 `tree` 那一行的 label**（测试里明确写了这一点）。
 
 ## 6. 还不能的
@@ -76,9 +79,8 @@ floom drive settle
 - **`screenshot` 只有软件 presenter 能答**。它写的是 presenter 自己保留的像素，不是"再画一帧再存"，所以 GPU 后端答 `shot=none`。桌面要走这一条，就用软件后端（`run_desktop_software_observed`），CI 的像素门禁走的也是它。GPU 后端的读回是另一件事，别混。
 - **没有可寻址时钟**。`settle` 只等应用自己不再要求帧，不能把时间往前拨 60 秒去跳过动画。
 - **文件选择没有驱动词**。`pick-file` 一类的操作会让驱动卡在一个必须有人按的模态框上，所以刻意没做；行的证据仍是 `/tmp/macfd` 那种手工记录。
-- **`type` 打进系统控件之后，回读还不可信**。`typed=true` 的确切含义是"宿主知道的那个缓冲区在几帧之后仍然等于写入值"，
-  **不是**"字段上显示出来了"。macOS 演示应用里这两个就会分叉：缓冲区写进去了，控件自己的缓冲区没跟上，
-  标签还是旧值，还出现过一次由 AppKit 字段编辑器回灌的替换（`HI` 两个字符），原因未查清。
+- **`type` 的回读仍然是"宿主知道的缓冲区"，不是"屏幕上看到的字"**。2026-12-02 之后 macOS 上两者已经一致（字段编辑器、帧、语义树三处都跟上，
+  证据见 §5），但 `typed=true` 的定义没变：它说的是"几帧之后缓冲区里仍然是写入的值"。要证明"显示了什么"，用 `screenshot`（软件后端）或人眼。
 - **Windows / Linux 没有驱动证据**。通道代码对它们同样有效（同一段 `WinitClosureApp`），但这两台机器眼下不可用，账本里那两行仍是手工命令。
 
 ## 7. 下一步
