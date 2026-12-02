@@ -31,6 +31,7 @@ style               CI plugins (Check design tokens)          colour literals by
 module-paths        CI core (Check module paths)              src/name.rs, never src/name/mod.rs
 parity              CI core (Check gate parity)                this map and gate.sh cannot drift apart
 gates               local                                    the ledgers point at paths, not at nothing
+release             local                                    the version, the notes and the deprecations are files in this tree
 
 # Not gates in gate.sh, but gates in CI -- listed so nobody looks for them above.
 # resources, perf: local only (a real GPU adapter; Criterion numbers are not

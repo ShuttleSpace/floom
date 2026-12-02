@@ -549,3 +549,17 @@ P0-4 的驱动通道此前只在无头 harness 里证明过。用 `/tmp/mactext`
 证据（同一次运行）：`floom drive --at 127.0.0.1:7928 tap-label "single line"` → `tapped=true`；`type "hello"` → `typed=true`，紧接着 `tree` 的标签行变成 `1|static_text|buffer: [hello] []|`，应用自己打印 `mactext: frame buffer = [hello] []`；再 `type " world"` 得到 `[hello world] []`；切到多行 `tap-label "multiline"` + 两次 `type` 得到 `3|text_field|line one and two|`。没有按键、没有鼠标，画面自己更新了。
 
 测试：`crates/app/floom-app/tests/drive.rs` 的 `typing_reaches_a_field_the_os_owns` 现在断言 `driver.needs_frame()`；`crates/app/floom-app/tests/drive_server.rs::the_wire_keeps_every_space_a_person_could_type` 钉住空格规则。`cargo test -p floom-app -p floom-platform-desktop -p floom-renderer` 全绿。
+
+## 24. 2026-12-02 版本承诺有了牙：一次 gate，三条规则
+
+G2 之前的状态是"semver 面已经写在 `release-policy.md` 的表里，但破坏性变更的流程只是散文"。散文不会失败，所以它没有牙。现在三条规则各自有失败方式：
+
+1. **版本和账本不能分家**。`Cargo.toml` 的 workspace 版本必须等于 `CHANGELOG.md` 最新的带日期标题；升了版本没写账、或写了账没升版本，都红（`fail: workspace version is 0.3.0 but the newest release heading is 0.2.0`）。
+2. **破坏性变更必须带迁移**。`**Breaking:**` 条目所在的那一节必须有一个 `### Migration` 块；只标不写迁移，红（`fail: ## Unreleased lists a breaking change with no ### Migration block`）。
+3. **废弃必须有日期，且不能在未来**。`#[deprecated(since = "…")]` 里的版本不得高于当前版本（把 `memo.rs` 的 `since = "0.2.0"` 改成 `9.9.9` 立刻红：`fail: … names a release newer than 0.2.0: 9.9.9`）。
+
+`scripts/check-release-notes.sh` 实现这三条，进 `scripts/gate.sh` 作为 `release`（本地，因为全部是树里的文件），并写进 `scripts/gate-ci-map.txt`。当前树：`ok: 0.2.0 matches the newest release heading, 26 deprecations name shipped releases, no unmarked breaking change`。
+
+第三条现在就有 26 个废弃项在引用它——它们从 `0.2.0` 起就标着"下一版删"。这个 gate 第一次把它们变成了"到点必须处理"的东西。
+
+规则里也写明了这条 gate **查不到**什么：查不到"一次 API 改动到底有没有被标成 breaking"。那需要拿上一个发布做 public-API diff（`cargo public-api`），本树还没有；路线图 G2 行原文写了这一点，不假装 gate 比它实际更强。

@@ -28,6 +28,39 @@ to be inferred:
 - **major** — reserved for a breaking change too large for a minor; the facade
   keeps the `floom` name.
 
+### Breaking changes: how one is made, announced and removed
+
+A change is breaking when code that compiled against the previous release stops
+compiling, when a locked surface changes behaviour silently, or when a wire/ABI
+format changes shape (`docs/api/native-text-input.md` records the last one for
+the native-view provider seam, and `crates/native/floom-native-ffi/src/abi.rs`
+for the C vtable).
+
+The process, in the order it happens:
+
+1. **Deprecate first when a rename or reshape is possible.** Mark the old name
+   `#[deprecated(since = "<current version>", note = "use <new thing>; removed
+   in <next minor>")]` and keep it working for at least one minor release. A
+   `since` that names a release newer than the workspace version fails
+   `scripts/check-release-notes.sh` — a deprecation is a promise with a date,
+   not a note to self.
+2. **Mark it in the changelog.** The entry starts with `**Breaking:**` and the
+   same release section carries a `### Migration` block with the old and new
+   call side by side. Both are checked: a `**Breaking:**` entry without a
+   migration block fails the gate.
+3. **Bump the version that the change belongs to.** 0.x: minor. 1.x+: major.
+   A patch release never carries one. The gate compares the workspace version
+   with the newest dated changelog heading, so notes and version cannot drift
+   apart — either both move or neither does.
+4. **Say who is affected.** "Everything" is not an answer: name the crates and
+   the feature bundles (`desktop`, `mobile`, `web`, `embedded`) a user had to
+   have enabled to hit it.
+
+What this gate does **not** check: that an API change *was* marked. That needs a
+public-API diff (`cargo public-api` against the previous release), which this
+tree does not carry yet; the roadmap row G2 says so rather than implying the
+gate is stronger than it is.
+
 ### What is semver-locked
 
 | surface | guarantee | enforced by |

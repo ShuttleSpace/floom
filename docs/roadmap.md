@@ -11,7 +11,7 @@
 | # | 门槛 | 级别 | 现状 | 差距 |
 | --- | --- | --- | --- | --- |
 | G1 | 逐平台 CI 实测（≥3 tested，含 ≥1 移动端） | 必达 | △ 公开绿 build 已有（2026-11-29，三系统 `cargo test` + iOS 模拟器 smoke 在同一图里）；`release-policy` 里 `tested` 的行是三系统桌面 + iOS 模拟器 | 设备行为（a11y/IME/安全区）仍只有人工证据 |
-| G2 | 版本承诺 + 破坏性变更政策 | 必达 | ✗ 0.2.0 | semver 面写死、breaking 流程 |
+| G2 | 版本承诺 + 破坏性变更政策 | 必达 | ✓ 2026-12-02：semver 面在 `release-policy.md` 的表里逐项写死（锁定的 prelude/feature/核心 trait/WidgetHost/组件 API，和"随 minor 变"的 advanced+L5，以及"不做承诺"的 L8 工具链），破坏性变更流程写在同一页（先 `#[deprecated]`、再 `**Breaking:**` + `### Migration`、再按 0.x=minor 升版、并说明谁能碰到） | 唯一没守住的是"改动一定会被标出来"：那要 `cargo public-api` 做 API diff，本树还没有，G2 行里写明了 |
 | G3 | 许可尽调 | 必达 | ✓ MIT | — |
 | G4 | `llms.txt` | 必达 | **✓ 已有**（旧清单标 ✗） | 有 1 条死链：`npm/@types/floom/index.d.ts` |
 | G5 | 单 CLI：init / check / test / package | 1.0.x | △ 命令都有，`check`/`test` 只是 cargo 转发；无 `doctor` | 把门禁子集、`docs_parity`、snapshot、trace 串进去 |

@@ -372,6 +372,7 @@ style      no colour literals in the design-system widget trees
 module-paths  every module is a src/name.rs, never a src/name/mod.rs
 parity     every gate above says where it runs (scripts/gate-ci-map.txt)
 gates      every path the platform ledgers cite exists
+release    the version, the release notes and the deprecations agree
 EOF
   exit 0
 fi
@@ -676,6 +677,12 @@ has_check components && run_check components "" ./scripts/check-component-contra
 has_check style && run_check style "" ./scripts/check-design-tokens.sh
 has_check module-paths && run_check module-paths "" ./scripts/check-module-paths.sh
 has_check gates && run_check gates "" ./scripts/check-gate-paths.sh
+
+# --- release notes (G2) ------------------------------------------------------
+# A version only moves with notes, a breaking change has to say how to migrate,
+# and a deprecation has to name a release that already happened. None of the
+# three needs a registry or a machine, so it runs everywhere.
+has_check release && run_check release "" ./scripts/check-release-notes.sh
 
 has_check parity && run_check parity "" ./scripts/check-gate-parity.sh
 
