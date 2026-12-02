@@ -71,78 +71,19 @@ floom drive settle
 
 ## 6. 还不能的
 
-（2026-12-01 更新：`press` 与 `clipboard` 已经补上，见 §5.1；文件选择仍未补。）
+（2026-12-02 更新：`press`、`clipboard`、`screenshot` 都已补上，见 §5.1；三个移动宿主也已接线；文件选择仍未补。）
 
-- **只有一个宿主接上了**。目前是桌面（winit，macOS / Linux / Windows 共用这段）路径：`crates/app/floom/src/platform.rs` 的 `WinitClosureApp::window_created` 绑定、`answer_driver` 应答。iOS、Android、OpenHarmony 的循环还没有各自调 `poll()`/`serv()`，路线图 P0-4 的"四个 host 都把调用搬过边界"因此只完成了四分之一。
-- **`screenshot` 还没有**。Exact 的驱动能截图、能出胶片（filmstrip）；Floom 的驱动目前只能读树和状态，要看画面还得走系统截图工具。
+- **`screenshot` 只有软件 presenter 能答**。它写的是 presenter 自己保留的像素，不是"再画一帧再存"，所以 GPU 后端答 `shot=none`。桌面要走这一条，就用软件后端（`run_desktop_software_observed`），CI 的像素门禁走的也是它。GPU 后端的读回是另一件事，别混。
 - **没有可寻址时钟**。`settle` 只等应用自己不再要求帧，不能把时间往前拨 60 秒去跳过动画。
-- **账本还没有一行引用驱动跑出来的结果**。`docs/gates/*.md` 里 2026-12-01 之前的行仍然是 `idb`/`adb`/`hdc`/`osascript` 的记录。
+- **文件选择没有驱动词**。`pick-file` 一类的操作会让驱动卡在一个必须有人按的模态框上，所以刻意没做；行的证据仍是 `/tmp/macfd` 那种手工记录。
 - **`type` 打进系统控件之后，回读还不可信**。`typed=true` 的确切含义是"宿主知道的那个缓冲区在几帧之后仍然等于写入值"，
   **不是**"字段上显示出来了"。macOS 演示应用里这两个就会分叉：缓冲区写进去了，控件自己的缓冲区没跟上，
   标签还是旧值，还出现过一次由 AppKit 字段编辑器回灌的替换（`HI` 两个字符），原因未查清。
-  因此**在查清之前，不要把"驱动输入"写进任何平台的账本行**。
-
-## 5.1 三个新 op 为什么存在
-
-账本里有三类行，指针、键盘、文字都到不了：辅助技术的 `AXPress`、剪贴板、文件选择。以前这三行的证据只能靠"人眼看 + 另一个脚本"，于是每次重跑都要重学一遍工具。
-
-- `press <label>`：客户端不是点一下，而是对语义元素要 `Activate`；runner 走 `take_accessibility_actions` → `WidgetHost::activate`，和点击最终落同一个函数。后端没有这道门就返回 `false`（`Platform::push_accessibility_action` 默认实现），而不是假装成功。
-- `clipboard get` / `clipboard set <text>`：`Platform::clipboard()` 返回 `None` 时驱动说 `none`。macOS 上 `clipboard set` 之后 `pbpaste` 能读到，才算真写到系统剪贴板——进程内字符串不算。
-- `screenshot <path>`：写的是 presenter 自己保留的像素，不是"再画一帧再存"——重画的图和用户看到的可以不一样，那样截图就不配当证据。因此只有软件 presenter（CI 的像素门禁、无头 harness）能答，GPU presenter 答 `shot=none`：它的帧在设备上，要在 present 之前多拷一份才拿得到，那是另一件事。BMP 而不是 PNG 是因为 PNG 编码器是一个依赖，五个头字段不是；`sips -s format png shot.bmp` 转换即可。
-- 文件选择**还没有** op：它要回答"面板弹出来了吗、选了哪个"，而那需要平台把对话结果回传给驱动，比前两个大。
-
-## 6.1 Android：属性而不是环境变量
-
-Android 的应用进程是 shell fork 出来的，没有可以继承的环境变量，所以驱动地址走系统属性：
-
-```bash
-adb shell setprop debug.floom.drive 127.0.0.1:7912
-adb -s <serial> forward tcp:7912 tcp:7912
-floom drive --at 127.0.0.1:7912 tree
-```
-
-属性读取在 `crates/platform/floom-platform-android/src/drive.rs`（`__system_property_get`，`debug.` 前缀无需权限）；`FLOOM_DRIVE` 仍然优先，方便能设环境的宿主。绑定一个监听套接字需要 `android.permission.INTERNET`——这是套接字本身的要求，不是通道加的，所以示例的 manifest 显式声明了它，SDK 不会替应用偷偷加。
-
-2026-12-01 在 Redmi K30 Pro（Android 12，serial `3acc2e3b`）上跑通：
-
-```
-floom-android: driving on 127.0.0.1:7912
-0|group|||0,0,360,640|
-1|static_text|clicked 0 times||0,0,393,23|
-2|button|click me||0,39,160,79|activate
-3|text_field|tap me, then type||0,95,260,135|activate
-4|text_field|multiline…||0,151,260,247|activate
-```
-
-`tap-label "click me"` → `tapped=true`，再读 `tree` 得到 `clicked 1 times`；`tap-label "tap me, then type"` → `native_text=true native_slot=Some(0)`；`type "abc"` → 设备截图里字段就是 `abc`。一处诚实的说明：`type` 当场返回 `typed=false`，因为写进文本框要走 UI 线程，两帧之内读不回来；停一下再读 `tree` 是 `3|text_field|abc|`。
-
-## 6.2 OpenHarmony：启动参数
-
-ability 既没有可继承的环境变量，`param set debug.*` 在模拟器上也报 `errNum 1001`。所以地址走启动参数：
-
-```bash
-hdc shell "aa start -a EntryAbility -b com.honorbox.reminder --ps floom_drive 127.0.0.1:7912"
-hdc fport tcp:7912 tcp:7912
-floom drive --at 127.0.0.1:7912 tree
-```
-
-`EntryAbility.onCreate` 从 `want.parameters['floom_drive']` 取出，经 `nativeApi.drive(address)`（`floom_harmony_drive`）存进 Rust 侧的一个静态量，`drive_server()` 在 `FLOOM_DRIVE` 缺席时读它。绑定监听套接字需要 `ohos.permission.INTERNET`。
-
-2026-12-01 在 DevEco 模拟器（`127.0.0.1:5555`）上跑通：
-
-```
-0|group|||0,0,707,707|
-2|button|Floom on OpenHarmony||0,0,173,24|activate
-3|static_text|😀🎉👍 汉字 ✓→★ emoji||0,24,320,52|
-4|text_field|输入 CJK…||0,52,320,96|activate
-5|text_field|多行输入…||0,96,320,192|activate
-```
-
-`tap-label "Floom on OpenHarmony"` → hilog `FloomHarmony: tapped`；`tap-label "输入 CJK…"` → `native_text=true native_slot=Some(0)`，ArkTS 侧 `native text commands [{"kind":"focus","slot":0}]`；`type "hi"` → `typed=true`，命令 `{"kind":"set",…,"value":"hi","selection":{"anchor":2,"focus":2}}` —— 值真的到了 ArkUI 的输入框里。
+- **Windows / Linux 没有驱动证据**。通道代码对它们同样有效（同一段 `WinitClosureApp`），但这两台机器眼下不可用，账本里那两行仍是手工命令。
 
 ## 7. 下一步
 
-1. iOS / Android / OpenHarmony 的循环各接一次 `Server`（每个 host 一次 `poll` + `answer`，词汇表本身不用动）。
-2. `screenshot`：给 `Presenter` 一个"读回当前帧"的入口，驱动返回 PNG 路径。
-3. 账本改造：每行的证据改写成"一条驱动命令 + 它的输出"，并把当前那批手工命令标注为历史记录。
-4. 收掉 §6 最后一条：查清 AppKit 字段编辑器的回灌，让"驱动输入"能直接作为证据。
+1. Windows / Linux 各跑一遍 `floom drive`，给那两本账补上同一节。
+2. 收掉 §6 最后一条：查清 AppKit 字段编辑器的回灌，让"驱动输入"能直接当证据。
+3. 文件选择：一个不会卡住自动化的形态（预置选择 + 记录"谁被问了"），而不是让驱动等人按按钮。
+4. GPU presenter 的读回：由宿主决定是否付这个代价，而不是让驱动默认去重画一帧。
