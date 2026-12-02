@@ -11,22 +11,22 @@ version = "0.1.0"
 # The public facade, for the examples' `run_desktop` entry point. The satellite
 # reaches the framework crates directly (below) rather than through it, the way
 # the `floom-ui` satellite does.
-floom = { path = "../../app/floom", default-features = false, features = ["desktop", "renderer-gpu"] }
+floom = { path = "../../app/floom", default-features = false, features = ["desktop", "renderer-gpu"], version = "0.2.0" }
 
 # The framework crates the ported editor is built on.
-floom-core = { path = "../../core/floom-core" }
-floom-signal = { path = "../../core/floom-signal" }
-floom-text = { path = "../../widgets/floom-text" }
-floom-types = { path = "../../core/floom-types" }
-floom-widgets = { path = "../../widgets/floom-widgets" }
+floom-core = { path = "../../core/floom-core", version = "0.2.0" }
+floom-signal = { path = "../../core/floom-signal", version = "0.2.0" }
+floom-text = { path = "../../widgets/floom-text", version = "0.2.0" }
+floom-types = { path = "../../core/floom-types", version = "0.2.0" }
+floom-widgets = { path = "../../widgets/floom-widgets", version = "0.2.0" }
 
 # The app shell and the harnesses the tests drive.
-floom-app = { path = "../../app/floom-app" }
-floom-layout = { path = "../../core/floom-layout" }
-floom-platform = { path = "../../platform/floom-platform" }
-floom-renderer-software = { path = "../../render/floom-renderer-software" }
-floom-scene = { path = "../../core/floom-scene" }
-floom-testkit = { path = "../../devtools/floom-testkit" }
+floom-app = { path = "../../app/floom-app", version = "0.2.0" }
+floom-layout = { path = "../../core/floom-layout", version = "0.2.0" }
+floom-platform = { path = "../../platform/floom-platform", version = "0.2.0" }
+floom-renderer-software = { path = "../../render/floom-renderer-software", version = "0.2.0" }
+floom-scene = { path = "../../core/floom-scene", version = "0.2.0" }
+floom-testkit = { path = "../../devtools/floom-testkit", version = "0.2.0" }
 
 # `floom` is reached by path, and a `[patch]` only applies to the workspace that
 # declares it — floom's own patches do not reach this nested workspace. So the

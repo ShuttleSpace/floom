@@ -374,6 +374,7 @@ parity     every gate above says where it runs (scripts/gate-ci-map.txt)
 gates      every path the platform ledgers cite exists
 release    the version, the release notes and the deprecations agree
 links      every path llms.txt names exists
+ecosystem-versions  every ecosystem crate pins the SDK version it needs
 EOF
   exit 0
 fi
@@ -690,6 +691,13 @@ has_check release && run_check release "" ./scripts/check-release-notes.sh
 # a reader a build before they learn the map was wrong, and nothing else in the
 # tree reads that file, so it rots silently without this.
 has_check links && run_check links "" ./scripts/check-llms-links.sh
+
+# --- ecosystem pinning (G10) -------------------------------------------------
+# The ecosystem workspaces are separate, so nothing in the SDK build notices
+# when one of them depends on the SDK by path alone. Today that is legal
+# (`publish = false`); the day one is published it is a hard error, and the
+# crate that reaches furthest is the one nobody edited.
+has_check ecosystem-versions && run_check ecosystem-versions "" ./scripts/check-ecosystem-versions.sh
 
 has_check parity && run_check parity "" ./scripts/check-gate-parity.sh
 

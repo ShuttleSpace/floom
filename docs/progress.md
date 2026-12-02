@@ -580,3 +580,16 @@ fail: llms.txt names a path that does not exist: docs/gone.md
 删掉后 `ok: every path llms.txt names exists`。
 
 这样 G4 就不只是"文件存在"，而是"文件里每一条都能打开"——判据从"有 llms.txt"变成"有 llms.txt 且它是对的"。
+
+## 26. 2026-12-02 G10 收口：生态 crate 自己说出它要哪个 SDK
+
+`crates/ecosystem` 是两个独立 workspace（`plugins/` 与 `floom-ui/`），所以 SDK 的构建**看不见**它们怎么依赖 SDK。`publish = false` 让"只写 `path`、不写 `version`"合法，于是漏了 25 条：`floom-plugin-camera` 一条（`floom-platform-android`），`floom-editor` 十条，`floom-ui` 十四条（含十二个 `[workspace.dependencies]` 条目）。版本文本已经是 `version.workspace = true` → `0.2.0`，缺的是**依赖那一侧**没写。
+
+补法是一行一条 `, version = "0.2.0" }`，但真正的交付是 `scripts/check-ecosystem-versions.sh`（门禁 `ecosystem-versions`）：
+
+1. 两个生态 workspace 的 `version` 必须等于 SDK 的，否则插件会报一个 SDK 从未有过的版本号；
+2. 生态 crate 里每条 `path = "../../…"` 依赖都必须带版本，`example*/` 与 `vendor/` 豁免——前者是扔掉的示例，后者是 vendor fork，它们的版本号是上游的。
+
+先证明能红：把 camera 那行的 `version` 删掉，`gate ecosystem-versions` 立刻 `FAIL`；恢复后 `ok: every ecosystem workspace is 0.2.0 and every path dependency into the SDK pins it`。
+
+过程中踩了一个真坑：机械替换把 `[patch]` 里三个 vendor 入口（`floem-winit`、`floem-winit-core`、`dpi`）也钉成了 `0.2.0`，`cargo metadata` 立刻报 error: patch `dpi` version mismatch：patch location contains version 0.1.2, but patch definition requires ^0.2.0——这正是"版本书写在两处"会咬人的样子，也说明豁免 vendor 不是洁癖。
