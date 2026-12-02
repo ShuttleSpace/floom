@@ -527,3 +527,13 @@ P0-4 的退出判据是"每个 `gates/*.md` 行都引用一次被驱动的运行
 设备证据（macOS）：`floom drive --at 127.0.0.1:7915 press Alpha` → `pressed=true`，应用自己打印 `macfocus: alpha pressed`；`clipboard set` → `set=true`，`clipboard get` → `clipboard="driven text 汉字"`，`pbpaste` 同值。
 
 **一个坑**：`cargo test --workspace` 并行跑时 `crates/system/floom-accuracy/tests/agent_bridge.rs` 偶发 `Io("Can't assign requested address (os error 49)")`——纯 `TcpStream::connect(127.0.0.1:port)` 也失败，但同一台机器上 python 立刻能连，重跑三次又全过。把改动 stash 掉在干净 HEAD 上也复现了，所以不是这次改出来的；`--test-threads=1` 必过。
+
+## 22. 2026-12-02 驱动补了 `screenshot`：只能是自己保留的像素
+
+`Presenter::capture()` 是可选方法，默认 `None`：软件 presenter 手里本来就有一块 RGBA8 缓冲，所以它能答；GPU presenter 的帧在设备上，要"事后拷一份"就等于再画一帧，而重画的图与用户看到的不一定一样——那样截图不配当证据，所以它答 `none` 并写进文档。
+
+写 BMP 而不是 PNG：PNG 编码器是一个依赖，BMP 是五个头字段 + 每行倒序 + 4 字节对齐。BMP 里的透明按白底预乘展开（透明窗口的截图不该是黑的）。
+
+证据：`cargo test -p floom-app --test drive` 7 passed，其中 `a_screenshot_is_the_pixels_the_presenter_kept` 断言文件以 `BM` 开头、头里的宽度与驱动报告的一致、像素不是一张白纸。
+
+**没做的**：`screenshot` 在图形宿主（Vello + 窗口）上答 `none`。要让账本在真窗口里也能截，得给每个平台接系统截图（macOS `CGWindowListCreateImage`、Android `screencap`、OHOS `uitest screenCap`），那是三条平台路径，不是一条词汇表的事。

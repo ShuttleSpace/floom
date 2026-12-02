@@ -132,6 +132,18 @@ pub trait Presenter {
         crate::RendererCapabilities::NONE
     }
 
+    /// The pixels the last presented frame left behind, when the backend keeps
+    /// them where a caller can read them.
+    ///
+    /// A software presenter owns an RGBA8 buffer, so it can answer. A GPU
+    /// presenter's frame lives on the device, and "read it back and hand it
+    /// over" is a different operation with a different cost — so the default is
+    /// `None`, and a caller that needs a picture has to say so per backend
+    /// instead of assuming every presenter can produce one.
+    fn capture(&self) -> Option<(u32, u32, &[u8])> {
+        None
+    }
+
     /// Hands a just-frozen participant's pixels to the presenter, so the
     /// texture it was frozen into can be drawn as an ordinary scene image.
     ///

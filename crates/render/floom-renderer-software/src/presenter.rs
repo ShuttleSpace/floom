@@ -75,6 +75,15 @@ impl SoftwarePresenter {
         self.renderer.pixel_rgba(x, y)
     }
 
+    /// The last frame as RGBA8, for a caller that needs a picture rather than a
+    /// screen (see [`floom_renderer::Presenter::capture`]).
+    pub fn last_frame(&self) -> Option<(u32, u32, &[u8])> {
+        if !self.attached || self.frames == 0 {
+            return None;
+        }
+        Some((self.width, self.height, self.renderer.pixels()))
+    }
+
     /// Whether a surface is currently attached.
     pub fn is_attached(&self) -> bool {
         self.attached
@@ -106,6 +115,10 @@ impl Presenter for SoftwarePresenter {
         self.set_extent(surface.size, surface.scale);
         self.attached = true;
         true
+    }
+
+    fn capture(&self) -> Option<(u32, u32, &[u8])> {
+        self.last_frame()
     }
 
     fn resize(&mut self, size: Size, scale: f64) {

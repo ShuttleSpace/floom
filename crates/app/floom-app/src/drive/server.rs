@@ -40,6 +40,8 @@ pub enum Request {
     Press(String),
     /// Read the desktop clipboard.
     ClipboardGet,
+    /// Write the last presented frame to a file.
+    Screenshot(String),
     /// Replace the desktop clipboard.
     ClipboardSet(String),
     /// Anything the driver does not know, echoed back so a typo is visible.
@@ -68,6 +70,7 @@ impl Request {
             },
             "tap-label" => Self::TapLabel(rest.to_string()),
             "press" => Self::Press(rest.to_string()),
+            "screenshot" if !rest.is_empty() => Self::Screenshot(rest.to_string()),
             "clipboard" if rest.is_empty() || rest == "get" => Self::ClipboardGet,
             "clipboard" => match rest.strip_prefix("set ") {
                 Some(text) => Self::ClipboardSet(text.to_string()),
@@ -178,6 +181,10 @@ pub fn serve<R: Presenter, P: Platform>(
         }
         Request::Settle(limit) => vec![format!("frames={}", driver.settle(*limit))],
         Request::Press(label) => vec![format!("pressed={}", driver.press(label))],
+        Request::Screenshot(path) => vec![match driver.screenshot(path) {
+            Some((width, height)) => format!("shot={width}x{height} path={path}"),
+            None => "shot=none".to_string(),
+        }],
         Request::ClipboardGet => vec![match driver.clipboard_get() {
             Some(text) => format!("clipboard={text:?}"),
             None => "clipboard=none".to_string(),

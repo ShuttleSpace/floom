@@ -18,6 +18,46 @@ use floom_types::{ElementId, Modifiers, Point, Rect, WindowId};
 
 pub mod server;
 
+/// A 24-bit BMP of `rgba` (premultiplied RGBA8, the buffer a presenter keeps).
+///
+/// Rows go bottom-up and are padded to four bytes — the two things that make a
+/// hand-written BMP look wrong on the first try.
+fn bmp(width: u32, height: u32, rgba: &[u8]) -> Vec<u8> {
+    let row = (width as usize * 3).div_ceil(4) * 4;
+    let pixels = row * height as usize;
+    let mut out = Vec::with_capacity(54 + pixels);
+    out.extend_from_slice(b"BM");
+    out.extend_from_slice(&((54 + pixels) as u32).to_le_bytes());
+    out.extend_from_slice(&[0, 0, 0, 0]);
+    out.extend_from_slice(&54u32.to_le_bytes());
+    out.extend_from_slice(&40u32.to_le_bytes());
+    out.extend_from_slice(&(width as i32).to_le_bytes());
+    out.extend_from_slice(&(height as i32).to_le_bytes());
+    out.extend_from_slice(&1u16.to_le_bytes());
+    out.extend_from_slice(&24u16.to_le_bytes());
+    out.extend_from_slice(&0u32.to_le_bytes());
+    out.extend_from_slice(&(pixels as u32).to_le_bytes());
+    out.extend_from_slice(&[0; 16]);
+    for y in (0..height).rev() {
+        let mut line = Vec::with_capacity(row);
+        for x in 0..width {
+            let i = ((y * width + x) * 4) as usize;
+            // Premultiplied RGBA over white: a screenshot of a transparent
+            // window is not a screenshot of black.
+            let alpha = f32::from(rgba[i + 3]) / 255.0;
+            let over = |channel: u8| {
+                (f32::from(channel) + 255.0 * (1.0 - alpha))
+                    .min(255.0)
+                    .round() as u8
+            };
+            line.extend_from_slice(&[over(rgba[i + 2]), over(rgba[i + 1]), over(rgba[i])]);
+        }
+        line.resize(row, 0);
+        out.extend_from_slice(&line);
+    }
+    out
+}
+
 use crate::AppRunner;
 use floom_renderer::Presenter;
 
@@ -296,6 +336,25 @@ impl<'a, R: Presenter, P: Platform> Driver<'a, R, P> {
             Some(clipboard) => clipboard.set_text(text),
             None => false,
         }
+    }
+
+    /// Writes the last presented frame as a BMP and returns its size.
+    ///
+    /// The picture is the presenter's own pixels, not a re-render: a screenshot
+    /// that redraws the scene can disagree with what the user saw, which is the
+    /// one thing a screenshot is for. That is also why a GPU host answers
+    /// `none` here — its frame lives on the device, and copying it back after
+    /// the fact would mean drawing a *second* frame that nobody saw. Hosts with
+    /// a software presenter (the CI pixel gates, headless harnesses) have the
+    /// pixels in hand and do answer.
+    ///
+    /// BMP rather than PNG because a PNG encoder is a dependency and five
+    /// header fields are not; `sips -s format png shot.bmp` converts it.
+    pub fn screenshot(&mut self, path: &str) -> Option<(u32, u32)> {
+        let (width, height, rgba) = self.runner.presenter().capture()?;
+        let bytes = bmp(width, height, rgba);
+        std::fs::write(path, bytes).ok()?;
+        Some((width, height))
     }
 
     /// Queues `Activate` for the node called `label`, the way a client does.

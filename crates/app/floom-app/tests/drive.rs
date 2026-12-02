@@ -269,3 +269,35 @@ fn a_backend_without_a_clipboard_says_so_instead_of_inventing_one() {
     assert_eq!(driver.clipboard_get(), None);
     assert!(!driver.clipboard_set("ignored"));
 }
+
+#[test]
+fn a_screenshot_is_the_pixels_the_presenter_kept() {
+    let (mut runner, mut platform) = app(
+        Size::new(300.0, 100.0),
+        Stack::new(Axis::Vertical).child(Child::new(
+            ChildKey::index(0),
+            LayoutRequest::new(),
+            || Box::new(Button::new("Increment")),
+        )),
+    );
+    let mut driver = Driver::new(&mut runner, &mut platform, WindowId::default());
+    let path = std::env::temp_dir().join("floom-drive-screenshot.bmp");
+    let path = path.to_str().expect("a temp path is UTF-8");
+
+    let Some((width, height)) = driver.screenshot(path) else {
+        panic!("the software presenter keeps its frame");
+    };
+    assert_eq!((width, height), (300, 100));
+    let bytes = std::fs::read(path).expect("the screenshot is on disk");
+    assert_eq!(&bytes[..2], b"BM", "a BMP, so the bytes open in a viewer");
+    assert_eq!(
+        u32::from_le_bytes(bytes[18..22].try_into().unwrap()),
+        300,
+        "the header carries the same width the driver reported"
+    );
+    assert!(
+        bytes[54..].chunks(3).any(|pixel| pixel != [255, 255, 255]),
+        "a frame with a button on it is not a blank page"
+    );
+    let _ = std::fs::remove_file(path);
+}
