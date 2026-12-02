@@ -35,3 +35,7 @@ gates               local                                    the ledgers point a
 # Not gates in gate.sh, but gates in CI -- listed so nobody looks for them above.
 # resources, perf: local only (a real GPU adapter; Criterion numbers are not
 # comparable across runner hardware). deny: two Cargo deny jobs in CI core.
+# Typos: CI core (Typos). `typos` is not part of this toolchain, so the local
+# gate cannot run it -- and that gap has already cost a CI round twice (a
+# misspelled FFI parameter named `typ`, which no Rust check objects to).
+# Before pushing a wide change, run `cargo install typos-cli --locked` once.
