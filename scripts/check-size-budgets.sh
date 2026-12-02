@@ -61,6 +61,8 @@ tiers = [
      "bin": "floom-window", "features": ["real"], "baseline_bytes": 0},
     {"id": "full-app", "package": "floom-showcase",
      "bin": "floom-showcase", "features": [], "baseline_bytes": 0},
+    {"id": "desktop-software", "package": "floom-window-software",
+     "bin": "floom-window-software", "features": [], "baseline_bytes": 0},
 ]
 json.dump({"schema": 1, "threshold_pct": 10.0, "generated": "", "host": "",
            "note": "seed by check-size-budgets.sh --update", "tiers": tiers},
@@ -117,10 +119,22 @@ for t in data["tiers"]:
         )
 
 print(f"size budget — host {host}")
-print(f"{'tier':22s} {'bytes':>12s} {'baseline':>12s} {'delta':>8s}  {'budget':>6s}")
+print(f"{'tier':22s} {'bytes':>12s} {'baseline':>12s} {'delta':>10s}  {'budget':>6s}")
 print("-" * 70)
+unmeasured = []
 for tid, measured, base, delta, budget in rows:
-    print(f"{tid:22s} {measured:12d} {base:12d} {delta:+7.1f}%   +{budget:.0f}%")
+    if base == 0:
+        # A tier with no baseline is not "within budget", it is unmeasured. It
+        # used to print +0.0%, which reads like a pass; say what it is and name
+        # the command that fixes it.
+        print(f"{tid:22s} {measured:12d} {0:12d} {'unmeasured':>10s}   +{budget:.0f}%")
+        unmeasured.append((tid, measured))
+    else:
+        print(f"{tid:22s} {measured:12d} {base:12d} {delta:+7.1f}%   +{budget:.0f}%")
+if unmeasured:
+    print("\nno baseline on this host (a size with nothing to compare against is not a pass):")
+    for tid, measured in unmeasured:
+        print(f"  ? {tid}: {measured} B — run `bash scripts/check-size-budgets.sh --update` here")
 
 if update:
     data["generated"] = subprocess.run(

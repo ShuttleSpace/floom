@@ -128,18 +128,24 @@ Facade and compatibility:
 | --- | --- |
 | `floom-native-plugin` | 537,560 (≈ 0.5 MiB) — the headless floor |
 | `floom-showcase` | 13,867,600 (≈ 13.2 MiB) — the application: desktop + GPU + three kit crates + the editor |
-| `floom-window` (`--features real`) | 12,717,328 (≈ 12.1 MiB) — desktop + GPU |
+| `floom-window` (`--features real`) | 12,803,200 (≈ 12.2 MiB) — desktop + GPU |
+| `floom-window-software` | 6,479,208 (≈ 6.2 MiB) — desktop + software renderer, no GPU needed (it also links `floom-accuracy` for the agent protocol, so it is a ceiling for that bundle) |
 
 A release that grows the headless floor by more than 10 % without a written
 reason is a question, not a merge. Since WS-3.2 (2026-11-09) it is also a check:
-`just gate size` builds all three tiers in `target/release` and compares them
+`just gate size` builds all four tiers in `target/release` and compares them
 against the checked-in
 `docs/superpowers/benchmarks/floom-2-size-baseline.json` (`threshold_pct 10`,
 one budget per feature bundle). A regression >10 % exits 1; a missing baseline
 or a failed build exits 2 (a gate that could not run, never a pass). The baseline
-takes its three numbers from the table above — keep the two in sync. Refresh
+takes its four numbers from the table above — keep the two in sync. Refresh
 both after a toolchain change with
 `bash scripts/check-size-budgets.sh --update`.
+
+A tier the baseline has no number for is printed as `unmeasured`, not as `+0.0%`:
+a size with nothing to compare against is not a pass, and the line names the
+command that fills it in. That is the state of `desktop-software` on the Linux
+baseline until someone runs `--update` there.
 
 **The same gate runs in CI, on its own baseline.** Sizes are host-specific, so
 `Size budgets on ubuntu-24.04` compares against

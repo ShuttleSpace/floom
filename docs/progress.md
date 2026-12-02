@@ -605,3 +605,28 @@ G9 那一行写着"GPU 像素测试仍 `#[ignore]`，剩：进 CI"。这句话�
 `crates/render/floom-renderer-vello/tests/gpu_pixels.rs` 的 12 条测试都是"墨迹在哪"，并且每条都带一个对照场景（`an_empty_scene_is_transparent_and_a_filled_rect_is_not` 里空场景必须全透明，否则后面的"有墨"断言毫无意义）。
 
 **没有做的那一半**，说清楚而不是含糊过去：没有提交参考位图的逐像素对比。原因是适配器差异——Metal 与 lavapipe 的抗锯齿与半透明合成不完全一致，一份提交的位图会在另一台上假红，而假红的门禁会被关掉。属性断言（clipping 在边内、shadow 在矩形外、alpha 范围）是可移植的那一半；图像基线要等到有一个固定的参考后端（软件光栅器）再谈，那正是 `floom-renderer-software` 已经在 CI 里跑的东西。
+
+## 28. 2026-12-02 G11 收口：第 4 档量出来了，顺带堵住一个静默通过
+
+三档变四档要有一个真的能构建的 bundle。`examples/floom-window-software` 恰好就是它（`floom = { features = ["desktop", "renderer-software"] }`，CI 里由 `Linux app in a window (software renderer)` 跑着），于是第 4 档不是新造一个示例，而是把这个已有的示例纳入预算：
+
+```
+tier                          bytes     baseline      delta  budget
+headless-floor               537560       537560    +0.0%   +10%
+desktop-gpu                12803200     12803200    +0.0%   +10%
+full-app                   13926784     13926784    +0.0%   +10%
+desktop-software            6479208      6479208    +0.0%   +10%
+```
+
+顺带发现并修掉一个静默通过：`baseline_bytes == 0` 的档，`delta` 被算成 `0.0`，于是打印 `+0.0%`，读起来像通过。这正是 `resource-gate-needs-baseline` 记过的同一类错误。现在它打印
+
+```
+desktop-software            6479208            0  unmeasured   +10%
+
+no baseline on this host (a size with nothing to compare against is not a pass):
+  ? desktop-software: 6479208 B — run `bash scripts/check-size-budgets.sh --update` here
+```
+
+红证据：把 `desktop-software` 基线压到 5,000,000 → `x desktop-software: 6479208 B vs baseline 5000000 B = +29.6% (budget +10%)`，退出码 1。
+
+Linux 基线（`floom-2-size-baseline-linux-x86_64.json`）里第 4 档以 0 列出并在 `note` 里写明原因：它是在 macOS 上测的，Linux 还没有人跑过 `--update`，所以 CI 会把它标成 `unmeasured` 而不是给一个编出来的数字。

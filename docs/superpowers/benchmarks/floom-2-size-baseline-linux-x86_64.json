@@ -4,7 +4,7 @@
   "generated": "2026-11-23",
   "host": "Linux x86_64 (ubuntu-24.04 CI runner), rustc 1.99.1",
   "source": "Measured by `scripts/check-size-budgets.sh --update` on the `Size budgets on ubuntu-24.04` job, which is where these numbers are re-checked.",
-  "note": "The Linux counterpart of `floom-2-size-baseline.json`. Sizes are host-specific (a Linux release binary links Vulkan and both windowing stacks; the macOS one links Metal), so each CI platform that gates size keeps its own file rather than comparing across platforms. `desktop-gpu` is 20,115,008 B here against 11,626,912 B on the reference macOS host — that gap is recorded in `docs/release-policy.md` as an open question, not a budget change.",
+  "note": "The Linux counterpart of `floom-2-size-baseline.json`. Sizes are host-specific (a Linux release binary links Vulkan and both windowing stacks; the macOS one links Metal), so each CI platform that gates size keeps its own file rather than comparing across platforms. `desktop-gpu` is 20,115,008 B here against 11,626,912 B on the reference macOS host \u2014 that gap is recorded in `docs/release-policy.md` as an open question, not a budget change. The `desktop-software` tier is listed with no baseline yet: it was added on a macOS host (2026-12-02) and no Linux run has measured it, so this job prints it as unmeasured instead of pretending it passed. `--update` on a Linux host fills it in.",
   "tiers": [
     {
       "id": "headless-floor",
@@ -17,7 +17,9 @@
       "id": "desktop-gpu",
       "package": "floom-window",
       "bin": "floom-window",
-      "features": ["real"],
+      "features": [
+        "real"
+      ],
       "baseline_bytes": 20115008
     },
     {
@@ -26,6 +28,13 @@
       "bin": "floom-showcase",
       "features": [],
       "baseline_bytes": 21654232
+    },
+    {
+      "id": "desktop-software",
+      "package": "floom-window-software",
+      "bin": "floom-window-software",
+      "features": [],
+      "baseline_bytes": 0
     }
   ]
 }

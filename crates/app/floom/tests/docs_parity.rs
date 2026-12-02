@@ -296,7 +296,9 @@ fn the_size_table_names_examples_that_exist() {
         );
         checked += 1;
     }
-    assert!(checked == 3, "expected three measured sizes, got {checked}");
+    // Four since the `desktop-software` tier (2026-12-02): the size table and the
+    // baseline file list the same tiers, and this is what keeps them doing so.
+    assert!(checked == 4, "expected four measured sizes, got {checked}");
 }
 
 #[test]
