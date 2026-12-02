@@ -18,7 +18,7 @@
 | G6 | 热重载 | 1.0.x | △ 文件级热重启，无状态保留 | 记录延迟并进 release notes |
 | G7 | DevTools 全平台 | 1.0.x | △ Style 行无计算值、无 hover 高亮；性能画像停在 headless | 接真实 window loop |
 | G8 | 插件 + ABI 版本 | 必达 | ✓ 领先（22 插件 + vtable；`abi_version` 已在首字段并被运行期拒绝，`tests/c_vtable.rs:317`） | 剩：webview JS→Rust |
-| G9 | 可视化回归进 CI | 必达 | △ GPU 像素测试仍 `#[ignore]` | 进 CI |
+| G9 | 可视化回归进 CI | 必达 | **✓ 2026-12-02**：12 条 GPU 像素测试在本地门禁 `gpu` 里真跑（`gpu: compiled; 12 pixel tests ran and passed`），CI 有两处证据——`GPU pixels on macos-latest`（Metal）与 `GPU pixels on lavapipe`（Mesa 软件 Vulkan），都在 `46842057691` / `46842057592` 两跑里 success。旧行的"仍 `#[ignore]`"只说了标记，没说标记的理由：没有适配器时 `cargo test` 默认不跑它们，而两处 CI 与门禁用 `--ignored` 显式点名跑 | 没有**图像基线**（逐像素对比一份提交的参考位图），原因写在 `docs/progress.md` §27：不同适配器的光栅化不同，图像基线会变成下一台机器上的假红 |
 | G10 | 生态钉版 | 必达 | **✓ 2026-12-02**：兼容矩阵在 `release-policy.md` 的 targets 表（逐个标 tested/device-gated）；docs 索引在 `README.md`；`flameo` 从未存在于本仓库，声明已删；生态两个 workspace 的版本锁在 SDK 版本上，25 条只写 `path` 的依赖补上了 `version`，门禁 `ecosystem-versions`（`scripts/check-ecosystem-versions.sh`）拦新漏 | — |
 | G11 | 体积 | 必达 | △ 3 档 10% 已落地 | 第 4 档（desktop+software）、发布记录表 |
 | G12 | 资源（CPU/内存/GPU/分配） | 必达 | △ 空闲 frames/CPU 有；RSS 与逐帧分配有基线与门禁（`just gate resources`）；GPU 帧成本有探针与单机数字（`scripts/probe-gpu-time.sh`，7.6 ms median/Metal），无阈值；显存未测 | 显存采集（wgpu 无 VRAM API）；GPU 阈值待多机样本 |

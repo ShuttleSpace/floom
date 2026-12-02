@@ -593,3 +593,15 @@ fail: llms.txt names a path that does not exist: docs/gone.md
 先证明能红：把 camera 那行的 `version` 删掉，`gate ecosystem-versions` 立刻 `FAIL`；恢复后 `ok: every ecosystem workspace is 0.2.0 and every path dependency into the SDK pins it`。
 
 过程中踩了一个真坑：机械替换把 `[patch]` 里三个 vendor 入口（`floem-winit`、`floem-winit-core`、`dpi`）也钉成了 `0.2.0`，`cargo metadata` 立刻报 error: patch `dpi` version mismatch：patch location contains version 0.1.2, but patch definition requires ^0.2.0——这正是"版本书写在两处"会咬人的样子，也说明豁免 vendor 不是洁癖。
+
+## 27. 2026-12-02 G9 收口：`#[ignore]` 不等于没跑
+
+G9 那一行写着"GPU 像素测试仍 `#[ignore]`，剩：进 CI"。这句话把**标记**当成了**事实**：`#[ignore]` 只是说"默认 `cargo test` 不跑"，而真正决定跑不跑的是谁点名跑它。查过之后，三条证据都在：
+
+- 本地门禁：`bash scripts/gate.sh gpu` → `gpu: compiled; 12 pixel tests ran and passed`（`scripts/gate.sh:508` 的 `gpu_check`，没有适配器时打印 `gpu: compiled; pixel tests skipped — no GPU adapter on this machine`，`FLOOM_REQUIRE_GPU=1` 时直接失败）。
+- CI core：`GPU pixels on macos-latest` → `success`（`46842057691`），命令 `cargo test -p floom-renderer-vello --features gpu -- --ignored --test-threads=1`。
+- CI platform：`GPU pixels on lavapipe` → `success`（`46842057592`），`VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json WGPU_BACKEND=vulkan` 跑同一批测试，于是这批证据不依赖某一块 GPU。
+
+`crates/render/floom-renderer-vello/tests/gpu_pixels.rs` 的 12 条测试都是"墨迹在哪"，并且每条都带一个对照场景（`an_empty_scene_is_transparent_and_a_filled_rect_is_not` 里空场景必须全透明，否则后面的"有墨"断言毫无意义）。
+
+**没有做的那一半**，说清楚而不是含糊过去：没有提交参考位图的逐像素对比。原因是适配器差异——Metal 与 lavapipe 的抗锯齿与半透明合成不完全一致，一份提交的位图会在另一台上假红，而假红的门禁会被关掉。属性断言（clipping 在边内、shadow 在矩形外、alpha 范围）是可移植的那一半；图像基线要等到有一个固定的参考后端（软件光栅器）再谈，那正是 `floom-renderer-software` 已经在 CI 里跑的东西。
