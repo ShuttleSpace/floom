@@ -14,7 +14,7 @@ test                CI core (Rust on ubuntu/macos/windows)    the hosted matrix
 ecosystem           CI plugins (satellite tests)              separate workspaces need their own run
 doc                 CI core (Documentation)                   doctests are documentation that has to compile
 arch                CI core (Architecture boundaries)         layering is a test, not a review comment
-probe               CI platform (device probe)                a probe that stopped compiling is not evidence
+probe               CI platform (macOS window job)            a probe that stopped compiling is not evidence
 plugins             CI plugins (satellite tests)              capability plugins on the host
 plugin-template     CI plugins (satellite tests)              the template is the contract new plugins copy
 plugin-facades      CI plugins (satellite tests)              the TypeScript facade has to match the Rust API

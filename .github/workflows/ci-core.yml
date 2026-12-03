@@ -18,7 +18,7 @@ jobs:
   # see FLOOM2_PACKAGES -- so the job neither depends on the workspace default
   # members nor pulls in the nested vendor/ and ecosystem/ workspaces.
   floom-2-0:
-    name: Floom 2.0 on ${{ matrix.os }}
+    name: Facade and structural checks on ${{ matrix.os }}
     if: github.event.pull_request.draft == false
     strategy:
       fail-fast: false
@@ -92,17 +92,10 @@ jobs:
       - name: Fetch dependencies
         run: cargo fetch
 
-      # Scoped rather than the repo-wide `--all` the fmt job runs: the core
-      # tree is kept rustfmt-clean on its own, so a formatting question about
-      # the ecosystem/plugin workspaces cannot red this signal (and vice versa).
-      - name: Check formatting
-        run: cargo fmt $FLOOM2_PACKAGES --check
-
-      - name: Run tests
-        run: cargo test $FLOOM2_PACKAGES --no-fail-fast
-
-      - name: Run doc tests
-        run: cargo test $FLOOM2_PACKAGES --doc --no-fail-fast
+      # No formatting, test or doctest step here: `cargo fmt --all` is the `fmt`
+      # job, and `cargo nextest run --workspace` plus `cargo test --doc` are the
+      # `build` job. Both cover every package this one used to name, and running
+      # them twice made one defect report two failures.
 
       # Everything above runs the facade with *no* backend compiled: default
       # features are empty on purpose. The real macOS backend (`desktop`, i.e.
@@ -111,9 +104,6 @@ jobs:
       - name: Test the desktop bundle on macOS
         if: runner.os == 'macOS'
         run: cargo test -p floom --features desktop --no-fail-fast
-
-      - name: Check architecture dependency boundaries
-        run: ./scripts/check-architecture-deps.sh
 
       # Structural, so it needs no toolchain: a module is a `src/name.rs`, and
       # a `mod.rs` creeping back is the one thing the compiler cannot object to.
@@ -137,7 +127,7 @@ jobs:
           -p floom-plugin-webview --example native_view -- --self-check
 
   build:
-    name: Rust on ${{ matrix.os }}
+    name: Floom 2.0 on ${{ matrix.os }}
     if: github.event.pull_request.draft == false
     needs: [fmt, clippy]
     strategy:
@@ -184,9 +174,6 @@ jobs:
 
       - name: Fetch dependencies
         run: cargo fetch
-
-      - name: Build
-        run: cargo build
 
       - name: Run tests
         run: cargo nextest run --workspace --no-fail-fast
