@@ -5,6 +5,12 @@ on:
       - floom-2.0
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  # A job that boots a simulator answers a question whose answer moves in days,
+  # not in commits. Paying ~5-20 minutes of every push for it made the whole
+  # workflow wait on one job (see .pi/skills/verification-budget/SKILL.md §5).
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
 
 name: CI platform
 
@@ -48,6 +54,7 @@ jobs:
     name: Floom 2.0 for ${{ matrix.target }}
     if: github.event.pull_request.draft == false
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
@@ -218,8 +225,14 @@ jobs:
   # present path breaks. `scripts/ios-smoke.sh` prints the count it saw.
   ios-simulator-smoke:
     name: iOS app on a simulator
-    if: github.event.pull_request.draft == false
+    if: >-
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+      || contains(github.event.pull_request.labels.*.name, 'ci-ios'))
+      && github.event.pull_request.draft == false
     runs-on: macos-latest
+    # A hung simulator boot used to cost 40 minutes. A timeout turns that into a
+    # red job in 15. The happy path is ~2 minutes with a warm cache.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -246,6 +259,7 @@ jobs:
     name: macOS app in a window
     if: github.event.pull_request.draft == false
     runs-on: macos-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -279,6 +293,7 @@ jobs:
     name: Linux app in a window (software renderer)
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -301,6 +316,7 @@ jobs:
     name: Windows app in a window (software renderer)
     if: github.event.pull_request.draft == false
     runs-on: windows-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -320,6 +336,7 @@ jobs:
     name: GPU pixels on lavapipe
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-24.04
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

@@ -42,6 +42,9 @@ node_modules/
 .superpowers/
 .workbuddy/
 .jj/
-.pi/
+.pi/*
+# …except the skills, which are part of the project's instructions rather than a
+# scratch dir: `.pi/skills/<name>/SKILL.md` is read by every agent that works here.
+!.pi/skills/
 .claude/
 .agents/

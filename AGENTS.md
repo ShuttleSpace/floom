@@ -59,6 +59,15 @@ before claiming a feature works. `cargo check` is not a test run, a
 cross-target `check` never executes a line, and a test that needs a feature the
 job does not enable has not run.
 
+**Verification has a budget.** Read
+[`.pi/skills/verification-budget/SKILL.md`](.pi/skills/verification-budget/SKILL.md)
+before starting a check that takes minutes: every check names the question only
+it can answer, one command stays under 5 minutes, two tries per hypothesis, and
+anything that needs a phone, a signature or an eye goes to
+[`docs/testing/manual-checks.md`](docs/testing/manual-checks.md) instead of being
+automated. Expensive platform smoke tests run on a schedule or on the `ci-ios`
+label, not on every push.
+
 ## Standing rules
 
 1. Every CI claim must be true and checkable: name the command, the target and
