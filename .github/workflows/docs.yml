@@ -17,6 +17,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # An unset timeout is GitHub's 360 minutes: a stuck job
+    # holds the run, and the queue behind it, all afternoon.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -51,6 +54,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    # An unset timeout is GitHub's 360 minutes: a stuck job
+    # holds the run, and the queue behind it, all afternoon.
+    timeout-minutes: 10
     needs: build
     steps:
       - name: Deploy to GitHub Pages

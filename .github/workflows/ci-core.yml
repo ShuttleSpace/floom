@@ -28,6 +28,9 @@ jobs:
           - ubuntu-24.04
           - windows-latest
     runs-on: ${{ matrix.os }}
+    # An unset timeout is GitHub's 360 minutes: a stuck job
+    # holds the run, and the queue behind it, all afternoon.
+    timeout-minutes: 30
     env:
       # Every core-workspace crate, as one shell word each, so all three cargo
       # steps below receive the whole set without naming it again. Grouped by the
@@ -138,6 +141,9 @@ jobs:
           - ubuntu-latest
           - windows-latest
     runs-on: ${{ matrix.os }}
+    # An unset timeout is GitHub's 360 minutes: a stuck job
+    # holds the run, and the queue behind it, all afternoon.
+    timeout-minutes: 30
     steps:
       - name: Free disk space on Ubuntu
         if: startsWith(matrix.os, 'ubuntu')
@@ -195,6 +201,9 @@ jobs:
     name: Floom bundles on ubuntu-24.04
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-24.04
+    # An unset timeout is GitHub's 360 minutes: a stuck job
+    # holds the run, and the queue behind it, all afternoon.
+    timeout-minutes: 15
     steps:
       - name: Free disk space on Ubuntu
         run: |
@@ -238,6 +247,9 @@ jobs:
     name: GPU pixels on macos-latest
     if: github.event.pull_request.draft == false
     runs-on: macos-latest
+    # An unset timeout is GitHub's 360 minutes: a stuck job
+    # holds the run, and the queue behind it, all afternoon.
+    timeout-minutes: 20
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -255,6 +267,9 @@ jobs:
   architecture-deps:
     name: Architecture dependency boundaries
     runs-on: ubuntu-latest
+    # An unset timeout is GitHub's 360 minutes: a stuck job
+    # holds the run, and the queue behind it, all afternoon.
+    timeout-minutes: 10
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -268,6 +283,9 @@ jobs:
   fmt:
     name: Rustfmt
     runs-on: ubuntu-latest
+    # An unset timeout is GitHub's 360 minutes: a stuck job
+    # holds the run, and the queue behind it, all afternoon.
+    timeout-minutes: 10
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -306,6 +324,9 @@ jobs:
           - ubuntu-latest
           - windows-latest
     runs-on: ${{ matrix.os }}
+    # An unset timeout is GitHub's 360 minutes: a stuck job
+    # holds the run, and the queue behind it, all afternoon.
+    timeout-minutes: 20
 
     steps:
       - name: Free disk space on Ubuntu
@@ -347,6 +368,9 @@ jobs:
   typos:
     name: Typos
     runs-on: ubuntu-latest
+    # An unset timeout is GitHub's 360 minutes: a stuck job
+    # holds the run, and the queue behind it, all afternoon.
+    timeout-minutes: 10
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -361,6 +385,9 @@ jobs:
   cargo-deny:
     name: Cargo deny (${{ matrix.checks }})
     runs-on: ubuntu-latest
+    # An unset timeout is GitHub's 360 minutes: a stuck job
+    # holds the run, and the queue behind it, all afternoon.
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -385,6 +412,9 @@ jobs:
     name: MSRV
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    # An unset timeout is GitHub's 360 minutes: a stuck job
+    # holds the run, and the queue behind it, all afternoon.
+    timeout-minutes: 15
     steps:
       - name: Free disk space on Ubuntu
         run: |
@@ -435,6 +465,9 @@ jobs:
     name: Size budgets on ubuntu-24.04
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-24.04
+    # An unset timeout is GitHub's 360 minutes: a stuck job
+    # holds the run, and the queue behind it, all afternoon.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

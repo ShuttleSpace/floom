@@ -31,6 +31,9 @@ jobs:
           - macos-latest
           - ubuntu-latest
     runs-on: ${{ matrix.os }}
+    # An unset timeout is GitHub's 360 minutes: a stuck job
+    # holds the run, and the queue behind it, all afternoon.
+    timeout-minutes: 25
     env:
       PLUGIN_MANIFEST: crates/ecosystem/plugins/Cargo.toml
     defaults:
@@ -97,6 +100,9 @@ jobs:
     name: Ecosystem workspaces (design-system goldens, editor)
     if: github.event.pull_request.draft == false
     runs-on: macos-latest
+    # An unset timeout is GitHub's 360 minutes: a stuck job
+    # holds the run, and the queue behind it, all afternoon.
+    timeout-minutes: 20
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
