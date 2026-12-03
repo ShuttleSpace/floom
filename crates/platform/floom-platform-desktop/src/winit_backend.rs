@@ -46,6 +46,7 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 use std::time::Instant;
 
+#[cfg(any(target_os = "macos", target_os = "windows"))]
 use floom_accessibility::SemanticsAction;
 use floom_platform::{
     Clipboard, Ime, KeyCode, Modifiers, Platform, PlatformCapabilities, PlatformEvent,
@@ -293,7 +294,9 @@ pub struct WinitPlatform {
     /// The retained semantics frame. Kept here rather than only in the app
     /// layer, because the platform is what an OS bridge attaches to.
     accessibility: crate::accessibility::DesktopAccessibilityAdapter,
-    /// The frame version last handed to a bridge.
+    /// The frame version last handed to a bridge. Read only where a bridge
+    /// exists, so a Linux build carries it without ever reading it.
+    #[cfg_attr(not(any(target_os = "macos", target_os = "windows")), allow(dead_code))]
     a11y_version: u64,
     /// One `NSAccessibility` adapter per window, keyed like `windows`.
     #[cfg(any(target_os = "macos", target_os = "windows"))]
@@ -805,6 +808,9 @@ impl Platform for WinitPlatform {
         // no-bridge answer until then. Both come from `desktop_capabilities`, so
         // the flag is derived in exactly one place — this is the call site that
         // can know whether a bridge was built.
+        // `mut` is used only under a desktop bridge; without one the `if` below
+        // is compiled out.
+        #[allow(unused_mut)]
         let mut caps = self
             .native_caps
             .unwrap_or_else(|| crate::native::desktop_capabilities(false));

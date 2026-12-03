@@ -21,6 +21,7 @@ plugin-facades      CI plugins (satellite tests)              the TypeScript fac
 android             CI platform (android-check)               cross-compiling catches cfg arms nobody compiles
 ios                 CI platform (ios-check)                   cross-compiling catches cfg arms nobody compiles
 windows             CI platform (windows-check)               cross-compiling catches cfg arms nobody compiles
+linux               CI core (Clippy on ubuntu-latest)         the desktop crate's Linux cfg arms; this host is macOS
 ohos                CI platform (ohos-check)                  SDK from setup-ohos-sdk, links native_window
 golden              CI platform (golden examples)             pixels are the product
 size                CI core (Size budgets on ubuntu-24.04)    a 10% regression is invisible until it is not

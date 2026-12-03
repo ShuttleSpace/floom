@@ -363,6 +363,7 @@ plugin-facades  every plugin's TypeScript facade mirrors its Rust API
 android    the plugins compile for aarch64-linux-android
 ios        the iOS backend + plugins compile for aarch64-apple-ios
 windows    the plugins with real Windows arms compile for x86_64-pc-windows-msvc
+linux      the desktop crate's Linux arms lint for x86_64-unknown-linux-gnu
 ohos       the HarmonyOS backend + plugins compile for aarch64-unknown-linux-ohos
 golden     the pixel-golden examples
 size       release binary sizes within 10% of the checked-in baseline
@@ -645,6 +646,18 @@ windows_check() {
   done
 }
 run_cross_check windows x86_64-pc-windows-msvc windows_check
+
+# The other desktop host's arms. `floom-platform-desktop` is written for three
+# operating systems with `cfg` between them, so a host lint sees one third of it:
+# CI's `Clippy on ubuntu-latest` found `SemanticsAction` imported and unused, a
+# `mut` nothing mutated and an `a11y_version` never read — all in the Linux arms,
+# while `gate clippy` on macOS was green. Lint them from here too.
+linux_lint() {
+  cargo clippy --target x86_64-unknown-linux-gnu \
+    -p floom-platform --package=floom-platform-desktop \
+    --all-targets --all-features -- --deny warnings
+}
+run_cross_check linux x86_64-unknown-linux-gnu linux_lint
 
 # OHOS: the `target_env = "ohos"` arms are compiled only for this target, and a
 # host without the target's std skips with the target named. camera/webview are
