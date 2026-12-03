@@ -55,6 +55,22 @@ pub struct RunStats {
     pub events: u64,
     /// Frames presented.
     pub frames: u64,
+    /// Wall time the last frame spent inside the runner: `WidgetHost::frame`
+    /// plus the presenter call. It is the *work* a frame costs on the thread
+    /// that drives the loop, measured where the loop is; it excludes whatever
+    /// the display does after `present` returns, which is the compositor's
+    /// business and not something this process can time.
+    ///
+    /// `None` until the first frame. A frame that fitted the budget and one
+    /// that just got lucky look identical in `frames`, so this is the number a
+    /// frame-budget probe reads.
+    pub frame_time: Option<std::time::Duration>,
+    /// How much of that was the host's own work — layout, paint and the scene
+    /// encoding — measured without the presenter call. `present` blocks until
+    /// the swap chain has a drawable on Metal and until the queue drains
+    /// elsewhere, so `frame_time` alone describes the display as much as the
+    /// frame; this is the half the app controls.
+    pub paint_time: Option<std::time::Duration>,
     /// Pointer/keyboard events dispatched into the widget tree.
     pub input_dispatched: u64,
     pub windows_created: u64,
@@ -650,13 +666,19 @@ impl<R: Presenter> AppRunner<R> {
                 pixels: Some(capture.pixels),
             });
         }
+        // Measured around both halves: `WidgetHost::frame` does the layout and
+        // paint work, `present` hands the scene to the backend. Timing only one
+        // of them would report a cost no loop ever pays.
+        let started = std::time::Instant::now();
         let host = &mut self.host;
         let presenter = &mut self.presenter;
         let frame_stats = host.frame();
+        self.stats.paint_time = Some(started.elapsed());
         if ready {
             presenter.present(host.scene(), host.resources());
             self.stats.frames += 1;
         }
+        self.stats.frame_time = Some(started.elapsed());
         frame_stats
     }
 

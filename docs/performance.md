@@ -17,7 +17,7 @@
 | P6 | RSS / 峰值内存 | 常驻与峰值 | **峰值 14.8 MiB**（1,000 行树 + 300 帧后 15.0）；`WidgetHost` 基线 9 MiB（字体上下文） | 有（`just gate resources`：峰值 ≤ 基线 +10%，基线 15,908,864 B；单测另有 300 帧增长 < 8 MiB） | `crates/app/floom-app/tests/memory.rs` + `docs/superpowers/benchmarks/floom-2-resource-baseline.json` |
 | P7 | GPU 时间 / 显存 | 每帧 submit→readback 的墙钟时间（含一次像素拷贝） | **7.6 ms median / 9.0 ms p95**（Apple M4 Pro / Metal，1280×800 @2×，141 rect + 300 glyph run，30 帧）；显存 **未测**（wgpu 不暴露 VRAM 查询） | **无**（探针有数字，阈值待多机样本） | `scripts/probe-gpu-time.sh` + `crates/render/floom-renderer-vello/tests/gpu_time.rs` |
 | P8 | 逐帧分配 | 稳定态每帧 heap 分配次数 | 稳定态帧 **1 次分配**（预算 ≤8），到 100k 节点不随节点增长（10/100/1k/10k 组 × 10 叶） | 有（`just gate resources` 按 1 次/帧的基线卡，单测另有 ≤8 的断言） | `crates/app/floom-app/tests/allocation.rs` + `floom-2-resource-baseline.json` |
-| P9 | 帧时间 | 热基准 median，10% 阈值 | 9 条预算 best-of-N 全绿，能绿能红 | `scripts/check-perf-budgets.sh` | `floom-2-budget-baseline.json` |
+| P9 | 帧时间 | 热基准 median，10% 阈值 | 9 条预算 best-of-N 全绿，能绿能红；**真实 window loop 已有探针**（2026-12-02） | `scripts/check-perf-budgets.sh`、`scripts/probe-frame-budget.sh` | `floom-2-budget-baseline.json` |
 | P10 | 首帧 | 启动→首次绘制 | 2,000 节点树首帧 **≤1 帧**内全部绘制，之后无欠账（本机 6.4 ms，无头） | 有（帧数） | `crates/app/floom-app/tests/latency.rs` |
 | P11 | 输入延迟 | tap → 画面提交 | tap **不需要额外帧**：点击自身的那一帧就把新状态画进场景（本机 308 µs，无头）；提交后 `needs_frame` 与 damage 均为空 | 有（帧数） | `crates/app/floom-app/tests/latency.rs` |
 | P12 | 损伤面积 | 一帧内脏矩形占比 | `DamageRegion` ≥8 区溢出为整帧；`SceneFrameQueue` 有界、丢最旧 | 隐含在 P4 | `crates/core/floom-scene` |
@@ -62,6 +62,7 @@ just gate size                        # P1/P2，3 档 10%
 just gate resources                   # P6/P8，峰值 RSS +10%，稳定态分配次数
 ./scripts/check-resource-budgets.sh --update   # 重录基线（连测三次取最差）
 ./scripts/probe-gpu-time.sh           # P7，真实适配器上的帧成本（探针，无阈值）
+./scripts/probe-frame-budget.sh       # P9，真实 window loop 的间隔/整帧/绘制三组数字（探针，无阈值）
 just gate perf                        # P9，读基线 JSON
 ./scripts/check-perf-budgets.sh       # 直接跑热基准
 FLOOM2_WINDOW_IDLE=1 FLOOM2_WINDOW_IDLE_SECS=8 \
@@ -88,7 +89,15 @@ FLOOM2_WINDOW_IDLE=1 FLOOM2_WINDOW_IDLE_SECS=8 \
    像素**正确性**已不再只靠 Metal：`GPU pixels on lavapipe` 在 Mesa 的软件 Vulkan 上跑同一批 11 个测试。
 3. ~~首帧与输入延迟基线（P10、P11）~~ → 已用**帧数**而非毫秒落地（`tests/latency.rs`）：毫秒数在无头 runner 上不可持守，帧数跨机器成立；真机毫秒仍待设备。
 4. `floom-devtools` 的 `budget_exceeded` / 分配计数从 headless 协议接到真实 window loop（当前 app wiring pending）。
-5. 体积第 4 档（desktop + software 组合）。
+   **帧时间那一半已接**（2026-12-02）：`RunStats::frame_time` / `RunStats::paint_time` 在真实 loop 里由
+   `AppRunner::render` 自己计时，`FLOOM2_FRAME_BUDGET=<n>` 让 `examples/floom-window` 跑 n 帧后打印
+   `interval/frame/paint` 三组 median 与 p95（`scripts/probe-frame-budget.sh`）。这台机器上：
+   `frames=180 interval_median=16.65ms interval_p95=17.46ms frame_median=16.61ms frame_p95=17.44ms paint_median=0.05ms paint_p95=0.07ms`
+   ——**读法**：interval 是"每帧间隔"，vsync 下等于显示器刷新率，只证明这一帧装得下，不证明还有余量；
+   `frame` 含 `present`（Metal 上它阻塞到 swap chain 给出 drawable，所以几乎等于 interval）；
+   `paint` 是宿主自己那半（布局 + 绘制 + 场景编码），0.05 ms 说明瓶颈不在 CPU 侧。
+   GPU 的执行时间仍要 timestamp query，探针不申请 device feature，所以不去叫它"GPU 时间"。
+5. ~~体积第 4 档（desktop + software 组合）~~ → 已落地（2026-12-02，6,479,208 B）。
 6. ~~发布记录表~~ → 已建（见下表），每次发布加一行。
 
 ## 版本记录

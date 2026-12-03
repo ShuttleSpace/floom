@@ -22,7 +22,7 @@
 | G10 | 生态钉版 | 必达 | **✓ 2026-12-02**：兼容矩阵在 `release-policy.md` 的 targets 表（逐个标 tested/device-gated）；docs 索引在 `README.md`；`flameo` 从未存在于本仓库，声明已删；生态两个 workspace 的版本锁在 SDK 版本上，25 条只写 `path` 的依赖补上了 `version`，门禁 `ecosystem-versions`（`scripts/check-ecosystem-versions.sh`）拦新漏 | — |
 | G11 | 体积 | 必达 | **✓ 2026-12-02**：4 档 10% 落地——`headless-floor` 537,560 / `desktop-gpu` 12,803,200 / `full-app` 13,926,784 / **`desktop-software` 6,479,208**（新增，`examples/floom-window-software`，desktop + 软件渲染，无 GPU）；没有基线的档现在打印 `unmeasured` 而不是 `+0.0%`；`release-policy.md` 的体积表和基线文件同源 | Linux 基线的第 4 档还没有数字：CI 会把它标成 `unmeasured` 并指出 `--update`，不假装通过 |
 | G12 | 资源（CPU/内存/GPU/分配） | 必达 | △ 空闲 frames/CPU 有；RSS 与逐帧分配有基线与门禁（`just gate resources`）；GPU 帧成本有探针与单机数字（`scripts/probe-gpu-time.sh`，7.6 ms median/Metal），无阈值；显存未测 | 显存采集（wgpu 无 VRAM API）；GPU 阈值待多机样本 |
-| G13 | 渲染性能 | 必达 | △ 11 bench + 10% 脚本能绿能红 | 帧预算接真实 loop、数字进发布记录 |
+| G13 | 渲染性能 | 必达 | **✓ 2026-12-02**：11 bench + 10% 脚本能绿能红；帧预算接上真实 loop——`RunStats::{frame_time, paint_time}` 由 `AppRunner::render` 计时，`FLOOM2_FRAME_BUDGET=<n>` + `scripts/probe-frame-budget.sh` 打印 `interval/frame/paint` 三组 median 与 p95（M4 Pro/Metal：16.65 / 16.61 / 0.05 ms），数字进 `docs/performance.md` | GPU 执行时间仍只有上界（`probe-gpu-time.sh` 含 readback），timestamp query 未接 |
 
 细则：体积/资源/性能的指标定义与当前数字见 [performance.md](performance.md)；平台状态权威源是 [release-policy.md](release-policy.md)；逐平台证据在 [gates/](gates/)。
 

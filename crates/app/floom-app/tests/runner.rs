@@ -473,3 +473,36 @@ mod services {
         );
     }
 }
+
+/// A frame reports both halves of its cost, and the painted half is inside the
+/// whole.
+///
+/// The two numbers answer different questions and the frame-budget probe reads
+/// both: `frame_time` is how long the loop was blocked doing the frame
+/// (including `present`, which on a real GPU blocks on the swap chain), while
+/// `paint_time` is the host's own layout + paint + encode. Measuring only the
+/// second would report a cost no loop pays; measuring only the first would hide
+/// where the time went. A frame that reported neither is a frame nobody could
+/// explain afterwards.
+#[test]
+fn a_frame_reports_its_paint_and_its_whole_cost() {
+    let mut platform = FakePlatform::new();
+    let mut host = WidgetHost::new();
+    host.mount_root(LayoutStyle::default(), Text::new("hi"));
+    let mut runner = AppRunner::new(host, SoftwarePresenter::new());
+    platform.create_window(small_window());
+
+    let stats = settle(&mut platform, &mut runner);
+
+    let frame = stats
+        .frame_time
+        .expect("a presented frame reports its cost");
+    let paint = stats
+        .paint_time
+        .expect("a presented frame reports its paint");
+    assert!(
+        paint <= frame,
+        "the painted half cannot be longer than the whole frame: {paint:?} > {frame:?}"
+    );
+    assert!(stats.frames > 0, "the settle must have presented a frame");
+}

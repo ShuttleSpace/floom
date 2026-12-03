@@ -630,3 +630,22 @@ no baseline on this host (a size with nothing to compare against is not a pass):
 红证据：把 `desktop-software` 基线压到 5,000,000 → `x desktop-software: 6479208 B vs baseline 5000000 B = +29.6% (budget +10%)`，退出码 1。
 
 Linux 基线（`floom-2-size-baseline-linux-x86_64.json`）里第 4 档以 0 列出并在 `note` 里写明原因：它是在 macOS 上测的，Linux 还没有人跑过 `--update`，所以 CI 会把它标成 `unmeasured` 而不是给一个编出来的数字。
+
+## 29. 2026-12-02 G13 收口：真实 loop 里的帧成本，分两个数说
+
+之前所有帧时间数字都来自无头 runner 或离屏渲染。"接真实 loop"要能在 winit + Metal 的循环里回答一个问题：**这一帧到底花了多久，花在哪**。做法是让 runner 自己计时，而不是在外面套一个秒表：
+
+- `RunStats::frame_time`：`AppRunner::render` 里从 `WidgetHost::frame()` 之前到 `present` 之后的墙钟时间；
+- `RunStats::paint_time`：其中宿主自己那半（布局 + 绘制 + 场景编码），`present` 之前取。
+
+两个数缺一不可：只测后者会低估循环真实阻塞的时间，只测前者会看不出时间花在谁身上。测试 `a_frame_reports_its_paint_and_its_whole_cost` 断言两者都存在且 `paint <= frame`。
+
+`examples/floom-window` 加了 `FLOOM2_FRAME_BUDGET=<n>`：跑满 n 帧后打印并退出，`scripts/probe-frame-budget.sh` 负责构建、detach 运行（GUI 应用会挂住终端）、等它那一行、打印：
+
+```
+adapter=Apple M4 Pro (Metal) frame-budget: frames=180 interval_median=16.65ms interval_p95=17.46ms frame_median=16.61ms frame_p95=17.44ms paint_median=0.05ms paint_p95=0.07ms
+```
+
+**诚实的读法**（写进 `docs/performance.md`）：`interval` 在 vsync 下就是刷新率，它证明这一帧装得下，不证明还有余量；`frame` 含 `present`，而 Metal 上 `present` 阻塞到 swap chain 给出 drawable，所以它几乎等于 `interval`，描述的是显示器不只是帧；`paint` 0.05 ms 说明 CPU 侧不是瓶颈。GPU 真正执行了多久仍要 timestamp query，当前 presenter 不申请 device feature，所以不去叫它"GPU 时间"——离屏探针（`probe-gpu-time.sh`，7.6 ms 含 readback）仍是 GPU 侧唯一的上界数字。
+
+没有阈值：单机毫秒数在下一台机器上就是假红。

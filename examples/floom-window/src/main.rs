@@ -52,6 +52,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicI32, Ordering};
 use std::thread;
 use std::time::Duration;
+use std::time::Instant;
 
 use floom_animation::{AnimKind, CompositorProp, Easing, Tween};
 use floom_app::{AppRunner, NodeId, RunStats, WidgetHost};
@@ -88,6 +89,91 @@ struct WindowApp {
     /// Whether the entry fade has been started (it needs the label's node,
     /// which only exists after the first frame's reconcile).
     intro_started: bool,
+    /// Frame-budget harness (`FLOOM2_FRAME_BUDGET=1`): timestamps of the frames
+    /// seen and the work each one reported, so the probe can print an interval
+    /// and a cost from the *real* loop rather than from an offscreen render.
+    budget: Option<FrameBudget>,
+}
+
+/// Collects what a real loop actually spends, then prints it and leaves.
+///
+/// Two numbers, because they answer two questions. The **interval** between
+/// frames is what a person sees; on a vsynced window it is the display rate
+/// whenever the frame fits, so it proves the frame *fits* and proves nothing
+/// about headroom. The **work** time (`RunStats::frame_time`) is what the
+/// runner spent laying out, painting and presenting, so a frame that fits with
+/// 2 ms to spare and one that fits with 9 ms to spare look different there.
+///
+/// No pass/fail: the numbers belong to the machine they ran on, and a threshold
+/// recorded here is a false red on the next one. `docs/performance.md` records
+/// them per release instead.
+struct FrameBudget {
+    frames: Vec<Instant>,
+    work: Vec<Duration>,
+    paint: Vec<Duration>,
+    limit: usize,
+}
+
+impl FrameBudget {
+    fn from_env() -> Option<Self> {
+        let limit: usize = std::env::var("FLOOM2_FRAME_BUDGET")
+            .ok()?
+            .parse()
+            .unwrap_or(120);
+        Some(Self {
+            frames: Vec::with_capacity(limit),
+            work: Vec::with_capacity(limit),
+            paint: Vec::with_capacity(limit),
+            limit,
+        })
+    }
+
+    /// Record one frame; when the limit is reached, print and exit.
+    fn record(&mut self, stats: RunStats) {
+        self.frames.push(Instant::now());
+        self.work.push(stats.frame_time.unwrap_or_default());
+        self.paint.push(stats.paint_time.unwrap_or_default());
+        if self.frames.len() < self.limit {
+            return;
+        }
+        let mut gaps: Vec<f64> = self
+            .frames
+            .windows(2)
+            .map(|pair| pair[1].duration_since(pair[0]).as_secs_f64() * 1000.0)
+            .collect();
+        let mut work: Vec<f64> = self.work.iter().map(|d| d.as_secs_f64() * 1000.0).collect();
+        let mut paint: Vec<f64> = self
+            .paint
+            .iter()
+            .map(|d| d.as_secs_f64() * 1000.0)
+            .collect();
+        // The first frame after window creation carries the whole initial
+        // cascade; including it would describe start-up, not the steady state
+        // this probe is asked about.
+        if work.len() > 1 {
+            work.remove(0);
+            paint.remove(0);
+        }
+        let (gap_median, gap_p95) = percentiles(&mut gaps);
+        let (work_median, work_p95) = percentiles(&mut work);
+        let (paint_median, paint_p95) = percentiles(&mut paint);
+        println!(
+            "frame-budget: frames={} interval_median={gap_median:.2}ms interval_p95={gap_p95:.2}ms frame_median={work_median:.2}ms frame_p95={work_p95:.2}ms paint_median={paint_median:.2}ms paint_p95={paint_p95:.2}ms",
+            self.frames.len()
+        );
+        std::process::exit(0);
+    }
+}
+
+/// Median and 95th percentile of `values`, in place.
+fn percentiles(values: &mut [f64]) -> (f64, f64) {
+    if values.is_empty() {
+        return (0.0, 0.0);
+    }
+    values.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    let mid = values.len() / 2;
+    let p95 = values[(values.len() * 95 / 100).min(values.len() - 1)];
+    (values[mid], p95)
 }
 
 /// Publishes [`RunStats`] from the event loop to a watchdog thread that prints
@@ -211,9 +297,12 @@ impl WinitApp for WindowApp {
         // The frame hook: drain the platform queue. Input updates the widget
         // tree and requests redraws; `RedrawRequested` runs a frame and
         // presents it through the GPU presenter.
-        self.runner.pump(platform);
+        let stats = self.runner.pump(platform);
         self.intro_fade();
         self.sync_label();
+        if let Some(budget) = self.budget.as_mut() {
+            budget.record(stats);
+        }
     }
 
     fn about_to_wait(&mut self, platform: &mut WinitPlatform) {
@@ -411,6 +500,7 @@ fn main() {
         frames: 0,
         idle: idle_probe_from_env(),
         intro_started: false,
+        budget: FrameBudget::from_env(),
     };
 
     let windows = vec![WindowConfig {
