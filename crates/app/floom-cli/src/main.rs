@@ -492,6 +492,18 @@ fn create_rust_app(opts: &CreateOpts, root: &Path, name: &str) -> Result<(), Str
 /// native half into the same binary as `src/lib.rs`, so the app calls
 /// `extern "C"` directly and the plugin is resolved at link time.
 fn create_plugin(opts: &CreateOpts, root: &Path) -> Result<(), String> {
+    // `--floom-path` names the `floom` facade, and a plugin never depends on it:
+    // the whole point of a plugin's manifest is that it reaches for
+    // `floom-platform` and nothing else. Accepting the flag and silently writing
+    // version deps is the worst of both — the caller believes they pointed at
+    // their checkout and gets a crate that cannot resolve before it is published.
+    if opts.floom_path.is_some() && opts.platform_path.is_none() {
+        return Err(
+            "`floom create --plugin` depends on `floom-platform`, not the `floom` facade: \
+             pass --platform-path <PATH-TO-floom-platform> instead of --floom-path"
+                .to_string(),
+        );
+    }
     let android = opts.platforms.iter().any(|p| p == "android");
 
     write(
@@ -1331,6 +1343,35 @@ mod tests {
 
     /// The four entry points the C ABI is made of.
     const ABI_SYMBOLS: &[&str] = &["version", "enable", "disable", "capability"];
+
+    /// A plugin scaffold rejects `--floom-path` instead of writing version deps.
+    ///
+    /// The flag names the `floom` facade and a plugin never depends on it, so
+    /// accepting it silently produced a crate that could not resolve before it
+    /// was published, with nothing on screen saying why.
+    #[test]
+    fn a_plugin_scaffold_refuses_the_facade_path() {
+        let dir = std::env::temp_dir().join("floom-cli-plugin-floom-path");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).expect("scratch directory");
+        let opts = CreateOpts {
+            name: "p".to_string(),
+            template: Template::Plugin,
+            style: AppStyle::Rust,
+            platforms: vec!["macos".to_string()],
+            org: "com.example".to_string(),
+            floom_crate: "floom".to_string(),
+            floom_path: Some("/somewhere/crates/app/floom".to_string()),
+            platform_path: None,
+            force: true,
+        };
+        let error = create_plugin(&opts, &dir).expect_err("the facade path must be refused");
+        assert!(
+            error.contains("--platform-path"),
+            "the error has to name the flag that works: {error}"
+        );
+        std::fs::remove_dir_all(&dir).ok();
+    }
 
     /// Whether a Kotlin source *declares* an `external fun`.
     ///
