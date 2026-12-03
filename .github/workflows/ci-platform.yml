@@ -227,7 +227,12 @@ jobs:
           targets: aarch64-apple-ios-sim
       - uses: Swatinem/rust-cache@v2
         with:
-          key: ios-simulator-smoke
+          # `v2` because a cache key is never rewritten once it exists: the runs
+          # before this key only held host artifacts (the scaffold used to build
+          # into its own throwaway directory), so restoring them saved nothing and
+          # the simulator build stayed at 309 s. Bumping the key is what makes the
+          # first run save `target/aarch64-apple-ios-sim` for the next one.
+          key: ios-simulator-smoke-v2
       - name: Build the CLI the script drives
         run: cargo build --package=floom-cli --locked
       - name: Scaffold, package, install, launch, screenshot
