@@ -74,6 +74,11 @@ mod android {
         /// [`KEYBOARD_POLL_FRAMES`]), so a settled app pays nothing.
         keyboard_frames: u32,
         keyboard_seen: bool,
+        /// The window shape the insets were computed for, and how many times they
+        /// have been re-read for it: the status bar appears a frame or two after
+        /// the surface, so one reading is a guess.
+        insets_for: Option<Size>,
+        insets_probes: u8,
     }
 
     /// Binds the drive channel when `debug.floom.drive` names an address.
@@ -112,6 +117,11 @@ mod android {
                 floom_app::drive::server::answer(&mut server, &mut self.runner, platform, window);
                 self.drive = Some(server);
             }
+            // Before anything paints: the status and navigation bars are the
+            // OS's, and this host has to keep its content out of them. The
+            // facade's `AndroidBackend` does this for a scaffolded app; an
+            // example that owns its runner has to do it here.
+            self.apply_safe_area();
             // The frame hook: drain the platform queue. Input updates the widget
             // tree and requests redraws; `RedrawRequested` runs a frame and
             // presents it through the GPU presenter.
@@ -135,6 +145,27 @@ mod android {
     }
 
     impl AndroidWindowApp {
+        /// Inset content by what the platform reports, while backgrounds still
+        /// paint edge to edge.
+        ///
+        /// Re-read while the window is new (three times, like the facade): the
+        /// bars are laid out after the surface exists, so the first reading can
+        /// be zero on a window that does have a status bar.
+        fn apply_safe_area(&mut self) {
+            let size = self.runner.host().size();
+            if self.insets_probes >= 3 && self.insets_for == Some(size) {
+                return;
+            }
+            self.insets_probes = self.insets_probes.saturating_add(1);
+            self.insets_for = Some(size);
+            let insets = floom_platform_android::packages::safe_area::safe_area_insets();
+            let host = self.runner.host_mut();
+            host.set_content_insets(insets);
+            // Everything moved at once, so every published frame is stale and no
+            // widget is going to report itself dirty for it.
+            host.refresh_semantics();
+        }
+
         /// One-shot proof that the OS-service bridges are live.
         ///
         /// Both of these were inert stubs until now, and neither can be checked
@@ -432,6 +463,8 @@ mod android {
             probed: false,
             keyboard_frames: 0,
             keyboard_seen: false,
+            insets_for: None,
+            insets_probes: 0,
         };
 
         let windows = vec![WindowConfig {
