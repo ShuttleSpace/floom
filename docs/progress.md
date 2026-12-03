@@ -664,3 +664,28 @@ adapter=Apple M4 Pro (Metal) frame-budget: frames=180 interval_median=16.65ms in
 顺带删掉一处真重复：`categories.rs` 原来每个分类都把 98 页再挂一遍，与 `pages.rs` 的 `every_page_mounts_and_paints` 是同一件事。分类测试真正的职责是「这个名字在 registry 里有没有页」，现在只做这件事。
 
 同一批把 `crates/app/floom-app/src/persistence.rs`（459 行）搬成 `crates/core/floom-persistence`。它在仓库里**零消费者**——只有 `lib.rs` 的一行 re-export——而 `floom-plugin-prefs` 的 README 已经把 `floom-persistence` 当成一个独立 crate 来对比它的分工。文档承诺的名字现在真的存在，`floom_app::{FileStore, MemoryStore, RestorationSnapshot, ...}` 仍然可用。`services.rs`（382 行）留在原地：`runner.rs` 真的用它。`image_codec.rs`（62 行）也留着：`register_image_decoded` 用它。
+
+## 31. 2026-12-03 G8 收口：webview 的 JS→Rust 早就在，只是没人去跑
+
+`docs/roadmap.md` 的 G8 行一直挂着"剩：webview JS→Rust"。那句话是按 `floom-plugin-nativeview` 写的——那个 crate 的 `addScriptMessageHandler` 确实缺一个 ObjC handler，CHANGELOG 里记着"still missing: the JS ← Rust bridge"。后来能力换成了 `crates/ecosystem/plugins/floom-plugin-webview`，两个方向一起实现，而行没跟着改：**一行过期的差距描述，比没有描述更贵**，它会让人去写已经写过的代码。
+
+代码侧的两个方向（macOS，`native/macos/floom_webview.m`）：
+
+- JS→Rust：`:57` 的 `FloomScriptHandler : NSObject <WKScriptMessageHandler>`，`:69` `didReceiveScriptMessage:` 把 body 交给 `webview_handle_js_message(slot, body)`，`:289` 用 `addScriptMessageHandler:name:@"floomNative"` 注册，同时注入引导脚本 `window.floomNative = { postMessage: … }`；
+- Rust→JS：`:524` `evaluateJavaScript` 调页面里的 `window.floomNative.onMessage(...)`，slot 跟着消息走，多参与者不会答错窗口。
+
+运行时证据不需要点任何东西——示例页在 document start 之后自己发一条 ready：
+
+```
+$ cd crates/ecosystem/plugins && cargo run -p floom-plugin-webview --example webview_demo
+web view placed, backing scale 2
+loaded the built-in demo page
+bridge ready — press the button in the window, or close it to quit.
+js -> rust  [slot 1:0] {"type":"ready"}
+rust -> js  {"type":"pong","echo":{"type":"ready"}}
+```
+
+第一行是 `WKScriptMessageHandler` 真的收到了浏览器的话，第二行是 `evaluateJavaScript` 把回答送回页面。**这条证据只覆盖 macOS**：iOS/Linux/Windows 的对应 handler 都写了（`native/ios/floom_webview.m:52`、`native/linux`、`native/windows`），但只有编译验证，没有各自的运行记录——G8 行里写明了这半边。
+
+顺带把 `docs/roadmap.md` 的 G8 差距栏改成"iOS/Linux/Windows 只有编译证据"。
+
