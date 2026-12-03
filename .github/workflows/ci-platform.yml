@@ -13,27 +13,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Floom 2.0's mobile platform code lives behind `#[cfg(target_os = "android")]`,
-  # so nothing in `ci-core.yml` compiles it: the `floom-2.0` job builds the *host*
-  # arm of every crate, which for these two crates is a headless stand-in. That
-  # gap is not hypothetical. `floom-platform-android`'s Android half (the
-  # JNI bridge plus every capability package's `android.rs`) and
-  # `floom-platform-android`'s whole winit-backed `android` module had never been
-  # compiled by CI, and a JNI module sitting there with five hard errors went
-  # unnoticed until a device build finally pulled it in.
+  # Three cross-compile checks, one definition. What differs between them is the
+  # triple — plus, for OHOS, an SDK and the two builds that link — so the matrix
+  # carries that and the steps below run once per target.
   #
-  # So this job compiles those cfg'd arms for a real Android target. It is a
-  # `cargo check`: no NDK is required — `android-activity`'s build script only
-  # invokes `cc` for its `game-activity` backend, which nothing here enables —
-  # and nothing is linked or run.
-  #
-  # The capability plugins are named here too, and that is the point of this
-  # comment: their `android.rs` halves reach the JNI bridge and are invisible to
-  # the host build in `ci-core.yml`, so a plugin whose Android arm does not
-  # compile would otherwise pass every check in this repository.
+  # Why every arm exists, in one place: platform and plugin code sits behind
+  # `#[cfg(target_os = …)]`, so a host build compiles none of it.
   # `floom-plugin-vibration`'s iOS arm spent months with two hard edition-2024
   # errors for exactly this reason, found only when someone cross-compiled it by
-  # hand.
+  # hand. `floom-platform-harmony` is a `cdylib` whose whole body is
+  # `#[cfg(target_env = "ohos")]`, and its FFI carries
+  # `#[link(name = "native_window")]`. `crates/vendor/floom-winit-ohos` is
+  # excluded from the workspace, so nothing else in this repository compiles it
+  # at all — it holds the only OHOS input handling that exists.
+  #
+  # `cargo check` is the depth for the type-level half and no more: it does not
+  # link, so a missing `#[link(...)]` is invisible to it. That is why the OHOS
+  # arm adds the builds that do link, and why this job is not a substitute for
+  # the device gate.
   #
   # Deliberately NOT covered: `examples/floom2-android`. Its Android module is
   # gated on `--features real` as well as the target, and `real` drags wgpu +
@@ -42,41 +39,76 @@ jobs:
   # i.e. by the device workflow, and by nothing in CI. If it starts breaking
   # unnoticed, that is why — add it here with `--features real` and accept the
   # build time.
-  android-check:
-    name: Floom 2.0 for aarch64-linux-android
+  #
+  # One cache across the three: the host half of a build (proc macros, build
+  # scripts, the registry) is the same work for every target, so the first job
+  # to finish saves it and the others restore it. Three separate keys meant
+  # three cold compiles of the same host artifacts.
+  xarch-check:
+    name: Floom 2.0 for ${{ matrix.target }}
     if: github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-linux-android
+            os: ubuntu-latest
+            platform: "--package=floom-platform-android"
+          - target: aarch64-apple-ios
+            os: macos-latest
+            platform: ""
+          - target: aarch64-unknown-linux-ohos
+            os: ubuntu-latest
+            platform: "--package=floom-platform-harmony --package=floom-platform"
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Update toolchain & add the Android target
+      - name: Update toolchain & add the target
         run: |
           rustup update --no-self-update
-          rustup target add aarch64-linux-android
+          rustup target add ${{ matrix.target }}
+
+      # The device gate was run on HarmonyOS 7.0.0 / API 26 (docs/platforms.md).
+      - name: Setup OpenHarmony SDK
+        if: matrix.target == 'aarch64-unknown-linux-ohos'
+        id: ohos
+        uses: openharmony-rs/setup-ohos-sdk@v1.0.0
+        with:
+          version: "7.0"
 
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
         with:
-          key: android-check
+          key: xarch-${{ matrix.target }}
+          shared-key: xarch
           save-if: ${{ github.event_name != 'merge_group' }}
 
       - name: Fetch dependencies
-        run: cargo fetch --target aarch64-linux-android
+        run: cargo fetch --target ${{ matrix.target }}
 
       - name: Fetch the capability plugins' dependencies
         run: >
           cargo fetch
           --manifest-path crates/ecosystem/plugins/Cargo.toml
-          --target aarch64-linux-android
+          --target ${{ matrix.target }}
 
-      - name: Check the Android arms of the platform crates
+      # iOS is checked through its plugins only: `floom-platform-ios` is a
+      # view-less crate whose UIKit seam is the host's, and its own arms are
+      # compiled by the simulator job below, which links and runs them.
+      - name: Check the platform crate's arms
+        if: matrix.platform != ''
         run: >
           cargo check
-          --package=floom-platform-android
-          --target aarch64-linux-android
+          ${{ matrix.platform }}
+          --target ${{ matrix.target }}
 
-      - name: Check the Android arms of the capability plugins
+      # One list for every target rather than one per target: iOS used to check
+      # 12 of these 19 and Android all 19, so seven plugins' iOS arms were only
+      # ever compiled on a device. They are stubs on the other side of the cfg,
+      # which is exactly what this job is for.
+      - name: Check the capability plugins' arms
         run: >
           cargo check
           --manifest-path crates/ecosystem/plugins/Cargo.toml
@@ -99,124 +131,14 @@ jobs:
           --package=floom-plugin-vibration
           --package=floom-plugin-wakelock
           --package=floom-plugin-webview
-          --target aarch64-linux-android
-
-  # The same gap, on the other mobile target. Every plugin's `ios.rs` sits behind
-  # `#[cfg(target_os = "ios")]`, so a host build on macOS compiles none of it —
-  # which is how `floom-plugin-vibration`'s iOS arm kept two edition-2024
-  # `extern blocks must be unsafe` errors while its host tests stayed green.
-  #
-  # A `cargo check` is enough for the type-level half, and deliberately no
-  # further: it does **not** link, so a missing
-  # `#[link(name = "...", kind = "framework")]` is invisible here. That
-  # distinction is real — `class!(Foo)` resolves at runtime, not at link time —
-  # so this job catches signature and ownership errors and the device workflow
-  # catches the rest.
-  ios-check:
-    name: Floom 2.0 for aarch64-apple-ios
-    if: github.event.pull_request.draft == false
-    runs-on: macos-latest
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-
-      - name: Update toolchain & add the iOS target
-        run: |
-          rustup update --no-self-update
-          rustup target add aarch64-apple-ios
-
-      - name: Cache Rust dependencies
-        uses: Swatinem/rust-cache@v2
-        with:
-          key: ios-check
-          save-if: ${{ github.event_name != 'merge_group' }}
-
-      - name: Fetch dependencies
-        run: cargo fetch --target aarch64-apple-ios
-
-      - name: Fetch the capability plugins' dependencies
-        run: >
-          cargo fetch
-          --manifest-path crates/ecosystem/plugins/Cargo.toml
-          --target aarch64-apple-ios
-
-      - name: Check the iOS arms of the capability plugins
-        run: >
-          cargo check
-          --manifest-path crates/ecosystem/plugins/Cargo.toml
-          --package=floom-plugin-battery
-          --package=floom-plugin-camera
-          --package=floom-plugin-connectivity
-          --package=floom-plugin-device-info
-          --package=floom-plugin-local-auth
-          --package=floom-plugin-location
-          --package=floom-plugin-open-url
-          --package=floom-plugin-sensors
-          --package=floom-plugin-share
-          --package=floom-plugin-vibration
-          --package=floom-plugin-wakelock
-          --package=floom-plugin-webview
-          --target aarch64-apple-ios
-
-  # The same gap again, on the third mobile target — and a worse one, because
-  # nothing in the repository even claims to cover it: `floom-platform-harmony`
-  # is a `cdylib` whose whole body is `#[cfg(target_env = "ohos")]`, so every
-  # host build compiles the stub and the real arm goes unchecked. Its FFI half
-  # also carries `#[link(name = "native_window")]`, which only a *link* can
-  # check: `cargo check` never asks the linker whether that library exists.
-  #
-  # `aarch64-unknown-linux-ohos` is a std target, so the check needs no SDK.
-  # The link does, hence the SDK action; it gives the NDK's clang and sysroot,
-  # which is what turns "the symbols resolve on the device" from a claim into a
-  # gate.
-  #
-  # `crates/vendor/floom-winit-ohos` is named here for a different reason: it is
-  # excluded from the workspace, so no `cargo check` in this repository ever
-  # reaches it, and it sat there — 3,049 lines of the only OHOS input handling
-  # that exists — while the platform crate grew a second, input-less path
-  # beside it. Checking it keeps the choice between the two honest until one of
-  # them is deleted.
-  ohos-check:
-    name: Floom 2.0 for aarch64-unknown-linux-ohos
-    if: github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-
-      - name: Update toolchain & add the OHOS target
-        run: |
-          rustup update --no-self-update
-          rustup target add aarch64-unknown-linux-ohos
-
-      - name: Setup OpenHarmony SDK
-        id: ohos
-        uses: openharmony-rs/setup-ohos-sdk@v1.0.0
-        with:
-          # The device gate was run on HarmonyOS 7.0.0 / API 26 (docs/platforms.md).
-          version: "7.0"
-
-      - name: Cache Rust dependencies
-        uses: Swatinem/rust-cache@v2
-        with:
-          key: ohos-check
-          save-if: ${{ github.event_name != 'merge_group' }}
-
-      - name: Fetch dependencies
-        run: cargo fetch --target aarch64-unknown-linux-ohos
-
-      - name: Check the HarmonyOS arms of the platform crates
-        run: >
-          cargo check
-          --package=floom-platform-harmony
-          --package=floom-platform
-          --target aarch64-unknown-linux-ohos
+          --target ${{ matrix.target }}
 
       # The C toolchain is not optional for anything that links winit: `psm`
       # (under its backtrace path) runs `cc` on an `.S` file in a build script,
       # and the host compiler cannot target OHOS. Exported once for every later
       # step rather than per step, because `cargo build` re-runs those scripts.
       - name: Point the C toolchain at the SDK
+        if: matrix.target == 'aarch64-unknown-linux-ohos'
         run: |
           SDK="${{ steps.ohos.outputs.ohos_sdk_native }}"
           {
@@ -226,6 +148,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Check the winit driver
+        if: matrix.target == 'aarch64-unknown-linux-ohos'
         # floom owns the loop, the tree and the blit on this path, and the
         # driver only exists for `target_env = "ohos"`: a host build proves
         # nothing about it.
@@ -236,18 +159,21 @@ jobs:
           --target aarch64-unknown-linux-ohos
 
       - name: Check the vendored OHOS event loop
+        if: matrix.target == 'aarch64-unknown-linux-ohos'
         run: >
           cargo check
           --manifest-path crates/vendor/floom-winit-ohos/Cargo.toml
           --target aarch64-unknown-linux-ohos
 
       - name: Show the SDK layout
+        if: matrix.target == 'aarch64-unknown-linux-ohos'
         run: |
           echo "native: ${{ steps.ohos.outputs.ohos_sdk_native }}"
           ls "${{ steps.ohos.outputs.ohos_sdk_native }}"
           find "${{ steps.ohos.outputs.ohos_sdk_native }}/sysroot/usr/lib/aarch64-linux-ohos" -maxdepth 1 | head -20
 
       - name: Link the HarmonyOS backend
+        if: matrix.target == 'aarch64-unknown-linux-ohos'
         env:
           SDK: ${{ steps.ohos.outputs.ohos_sdk_native }}
         run: |
@@ -258,10 +184,12 @@ jobs:
           # The same for the driver: the only thing that catches a broken
           # `#[link]` before the device does.
           cargo build --package=floom --features harmony,harmony-winit --target aarch64-unknown-linux-ohos
+
       # The example is the only thing that links the whole stack for this
       # target -- harmony + widgets + text + the native_window library -- which
       # is the difference between "the backend compiles" and "an app links".
       - name: Link the OpenHarmony example
+        if: matrix.target == 'aarch64-unknown-linux-ohos'
         env:
           SDK: ${{ steps.ohos.outputs.ohos_sdk_native }}
           CARGO_TARGET_AARCH64_UNKNOWN_LINUX_OHOS_LINKER: ${{ steps.ohos.outputs.ohos_sdk_native }}/llvm/bin/clang
