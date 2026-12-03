@@ -82,7 +82,19 @@ fn main() {
         std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR is set by cargo"),
     );
     let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+    // OHOS reports `target_os = "linux"`: `aarch64-unknown-linux-ohos` differs
+    // from `aarch64-unknown-linux-gnu` in its *env*. Matching on the os alone
+    // made the `"ohos"` arm below unreachable — a phone build took the Linux
+    // arm, asked `pkg-config` for GStreamer, and the OHOS native half was
+    // compiled by nothing in this repository.
+    let target_env = std::env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default();
     let host_os = std::env::var("HOST").unwrap_or_default();
+    // A check-only cross build (`cargo check --target …`, what CI runs) has no
+    // device SDK: the OHOS camera headers live in DevEco's proprietary NDK, not
+    // in the open one the SDK action installs, and the Android half is Java.
+    // The native code is compiled by the device build, not by this check — the
+    // same rule the Windows arm has always followed.
+    let cross_check = std::env::var_os("FLOOM_CROSS_CHECK").is_some();
     // Check-only cross builds have no Windows SDK; native code is compiled by
     // the real Windows build, not by this host's `cargo check --target`.
     let windows_cross_check = target_os == "windows" && !host_os.contains("windows");
@@ -112,7 +124,7 @@ fn main() {
             &[],
             &[],
         ),
-        "linux" => compile_native(
+        "linux" if target_env != "ohos" => compile_native(
             &manifest,
             "native/linux",
             "floom_camera.c",
@@ -120,7 +132,7 @@ fn main() {
             &[],
             &["gstreamer-1.0", "gstreamer-video-1.0"],
         ),
-        "ohos" => compile_native(
+        _ if target_env == "ohos" && !cross_check => compile_native(
             &manifest,
             "native/ohos",
             "floom_camera.cpp",
@@ -128,6 +140,13 @@ fn main() {
             &[],
             &[],
         ),
+        _ if target_env == "ohos" => {
+            println!(
+                "cargo:warning=floom-plugin-camera: OHOS native half not compiled in a \
+                 check-only cross build (no DevEco NDK headers here); the device build \
+                 compiles it"
+            );
+        }
         // `android` builds its Java half via Gradle; `web` is pure Rust; `tui`
         // is unsupported. None of them compile a C native half here.
         _ => {

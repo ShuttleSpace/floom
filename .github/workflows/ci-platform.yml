@@ -85,6 +85,21 @@ jobs:
           shared-key: xarch
           save-if: ${{ github.event_name != 'merge_group' }}
 
+      # Before the checks, not after: two plugins compile a C/C++ half for this
+      # target (`camera`, and `webview` which has none for OHOS), and a plugin
+      # build script that reaches for the host compiler fails with a message
+      # about `psm` rather than about the plugin. `psm` needs it too — it runs
+      # `cc` on an `.S` file when anything links winit.
+      - name: Point the C toolchain at the SDK
+        if: matrix.target == 'aarch64-unknown-linux-ohos'
+        run: |
+          SDK="${{ steps.ohos.outputs.ohos_sdk_native }}"
+          {
+            echo "CC_aarch64_unknown_linux_ohos=$SDK/llvm/bin/clang"
+            echo "AR_aarch64_unknown_linux_ohos=$SDK/llvm/bin/llvm-ar"
+            echo "CFLAGS_aarch64_unknown_linux_ohos=--target=aarch64-linux-ohos --sysroot=$SDK/sysroot"
+          } >> "$GITHUB_ENV"
+
       - name: Fetch dependencies
         run: cargo fetch --target ${{ matrix.target }}
 
@@ -108,7 +123,13 @@ jobs:
       # 12 of these 19 and Android all 19, so seven plugins' iOS arms were only
       # ever compiled on a device. They are stubs on the other side of the cfg,
       # which is exactly what this job is for.
+      # `FLOOM_CROSS_CHECK` is what tells a plugin's build script that this is a
+      # type check, not a device build: the OHOS camera half needs DevEco's
+      # proprietary NDK headers, which the open SDK does not carry, and the
+      # Android half is Java. The native code is compiled by the device build.
       - name: Check the capability plugins' arms
+        env:
+          FLOOM_CROSS_CHECK: "1"
         run: >
           cargo check
           --manifest-path crates/ecosystem/plugins/Cargo.toml
@@ -132,20 +153,6 @@ jobs:
           --package=floom-plugin-wakelock
           --package=floom-plugin-webview
           --target ${{ matrix.target }}
-
-      # The C toolchain is not optional for anything that links winit: `psm`
-      # (under its backtrace path) runs `cc` on an `.S` file in a build script,
-      # and the host compiler cannot target OHOS. Exported once for every later
-      # step rather than per step, because `cargo build` re-runs those scripts.
-      - name: Point the C toolchain at the SDK
-        if: matrix.target == 'aarch64-unknown-linux-ohos'
-        run: |
-          SDK="${{ steps.ohos.outputs.ohos_sdk_native }}"
-          {
-            echo "CC_aarch64_unknown_linux_ohos=$SDK/llvm/bin/clang"
-            echo "AR_aarch64_unknown_linux_ohos=$SDK/llvm/bin/llvm-ar"
-            echo "CFLAGS_aarch64_unknown_linux_ohos=--target=aarch64-linux-ohos --sysroot=$SDK/sysroot"
-          } >> "$GITHUB_ENV"
 
       - name: Check the winit driver
         if: matrix.target == 'aarch64-unknown-linux-ohos'
