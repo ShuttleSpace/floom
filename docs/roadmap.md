@@ -14,7 +14,7 @@
 | G2 | 版本承诺 + 破坏性变更政策 | 必达 | ✓ 2026-12-02：semver 面在 `release-policy.md` 的表里逐项写死（锁定的 prelude/feature/核心 trait/WidgetHost/组件 API，和"随 minor 变"的 advanced+L5，以及"不做承诺"的 L8 工具链），破坏性变更流程写在同一页（先 `#[deprecated]`、再 `**Breaking:**` + `### Migration`、再按 0.x=minor 升版、并说明谁能碰到） | 唯一没守住的是"改动一定会被标出来"：那要 `cargo public-api` 做 API diff，本树还没有，G2 行里写明了 |
 | G3 | 许可尽调 | 必达 | ✓ MIT | — |
 | G4 | `llms.txt` | 必达 | **✓ 2026-12-02**：文件已有，那条死链（`npm/@types/floom`，真名 `npm/@types-floom`）已修，并加门禁 `links`（`scripts/check-llms-links.sh`）同时校验 markdown 链接与反引号里的仓库路径 | — |
-| G5 | 单 CLI：init / check / test / package | 1.0.x | △ 命令都有，`check`/`test` 只是 cargo 转发；无 `doctor` | 把门禁子集、`docs_parity`、snapshot、trace 串进去 |
+| G5 | 单 CLI：init / check / test / package | 1.0.x | △ **2026-12-03 复核：这行以前说的"只是 cargo 转发、无 `doctor`"是错的**。`floom check` 跑 `cargo fmt --all --check` 再跑 `cargo check --all-targets`（`crates/app/floom-cli/src/main.rs:690` 的 `CHECK_STEPS`），`floom test` 在 `cargo test --no-fail-fast` 前摘掉 `UPDATE_SNAPSHOTS`，因为"每次都改写 golden 的测试永远通过"（`:746`），`floom verify` 把 fmt → check → test 串成一个退出码（`:763`），`floom snapshot --update` 是唯一的改写入口，`floom doctor` 逐平台报告这台机器能不能打包（`crates/app/floom-cli/src/doctor.rs`，只查 target，不假装查 SDK）。同次复核还修了一个真缺陷：模板生成的代码本身过不了 `cargo fmt --check`，于是新用户的第一次 `floom check` 挂在生成代码上——`templates.rs` 两处换行已按 rustfmt 的口味改掉，`floom create` + `floom check` 现在一次过 | `check`/`test`/`verify` 还没串 Floom 自己的门禁子集（`docs_parity`、snapshot、trace）；`floom create --plugin` 的依赖仍是已发布版本，未发布前 `floom check` 在插件脚手架上无法解析（`--floom-path` 对插件模板未生效） |
 | G6 | 热重载 | 1.0.x | △ 文件级热重启，无状态保留 | 记录延迟并进 release notes |
 | G7 | DevTools 全平台 | 1.0.x | △ Style 行无计算值、无 hover 高亮；性能画像停在 headless | 接真实 window loop |
 | G8 | 插件 + ABI 版本 | 必达 | ✓ 领先（22 插件 + vtable；`abi_version` 已在首字段并被运行期拒绝，`tests/c_vtable.rs:317`） | 剩：webview JS→Rust |
@@ -31,7 +31,7 @@
 | 声明 | 实际 |
 | --- | --- |
 | "CI 门禁在跑" | ~~origin 是 Gitee，`.github/workflows/` 从不执行~~（2026-11-29 已修：`github` remote 会跑，见 P0-1）；仍然成立的一半是"CI 绿 ≠ 产品对"——设备上的行为只有设备证据能证明 |
-| "`check`/`test` 是完整生命周期" | 两个子命令只是 `cargo` 转发 |
+| "`check`/`test` 是完整生命周期" | ~~两个子命令只是 `cargo` 转发~~（2026-12-03 更正：`check` 是 fmt+check 两步、`test` 带 snapshot 保护、`verify` 串三步，见 G5 行；仍成立的是它们只覆盖"能编译、测试通过"，不含本仓库的门禁子集） |
 | "`npm/@types/floom` 已发布 898 行类型" | ~~仓库无 `npm/` 目录~~（2026-12-02 更正：类型面在 `npm/@types-floom/index.d.ts`，1097 行；它是仓库内文件，**没有**发布到 npm，路径也不是 `npm/@types/floom`） |
 | "渲染后端有 vger / Skia-anyrender / tiny-skia" | 实际是 `-software`、`-vello`、`-web`、`-tui`；Skia 只是 `floom-renderer::skia_abi` 录制模块 |
 | "没有 Clip / Group 无实现"（旧 motion 文档） | `floom-scene` 已有 `ClipPush/ClipPop`、`GroupPush{transform}/GroupPop` |

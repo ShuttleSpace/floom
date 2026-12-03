@@ -736,7 +736,6 @@ fn require_manifest(dir: &Path) -> Result<(), String> {
     ))
 }
 
-/// `floom test <DIR>` — run the project's test suite.
 /// `floom test <DIR>` — the suite, with snapshot blessing switched off.
 ///
 /// The one thing this adds over `cargo test` is the guard: a test run that
@@ -1191,6 +1190,53 @@ mod tests {
         // fix and a rebuild to reach if it is found last.
         assert_eq!(CHECK_STEPS[0], ["fmt", "--all", "--check"]);
         assert_eq!(CHECK_STEPS[1], ["check", "--all-targets"]);
+    }
+
+    #[test]
+    fn the_generated_sources_are_already_formatted() {
+        // A scaffold whose own code fails `cargo fmt --check` makes the first
+        // `floom check` a new user runs fail on code they did not write. Ask
+        // rustfmt rather than eyeballing the template: the template is wrapped
+        // by hand, and rustfmt's line breaking is what the check compares to.
+        let Ok(rustfmt) = std::process::Command::new("rustfmt")
+            .arg("--version")
+            .output()
+        else {
+            eprintln!("rustfmt is not installed; skipping the scaffold format check");
+            return;
+        };
+        assert!(rustfmt.status.success(), "rustfmt --version failed");
+
+        let dir = std::env::temp_dir().join("floom-scaffold-format");
+        std::fs::create_dir_all(&dir).expect("a temp dir for the scaffold check");
+        // Both files land before either is checked: `main.rs` says `mod app;`,
+        // and rustfmt refuses to format a module it cannot find.
+        let files: Vec<(std::path::PathBuf, String)> = [
+            ("main.rs", templates::MAIN_RS),
+            ("app.rs", templates::APP_RS),
+        ]
+        .into_iter()
+        .map(|(name, template)| {
+            let source = template
+                .replace("{{TITLE}}", "fmtcheck")
+                .replace("{{FLOOM}}", "floom");
+            let path = dir.join(name);
+            std::fs::write(&path, &source).expect("write the generated source");
+            (path, name.to_string())
+        })
+        .collect();
+        for (path, name) in files {
+            let checked = std::process::Command::new("rustfmt")
+                .args(["--edition", "2024", "--check"])
+                .arg(&path)
+                .output()
+                .expect("run rustfmt");
+            assert!(
+                checked.status.success(),
+                "{name} is not rustfmt-clean, so `floom check` fails on a fresh scaffold:\n{}",
+                String::from_utf8_lossy(&checked.stderr)
+            );
+        }
     }
 
     #[test]

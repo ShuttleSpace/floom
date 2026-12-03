@@ -175,9 +175,7 @@ fn main() {
     // `run_desktop` opens a window and pumps the event loop until it closes.
     // Other targets have one-call equivalents: `run_web`, `run_tui`, and the
     // mobile hosts in their own platform directories.
-    if let Err(e) =
-        {{FLOOM}}::run_desktop("{{TITLE}}", Size::new(360.0, 240.0), app::build)
-    {
+    if let Err(e) = {{FLOOM}}::run_desktop("{{TITLE}}", Size::new(360.0, 240.0), app::build) {
         eprintln!("floom: {e}");
         std::process::exit(1);
     }
@@ -735,11 +733,17 @@ pub mod ohos {{
         if method.is_null() {{
             return -2;
         }}
-        let method = unsafe {{ CStr::from_ptr(method) }}.to_string_lossy().into_owned();
+        let method = unsafe {{ CStr::from_ptr(method) }}
+            .to_string_lossy()
+            .into_owned();
         let arg = if arg.is_null() {{
             None
         }} else {{
-            Some(unsafe {{ CStr::from_ptr(arg) }}.to_string_lossy().into_owned())
+            Some(
+                unsafe {{ CStr::from_ptr(arg) }}
+                    .to_string_lossy()
+                    .into_owned(),
+            )
         }};
         match bridge.call(&method, arg.as_deref()) {{
             Ok(_) => 0,
