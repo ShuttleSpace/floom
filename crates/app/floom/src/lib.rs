@@ -151,12 +151,6 @@ pub mod devtools;
 pub mod platform;
 #[cfg(feature = "devtools")]
 pub use floom_devtools;
-#[cfg(feature = "embedded")]
-pub use floom_platform::embedded as floom_platform_embedded;
-#[cfg(feature = "mobile")]
-pub use floom_platform::harmony as floom_platform_harmony;
-#[cfg(feature = "mobile")]
-pub use floom_platform::ios as floom_platform_ios;
 #[cfg(feature = "mobile")]
 pub use floom_platform_android;
 #[cfg(feature = "desktop")]

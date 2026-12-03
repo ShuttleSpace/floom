@@ -7,7 +7,6 @@ description = "TSX front end for Floom: compile-time lowering of TSX into the UI
 
 [dependencies]
 floom-dsl = { workspace = true }
-serde_json = { workspace = true }
 
 # Build-time only: the TSX parser never ships in the application binary.
 #
@@ -22,4 +21,3 @@ swc_ecma_ast = "=27.0.0"
 swc_common = "=24.0.0"
 
 [dev-dependencies]
-serde_json = { workspace = true }

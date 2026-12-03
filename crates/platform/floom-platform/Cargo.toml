@@ -18,12 +18,5 @@ floom-accessibility = { workspace = true }
 
 [features]
 default = []
-# OS-free stand-in backends folded in from the former `floom-platform-ios`,
-# `floom-platform-embedded` and `floom-platform-harmony` crates. They exist so a
-# dependent can name the backend it means; the accessibility schema they used to
-# pull in is now unconditional (see the `Platform::accessibility` door).
-ios = []
-embedded = []
-harmony = []
 
 [dev-dependencies]

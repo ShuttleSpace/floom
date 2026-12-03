@@ -12,7 +12,6 @@ floom-core = { workspace = true }
 floom-types = { workspace = true }
 floom-accessibility = { workspace = true }
 floom-virtual = { workspace = true }
-floom-text = { workspace = true }
 # The Tier-1 crate: a data grid is built *out of* primitives (its labels are
 # `Text`-shaped, its semantics vocabulary is the same `SemanticsHint`), and the
 # accessibility bridge lives there rather than being copied per widget crate.
@@ -22,7 +21,6 @@ floom-widgets = { workspace = true }
 # The deterministic context recorders live in the Tier-1 crate's `testkit`;
 # a data widget's tests are ordinary widget tests, so they reuse it rather than
 # growing a second copy of the same recorders.
-floom-scene = { workspace = true }
 criterion = { version = "0.8.1", features = ["html_reports"] }
 
 [[bench]]

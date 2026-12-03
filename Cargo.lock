@@ -1616,7 +1616,6 @@ name = "floom-tsx"
 version = "0.2.0"
 dependencies = [
  "floom-dsl",
- "serde_json",
  "swc_common",
  "swc_ecma_ast",
  "swc_ecma_parser",
@@ -1688,8 +1687,6 @@ dependencies = [
  "criterion",
  "floom-accessibility",
  "floom-core",
- "floom-scene",
- "floom-text",
  "floom-types",
  "floom-virtual",
  "floom-widgets",

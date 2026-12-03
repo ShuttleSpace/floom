@@ -36,6 +36,13 @@ in.
 
 ## Attribution
 
-The dispatch pattern, the vibration FFI and the runtime platform enum are adapted
-from `gpui-mobile`, used under its Apache-2.0 option. The same attribution is
-kept at the top of `floom-platform/src/target_platform.rs`.
+The dispatch pattern and the vibration FFI are adapted from `gpui-mobile`, used
+under its Apache-2.0 option. The same attribution is kept at the top of the
+modules that carry them (`floom-platform/src/mobile/android_table.rs` and the
+`floom-platform-android` vibration bridge).
+
+The runtime platform enum (`TargetPlatform`, and the `embedded`/`ios`/`harmony`
+accessibility stand-ins that lived beside it) was deleted on 2026-12-03: nothing
+in the tree used it, and the three stand-ins had the same names as the sibling
+crates that replaced them, so `floom::platform_ios` meant one thing inside the
+facade and another outside it.

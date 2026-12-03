@@ -29,14 +29,11 @@ default = []
 desktop = ["dep:floom-platform-desktop", "floom-platform-desktop/winit"]
 mobile = [
     "dep:floom-platform-android",
-    "floom-platform/ios",
-    "floom-platform/harmony",
 ]
 web = ["dep:floom-platform-web", "dep:floom-renderer-web"]
 embedded = [
     "dep:floom-platform-embedded",
     "dep:floom-renderer-software",
-    "floom-platform/embedded",
 ]
 # iOS and HarmonyOS are full OS backends, not the embedded board. Each is a
 # N-API/UIKit native-surface sibling crate plus the software renderer that
