@@ -5,7 +5,7 @@
 //! run time, so a table cannot drift from the struct it describes -- and these
 //! tests are what prove that.
 
-use floom_demo::props_src;
+use crate::gallery::props_src;
 
 /// The button's props table is the button's props struct.
 #[test]
@@ -58,7 +58,7 @@ fn every_component_has_a_props_table_covering_its_props_struct() {
 /// that is right: the struct has no fields to show.
 #[test]
 fn every_page_shows_the_props_table_of_its_component() {
-    for page in floom_demo::registry::pages() {
+    for page in crate::gallery::registry::pages() {
         match props_src::module_for(page.component) {
             Some(module) => {
                 let expected = props_src::field_count(module);
@@ -83,7 +83,7 @@ fn every_page_shows_the_props_table_of_its_component() {
 #[test]
 fn a_component_without_a_props_struct_shows_no_props_rows() {
     for name in ["App", "Main"] {
-        let page = floom_demo::registry::page_named(name).expect("a page");
+        let page = crate::gallery::registry::page_named(name).expect("a page");
         assert!(
             page.api.props.is_empty(),
             "{name} has no props struct but shows {} rows",

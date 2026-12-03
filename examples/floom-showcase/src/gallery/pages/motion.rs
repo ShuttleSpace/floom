@@ -11,11 +11,11 @@ use std::collections::HashMap;
 use floom::floom_core::WidgetAny;
 use floom::floom_widgets::Text;
 
-use crate::api::{ApiDoc, ApiRow};
-use crate::ds;
-use crate::macros::compare_children;
-use crate::pages::{Category, ComponentPage, Sample, page};
-use crate::widgets::{compare_row, widget};
+use crate::gallery::api::{ApiDoc, ApiRow};
+use crate::gallery::ds;
+use crate::gallery::macros::compare_children;
+use crate::gallery::pages::{Category, ComponentPage, Sample, page};
+use crate::gallery::widgets::{compare_row, widget};
 
 /// This category's components, as the key the satellite names them after and
 /// the name a reader sees.
@@ -76,7 +76,7 @@ fn motion_page(
     page.api = api;
     // The props table is parsed out of the library's own props source, so it
     // cannot drift from the struct it describes.
-    page.api.props = crate::props_src::props_for_component(component);
+    page.api.props = crate::gallery::props_src::props_for_component(component);
     page
 }
 

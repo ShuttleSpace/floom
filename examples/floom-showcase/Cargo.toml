@@ -15,10 +15,34 @@ floom-signal = { workspace = true }
 floom-editor = { path = "../../crates/ecosystem/floom-editor/floom-editor" }
 
 # Only the ported kits are imported. `crates/ecosystem/floom-ui` is a satellite
-# workspace; the Material kit now ships every component behind a per-component
-# feature, so this demo turns on just the three it shows. See `src/main.rs`.
+# workspace; each kit ships every component behind a per-component feature. The
+# `/gallery` route shows all of them in all three systems, so it needs `full`.
 floom-material = { workspace = true, features = ["text", "button", "checkbox"] }
 floom-core-theme = { workspace = true, features = ["material"] }
+
+# The gallery is 11.8k lines over three design systems, and it is the only thing
+# that needs the full kit or the satellite's composites. Behind a feature so the
+# application still builds (and still measures) without it: `cargo build
+# --release --no-default-features` is the 13.9 MB app, not the 20.4 MB one.
+floom-cupertino = { workspace = true, optional = true }
+floom-fluent = { workspace = true, optional = true }
+# The composite controls the kits build their widgets from. The `floom`
+# umbrella deliberately does not re-export these, so a gallery that shows a date
+# picker has to name `DateValue` and `TimeValue` itself.
+floom-ui-composites = { workspace = true, optional = true }
+
+[features]
+default = ["gallery"]
+gallery = [
+  "dep:floom-cupertino",
+  "dep:floom-fluent",
+  "floom-cupertino/full",
+  "floom-fluent/full",
+  "dep:floom-ui-composites",
+  "floom-material/full",
+  "floom-core-theme/cupertino",
+  "floom-core-theme/fluent",
+]
 
 [dev-dependencies]
 floom-testkit = { workspace = true }

@@ -3,9 +3,15 @@
 # Golden examples (Floom 2.0)
 
 `examples/floom-showcase` is the one application: built-in widgets, signals,
-the ported `floom-ui` kits, the editor, and the devtools, behind a router. The
-remaining rows are the platform and device gates, which need an OS that CI does
-not have.
+the ported `floom-ui` kits, the whole component gallery, the editor, and the
+devtools, behind a router. The remaining rows are the platform and device gates,
+which need an OS that CI does not have.
+
+There used to be two galleries. `examples/floom-demo` (11.8k lines, 98 pages ×
+three design systems) answered "what does the kit look like" in its own window,
+while the showcase answered the same question for three components on its
+`/kits` route — two examples, one question. The gallery is the showcase's
+`/gallery` route now: one binary, one `cargo run`, one test command.
 
 `cargo run -p <name>` runs one; `cargo build --workspace` compiles all of them.
 
@@ -13,10 +19,9 @@ not have.
 
 | example | topic | target | status |
 | --- | --- | --- | --- |
-| `floom-showcase` | the application: six routes over the engine (`/components`), `floom-signal` (`/signals`), the ported material kits (`/kits`), `floom-editor` (`/editor`), and the devtools entry (`/devtools`). The shell owns a `floom-navigation` router; each route is one page of a real window with a top bar, sidebar, status bar and a signal-backed readout. `F12` opens the devtools panel, which is attached by `run_desktop_with_devtools` | desktop | headless (`--headless` mounts and pumps every route with a hand-driven `WidgetHost`); `cargo run -p floom-showcase` opens the window |
+| `floom-showcase` | the application: seven routes over the engine (`/components`), `floom-signal` (`/signals`), the ported material kits (`/kits`), the whole `floom-ui` gallery in Material, Cupertino and Fluent (`/gallery`), `floom-editor` (`/editor`), and the devtools entry (`/devtools`). The shell owns a `floom-navigation` router; each route is one page of a real window with a top bar, sidebar, status bar and a signal-backed readout. `F12` opens the devtools panel, which is attached by `run_desktop_with_devtools` | desktop | headless (`--headless` mounts and pumps every route with a hand-driven `WidgetHost`); `cargo run -p floom-showcase` opens the window |
 | `floom-native-plugin` | writing a native provider plugin + slot pooling | all | headless |
 | `floom-plugin-demo` | the plugin skeleton `floom create --plugin` produces: a Rust half calling a native half through `extern "C"`, two halves in one binary | all | **integration-tested** — `cargo test -p floom-plugin-sample` (the crate's `tests` in `src/lib.rs:349-380`) |
-| `floom-demo` | the component gallery: every `floom-ui` component in Material, Cupertino and Fluent side by side, each with live samples and its own API | desktop | **integration-tested** — `cargo test -p floom-demo` mounts every page, sample and interaction |
 | `floom-probe` | device probe: one window holding every control the on-screen cases need | desktop | **display-gated** — `--features real`, driven by hand |
 | `floom-window` | a real OS window: winit + vello GPU | desktop | **verified on macOS** |
 | `floom-window-software` | a real OS window with the software renderer: no GPU, no display server needed beyond X + Xvfb. It reports its surface and how many pixels each frame carried, then leaves | Linux, Windows | **run in CI** — `scripts/desktop-smoke.sh` (`Linux app in a window` under `xvfb-run`, `Windows app in a window` directly) |
@@ -65,7 +70,7 @@ cp target/aarch64-unknown-linux-ohos/release/libfloom_ohos.so \
 
 ### `floom-showcase`
 
-Six routes, one shell. The router is a plain `Router<AppRoute>` owned by the
+Seven routes, one shell. The router is a plain `Router<AppRoute>` owned by the
 shell widget; `floom-navigation` is widget-free, so the shell re-declares its
 subtree when `Router::current` changes and the host diffs it by `ChildKey`.
 
@@ -79,12 +84,14 @@ internals.
 ```sh
 cargo run -p floom-showcase            # the window
 cargo run -p floom-showcase -- --headless
-# /            painted 65
-# /components  painted 66
-# /signals     painted 60
-# /kits        painted 58
-# /editor      painted 45
-# /devtools    painted 46
+# /            painted 66
+# /components  painted 67
+# /signals     painted 61
+# /kits        painted 59
+# /gallery     painted 293
+# /editor      painted 46
+# /devtools    painted 47
+# showcase: 7 routes mounted, 639 paints total; router push/back ok
 ```
 
 The kits page names only the ported material crates it mounts

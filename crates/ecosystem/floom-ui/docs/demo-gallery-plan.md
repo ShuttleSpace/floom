@@ -5,10 +5,10 @@
 > 它的**属性（Props）、方法（Methods）、实用示例**并配以必要说明，使开发者一看即会。
 
 > **现状校正（2026-11-12）**：本文是 **P1 demo crate 的设计稿**，其中的 crate **已经建好了**：
-> `examples/floom-demo`（**根 workspace**，不是本 workspace），把 98 个组件在
+> `examples/floom-showcase/src/gallery`（**根 workspace**，不是本 workspace），把 98 个组件在
 > **Material / Cupertino / Fluent 三列并排**渲染，`props`/API 表在**运行期从
 > `floom-core-theme` 自己的 props 源解析**（不手写，因此不会与库漂移），
-> 每个组件 ≥2 个实况示例 + notes，`cargo test -p floom-demo` headless 覆盖
+> 每个组件 ≥2 个实况示例 + notes，`cargo test -p floom-showcase` headless 覆盖
 > 全部 98 页、每一个 sample 与交互。`justfile` 的目标已接通（`just demo` /
 > `just demo-headless`）。
 >
@@ -38,7 +38,7 @@
 ## 2. 基线（v1 历史；相关文件现已不存在）
 
 > 下面列出的 `examples/demo/src/{gallery,showcase}.rs` 是 v1 的目录，今天的树里**没有** `examples/demo`，
-> 也没有 v1 那个 `floom-demo`（见 `PLAN.md` P1）。2026-11-12 建的是 `examples/floom-demo`，
+> 也没有 v1 那个 `floom-demo`（见 `PLAN.md` P1）。2026-11-12 建的是 `examples/floom-showcase/src/gallery`，
 > 结构与其不同：双栏壳在 `src/shell.rs`，六类页面在 `src/pages/`，compare 行在 `src/macros.rs`。
 > 本文说的 `showcase` 辅助模块（可交互属性面板、方法演示）**仍未做**。
 
@@ -109,7 +109,7 @@
 ## 6. 分阶段实施（每阶段可独立评审 / 验证）
 
 - **Phase A — 基础设施**：扩展 `showcase` 模块（`demo_method`、`api_table`、`code_snippet`、扩充控件），
-  不改动任何现有页面渲染，保证 `cargo check -p floom-demo` 仍绿。
+  不改动任何现有页面渲染，保证 `cargo check -p floom-showcase` 仍绿。
 - **Phase B — 试点样板（8 个代表组件，覆盖各类别）**：
   - 输入类：TextField / Select / Slider
   - 反馈类：Dialog / Snackbar / Alert
@@ -119,14 +119,14 @@
   - 提供类：ThemeProvider / LocaleProvider
   做成“属性 + 方法 + 示例 + 说明 + API 表”完整模板，作为后续 **参考样板**。
 - **Phase C — 批量铺开**：按类别复用样板，把其余 ~86 个组件补齐到统一格式（属性面板 + 方法演示 + 示例 + 说明）。
-- **Phase D — 验证**：`cargo check -p floom-demo`（multi）+ `--no-default-features --features cupertino`
+- **Phase D — 验证**：`cargo check -p floom-showcase`（multi）+ `--no-default-features --features cupertino`
   + `--features fluent`，确保三套 DS 均 0 错误。
 
 ---
 
 ## 7. 验证方式
 
-- 编译：`cargo check -p floom-demo` 三种 feature 配置（material 默认 / cupertino / fluent / multi）。
+- 编译：`cargo check -p floom-showcase` 三种 feature 配置（material 默认 / cupertino / fluent / multi）。
 - 不引入新依赖；纯 kit crate 既有 API（`floom-elements` facade 已移除，组件由各 kit crate 直接 re-export）。
 - 交互自检：DS 切换、Dark 切换、浮动层方法演示在窗口根正常开合。
 

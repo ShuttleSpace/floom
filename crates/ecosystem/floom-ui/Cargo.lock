@@ -171,6 +171,7 @@ dependencies = [
  "floom-core",
  "floom-layout",
  "floom-native",
+ "floom-persistence",
  "floom-platform",
  "floom-renderer",
  "floom-runtime-core",
@@ -284,6 +285,10 @@ dependencies = [
  "floom-types",
  "floom-virtual",
 ]
+
+[[package]]
+name = "floom-persistence"
+version = "0.2.0"
 
 [[package]]
 name = "floom-platform"

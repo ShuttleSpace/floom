@@ -4,10 +4,10 @@
 use floom::floom_types::Size;
 use floom_testkit::TestApp;
 
-use floom_demo::ds;
-use floom_demo::macros::compare_children;
-use floom_demo::registry;
-use floom_demo::widgets::compare_row;
+use crate::gallery::ds;
+use crate::gallery::macros::compare_children;
+use crate::gallery::registry;
+use crate::gallery::widgets::compare_row;
 
 const WINDOW: Size = Size::new(1280.0, 860.0);
 

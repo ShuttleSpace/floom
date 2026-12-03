@@ -649,3 +649,18 @@ adapter=Apple M4 Pro (Metal) frame-budget: frames=180 interval_median=16.65ms in
 **诚实的读法**（写进 `docs/performance.md`）：`interval` 在 vsync 下就是刷新率，它证明这一帧装得下，不证明还有余量；`frame` 含 `present`，而 Metal 上 `present` 阻塞到 swap chain 给出 drawable，所以它几乎等于 `interval`，描述的是显示器不只是帧；`paint` 0.05 ms 说明 CPU 侧不是瓶颈。GPU 真正执行了多久仍要 timestamp query，当前 presenter 不申请 device feature，所以不去叫它"GPU 时间"——离屏探针（`probe-gpu-time.sh`，7.6 ms 含 readback）仍是 GPU 侧唯一的上界数字。
 
 没有阈值：单机毫秒数在下一台机器上就是假红。
+
+## 30. 2026-12-03 清账：两套画廊合成一个，`persistence` 搬出宿主
+
+两个例子在回答同一个问题。`examples/floom-showcase` 是「那一个应用」（七条路由，进体积门禁与 golden 脚本），`examples/floom-demo` 是 11.8k 行 / 98 个组件 × 三套设计系统的画廊——它有 8 个测试文件，CI 从来不跑，`cargo test -p floom-demo` 只有打算清理的人会想起来。留着两套，读者必须先知道哪套是「真的」。
+
+现在画廊是 showcase 的 `/gallery` 路由：
+
+- `examples/floom-showcase/src/gallery/`：`pages/`（六个分类，7.9k 行）、`ds.rs`、`props_sources.rs`、`shell.rs`（自己的左侧导航 + 详情面板）原样搬过来，模块引用从 `crate::x` 改成 `crate::gallery::x`，97 处 `include_str!` 多一层 `../`；
+- 8 个测试文件搬进 `src/gallery/tests/`，因为 showcase 是 bin crate——画廊成了模块，`cargo test -p floom-showcase` 同时跑应用和 98 页的覆盖（53 个测试，23 秒）；
+- `tools/gen.py` 搬到 showcase，只再生成 `ds.rs` / `props_sources.rs`；不再生成 `Cargo.toml`（清单属于应用），改为检查三套 kit 仍在清单里且 `features = ["full"]`；
+- `AppRoute::Gallery`（`/gallery`，第 4 位）挂在 shell 的侧栏里，`--headless` 从 6 条路由变 7 条，`/gallery painted 293`。
+
+顺带删掉一处真重复：`categories.rs` 原来每个分类都把 98 页再挂一遍，与 `pages.rs` 的 `every_page_mounts_and_paints` 是同一件事。分类测试真正的职责是「这个名字在 registry 里有没有页」，现在只做这件事。
+
+同一批把 `crates/app/floom-app/src/persistence.rs`（459 行）搬成 `crates/core/floom-persistence`。它在仓库里**零消费者**——只有 `lib.rs` 的一行 re-export——而 `floom-plugin-prefs` 的 README 已经把 `floom-persistence` 当成一个独立 crate 来对比它的分工。文档承诺的名字现在真的存在，`floom_app::{FileStore, MemoryStore, RestorationSnapshot, ...}` 仍然可用。`services.rs`（382 行）留在原地：`runner.rs` 真的用它。`image_codec.rs`（62 行）也留着：`register_image_decoded` 用它。

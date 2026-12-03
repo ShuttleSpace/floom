@@ -59,7 +59,7 @@ tiers = [
      "bin": "floom-native-plugin", "features": [], "baseline_bytes": 0},
     {"id": "desktop-gpu", "package": "floom-window",
      "bin": "floom-window", "features": ["real"], "baseline_bytes": 0},
-    {"id": "full-app", "package": "floom-showcase",
+    {"id": "full-app", "package": "floom-showcase", "no_default": True,
      "bin": "floom-showcase", "features": [], "baseline_bytes": 0},
     {"id": "desktop-software", "package": "floom-window-software",
      "bin": "floom-window-software", "features": [], "baseline_bytes": 0},
@@ -85,9 +85,14 @@ data = json.load(open(baseline_path))
 threshold = data.get("threshold_pct", 10.0)
 
 
-def build(pkg, features):
+def build(pkg, features, no_default):
     cmd = ["cargo", "build", "--release",
            "--manifest-path", f"examples/{pkg}/Cargo.toml"]
+    if no_default:
+        # The tier measures the application without its optional content (the
+        # showcase's `/gallery` route), so the number stays comparable across
+        # platforms and across a gallery that grows.
+        cmd += ["--no-default-features"]
     if features:
         cmd += ["--features", features]
     r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -101,7 +106,7 @@ for t in data["tiers"]:
     pkg = t["package"]
     bin_name = t.get("bin", pkg)
     features = ",".join(t.get("features", []))
-    build(pkg, features)
+    build(pkg, features, t.get("no_default", False))
     path = os.path.join("target", "release", bin_name)
     if not os.path.isfile(path):
         print(f"size gate: expected binary missing after build: {path}", file=sys.stderr)

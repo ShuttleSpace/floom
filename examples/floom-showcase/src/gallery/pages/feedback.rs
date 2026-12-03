@@ -16,11 +16,11 @@ use floom_core_theme::props::alert::AlertVariant;
 use floom_core_theme::props::banner::BannerVariant;
 use floom_core_theme::props::sheet::SheetSide;
 
-use crate::api::{ApiDoc, ApiRow};
-use crate::ds;
-use crate::macros::compare_children;
-use crate::pages::{Category, ComponentPage, Sample, page};
-use crate::widgets::{compare_row, label};
+use crate::gallery::api::{ApiDoc, ApiRow};
+use crate::gallery::ds;
+use crate::gallery::macros::compare_children;
+use crate::gallery::pages::{Category, ComponentPage, Sample, page};
+use crate::gallery::widgets::{compare_row, label};
 
 /// This category's components, as the key the satellite names them after and
 /// the name a reader sees.
@@ -69,7 +69,7 @@ fn feedback_page(
     page.api = api;
     // The props table is parsed out of the library's own props source, so it
     // cannot drift from the struct it describes.
-    page.api.props = crate::props_src::props_for_component(component);
+    page.api.props = crate::gallery::props_src::props_for_component(component);
     page
 }
 
@@ -596,7 +596,7 @@ fn sheet_open() -> Box<dyn WidgetAny> {
                     "A panel that slides up from the bottom.",
                     13.0,
                     FontWeight::Normal,
-                    crate::widgets::INK,
+                    crate::gallery::widgets::INK,
                 ))
                 .view()
         }
@@ -621,7 +621,7 @@ fn sheet_side() -> Box<dyn WidgetAny> {
                     "A panel that slides in from the end.",
                     13.0,
                     FontWeight::Normal,
-                    crate::widgets::INK,
+                    crate::gallery::widgets::INK,
                 ))
                 .view()
         }
@@ -761,7 +761,7 @@ fn tooltip_control() -> Box<dyn WidgetAny> {
                     "Hover me",
                     13.0,
                     FontWeight::Normal,
-                    crate::widgets::INK,
+                    crate::gallery::widgets::INK,
                 ))
                 .view()
         }
@@ -784,7 +784,7 @@ fn tooltip_text() -> Box<dyn WidgetAny> {
                     "Hover me",
                     13.0,
                     FontWeight::Normal,
-                    crate::widgets::INK,
+                    crate::gallery::widgets::INK,
                 ))
                 .view()
         }

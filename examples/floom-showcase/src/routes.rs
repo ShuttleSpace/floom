@@ -15,16 +15,18 @@ pub enum AppRoute {
     Components,
     Signals,
     Kits,
+    Gallery,
     Editor,
     Devtools,
 }
 
 impl AppRoute {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::Home,
         Self::Components,
         Self::Signals,
         Self::Kits,
+        Self::Gallery,
         Self::Editor,
         Self::Devtools,
     ];
@@ -35,6 +37,7 @@ impl AppRoute {
             Self::Components => "/components",
             Self::Signals => "/signals",
             Self::Kits => "/kits",
+            Self::Gallery => "/gallery",
             Self::Editor => "/editor",
             Self::Devtools => "/devtools",
         }
@@ -46,6 +49,7 @@ impl AppRoute {
             Self::Components => "Components",
             Self::Signals => "Signals",
             Self::Kits => "Kits",
+            Self::Gallery => "Gallery",
             Self::Editor => "Editor",
             Self::Devtools => "Devtools",
         }
@@ -57,8 +61,9 @@ impl AppRoute {
             Self::Components => 1,
             Self::Signals => 2,
             Self::Kits => 3,
-            Self::Editor => 4,
-            Self::Devtools => 5,
+            Self::Gallery => 4,
+            Self::Editor => 5,
+            Self::Devtools => 6,
         }
     }
 }

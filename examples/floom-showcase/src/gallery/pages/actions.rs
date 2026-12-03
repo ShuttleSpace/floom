@@ -12,11 +12,11 @@ use floom_core_theme::props::button::{ButtonSize, ButtonVariant};
 use floom_core_theme::props::icon_button::IconButtonVariant;
 use floom_core_theme::props::speed_dial::SpeedDialDirection;
 
-use crate::api::{ApiDoc, ApiRow};
-use crate::ds;
-use crate::macros::{compare_children, compare_with, ds_icon, themed_widget};
-use crate::pages::{Category, ComponentPage, Sample, page};
-use crate::widgets::{compare_row, label, widget};
+use crate::gallery::api::{ApiDoc, ApiRow};
+use crate::gallery::ds;
+use crate::gallery::macros::{compare_children, compare_with, ds_icon, themed_widget};
+use crate::gallery::pages::{Category, ComponentPage, Sample, page};
+use crate::gallery::widgets::{compare_row, label, widget};
 
 /// This category's components, as the key the satellite names them after and
 /// the name a reader sees.
@@ -83,7 +83,7 @@ fn actions_page(
     page.api = api;
     // The props table is parsed out of the library's own props source, so it
     // cannot drift from the struct it describes.
-    page.api.props = crate::props_src::props_for_component(component);
+    page.api.props = crate::gallery::props_src::props_for_component(component);
     page
 }
 
@@ -234,7 +234,7 @@ fn button_states() -> Box<dyn WidgetAny> {
 
 /// The button, with a handler that counts its taps.
 ///
-/// The count lives in [`crate::probe`], so a test can prove that a press
+/// The count lives in [`crate::gallery::probe`], so a test can prove that a press
 /// reached the component rather than only that something was painted.
 fn button_tappable() -> Box<dyn WidgetAny> {
     let (m, c, f) = compare_children!(
@@ -246,7 +246,7 @@ fn button_tappable() -> Box<dyn WidgetAny> {
                 "tap-me",
                 themed_widget!(b, theme, |c| c
                     .label("Tap me")
-                    .on_click(crate::probe::button_tapped)
+                    .on_click(crate::gallery::probe::button_tapped)
                     .view()),
             ))
         }
@@ -566,7 +566,7 @@ fn confirm_edit_read_only() -> Box<dyn WidgetAny> {
                     "Floom component gallery",
                     13.0,
                     FontWeight::Normal,
-                    crate::widgets::INK,
+                    crate::gallery::widgets::INK,
                 ))
                 .view()
         }
@@ -589,7 +589,7 @@ fn confirm_edit_value() -> Box<dyn WidgetAny> {
                     "Floom component gallery",
                     13.0,
                     FontWeight::Normal,
-                    crate::widgets::INK,
+                    crate::gallery::widgets::INK,
                 ))
                 .view()
         }

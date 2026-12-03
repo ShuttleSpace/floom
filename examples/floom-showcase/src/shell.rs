@@ -180,6 +180,7 @@ fn sidebar(route: AppRoute, pending: Arc<Mutex<Option<NavIntent>>>) -> Child {
                 AppRoute::Components,
                 AppRoute::Signals,
                 AppRoute::Kits,
+                AppRoute::Gallery,
                 AppRoute::Editor,
                 AppRoute::Devtools,
             ] {

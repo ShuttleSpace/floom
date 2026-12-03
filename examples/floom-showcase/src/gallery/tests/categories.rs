@@ -10,7 +10,7 @@
 use floom::floom_types::Size;
 use floom_testkit::TestApp;
 
-use floom_demo::registry;
+use crate::gallery::registry;
 
 const WINDOW: Size = Size::new(1280.0, 860.0);
 
@@ -273,11 +273,15 @@ fn assert_states_what_it_does(names: &[&str]) {
 }
 
 /// Every page in a category mounts and paints.
-fn assert_mounts_and_paints(names: &[&str]) {
+/// Every name in a category has a page in the registry.
+///
+/// Mounting is `pages.rs`'s job — it mounts every page once, and mounting the
+/// same 98 pages a second time by category was 20 of this file's 25 seconds.
+/// What only this list can catch is a name the category knows and the registry
+/// does not.
+fn assert_has_a_page(names: &[&str]) {
     for name in names {
-        let page = registry::page_named(name).expect("page exists");
-        let mut app = TestApp::unpinned(WINDOW, page.build_shell());
-        assert!(app.frame().painted > 0, "{name} painted no widgets");
+        registry::page_named(name).unwrap_or_else(|| panic!("{name} has no page"));
     }
 }
 
@@ -292,8 +296,8 @@ fn every_actions_component_states_what_it_does() {
 }
 
 #[test]
-fn every_actions_page_mounts_and_paints() {
-    assert_mounts_and_paints(ACTIONS);
+fn every_actions_component_has_a_page() {
+    assert_has_a_page(ACTIONS);
 }
 
 #[test]
@@ -307,8 +311,8 @@ fn every_forms_component_states_what_it_does() {
 }
 
 #[test]
-fn every_forms_page_mounts_and_paints() {
-    assert_mounts_and_paints(FORMS);
+fn every_forms_component_has_a_page() {
+    assert_has_a_page(FORMS);
 }
 
 #[test]
@@ -322,8 +326,8 @@ fn every_data_display_component_states_what_it_does() {
 }
 
 #[test]
-fn every_data_display_page_mounts_and_paints() {
-    assert_mounts_and_paints(DATA);
+fn every_data_display_component_has_a_page() {
+    assert_has_a_page(DATA);
 }
 
 #[test]
@@ -337,8 +341,8 @@ fn every_feedback_component_states_what_it_does() {
 }
 
 #[test]
-fn every_feedback_page_mounts_and_paints() {
-    assert_mounts_and_paints(FEEDBACK);
+fn every_feedback_component_has_a_page() {
+    assert_has_a_page(FEEDBACK);
 }
 
 #[test]
@@ -352,8 +356,8 @@ fn every_layout_component_states_what_it_does() {
 }
 
 #[test]
-fn every_layout_page_mounts_and_paints() {
-    assert_mounts_and_paints(LAYOUT);
+fn every_layout_component_has_a_page() {
+    assert_has_a_page(LAYOUT);
 }
 
 #[test]
@@ -367,8 +371,8 @@ fn every_motion_component_states_what_it_does() {
 }
 
 #[test]
-fn every_motion_page_mounts_and_paints() {
-    assert_mounts_and_paints(MOTION);
+fn every_motion_component_has_a_page() {
+    assert_has_a_page(MOTION);
 }
 
 #[test]

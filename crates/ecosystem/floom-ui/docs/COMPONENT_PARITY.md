@@ -17,7 +17,7 @@ This project targets a Floom component library with a Vuetify-like out-of-the-bo
 > --all-features` turns every component test on. The **`floom-elements` re-export facade no
 > longer exists** (removed in "Stage D"); each kit crate re-exports its own neutral builder
 > directly over `floom-ui-composites` + the engine `floom-widgets` primitives. A
-> **`floom-demo` gallery crate does exist**, at `examples/floom-demo` in the **root**
+> **`floom-demo` gallery **did** exist**, at `examples/floom-showcase/src/gallery` in the **root**
 > workspace — it mounts the components of Material, Cupertino and Fluent side by side and its
 > headless tests cover every page and every sample.
 >
@@ -42,7 +42,7 @@ Phase 1 has a cross-design-system implementation for these 98 components. All th
 systems ship a real, renderable, interactive `view()` (composes the engine `floom-widgets`
 primitives + `floom-ui-composites` + token-first theme styling). Those crates are exercised
 headlessly by `cargo test --workspace` in the satellite (CI `ecosystem-check` / `just gate
-ecosystem`); a single runnable gallery binary now exists as well — `examples/floom-demo`
+ecosystem`); a single runnable gallery now exists as well — `examples/floom-showcase/src/gallery`
 in the root workspace, showing the three design systems side by side (see the current-state
 note above and `PLAN.md` P1). The batch narratives below record the v1 pipeline that built
 them.
@@ -542,9 +542,9 @@ gallery, which mounts every one of them:
 | Fluent | same | ✅ headless tests |
 | Harmony | consolidated `floom-harmony` gallery tests | ✅ headless tests (no kit crates) |
 
-> A runnable gallery window **is** present — `examples/floom-demo`, in the root workspace
-> (`cargo run -p floom-demo`; `just demo` from the satellite). It shows all 98 components
-> in Material, Cupertino and Fluent side by side, and `cargo test -p floom-demo` mounts
+> A runnable gallery window **is** present — `examples/floom-showcase/src/gallery`, in the root workspace
+> (`cargo run -p floom-showcase`; `just demo` from the satellite). It shows all 98 components
+> in Material, Cupertino and Fluent side by side, and `cargo test -p floom-showcase` mounts
 > every page and every sample headlessly. The old "✅ compiles + runs" rows referred to the
 > v1 demo crate, which has since been removed.
 

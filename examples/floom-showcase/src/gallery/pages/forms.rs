@@ -9,11 +9,11 @@ use floom::floom_widgets::Stack;
 use floom_core_theme::tokens::color::Color;
 use floom_ui_composites::{DateValue, TimeValue};
 
-use crate::api::{ApiDoc, ApiRow};
-use crate::ds;
-use crate::macros::{compare_children, themed_widget};
-use crate::pages::{Category, ComponentPage, Sample, page};
-use crate::widgets::{compare_row, label, widget};
+use crate::gallery::api::{ApiDoc, ApiRow};
+use crate::gallery::ds;
+use crate::gallery::macros::{compare_children, themed_widget};
+use crate::gallery::pages::{Category, ComponentPage, Sample, page};
+use crate::gallery::widgets::{compare_row, label, widget};
 
 /// This category's components, as the key the satellite names them after and
 /// the name a reader sees.
@@ -76,7 +76,7 @@ fn forms_page(
     page.api = api;
     // The props table is parsed out of the library's own props source, so it
     // cannot drift from the struct it describes.
-    page.api.props = crate::props_src::props_for_component(component);
+    page.api.props = crate::gallery::props_src::props_for_component(component);
     page
 }
 
@@ -270,7 +270,7 @@ fn checkbox_disabled() -> Box<dyn WidgetAny> {
 
 /// The checkbox, with a handler that records its ticked state.
 ///
-/// The state lives in [`crate::probe`], so a test can prove that a press
+/// The state lives in [`crate::gallery::probe`], so a test can prove that a press
 /// reached the component rather than only that something was painted.
 fn checkbox_tappable() -> Box<dyn WidgetAny> {
     let (m, c, f) = compare_children!(
@@ -282,7 +282,7 @@ fn checkbox_tappable() -> Box<dyn WidgetAny> {
                 "tappable",
                 themed_widget!(b, theme, "Tick me", |c| c
                     .checked(false)
-                    .on_change(crate::probe::checkbox_changed)
+                    .on_change(crate::gallery::probe::checkbox_changed)
                     .view()),
             ))
         }
@@ -583,7 +583,7 @@ fn file_input_one() -> Box<dyn WidgetAny> {
                     "No file chosen",
                     13.0,
                     FontWeight::Normal,
-                    crate::widgets::MUTED,
+                    crate::gallery::widgets::MUTED,
                 ))
                 .view()
         }
@@ -609,7 +609,7 @@ fn file_input_many() -> Box<dyn WidgetAny> {
                     "No files chosen",
                     13.0,
                     FontWeight::Normal,
-                    crate::widgets::MUTED,
+                    crate::gallery::widgets::MUTED,
                 ))
                 .view()
         }
@@ -683,7 +683,7 @@ fn form_with_submit() -> Box<dyn WidgetAny> {
                     "A field",
                     13.0,
                     FontWeight::Normal,
-                    crate::widgets::INK,
+                    crate::gallery::widgets::INK,
                 ))
                 .show_submit(true)
                 .submit_label("Save")
@@ -707,7 +707,7 @@ fn form_without_submit() -> Box<dyn WidgetAny> {
                     "A field",
                     13.0,
                     FontWeight::Normal,
-                    crate::widgets::INK,
+                    crate::gallery::widgets::INK,
                 ))
                 .show_submit(false)
                 .view()

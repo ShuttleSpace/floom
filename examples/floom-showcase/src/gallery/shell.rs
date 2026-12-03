@@ -18,8 +18,8 @@ use floom::floom_types::{Color, Edges, FontWeight, Insets};
 use floom::floom_widgets::{Button, Scroll, Stack, Surface};
 use floom_signal::{SignalGet, SignalUpdate, SyncBaseSignal};
 
-use crate::pages::{Category, ComponentPage};
-use crate::widgets::{self, ACCENT, BORDER, FAINT, INK, MUTED, SIDEBAR};
+use crate::gallery::pages::{Category, ComponentPage};
+use crate::gallery::widgets::{self, ACCENT, BORDER, FAINT, INK, MUTED, SIDEBAR};
 
 /// The size of the gallery window.
 pub const WINDOW: floom::floom_types::Size = floom::floom_types::Size::new(1280.0, 860.0);
@@ -37,7 +37,7 @@ pub struct GalleryShell {
 impl GalleryShell {
     /// The whole catalogue, with the first page selected.
     pub fn new() -> Self {
-        Self::showing(crate::registry::pages(), 0)
+        Self::showing(crate::gallery::registry::pages(), 0)
     }
 
     /// A shell over a given set of pages, with one of them selected.

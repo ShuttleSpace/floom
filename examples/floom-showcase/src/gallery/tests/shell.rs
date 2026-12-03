@@ -4,7 +4,7 @@
 use floom::floom_types::Size;
 use floom_testkit::{Selector, TestApp};
 
-use floom_demo::shell::GalleryShell;
+use crate::gallery::shell::GalleryShell;
 
 const WINDOW: Size = Size::new(1280.0, 860.0);
 
@@ -37,7 +37,7 @@ fn the_rail_lists_every_page_by_name() {
 fn the_rail_lists_every_component_of_the_catalogue() {
     let mut app = TestApp::unpinned(WINDOW, GalleryShell::new());
     app.frame();
-    for page in floom_demo::registry::pages() {
+    for page in crate::gallery::registry::pages() {
         assert!(
             app.find(Selector::label(page.name)).is_some(),
             "the rail has no entry for {}",

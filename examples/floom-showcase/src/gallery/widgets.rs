@@ -13,7 +13,7 @@ use floom::floom_core::{Align, Axis, Child, ChildKey, LayoutRequest, WidgetAny};
 use floom::floom_types::{Color, FontWeight};
 use floom::floom_widgets::{Button, Stack, Surface, Text};
 
-use crate::api::ApiRow;
+use crate::gallery::api::ApiRow;
 
 /// The line between two things.
 pub const BORDER: Color = Color::rgb(0xE1, 0xE5, 0xEB);

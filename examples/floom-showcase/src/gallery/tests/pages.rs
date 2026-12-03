@@ -9,7 +9,7 @@
 use floom::floom_types::Size;
 use floom_testkit::TestApp;
 
-use floom_demo::registry;
+use crate::gallery::registry;
 
 const WINDOW: Size = Size::new(1280.0, 860.0);
 

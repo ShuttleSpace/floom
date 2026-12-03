@@ -5,8 +5,8 @@
 //! component added to the satellite without a page -- or a page for a
 //! component the satellite does not have -- fails here.
 
-use floom_demo::pages::Category;
-use floom_demo::registry;
+use crate::gallery::pages::Category;
+use crate::gallery::registry;
 
 #[test]
 fn the_registry_holds_one_page_per_component() {
@@ -23,7 +23,7 @@ fn every_component_of_the_satellite_has_exactly_one_page() {
         .map(|p| p.component.replace('-', "_"))
         .collect();
     keyed.sort_unstable();
-    let mut expected: Vec<String> = floom_demo::ds::material::COMPONENT_KEYS
+    let mut expected: Vec<String> = crate::gallery::ds::material::COMPONENT_KEYS
         .iter()
         .map(|k| k.replace('-', "_"))
         .collect();

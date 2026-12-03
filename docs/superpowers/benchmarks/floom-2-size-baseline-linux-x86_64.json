@@ -27,7 +27,8 @@
       "package": "floom-showcase",
       "bin": "floom-showcase",
       "features": [],
-      "baseline_bytes": 21654232
+      "baseline_bytes": 21654232,
+      "no_default": true
     },
     {
       "id": "desktop-software",

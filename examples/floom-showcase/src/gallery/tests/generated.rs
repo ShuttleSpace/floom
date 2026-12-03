@@ -6,7 +6,7 @@
 //! system is missing a component, or if a data directory is mistaken for a
 //! crate.
 
-use floom_demo::ds;
+use crate::gallery::ds;
 
 #[test]
 fn the_ds_module_aliases_every_component_in_all_three_design_systems() {

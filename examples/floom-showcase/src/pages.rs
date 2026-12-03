@@ -29,6 +29,7 @@ pub fn page_for(
         AppRoute::Components => page_components(state),
         AppRoute::Signals => page_signals(state),
         AppRoute::Kits => page_kits(state),
+        AppRoute::Gallery => page_gallery(),
         AppRoute::Editor => page_editor(state),
         AppRoute::Devtools => page_devtools(state),
     }
@@ -47,6 +48,33 @@ fn base_page(title: &str, subtitle: &str) -> Stack {
             MUTED,
         ))
         .child(spacer("page-gap", 10.0))
+}
+
+/// The component gallery: every `floom-ui` component in three design systems.
+///
+/// The gallery keeps its own rail and detail pane (`gallery::shell`), because
+/// it is a catalogue of 98 pages rather than a page about one thing. It is
+/// mounted inside this route instead of owning a window: one example, one
+/// binary, one `cargo run`.
+#[cfg(feature = "gallery")]
+fn page_gallery() -> Stack {
+    Stack::new(Axis::Vertical).child(Child::new(
+        ChildKey::from("gallery"),
+        LayoutRequest::new().width_pct(100.0).height_pct(100.0),
+        || Box::new(crate::gallery::shell::GalleryShell::new()),
+    ))
+}
+
+/// The same route in a build without the gallery.
+///
+/// The sidebar entry stays, because a route that disappears from the rail in
+/// one build and not another is worse than a page that says why it is empty.
+#[cfg(not(feature = "gallery"))]
+fn page_gallery() -> Stack {
+    base_page(
+        "Component gallery",
+        "This build was compiled without it: `cargo run -p floom-showcase --features gallery`.",
+    )
 }
 
 /// Home page: intro text + four home cards + devtools card.

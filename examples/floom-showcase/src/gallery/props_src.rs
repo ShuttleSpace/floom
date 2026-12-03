@@ -19,10 +19,10 @@
 
 use std::collections::HashMap;
 
-use crate::api::ApiRow;
-use crate::props_sources;
+use crate::gallery::api::ApiRow;
+use crate::gallery::props_sources;
 
-pub use crate::props_sources::COMPONENT_PROPS;
+pub use crate::gallery::props_sources::COMPONENT_PROPS;
 
 /// What a column says when the library does not say it.
 const MISSING: &str = "—";

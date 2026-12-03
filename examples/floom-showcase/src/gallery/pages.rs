@@ -17,7 +17,7 @@ pub mod motion;
 
 use floom::floom_core::WidgetAny;
 
-use crate::api::ApiDoc;
+use crate::gallery::api::ApiDoc;
 
 /// The six groups the gallery's components fall into.
 ///
@@ -112,13 +112,13 @@ impl ComponentPage {
     ///
     /// The page finds itself in the catalogue by name, so a test can show one
     /// page without the test having to know its index.
-    pub fn build_shell(&self) -> crate::shell::GalleryShell {
-        let pages = crate::registry::pages();
+    pub fn build_shell(&self) -> crate::gallery::shell::GalleryShell {
+        let pages = crate::gallery::registry::pages();
         let selected = pages
             .iter()
             .position(|page| page.name == self.name)
             .unwrap_or(0);
-        crate::shell::GalleryShell::showing(pages, selected)
+        crate::gallery::shell::GalleryShell::showing(pages, selected)
     }
 }
 

@@ -2,7 +2,7 @@
 //!
 //! A page states what a component takes and what it gives back: the props it
 //! reads, the events it fires, and the methods it exposes. The props are
-//! derived from the library's own sources (see [`crate::props_sources`]), so
+//! derived from the library's own sources (see [`crate::gallery::props_sources`]), so
 //! only the events and the methods are written by hand.
 
 /// One row of an API table.

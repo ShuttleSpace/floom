@@ -22,21 +22,24 @@ use floom_core_theme::theme::MultiTheme;
 #[macro_export]
 macro_rules! compare_children {
     ($m:ty, $c:ty, $f:ty, |$b:ident, $theme:ident| $body:expr $(,)?) => {{
-        let m = $crate::macros::one_column($crate::macros::Ds::Material, |$theme| {
-            #[allow(non_camel_case_types)]
-            type $b = $m;
-            $body
-        });
-        let c = $crate::macros::one_column($crate::macros::Ds::Cupertino, |$theme| {
-            #[allow(non_camel_case_types)]
-            type $b = $c;
-            $body
-        });
-        let f = $crate::macros::one_column($crate::macros::Ds::Fluent, |$theme| {
-            #[allow(non_camel_case_types)]
-            type $b = $f;
-            $body
-        });
+        let m =
+            $crate::gallery::macros::one_column($crate::gallery::macros::Ds::Material, |$theme| {
+                #[allow(non_camel_case_types)]
+                type $b = $m;
+                $body
+            });
+        let c =
+            $crate::gallery::macros::one_column($crate::gallery::macros::Ds::Cupertino, |$theme| {
+                #[allow(non_camel_case_types)]
+                type $b = $c;
+                $body
+            });
+        let f =
+            $crate::gallery::macros::one_column($crate::gallery::macros::Ds::Fluent, |$theme| {
+                #[allow(non_camel_case_types)]
+                type $b = $f;
+                $body
+            });
         (m, c, f)
     }};
 }
@@ -53,27 +56,30 @@ pub use compare_children;
 #[macro_export]
 macro_rules! compare_with {
     ($m:ty, $c:ty, $f:ty, $xm:ty, $xc:ty, $xf:ty, |$b:ident, $x:ident, $theme:ident| $body:expr $(,)?) => {{
-        let m = $crate::macros::one_column($crate::macros::Ds::Material, |$theme| {
-            #[allow(non_camel_case_types)]
-            type $b = $m;
-            #[allow(non_camel_case_types)]
-            type $x = $xm;
-            $body
-        });
-        let c = $crate::macros::one_column($crate::macros::Ds::Cupertino, |$theme| {
-            #[allow(non_camel_case_types)]
-            type $b = $c;
-            #[allow(non_camel_case_types)]
-            type $x = $xc;
-            $body
-        });
-        let f = $crate::macros::one_column($crate::macros::Ds::Fluent, |$theme| {
-            #[allow(non_camel_case_types)]
-            type $b = $f;
-            #[allow(non_camel_case_types)]
-            type $x = $xf;
-            $body
-        });
+        let m =
+            $crate::gallery::macros::one_column($crate::gallery::macros::Ds::Material, |$theme| {
+                #[allow(non_camel_case_types)]
+                type $b = $m;
+                #[allow(non_camel_case_types)]
+                type $x = $xm;
+                $body
+            });
+        let c =
+            $crate::gallery::macros::one_column($crate::gallery::macros::Ds::Cupertino, |$theme| {
+                #[allow(non_camel_case_types)]
+                type $b = $c;
+                #[allow(non_camel_case_types)]
+                type $x = $xc;
+                $body
+            });
+        let f =
+            $crate::gallery::macros::one_column($crate::gallery::macros::Ds::Fluent, |$theme| {
+                #[allow(non_camel_case_types)]
+                type $b = $f;
+                #[allow(non_camel_case_types)]
+                type $x = $xf;
+                $body
+            });
         (m, c, f)
     }};
 }
@@ -96,7 +102,7 @@ pub use compare_with;
 macro_rules! themed_widget {
     ($b:ident, $theme:ident, |$c:ident| $chain:expr) => {{
         let $theme = $theme.clone();
-        move || -> Box<dyn $crate::WidgetAny> {
+        move || -> Box<dyn crate::gallery::WidgetAny> {
             let $c = $b::new().with_theme($theme.clone());
             Box::new($chain)
         }
@@ -108,7 +114,7 @@ macro_rules! themed_widget {
     ($b:ident, $theme:ident, $arg:expr, |$c:ident| $chain:expr) => {{
         let $theme = $theme.clone();
         let __arg = $arg;
-        move || -> Box<dyn $crate::WidgetAny> {
+        move || -> Box<dyn crate::gallery::WidgetAny> {
             let $c = $b::new(__arg).with_theme($theme.clone());
             Box::new($chain)
         }
@@ -127,7 +133,7 @@ pub use themed_widget;
 macro_rules! ds_icon {
     ($i:ident, $theme:ident, $name:literal) => {{
         let $theme = $theme.clone();
-        move || -> Box<dyn $crate::WidgetAny> {
+        move || -> Box<dyn crate::gallery::WidgetAny> {
             Box::new($i::new($name).with_theme($theme.clone()).resolve())
         }
     }};

@@ -14,11 +14,11 @@ use floom_core_theme::props::timeline::TimelineItem;
 use floom_core_theme::props::treeview::TreeviewNode;
 use floom_ui_composites::{CalendarDate, WidgetBuilder};
 
-use crate::api::{ApiDoc, ApiRow};
-use crate::ds;
-use crate::macros::{compare_children, themed_widget};
-use crate::pages::{Category, ComponentPage, Sample, page};
-use crate::widgets::{compare_row, label, widget};
+use crate::gallery::api::{ApiDoc, ApiRow};
+use crate::gallery::ds;
+use crate::gallery::macros::{compare_children, themed_widget};
+use crate::gallery::pages::{Category, ComponentPage, Sample, page};
+use crate::gallery::widgets::{compare_row, label, widget};
 
 /// This category's components, as the key the satellite names them after and
 /// the name a reader sees.
@@ -91,7 +91,7 @@ fn data_page(
     page.api = api;
     // The props table is parsed out of the library's own props source, so it
     // cannot drift from the struct it describes.
-    page.api.props = crate::props_src::props_for_component(component);
+    page.api.props = crate::gallery::props_src::props_for_component(component);
     page
 }
 
@@ -427,21 +427,21 @@ fn carousel_slides() -> Box<dyn WidgetAny> {
                         "First",
                         13.0,
                         FontWeight::Normal,
-                        crate::widgets::INK,
+                        crate::gallery::widgets::INK,
                     ),
                     label(
                         "two",
                         "Second",
                         13.0,
                         FontWeight::Normal,
-                        crate::widgets::INK,
+                        crate::gallery::widgets::INK,
                     ),
                     label(
                         "three",
                         "Third",
                         13.0,
                         FontWeight::Normal,
-                        crate::widgets::INK,
+                        crate::gallery::widgets::INK,
                     ),
                 ])
                 .view()
@@ -465,21 +465,21 @@ fn carousel_chrome() -> Box<dyn WidgetAny> {
                         "First",
                         13.0,
                         FontWeight::Normal,
-                        crate::widgets::INK,
+                        crate::gallery::widgets::INK,
                     ),
                     label(
                         "two",
                         "Second",
                         13.0,
                         FontWeight::Normal,
-                        crate::widgets::INK,
+                        crate::gallery::widgets::INK,
                     ),
                     label(
                         "three",
                         "Third",
                         13.0,
                         FontWeight::Normal,
-                        crate::widgets::INK,
+                        crate::gallery::widgets::INK,
                     ),
                 ])
                 .height(160.0)
