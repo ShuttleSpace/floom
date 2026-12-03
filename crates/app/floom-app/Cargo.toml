@@ -23,6 +23,7 @@ floom-text = { workspace = true }
 # Participant ABI: the app hosts native views, so it is where the controller
 # lives. The OS bridges themselves stay in the platform crates.
 floom-native = { workspace = true }
+floom-persistence = { workspace = true }
 # The wiring layer: the app is the top of the layering, so it is the one crate
 # allowed to name both the platform ABI and the renderer ABI.
 floom-platform = { workspace = true }

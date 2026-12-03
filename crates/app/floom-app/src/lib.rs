@@ -17,12 +17,14 @@
 
 pub mod drive;
 pub mod image_codec;
-pub mod persistence;
 pub mod runner;
 pub mod services;
 
 pub use image_codec::{DecodedImage, decode_image};
-pub use persistence::{
+// The store lived here until it had more documentation than callers: the prefs
+// plugin already documents `floom-persistence` as the crate that owns session
+// state, so it is one. Re-exported so `floom_app::MemoryStore` keeps working.
+pub use floom_persistence::{
     FileStore, KeyValueStore, MemoryStore, RestorationSnapshot, StoreError, get, get_string, set,
     set_string,
 };

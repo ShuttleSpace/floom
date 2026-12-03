@@ -29,6 +29,7 @@ members = [
   "crates/devtools/floom-hot-reload",
   "crates/devtools/floom-inspector",
   "crates/core/floom-layout",
+  "crates/core/floom-persistence",
   "crates/core/floom-signal",
   "crates/native/floom-native",
   "crates/native/floom-native-ffi",
@@ -75,6 +76,7 @@ default-members = [
   "crates/devtools/floom-hot-reload",
   "crates/devtools/floom-inspector",
   "crates/core/floom-layout",
+  "crates/core/floom-persistence",
   "crates/core/floom-signal",
   "crates/native/floom-native",
   "crates/native/floom-native-ffi",
@@ -143,6 +145,7 @@ floom-layout = { path = "crates/core/floom-layout", version = "0.2.0" }
 floom-material = { path = "crates/ecosystem/floom-ui/crates/floom-material", version = "0.2.0" }
 floom-native = { path = "crates/native/floom-native", version = "0.2.0" }
 floom-native-ffi = { path = "crates/native/floom-native-ffi", version = "0.2.0" }
+floom-persistence = { path = "crates/core/floom-persistence", version = "0.2.0" }
 floom-platform = { path = "crates/platform/floom-platform", version = "0.2.0" }
 floom-platform-android = { path = "crates/platform/floom-platform-android", version = "0.2.0" }
 floom-platform-desktop = { path = "crates/platform/floom-platform-desktop", version = "0.2.0" }

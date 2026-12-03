@@ -344,7 +344,7 @@ for _names, _level in [
             "floom-plugin-mdns",
             "floom-plugin-secure-storage",
             "floom-plugin-tray",
-            "floom-animation", "floom-focus",
+            "floom-animation", "floom-focus", "floom-persistence",
             # The design systems (`floom-theme`, `floom-design`, `floom-material`,
             # `floom-cupertino`, `floom-fluent`) are deliberately absent. They
             # moved to the `floom-ui` workspace, which the root workspace

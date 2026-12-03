@@ -1086,6 +1086,7 @@ dependencies = [
  "floom-hot-reload",
  "floom-layout",
  "floom-native",
+ "floom-persistence",
  "floom-platform",
  "floom-platform-tui",
  "floom-renderer",
@@ -1139,21 +1140,6 @@ dependencies = [
  "floom-types",
  "floom-ui-composites",
  "floom-widget-runtime",
- "floom-widgets",
-]
-
-[[package]]
-name = "floom-demo"
-version = "0.2.0"
-dependencies = [
- "floom",
- "floom-core-theme",
- "floom-cupertino",
- "floom-fluent",
- "floom-material",
- "floom-signal",
- "floom-testkit",
- "floom-ui-composites",
  "floom-widgets",
 ]
 
@@ -1335,6 +1321,10 @@ dependencies = [
  "floom-types",
  "floom-widgets",
 ]
+
+[[package]]
+name = "floom-persistence"
+version = "0.2.0"
 
 [[package]]
 name = "floom-platform"
@@ -1542,10 +1532,13 @@ version = "0.2.0"
 dependencies = [
  "floom",
  "floom-core-theme",
+ "floom-cupertino",
  "floom-editor",
+ "floom-fluent",
  "floom-material",
  "floom-signal",
  "floom-testkit",
+ "floom-ui-composites",
  "floom-widgets",
 ]
 
