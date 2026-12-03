@@ -396,6 +396,15 @@ impl<'a, R: Presenter, P: Platform> Driver<'a, R, P> {
     /// A driven write raises no window event, so the host is the only thing that
     /// can ask for the repaint; a driver that is asked "did that reach the
     /// screen" answers here rather than by counting frames.
+    /// The insets the platform reported as covered by system chrome.
+    ///
+    /// This is the host's record of what the *platform* said, not what layout
+    /// did with it: a backend that never calls `set_content_insets` answers
+    /// zeros, which is a fact about that backend rather than about the device.
+    pub fn insets(&self) -> floom_types::Insets {
+        self.runner.host().content_insets()
+    }
+
     pub fn needs_frame(&self) -> bool {
         self.runner.host().needs_frame()
     }

@@ -201,15 +201,6 @@ mod tests {
         }
     }
 
-    fn project() -> Project {
-        Project {
-            root: PathBuf::from("/p"),
-            target_dir: PathBuf::from("/p/target"),
-            package_name: "my-app".into(),
-            features: vec!["real".into()],
-        }
-    }
-
     fn link() -> Link {
         Link {
             sdk_path: "/sdk".into(),

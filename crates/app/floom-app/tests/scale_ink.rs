@@ -21,7 +21,7 @@ const SCALE: f64 = 3.125;
 
 fn ink_box(host: WidgetHost, platform: &mut HostPlatform) -> Rect {
     let mut runner = AppRunner::new(host, SoftwarePresenter::new());
-    let window = platform.create_window(WindowConfig {
+    let _window = platform.create_window(WindowConfig {
         title: "scale".to_string(),
         size: LOGICAL,
         resizable: false,

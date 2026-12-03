@@ -747,8 +747,7 @@ fn a_long_value_scrolls_so_the_caret_stays_visible() {
 
     let caret_line = painted
         .lines()
-        .filter(|line| line.starts_with("Rect "))
-        .next_back()
+        .rfind(|line| line.starts_with("Rect "))
         .expect("a focused field paints a caret rect");
     let numbers: Vec<f64> = caret_line
         .trim_start_matches("Rect (")

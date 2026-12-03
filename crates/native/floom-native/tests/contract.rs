@@ -14,8 +14,8 @@ use std::borrow::Cow;
 
 use floom_native::{
     ClipSupport, FakeNativeProvider, InputMode, InputModes, NativeCapabilities, NativeCommand,
-    NativeCompositionMode, NativeError, NativeSlot, NativeState, NativeTextState,
-    NativeViewController, NativeViewKind, NativeViewPool, Rect, TextEdit, TextSelection,
+    NativeCompositionMode, NativeError, NativeState, NativeTextState, NativeViewController,
+    NativeViewKind, NativeViewPool, Rect, TextEdit, TextSelection,
 };
 
 const OVERLAY: NativeCompositionMode = NativeCompositionMode::Overlay;

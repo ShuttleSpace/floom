@@ -419,7 +419,12 @@ has_check fmt && run_check fmt "" fmt_check
 # first run with `--all-features` found seven errors in code no earlier check
 # had ever compiled.
 clippy_check() {
-  cargo clippy "${FLOOM2_PACKAGES[@]}" --all-features -- --deny warnings
+  # `--all-targets` because a test that never compiles under the linter is a
+  # test whose warnings nobody sees: `focus_ring.rs` kept a helper that nothing
+  # called and a `use` it left unused, `scale_ink.rs` a binding it never read,
+  # and `floom-cli` a test module followed by more items. None of that is
+  # visible to `cargo clippy` without it.
+  cargo clippy "${FLOOM2_PACKAGES[@]}" --all-features --all-targets -- --deny warnings
 }
 has_check clippy && run_check clippy "" clippy_check
 

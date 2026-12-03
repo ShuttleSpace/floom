@@ -237,3 +237,16 @@ fn the_wire_carries_a_client_press_and_the_clipboard() {
         Request::Unknown("clipboard poke".to_string())
     );
 }
+
+#[test]
+fn the_wire_carries_the_insets_the_platform_reported() {
+    assert_eq!(Request::parse("insets"), Request::Insets);
+    // A host nothing has told about system chrome answers zeros; that is a
+    // fact about the backend, and the answer says so rather than omitting them.
+    let (mut runner, mut platform, window) = app_with_two_buttons();
+    let answers = serve(&mut runner, &mut platform, window, &Request::Insets);
+    assert_eq!(
+        answers,
+        vec!["insets=top 0 right 0 bottom 0 left 0".to_string()]
+    );
+}

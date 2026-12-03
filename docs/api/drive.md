@@ -26,6 +26,7 @@ Expo 的 Exact 把这件事做成了一个 driver：`tree`、`screenshot`、`tap
 | `press` | 标签 | 以辅助技术客户端的身份投递 `Activate`（不是点心，是走 `take_accessibility_actions` 那条门） |
 | `clipboard get` | — | 读桌面剪贴板；`clipboard=none` 表示这个后端够不到剪贴板，不是"剪贴板是空的" |
 | `clipboard set` | 余下整行即文本 | 写桌面剪贴板，返回 OS 是否收下 |
+| `insets` | — | 平台报告的"被系统界面盖住"的边距：`insets=top 62 right 0 bottom 34 left 0`。答 0 的意思是**这个后端没往宿主报过**（不是"设备没有状态栏"），所以它同时是一个后端能力的读数 |
 | `screenshot` | 文件路径 | 把**上一帧的像素**写成 BMP（不是重画一帧）。没有可读帧的后端答 `shot=none` |
 
 `tree` 按坐标排序而不是按元素 id，因为 id 每次运行都不同，账本要引用的是"第几行的哪个控件"。

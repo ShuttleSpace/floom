@@ -40,6 +40,8 @@ pub enum Request {
     Press(String),
     /// Read the desktop clipboard.
     ClipboardGet,
+    /// What the platform says is covered by system chrome.
+    Insets,
     /// Write the last presented frame to a file.
     Screenshot(String),
     /// Replace the desktop clipboard.
@@ -78,6 +80,7 @@ impl Request {
             "press" => Self::Press(rest.trim().to_string()),
             "screenshot" if !rest.trim().is_empty() => Self::Screenshot(rest.trim().to_string()),
             "clipboard" if rest.trim().is_empty() || rest.trim() == "get" => Self::ClipboardGet,
+            "insets" => Self::Insets,
             "clipboard" => match rest.strip_prefix("set ") {
                 Some(text) => Self::ClipboardSet(text.to_string()),
                 None => Self::Unknown(line.to_string()),
@@ -196,6 +199,15 @@ pub fn serve<R: Presenter, P: Platform>(
             None => "clipboard=none".to_string(),
         }],
         Request::ClipboardSet(text) => vec![format!("set={}", driver.clipboard_set(text))],
+        Request::Insets => {
+            let insets = driver.insets();
+            // Named fields rather than four numbers: a reader has to be able to
+            // tell top from bottom without counting.
+            vec![format!(
+                "insets=top {} right {} bottom {} left {}",
+                insets.top, insets.right, insets.bottom, insets.left
+            )]
+        }
         Request::Unknown(line) => vec![format!("unknown={line}")],
     }
 }

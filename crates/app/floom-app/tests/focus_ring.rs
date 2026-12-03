@@ -6,7 +6,6 @@
 //! tree said so, and nothing on screen changed. The host paints the ring, so
 //! the check belongs here rather than in any one design system.
 
-use floom_accessibility::SemanticsRole;
 use floom_app::{FocusRing, WidgetHost};
 use floom_core::{Axis, Child, ChildKey, LayoutRequest, Length};
 use floom_layout::LayoutStyle;
@@ -51,14 +50,6 @@ fn rings_in(host: &WidgetHost, color: floom_types::Color) -> Vec<floom_types::Re
 
 fn rings(host: &WidgetHost) -> Vec<floom_types::Rect> {
     rings_in(host, FocusRing::DEFAULT.color)
-}
-
-fn save(host: &WidgetHost) -> floom_types::ElementId {
-    host.semantics()
-        .iter()
-        .find(|(_, node)| node.role == SemanticsRole::Button)
-        .map(|(id, _)| id)
-        .expect("the mounted tree holds one button")
 }
 
 #[test]
