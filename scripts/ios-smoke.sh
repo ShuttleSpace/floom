@@ -11,22 +11,25 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="${WORK:-$(mktemp -d)}"
 NAME="${NAME:-smoke}"
 
+# The scaffold is a crate of its own, so its default target directory is a
+# directory nothing caches: every run rebuilt the Floom dependency graph for
+# `aarch64-apple-ios-sim` from scratch (88 s on an M4 Pro, ~15 min on a 3-core
+# CI runner; a warm directory answers in 2 s). Building into the workspace's
+# `target/` is what puts those artifacts inside `Swatinem/rust-cache`'s copy.
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/target}"
+
 say() { printf '\n=== %s\n' "$*"; }
 
 say "scaffolding $NAME in $WORK"
 mkdir -p "$WORK"
 cd "$WORK"
 rm -rf "$NAME"
+phase=$SECONDS
 "$ROOT/target/debug/floom" create "$NAME" --platforms ios --floom-path "$ROOT/crates/app/floom"
+printf 'scaffolded in %ss\n' "$((SECONDS - phase))"
 cd "$NAME"
 
-say "packaging for the simulator"
-"$ROOT/target/debug/floom" package --platform ios
-
-APP="$WORK/$NAME/ios/build/$NAME.app"
-test -d "$APP" || { echo "no app bundle at $APP" >&2; exit 1; }
-
-say "picking a simulator"
+say "choosing a simulator"
 UDID=$(xcrun simctl list devices available -j \
   | python3 -c 'import json,sys
 devices = json.load(sys.stdin)["devices"]
@@ -35,7 +38,20 @@ for runtime in sorted(devices, reverse=True):
         if device["name"].startswith("iPhone"):
             print(device["udid"]); raise SystemExit')
 test -n "$UDID" || { echo "no iPhone simulator is installed in this Xcode" >&2; exit 1; }
+
+# `simctl boot` only asks the device to start and returns; the boot itself then
+# runs behind the packaging, which is why the wait is below and not here.
 xcrun simctl boot "$UDID" 2>/dev/null || true
+
+say "packaging for the simulator"
+phase=$SECONDS
+"$ROOT/target/debug/floom" package --platform ios
+printf 'packaged in %ss\n' "$((SECONDS - phase))"
+
+APP="$WORK/$NAME/ios/build/$NAME.app"
+test -d "$APP" || { echo "no app bundle at $APP" >&2; exit 1; }
+
+say "waiting for $UDID to finish booting"
 xcrun simctl bootstatus "$UDID" -b
 
 say "installing and launching"
