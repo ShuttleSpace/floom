@@ -24,6 +24,12 @@ fn main() {
         std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR is set by cargo"),
     );
     let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+    // OHOS reports `target_os = "linux"`: `aarch64-unknown-linux-ohos` differs
+    // from `aarch64-unknown-linux-gnu` in its *env*, not its os. Matching on the
+    // os alone sent a phone build down the GTK arm, where `pkg-config --cflags
+    // webkit2gtk-4.1` panics on a machine without it — a build-script failure
+    // that says nothing about the thing that was being checked.
+    let target_env = std::env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default();
     let host_os = std::env::var("HOST").unwrap_or_default();
     // Check-only cross builds have no Windows SDK; native code is compiled by
     // the real Windows build, not by this host's `cargo check --target`.
@@ -89,7 +95,7 @@ fn main() {
             println!("cargo:rustc-link-lib=framework=Foundation");
             println!("cargo:rustc-link-lib=framework=WebKit");
         }
-        "linux" => {
+        "linux" if target_env != "ohos" => {
             let source = manifest
                 .join("native")
                 .join("linux")
@@ -159,9 +165,15 @@ fn main() {
             // No compiled native half on this target (ohos, or a host os we
             // have not grown one for; web and tui never get one). The plugin
             // still compiles, and `enable()` reports the absence honestly
-            // rather than pretending.
+            // rather than pretending. The env is named when it is the part that
+            // decides — `linux/ohos` and `linux/gnu` are not the same build.
+            let named = if target_env.is_empty() || target_env == "gnu" {
+                other.to_string()
+            } else {
+                format!("{other}/{target_env}")
+            };
             println!(
-                "cargo:warning=floom-plugin-webview: no compiled native half for target `{other}`; \
+                "cargo:warning=floom-plugin-webview: no compiled native half for target `{named}`; \
                  enable() and provider() report it"
             );
         }
