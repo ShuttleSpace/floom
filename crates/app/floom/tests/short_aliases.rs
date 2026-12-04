@@ -1,3 +1,5 @@
+// compile-only: the aliases either resolve in a user's crate or they do not,
+// and a missing one is a build error rather than a wrong value.
 // Every root-workspace library crate is reachable as floom::<short name>.
 // Default-feature aliases (must always resolve):
 use floom::accessibility as _;

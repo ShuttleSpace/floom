@@ -689,3 +689,34 @@ rust -> js  {"type":"pong","echo":{"type":"ready"}}
 
 顺带把 `docs/roadmap.md` 的 G8 差距栏改成"iOS/Linux/Windows 只有编译证据"。
 
+
+## 32. 2026-12-04 测试要言之有物：规则、门禁、人工清单
+
+用户的要求是三句话：单测/联调要言之有物，目的和标准明确，不要为了 pass 而 pass；机器覆盖
+不了的写成人工清单；CI 不要设长等待。已有的
+[`.pi/skills/verification-budget/SKILL.md`](../.pi/skills/verification-budget/SKILL.md)
+只管时间，这次补的是"值不值得写"。
+
+**规则落在三处。** skill 新增第 2 节：一个测试只回答一个能被说出来的问题——*这段代码错了
+它会不会红*；先让它红一次再看它绿；`is_ok()` 不是断言（你怕的 bug 正是返回 `Ok` 但字段
+错）；同一条已被别的测试覆盖就删；"编译即证明"的文件写一行
+`// compile-only: <只能靠编译回答的问题>`。四层职责也写清了：单测 <1 s、集成 <10 s、
+真机循环 ≤10 min、人眼进清单——下两层的任何东西都不该进 per-push 的 job。
+
+**门禁让它可执行，不只可读。** `scripts/check-test-assertions.sh`（gate
+`tests-assert`，`scripts/gate-ci-map.txt` 里登记为 local）扫 527 个
+`*/tests/*.rs`：要么有 `assert*!`，要么头 20 行有那行标记，否则点名失败。先证能红
+（把 `crates/app/floom/tests/short_aliases.rs` 的标记改成普通注释 → exit 1 并点名该文件），
+再让它绿。写这个检查时抓到一处真问题：`crates/frontend/floom-tsx/tests/create_template.rs`
+只 `expect("must parse")`，空文档照样解析成功——补上"节点数不为零"的断言，因为这正是脚手架
+会坏的形状。
+
+**人工清单加了验收标准。** `docs/testing/manual-checks.md` 四列改为
+目的 / 操作 / 验收标准 / 结果，讲清楚验收标准要同时写出"什么算通过"和"什么算不通过"，
+结果列由跑的人填（附机型、系统、提交号）。
+
+**CI 等待也是缺陷。** skill 第 6 节新增：workflow 和探针脚本里不许有固定间隔的 `sleep`，
+要轮询条件并给上限（`scripts/probe-frame-budget.sh` 就等 20 s 一行日志，等不到 exit 2）；
+贵的东西要预热而不是重建（共享 `CARGO_TARGET_DIR`、按 target 分键的 rust-cache，且 cache
+key 不会被改写，改了路径就得换新 key——v2 就是这么来的）；按失败概率排 job 顺序，让坏
+commit 死在第一分钟，而不是最后一个 job 之后。

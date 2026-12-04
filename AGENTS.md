@@ -59,14 +59,27 @@ before claiming a feature works. `cargo check` is not a test run, a
 cross-target `check` never executes a line, and a test that needs a feature the
 job does not enable has not run.
 
-**Verification has a budget.** Read
+**Verification has a budget, and a test has to be worth its runtime.** Read
 [`.pi/skills/verification-budget/SKILL.md`](.pi/skills/verification-budget/SKILL.md)
-before starting a check that takes minutes: every check names the question only
-it can answer, one command stays under 5 minutes, two tries per hypothesis, and
-anything that needs a phone, a signature or an eye goes to
-[`docs/testing/manual-checks.md`](docs/testing/manual-checks.md) instead of being
-automated. Expensive platform smoke tests run on a schedule or on the `ci-ios`
-label, not on every push.
+before writing a test or starting a check that takes minutes:
+
+- A test exists for one named question — *this fails if ___.* No nameable failure,
+  no test; a test that can never go red is worse than none, because it looks like
+  coverage.
+- Make it fail for that reason first. `is_ok()` is not an assertion when the bug
+  you fear returns `Ok` with the wrong value.
+- A file whose assertion is "it compiles" says so in one line —
+  `// compile-only: <the question>`. Gate `tests-assert`
+  (`scripts/check-test-assertions.sh`) enforces the choice across every
+  `*/tests/*.rs`.
+- Unit tests stay under a second each, integration files under ten, and one
+  command under 5 minutes; two tries per hypothesis.
+- Anything that needs a phone, an account, a signature or an eye goes to
+  [`docs/testing/manual-checks.md`](docs/testing/manual-checks.md) — 目的 / 操作 /
+  验收标准 / 结果, with the result column filled by the human who ran it.
+- CI waits are defects: no fixed `sleep` polling, `timeout-minutes` on every job
+  that boots something, expensive platform smoke tests on a schedule or the
+  `ci-ios` label instead of every push.
 
 ## Standing rules
 

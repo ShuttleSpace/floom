@@ -1,6 +1,6 @@
 ---
 name: verification-budget
-description: Time and value rules for verifying Floom changes. Use before running a gate, a CI job, a device loop, or any check that takes minutes — decides whether the check is worth its cost, when to stop iterating, and what belongs in the manual test document instead.
+description: Time, value and shape rules for Floom tests and checks. Use before writing a unit test or an integration test, before running a gate, a CI job or a device loop, and when deciding what belongs in the manual test document instead — states what makes a test worth its runtime, what a passing test must assert, when to stop iterating, and which checks a human has to run.
 ---
 
 # Verification budget
@@ -17,7 +17,41 @@ write it down as a manual check (§4).
 Coverage that only restates another test is not coverage. Prefer one assertion that
 fails for the reason you fear over ten that pass for reasons you already know.
 
-## 2. Time budgets (hard)
+## 2. A test is worth writing only for a question
+
+Write the answer first: *this test fails if ___,* and it must be a behaviour a
+user or another module can observe. If you cannot name the failure, you are about
+to add runtime that can never go red — delete it.
+
+Rules that follow from that:
+
+| Do | Do not |
+|---|---|
+| One behaviour per test; the name states the behaviour | A test that walks a setup and asserts the last line |
+| Assert the value that would be wrong if the code were wrong | `assert!(result.is_ok())` when the bug you fear produces `Ok` with the wrong field |
+| Make the test fail first, for the reason you fear | Write the test after the code and watch it pass — it proves the code runs, not that it is right |
+| Keep the fixture minimal (the two fields the assertion reads) | A 30-line scene when one node would show the defect |
+| Delete a test whose question another test now answers | Keep both, "for safety" |
+| `// compile-only: <the question>` for a type-system proof | An empty test that exists so a file is not empty |
+
+A compile-only file is legitimate when compiling **is** the assertion: an alias
+exists, a type is `Send`, a scaffold parses. `scripts/check-test-assertions.sh`
+(gate `tests-assert`) requires either an assertion or that one-line marker in
+every file under `*/tests/`, so the choice is explicit rather than accidental.
+
+Tiers, and what each is allowed to cost:
+
+| Tier | Where | Budget | Answers |
+|---|---|---|---|
+| Unit | `#[cfg(test)]` beside the code | < 1 s per test | does this function do what its name says |
+| Integration | `crates/*/tests/` | < 10 s per file | do these modules work together, with a real style/scene/host |
+| Device | a phone, an emulator, a simulator | ≤ 10 min per loop | does the OS half work — IME, a11y, safe area, install |
+| Manual | `docs/testing/manual-checks.md` | a human's time | what needs eyes, an account, or a signature |
+
+Nothing from the bottom two rows belongs in a per-push job. A device test that
+cannot afford the loop is not a flaky test to retry; it is a manual row.
+
+## 3. Time budgets (hard)
 
 | Check | Budget | What to do when exceeded |
 |---|---|---|
@@ -30,7 +64,7 @@ fails for the reason you fear over ten that pass for reasons you already know.
 Two iterations of the same failing check is the ceiling. The third is a sign the
 observation is wrong, not that the fix needs another run.
 
-## 3. Do not pay twice for the same evidence
+## 4. Do not pay twice for the same evidence
 
 - A result you already have is evidence; re-running to "confirm" is not.
   Re-run only when something changed that could flip it — and say what changed.
@@ -39,14 +73,14 @@ observation is wrong, not that the fix needs another run.
 - Cache keys, timings and runner behaviour: check them the cheap way first
   (`gh run view --json jobs`, `gh cache list`), not by pushing.
 
-## 4. When the answer needs a human, write it down
+## 5. When the answer needs a human, write it down
 
 Some things genuinely need eyes, ears, a phone, an account, or a signing identity.
 Do not automate those. Add a row to `docs/testing/manual-checks.md`:
 
-| 目的 | 操作 | 期望 | 结果 |
+| 目的 | 操作 | 验收标准 | 结果 |
 |---|---|---|---|
-| why anyone would run it | the exact steps, in order | what "pass" looks like | 待人工填写 |
+| the behaviour being checked | the exact steps, in order | the observation that counts as pass, and the one that counts as fail | empty until a human runs it |
 
 Rules for that file:
 
@@ -56,7 +90,7 @@ Rules for that file:
 - A row that nobody will ever run is deleted, not kept "for completeness".
 - Link the row from the gate ledger row it closes, if any.
 
-## 5. CI: cheap on push, expensive on a schedule
+## 6. CI: cheap on push, expensive on a schedule, never slow
 
 Every-push jobs answer "did this commit break the build". Platform smoke tests that
 scaffold an app, boot a simulator or install on a device answer "does the product
@@ -77,7 +111,20 @@ jobs:
 Always set `timeout-minutes` on jobs that boot anything. An unset timeout is 360
 minutes of waiting that teaches nobody anything.
 
-## 6. Report shape
+Waiting is the enemy, not just the long job:
+
+- No `sleep` in a workflow step or a probe script that polls a fixed interval. Poll
+  for the condition and give up: `scripts/probe-frame-budget.sh` waits up to 20 s
+  for one log line and exits 2 if it never comes.
+- Warm what is expensive instead of rebuilding it: `CARGO_TARGET_DIR` shared with
+  the run that fills it, `Swatinem/rust-cache` keyed per target (a key is never
+  rewritten, so a changed path needs a new key — v2 exists because v1 kept
+  restoring archives from before the target dir moved).
+- Order jobs by how likely they are to fail, so a broken commit dies in the first
+  minute rather than after the slowest job.
+- Never spend a CI round trip to find out whether something is flaky. Read the log.
+
+## 7. Report shape
 
 When you stop, say: what you ran, how long it took, what it proved, and what you
 deliberately did **not** run — and put the skipped part in the manual doc instead.

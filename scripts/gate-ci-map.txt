@@ -32,6 +32,7 @@ style               CI plugins (Check design tokens)          colour literals by
 module-paths        CI core (Check module paths)              src/name.rs, never src/name/mod.rs
 parity              CI core (Check gate parity)                this map and gate.sh cannot drift apart
 gates               local                                    the ledgers point at paths, not at nothing
+tests-assert        local                                    every test file asserts, or says which compile-time question it asks
 release             local                                    the version, the notes and the deprecations are files in this tree
 links               local                                    llms.txt points at files in this tree
 ecosystem-versions  local                                    the ecosystem workspaces live in this tree
