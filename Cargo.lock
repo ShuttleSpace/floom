@@ -1489,6 +1489,7 @@ dependencies = [
  "floom-scene",
  "floom-text",
  "floom-types",
+ "metal",
  "pollster",
  "vello",
 ]

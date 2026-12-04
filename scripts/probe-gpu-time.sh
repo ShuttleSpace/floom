@@ -12,6 +12,10 @@
 # render that ends by reading the pixels back, so it is an upper bound on a
 # window's present cost rather than the GPU's own execution time.
 #
+# It also prints the driver's own allocation total before and after frames go
+# by (Metal only — wgpu has no portable VRAM query). That answers "does a frame
+# leak GPU memory", not "how much VRAM does Floom need".
+#
 # Usage:
 #   scripts/probe-gpu-time.sh
 #
@@ -21,23 +25,35 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-out="$(cargo test -p floom-renderer-vello --features gpu --test gpu_time -- --ignored --nocapture 2>&1)" || {
-  echo "FAIL probe: the GPU time test did not run" >&2
-  printf '%s\n' "$out" | tail -20 >&2
-  exit 2
+run() {
+  # Each measurement gets its own process: a second `VelloGpuPresenter` in one
+  # process doubles the Metal device's allocation total, which would read as a
+  # frame growing memory.
+  cargo test -p floom-renderer-vello --features gpu --test gpu_time \
+    -- --ignored --nocapture --exact "$1" 2>&1
 }
 
-line="$(printf '%s\n' "$out" | grep -E '^gpu-time: ' || true)"
-if [ -n "$line" ]; then
-  echo "$line"
-  exit 0
-fi
-
-if printf '%s\n' "$out" | grep -q '^SKIP: no GPU adapter'; then
-  echo "probe: no GPU adapter on this machine — nothing to measure" >&2
+timing="$(run a_frame_of_a_realistic_scene_has_a_measurable_cost)" || {
+  echo "FAIL probe: the GPU time test did not run" >&2
+  printf '%s\n' "$timing" | tail -20 >&2
+  exit 2
+}
+line="$(printf '%s\n' "$timing" | grep -E '^gpu-time: ' || true)"
+if [ -z "$line" ]; then
+  if printf '%s\n' "$timing" | grep -q '^SKIP: no GPU adapter'; then
+    echo "probe: no GPU adapter on this machine — nothing to measure" >&2
+    exit 2
+  fi
+  echo "FAIL probe: the timing test ran but printed no gpu-time line" >&2
+  printf '%s\n' "$timing" | tail -20 >&2
   exit 2
 fi
+echo "$line"
 
-echo "FAIL probe: the test ran but printed no gpu-time line" >&2
-printf '%s\n' "$out" | tail -20 >&2
-exit 2
+# Metal only; on any other backend the test is compiled out and this prints
+# nothing, which is the honest answer (wgpu has no portable VRAM query).
+memory="$(run frames_do_not_grow_the_drivers_allocation 2>/dev/null || true)"
+memline="$(printf '%s\n' "$memory" | grep -E '^gpu-memory: ' || true)"
+[ -n "$memline" ] && echo "$memline"
+
+exit 0

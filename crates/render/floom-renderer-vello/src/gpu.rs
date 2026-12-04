@@ -1244,6 +1244,25 @@ impl VelloGpuPresenter {
         format!("{} ({:?})", info.name, info.backend)
     }
 
+    /// Bytes the driver says this device has allocated, where the backend keeps
+    /// a counter for it.
+    ///
+    /// This is the only VRAM number a portable renderer can hand out: wgpu has
+    /// no `get_vram`, so the Metal device's own `currentAllocatedSize` is read
+    /// through the HAL. Everything else — how the driver counts live buffers,
+    /// what it keeps after a free — is Apple's definition, not ours, so the
+    /// figure answers "did this grow while frames went by", not "how much VRAM
+    /// does Floom need".
+    #[cfg(target_os = "macos")]
+    pub fn allocated_bytes(&self) -> Option<u64> {
+        // SAFETY: `as_hal` only hands out a guard; nothing here destroys the
+        // device or its resources, and the guard is dropped before the next
+        // submit.
+        let hal = unsafe { self.device.as_hal::<wgpu::hal::api::Metal>() }?;
+        let raw = hal.raw_device().lock();
+        Some(raw.current_allocated_size())
+    }
+
     /// Rasterise `scene` into an offscreen `width × height` RGBA texture and
     /// read the pixels back to the CPU.
     ///

@@ -14,7 +14,7 @@ default = []
 # headless builds, tests and benchmarks.
 # `vello` re-exports its own `wgpu`, so no separate wgpu dependency is declared
 # and the two can never drift out of sync.
-gpu = ["dep:vello", "dep:pollster", "dep:floom-text"]
+gpu = ["dep:vello", "dep:pollster", "dep:floom-text", "dep:metal"]
 
 [dependencies]
 floom-renderer = { workspace = true }
@@ -23,6 +23,12 @@ floom-text = { workspace = true, optional = true }
 floom-types = { workspace = true }
 vello = { version = "0.7.0", optional = true }
 pollster = { version = "0.4.0", optional = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Only to read the driver's own allocation counter (see
+# `VelloGpuPresenter::allocated_bytes`): wgpu has no portable VRAM query, and a
+# number nobody can read is what "VRAM: unmeasured" was made of.
+metal = { version = "0.32", optional = true }
 
 [dev-dependencies]
 criterion = { version = "0.8.1", features = ["html_reports"] }

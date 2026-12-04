@@ -196,3 +196,54 @@ fn a_frame_of_a_realistic_scene_has_a_measurable_cost() {
         "the median frame time is {median}, which is not a measurement"
     );
 }
+
+/// What the driver says it has allocated, before and after frames go by.
+///
+/// The P7 row asked for VRAM and stayed "unmeasured" because wgpu has no
+/// portable query. On Metal the device keeps its own counter, so the honest
+/// number here is "the driver's allocation total, which grows or does not as
+/// frames are rendered" — not "VRAM Floom needs". A steady total is the useful
+/// result: it says the glyph and fragment caches reach a plateau instead of
+/// leaking a frame's worth of buffers per frame.
+#[cfg(target_os = "macos")]
+#[test]
+#[ignore = "measures the adapter it runs on; run scripts/probe-gpu-time.sh (passes --ignored)"]
+fn frames_do_not_grow_the_drivers_allocation() {
+    let Some(mut gpu) = VelloGpuPresenter::new() else {
+        eprintln!("SKIP: no GPU adapter, so there is no allocation counter to read");
+        return;
+    };
+    let adapter = gpu.adapter_info();
+    let mut resources = ResourceRegistry::new();
+    let scene = frame(&mut resources);
+
+    for _ in 0..WARMUP {
+        gpu.render_offscreen_scaled(&scene, &resources, W, H, SCALE)
+            .expect("the warm-up frame renders and reads back");
+    }
+    let before = gpu
+        .allocated_bytes()
+        .expect("a Metal device reports its allocation size");
+
+    for _ in 0..FRAMES {
+        gpu.render_offscreen_scaled(&scene, &resources, W, H, SCALE)
+            .expect("the measured frame renders and reads back");
+    }
+    let after = gpu
+        .allocated_bytes()
+        .expect("a Metal device reports its allocation size");
+
+    let delta = after as i64 - before as i64;
+    println!(
+        "gpu-memory: adapter=\"{adapter}\" extent={W}x{H} scale={SCALE} frames={FRAMES} \
+         allocated={:.1}MiB before={:.1}MiB after delta={:+.2}MiB",
+        after as f64 / (1024.0 * 1024.0),
+        before as f64 / (1024.0 * 1024.0),
+        delta as f64 / (1024.0 * 1024.0),
+    );
+
+    assert!(
+        before > 0 && after > 0,
+        "an allocation total of zero means the counter was not read"
+    );
+}

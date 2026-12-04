@@ -15,7 +15,7 @@
 | P4 | 空闲帧数 | 无输入 8 s 内的重绘次数 | **2** | 冒烟测试，人工比对 | `FLOOM2_WINDOW_IDLE=1 FLOOM2_WINDOW_IDLE_SECS=8 cargo run -p floom-window --features real` |
 | P5 | 空闲 CPU | 同上区间的 CPU 时间 | **0.15 s（≈0.5% 核）** | 同上 | 同上 |
 | P6 | RSS / 峰值内存 | 常驻与峰值 | **峰值 14.8 MiB**（1,000 行树 + 300 帧后 15.0）；`WidgetHost` 基线 9 MiB（字体上下文） | 有（`just gate resources`：峰值 ≤ 基线 +10%，基线 15,908,864 B；单测另有 300 帧增长 < 8 MiB） | `crates/app/floom-app/tests/memory.rs` + `docs/superpowers/benchmarks/floom-2-resource-baseline.json` |
-| P7 | GPU 时间 / 显存 | 每帧 submit→readback 的墙钟时间（含一次像素拷贝） | **7.6 ms median / 9.0 ms p95**（Apple M4 Pro / Metal，1280×800 @2×，141 rect + 300 glyph run，30 帧）；显存 **未测**（wgpu 不暴露 VRAM 查询） | **无**（探针有数字，阈值待多机样本） | `scripts/probe-gpu-time.sh` + `crates/render/floom-renderer-vello/tests/gpu_time.rs` |
+| P7 | GPU 时间 / 显存 | 每帧 submit→readback 的墙钟时间（含一次像素拷贝） | **7.6 ms median / 9.0 ms p95**（Apple M4 Pro / Metal，1280×800 @2×，141 rect + 300 glyph run，30 帧）；显存 **167.5 MiB allocated，30 帧 delta +0.00 MiB**（Apple M4 Pro / Metal；只 Metal 能答，见下） | **无**（探针有数字，阈值待多机样本） | `scripts/probe-gpu-time.sh` + `crates/render/floom-renderer-vello/tests/gpu_time.rs` |
 | P8 | 逐帧分配 | 稳定态每帧 heap 分配次数 | 稳定态帧 **1 次分配**（预算 ≤8），到 100k 节点不随节点增长（10/100/1k/10k 组 × 10 叶） | 有（`just gate resources` 按 1 次/帧的基线卡，单测另有 ≤8 的断言） | `crates/app/floom-app/tests/allocation.rs` + `floom-2-resource-baseline.json` |
 | P9 | 帧时间 | 热基准 median，10% 阈值 | 9 条预算 best-of-N 全绿，能绿能红；**真实 window loop 已有探针**（2026-12-02） | `scripts/check-perf-budgets.sh`、`scripts/probe-frame-budget.sh` | `floom-2-budget-baseline.json` |
 | P10 | 首帧 | 启动→首次绘制 | 2,000 节点树首帧 **≤1 帧**内全部绘制，之后无欠账（本机 6.4 ms，无头） | 有（帧数） | `crates/app/floom-app/tests/latency.rs` |
@@ -85,7 +85,11 @@ FLOOM2_WINDOW_IDLE=1 FLOOM2_WINDOW_IDLE_SECS=8 \
    `crates/render/floom-renderer-vello/tests/gpu_time.rs`，在真实适配器上渲染固定场景 30 帧并打印
    `median/p95/worst`。数字含 CPU 编码、submit、GPU 完成与一次 readback 拷贝，所以它是**窗口上屏成本的上界**，
    不是 GPU 自己的执行时间（那需要 timestamp query；当前 presenter 不申请任何 device feature，称它"GPU 时间"
-   会是在说一件探针没测的事）。显存仍未测：wgpu 不暴露 VRAM。阈值待多机样本。
+   会是在说一件探针没测的事）。显存现在有一个能读的数（2026-12-04）：wgpu 没有 VRAM 查询，但 Metal 设备自己有
+   `currentAllocatedSize`，所以 `VelloGpuPresenter::allocated_bytes()` 经 HAL 读它，探针打印
+   `gpu-memory: allocated=167.5MiB … delta=+0.00MiB`（30 帧）。读法要说准：这是**驱动自己的分配总量**，
+   不是 Floom 需要的显存；有用的是 delta——它说缓存到平台期而不是每帧漏一份缓冲。其它后端没有这个计数器，
+   探针就只打时间那一行。两个测量各起一个进程，因为同进程里第二个 presenter 会把总量翻倍。阈值待多机样本。
    像素**正确性**已不再只靠 Metal：`GPU pixels on lavapipe` 在 Mesa 的软件 Vulkan 上跑同一批 11 个测试。
 3. ~~首帧与输入延迟基线（P10、P11）~~ → 已用**帧数**而非毫秒落地（`tests/latency.rs`）：毫秒数在无头 runner 上不可持守，帧数跨机器成立；真机毫秒仍待设备。
 4. `floom-devtools` 的 `budget_exceeded` / 分配计数从 headless 协议接到真实 window loop（当前 app wiring pending）。
