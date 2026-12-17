@@ -1,0 +1,392 @@
+// SPDX-License-Identifier: MIT
+//! `floom verify --host <host>`: run the app for real and check what it showed.
+//!
+//! `floom verify` on its own runs the app's own `cargo fmt` / `cargo check` /
+//! `cargo test`. Those answer "does the source hold together". They do not answer
+//! "does this app, on a host, present a frame and a named control tree" — an app
+//! can pass every test and still come up blank. So this phase launches the app
+//! with the drive channel on, asks it the questions a user's eyes would, and
+//! writes the answers to `verify-report.json` next to the app.
+//!
+//! Copied from Expo Exact's `verify` (see `docs/competitors/expo-exact.md` §4):
+//! one command, one exit code, and every check named with what it proves.
+//!
+//! Only the host the machine is running on is driven today. Other hosts need a
+//! device loop (`docs/testing/manual-checks.md`) or the platform's own packaging
+//! step; `--host` refuses them by name rather than pretending.
+
+use std::fs;
+use std::io::{BufRead, BufReader};
+use std::path::Path;
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc;
+use std::time::Duration;
+
+/// One named check and its outcome. `ok == None` never happens: a check that
+/// could not run is a failure with the reason in `detail`.
+pub struct Check {
+    pub name: &'static str,
+    pub ok: bool,
+    pub detail: String,
+}
+
+/// What one host verification found, as written to `verify-report.json`.
+pub struct Report {
+    pub host: String,
+    pub commit: String,
+    pub checks: Vec<Check>,
+    pub artifacts: Vec<String>,
+}
+
+impl Report {
+    pub fn ok(&self) -> bool {
+        self.checks.iter().all(|c| c.ok)
+    }
+}
+
+const DRIVE_WAIT: Duration = Duration::from_secs(45);
+
+/// The host this machine can launch directly, or the reason it cannot.
+pub fn local_host() -> &'static str {
+    if cfg!(target_os = "macos") {
+        "macos"
+    } else if cfg!(target_os = "linux") {
+        "linux"
+    } else if cfg!(target_os = "windows") {
+        "windows"
+    } else {
+        "unknown"
+    }
+}
+
+/// Runs the host phase for `host` in `dir` and returns the report.
+pub fn run(dir: &Path, host: &str) -> Result<Report, String> {
+    let local = local_host();
+    if host != local {
+        return Err(format!(
+            "`--host {host}` is not driven from this machine ({local}).\n\
+             The hosts `floom verify --host` launches today are the desktop ones: macos, linux, windows.\n\
+             A phone or simulator run is a manual row: docs/testing/manual-checks.md"
+        ));
+    }
+
+    let mut child = launch(dir)?;
+    let addr = match wait_for_drive(&mut child) {
+        Ok(addr) => addr,
+        Err(err) => {
+            stop(&mut child);
+            return Err(err);
+        }
+    };
+
+    let checks = ask_the_app(host, &addr);
+    stop(&mut child);
+    Ok(finish(dir, host, checks))
+}
+
+/// Spawns `cargo run` with the drive channel on loopback, port 0 so two runs
+/// never collide.
+fn launch(dir: &Path) -> Result<Child, String> {
+    let mut cmd = Command::new("cargo");
+    cmd.args(["run", "--quiet"])
+        .current_dir(dir)
+        .env("FLOOM_DRIVE", "127.0.0.1:0")
+        .stdin(Stdio::null())
+        .stdout(Stdio::inherit())
+        // The app announces the channel on stderr (`eprintln!` in
+        // `crates/app/floom/src/platform.rs`), so that is the pipe to read.
+        .stderr(Stdio::piped());
+    // Its own group, so stopping the run also stops the app cargo spawned.
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        cmd.process_group(0);
+    }
+    cmd.spawn()
+        .map_err(|e| format!("cannot start the app with `cargo run`: {e}"))
+}
+
+/// Reads stdout until the app announces where its drive channel is listening.
+/// The announcement is what `floom_app::drive::server` prints when it binds
+/// port 0, so no port has to be guessed or configured.
+fn wait_for_drive(child: &mut Child) -> Result<String, String> {
+    let stderr = child
+        .stderr
+        .take()
+        .ok_or("the app was started without a readable stderr")?;
+    let (tx, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        for line in BufReader::new(stderr).lines().map_while(Result::ok) {
+            if let Some(addr) = line.trim().strip_prefix("floom: driving on ") {
+                let _ = tx.send(addr.trim().to_string());
+                return;
+            }
+        }
+    });
+    match rx.recv_timeout(DRIVE_WAIT) {
+        Ok(addr) => Ok(addr),
+        Err(_) => Err(format!(
+            "the app did not print `floom: driving on <addr>` within {}s — \
+             it is built without the drive channel, or it panicked before creating a window",
+            DRIVE_WAIT.as_secs()
+        )),
+    }
+}
+
+fn ask_the_app(host: &str, addr: &str) -> Vec<Check> {
+    let _ = host; // named in the report; no per-host check differs yet
+    let mut checks = Vec::new();
+
+    let settle = crate::drive::ask(addr, "settle");
+    checks.push(match settle {
+        Ok(reply) => {
+            let frames: usize = reply
+                .join(" ")
+                .trim_start_matches("frames=")
+                .parse()
+                .unwrap_or(usize::MAX);
+            // settle stops when the app stops asking for frames or the cap (8) is
+            // hit. Hitting the cap means the app never goes idle — an animation
+            // loop or a repaint every frame — which is the difference between
+            // "it rendered" and "it settled".
+            Check {
+                name: "settles",
+                ok: frames < 8,
+                detail: format!("settle answered {frames} frames (cap 8)"),
+            }
+        }
+        Err(err) => Check {
+            name: "settles",
+            ok: false,
+            detail: err,
+        },
+    });
+
+    let tree = crate::drive::ask(addr, "tree");
+    match &tree {
+        Ok(lines) => {
+            checks.push(Check {
+                name: "tree-non-empty",
+                ok: !lines.is_empty(),
+                detail: format!("{} node(s) in the tree", lines.len()),
+            });
+            checks.push(named_controls(lines));
+        }
+        Err(err) => {
+            checks.push(Check {
+                name: "tree-non-empty",
+                ok: false,
+                detail: err.clone(),
+            });
+            checks.push(Check {
+                name: "controls-are-named",
+                ok: false,
+                detail: err.clone(),
+            });
+        }
+    }
+
+    checks
+}
+
+/// An interactive control with no label is a control no screen reader can
+/// announce and no label-based driver can press. `static_text` is excluded on
+/// purpose: decorative empty text is harmless, an unnamed button is not.
+fn named_controls(lines: &[String]) -> Check {
+    let is_control = |role: &str| {
+        matches!(
+            role,
+            "button"
+                | "text_field"
+                | "text_view"
+                | "link"
+                | "check_box"
+                | "radio"
+                | "switch"
+                | "image_button"
+                | "tab"
+                | "menu_item"
+        )
+    };
+    let unnamed: Vec<&str> = lines
+        .iter()
+        .filter(|line| {
+            let cells: Vec<&str> = line.split('|').collect();
+            // index|role|label|value|x0,y0,x1,y1|actions
+            let role = cells.get(1).copied().unwrap_or("");
+            let label = cells.get(2).copied().unwrap_or("");
+            is_control(role) && label.trim().is_empty()
+        })
+        .map(|line| line.split('|').next().unwrap_or("?"))
+        .collect();
+    Check {
+        name: "controls-are-named",
+        ok: unnamed.is_empty(),
+        detail: if unnamed.is_empty() {
+            "every control has a non-empty label".to_string()
+        } else {
+            format!("unnamed control node(s): {}", unnamed.join(", "))
+        },
+    }
+}
+
+fn finish(dir: &Path, host: &str, checks: Vec<Check>) -> Report {
+    let commit = Command::new("git")
+        .args(["rev-parse", "--short", "HEAD"])
+        .current_dir(dir)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_else(|| "unknown".to_string());
+    // No screenshot artifact yet: `presenter().capture()` answers `None` on the
+    // desktop presenter, so a shot would be an empty promise. A frame check comes
+    // back when desktop capture does.
+    let artifacts = Vec::new();
+    Report {
+        host: host.to_string(),
+        commit,
+        checks,
+        artifacts,
+    }
+}
+
+/// Writes `verify-report.json` and prints the same facts in plain lines.
+///
+/// Hand-written JSON on purpose: `floom-cli` is dependency-free by design (see
+/// its `Cargo.toml`), and the report has no strings that need escaping today.
+pub fn write(report: &Report, dir: &Path) -> Result<(), String> {
+    let mut json = String::new();
+    json.push_str("{\n");
+    json.push_str(&format!("  \"host\": \"{}\",\n", report.host));
+    json.push_str(&format!("  \"commit\": \"{}\",\n", report.commit));
+    json.push_str(&format!("  \"ok\": {},\n", report.ok()));
+    json.push_str("  \"checks\": [\n");
+    for (i, check) in report.checks.iter().enumerate() {
+        json.push_str(&format!(
+            "    {{ \"name\": \"{}\", \"ok\": {}, \"detail\": \"{}\" }}{}\n",
+            check.name,
+            check.ok,
+            escape(&check.detail),
+            if i + 1 == report.checks.len() {
+                ""
+            } else {
+                ","
+            }
+        ));
+    }
+    json.push_str("  ],\n");
+    json.push_str("  \"artifacts\": [");
+    for (i, art) in report.artifacts.iter().enumerate() {
+        json.push_str(&format!(
+            "\"{}\"{}",
+            escape(art),
+            if i + 1 == report.artifacts.len() {
+                ""
+            } else {
+                ", "
+            }
+        ));
+    }
+    json.push_str("]\n}\n");
+    let path = dir.join("verify-report.json");
+    fs::write(&path, json).map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+
+    println!("host verify ({}) on commit {}", report.host, report.commit);
+    for check in &report.checks {
+        println!(
+            "{} {:<18} {}",
+            if check.ok { "PASS" } else { "FAIL" },
+            check.name,
+            check.detail
+        );
+    }
+    println!("report: {}", path.display());
+    Ok(())
+}
+
+fn escape(text: &str) -> String {
+    text.replace('\\', "\\\\")
+        .replace('"', "\\\"")
+        .replace('\n', "\\n")
+        .replace('\r', "")
+}
+
+/// Stops the app and the cargo process that owns it.
+fn stop(child: &mut Child) {
+    #[cfg(unix)]
+    {
+        let pid = child.id();
+        let _ = Command::new("kill")
+            .args(["-TERM", &format!("-{pid}")])
+            .status();
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_unnamed_button_fails_and_a_named_one_passes() {
+        let unnamed = vec!["0|button|||0,0,80,30|activate".to_string()];
+        let check = named_controls(&unnamed);
+        assert!(
+            !check.ok,
+            "a button with no label is a control nothing can announce"
+        );
+        assert!(check.detail.contains('0'));
+
+        let named = vec!["0|button|Save||0,0,80,30|activate".to_string()];
+        assert!(named_controls(&named).ok);
+    }
+
+    #[test]
+    fn decorative_empty_text_is_not_a_control() {
+        let lines = vec![
+            "0|static_text|||0,0,10,10|".to_string(),
+            "1|text_field|type here||0,10,200,50|activate".to_string(),
+        ];
+        assert!(
+            named_controls(&lines).ok,
+            "static_text is decoration; the named field must not be flagged"
+        );
+    }
+
+    #[test]
+    fn the_report_json_records_each_check_and_the_commit() {
+        let dir = std::env::temp_dir().join("floom-verify-report-test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let report = Report {
+            host: "macos".into(),
+            commit: "abc1234".into(),
+            checks: vec![
+                Check {
+                    name: "settles",
+                    ok: true,
+                    detail: "settle answered 2 frames (cap 8)".into(),
+                },
+                Check {
+                    name: "tree-non-empty",
+                    ok: false,
+                    detail: "quote \"and\" slash \\".into(),
+                },
+            ],
+            artifacts: vec![],
+        };
+        write(&report, &dir).unwrap();
+        let json = std::fs::read_to_string(dir.join("verify-report.json")).unwrap();
+        assert!(json.contains("\"commit\": \"abc1234\""), "{json}");
+        assert!(
+            json.contains("\"ok\": false"),
+            "a failing check must make the report fail: {json}"
+        );
+        assert!(
+            json.contains("quote \\\"and\\\" slash \\\\"),
+            "detail must be escaped: {json}"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

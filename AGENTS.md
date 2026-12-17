@@ -74,6 +74,17 @@ before writing a test or starting a check that takes minutes:
   `*/tests/*.rs`.
 - Unit tests stay under a second each, integration files under ten, and one
   command under 5 minutes; two tries per hypothesis.
+- Batch, do not drip: write the whole section, then run one verification pass at
+  the end. No `cargo test` / gate / CI after every edit, and when the user says
+  "no tests or CI for now", nothing runs until they say so — write down the
+  command the single pass owes and report it as owed.
+- Local iteration can use Ohm (installed as the `ohm` rustup toolchain): faster
+  and ~40–55% smaller `target/`. Invoke it as
+  `OHM_BIN=$(dirname "$(rustup which --toolchain ohm rustc)"); PATH="$OHM_BIN:$PATH" cargo <cmd>`
+  — `cargo +ohm` fails here (`~/.cargo/bin/cargo` is a direct symlink) and
+  `rustup run ohm cargo` alone picks up the stable `rustc`. `PATH="$OHM_BIN:$PATH" cargo gc`
+  cleans idle artifacts. Ohm is an experimental fork — the gate, CI and release
+  evidence stay on 1.99.1.
 - Anything that needs a phone, an account, a signature or an eye goes to
   [`docs/testing/manual-checks.md`](docs/testing/manual-checks.md) — 目的 / 操作 /
   验收标准 / 结果, with the result column filled by the human who ran it.

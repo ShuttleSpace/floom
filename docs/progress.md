@@ -720,3 +720,35 @@ rust -> js  {"type":"pong","echo":{"type":"ready"}}
 贵的东西要预热而不是重建（共享 `CARGO_TARGET_DIR`、按 target 分键的 rust-cache，且 cache
 key 不会被改写，改了路径就得换新 key——v2 就是这么来的）；按失败概率排 job 顺序，让坏
 commit 死在第一分钟，而不是最后一个 job 之后。
+
+## 33. 2026-12-04 抄 Exact 的 `verify`：`floom verify --host <host>`
+
+竞品文档（`docs/competitors/expo-exact.md` §4）里"现在就抄"的第三条：一条命令验一个
+app、一个 host。`floom verify` 原先只跑 fmt / check / test——答的是"源码是否自洽"，答不了
+"这个 app 在这个宿主上有没有画出东西"。源码全绿而窗口空白，是它抓不到的那一类。
+
+`floom verify <DIR> --host macos` 在三条 source 步骤之后真的把 app 跑起来
+（`FLOOM_DRIVE=127.0.0.1:0`，从 stderr 的 `floom: driving on <addr>` 读端口，端口不写死），
+用驱动问三件事，任一失败则非零退出：
+
+| 检查 | 问的是 | 第一次真跑的结果 |
+|---|---|---|
+| `settles` | `settle` 在 8 帧上限内停下——app 会静止，不是每帧都要重画 | PASS, 1 frame |
+| `tree-non-empty` | 至少有一个语义节点——它真的画了东西 | PASS, 3 nodes |
+| `controls-are-named` | button / text_field / link 等控件都有非空 label（`static_text` 不算） | PASS |
+
+报告写 `verify-report.json`（host、commit、每条检查），证据会过期，所以先记下"哪个提交、
+哪台宿主"。`--host` 只接受本机桌面宿主；手机/模拟器仍是 `docs/testing/manual-checks.md`
+的行。实现在 `crates/app/floom-cli/src/host_verify.rs`，与 `floom drive` 共用
+`crates/app/floom-cli/src/drive.rs` 的 `ask`。
+
+两处调试教训：app 的通告走 `eprintln!`（stderr），最初只读 stdout 于是 45 秒超时；桌面
+presenter 的 `capture()` 返回 `None`，所以 `screenshot` 检查先删掉而不是写一条必然 FAIL 的
+空检查——等桌面截图落地再补。纯逻辑（控件命名检查、JSON 转义、report.ok）有 3 个单测。
+
+**本地的 Ohm 工具链**：按用户要求装了 Ohm（`ohm-1.100.0-18`，rustup 工具链 `ohm`）。
+`cargo +ohm` 在本机不通（`~/.cargo/bin/cargo` 是指向 stable 的符号链接而不是 rustup 代理），
+而 `rustup run ohm cargo` 还会找到 stable 的 `rustc` 并报 ``the option `Z` is only accepted
+on the nightly compiler``；可用写法是
+`OHM_BIN=$(dirname "$(rustup which --toolchain ohm rustc)"); PATH="$OHM_BIN:$PATH" cargo ...`，
+清理用 `cargo gc`。它只是本地迭代用的实验分支，gate / CI / 发布证据仍用 1.99.1。

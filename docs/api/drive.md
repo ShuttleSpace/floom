@@ -90,3 +90,22 @@ floom drive settle
 2. 收掉 §6 最后一条：查清 AppKit 字段编辑器的回灌，让"驱动输入"能直接当证据。
 3. 文件选择：一个不会卡住自动化的形态（预置选择 + 记录"谁被问了"），而不是让驱动等人按按钮。
 4. GPU presenter 的读回：由宿主决定是否付这个代价，而不是让驱动默认去重画一帧。
+
+## 一条命令验证（`floom verify --host`）
+
+Exact 的 `verify` 是"构建 + 测试 + 明暗 + 多屏宽 + a11y 树"一份报告；Floom 先做能做的部分：
+`floom verify <DIR> --host macos` 在三条 source 步骤之后启动 app、经驱动通道问四个问题，
+任一失败则非零退出：
+
+| 检查 | 问的是 |
+|---|---|
+| `settles` | `settle` 在 8 帧上限内停下——app 会静止，而不是每帧都要重画 |
+| `tree-non-empty` | 至少有一个语义节点——它真的画了东西，不是空窗口 |
+| `controls-are-named` | button / text_field / link 等控件都有非空 label（`static_text` 不算） |
+
+端口不写死：app 用 `FLOOM_DRIVE=127.0.0.1:0` 绑定并打印 `floom: driving on <addr>`，CLI 读
+那一行。报告写在 app 目录的 `verify-report.json`，带 `host` 和 `commit`（证据会过期，先把
+"哪个提交、哪台宿主"记下来）。截图检查暂时没有：桌面 presenter 的 `capture()` 返回 `None`，
+写一条 `shot=none` 的检查只会是空头承诺，等桌面截图落地再加。`--host` 只接受本机宿主，手机/模拟器
+的验证仍是 `docs/testing/manual-checks.md` 里的行。实现在
+`crates/app/floom-cli/src/host_verify.rs`，客户端共用 `crates/app/floom-cli/src/drive.rs` 的 `ask`。

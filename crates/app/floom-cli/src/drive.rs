@@ -48,15 +48,25 @@ pub fn run(args: &[String]) -> Result<(), String> {
         return Err(format!("nothing to ask\n\n{USAGE}"));
     }
 
-    let mut stream = TcpStream::connect(&path)
-        .map_err(|err| format!("cannot reach the app at {path}: {err}"))?;
-    let line = format!("{}\n", rest.join(" "));
+    for reply in ask(&path, &rest.join(" "))? {
+        println!("{reply}");
+    }
+    Ok(())
+}
+
+/// Sends one command and collects the reply lines, up to the `.` terminator.
+/// Shared with `floom verify --host`, which asks the same questions and checks
+/// the answers instead of printing them.
+pub fn ask(addr: &str, command: &str) -> Result<Vec<String>, String> {
+    let mut stream =
+        TcpStream::connect(addr).map_err(|err| format!("cannot reach the app at {addr}: {err}"))?;
+    let line = format!("{command}\n");
     stream
         .write_all(line.as_bytes())
-        .map_err(|err| format!("cannot send to {path}: {err}"))?;
+        .map_err(|err| format!("cannot send to {addr}: {err}"))?;
     stream
         .flush()
-        .map_err(|err| format!("cannot send to {path}: {err}"))?;
+        .map_err(|err| format!("cannot send to {addr}: {err}"))?;
 
     let mut reader = BufReader::new(stream);
     let mut replies = Vec::new();
@@ -64,9 +74,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
         let mut text = String::new();
         let read = reader
             .read_line(&mut text)
-            .map_err(|err| format!("cannot read from {path}: {err}"))?;
+            .map_err(|err| format!("cannot read from {addr}: {err}"))?;
         if read == 0 {
-            return Err(format!("the app at {path} closed the connection"));
+            return Err(format!("the app at {addr} closed the connection"));
         }
         let text = text.trim_end();
         if text == "." {
@@ -74,8 +84,5 @@ pub fn run(args: &[String]) -> Result<(), String> {
         }
         replies.push(text.to_string());
     }
-    for reply in replies {
-        println!("{reply}");
-    }
-    Ok(())
+    Ok(replies)
 }

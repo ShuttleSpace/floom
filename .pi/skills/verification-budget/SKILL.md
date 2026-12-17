@@ -64,7 +64,45 @@ cannot afford the loop is not a flaky test to retry; it is a manual row.
 Two iterations of the same failing check is the ceiling. The third is a sign the
 observation is wrong, not that the fix needs another run.
 
-## 4. Do not pay twice for the same evidence
+## 4. Batch the checks — do not test after every step
+
+One implementation section is written first and verified once, at the end. Running
+`cargo test`, the gate, or CI after each edit buys a fine-grained signal the
+compiler already gives for free and charges full price for it.
+
+- Edit → edit → edit → **one** verification pass. A `cargo check` mid-section is
+  allowed only when the type error is the thing you need to read; a test run is not.
+- The pass is planned up front: list the commands this section needs (fmt, lint,
+  the affected tests, the probe, the gate) and run them in one batch at the end.
+- CI is not a per-step tool either: push when the section is ready, one round trip,
+  and read the log instead of re-pushing to see if it was flaky.
+- When the user says "no tests / no CI for now", that means *nothing* runs until
+  they say so; do the work, write down what the single pass should run, and say it
+  is owed — do not quietly run one "just to be sure".
+- A section whose verification was skipped is reported as skipped, with the exact
+  command that would have run.
+
+## 4a. Local dev toolchain: Ohm
+
+Ohm (`https://github.com/astral-sh/ohm`, compiler fork `ohm-rust`) is installed on
+this machine as the rustup toolchain `ohm` (currently `ohm-1.100.0-18`): faster
+`check`/`test`/`clippy`, ~40–55% less disk in `target/`, and a garbage collector.
+
+- Run it with the toolchain's own bin first on PATH — `cargo +ohm` does **not**
+  work here (`~/.cargo/bin/cargo` is a symlink straight to the stable toolchain,
+  not rustup's proxy), and `rustup run ohm cargo` alone finds the stable `rustc`
+  and dies with ``the option `Z` is only accepted on the nightly compiler``:
+
+  ```sh
+  OHM_BIN=$(dirname "$(rustup which --toolchain ohm rustc)")
+  PATH="$OHM_BIN:$PATH" cargo <cmd>
+  ```
+- Clean idle artifacts with `PATH="$OHM_BIN:$PATH" cargo gc` (dry-run with `-n`).
+- Ohm is experimental: use it for local iteration only. Release builds, the gate's
+  pinned checks and CI still run the official `1.99.1` toolchain from
+  `rust-toolchain.toml`; never quote an Ohm run as release evidence.
+
+## 5. Do not pay twice for the same evidence
 
 - A result you already have is evidence; re-running to "confirm" is not.
   Re-run only when something changed that could flip it — and say what changed.
@@ -73,7 +111,7 @@ observation is wrong, not that the fix needs another run.
 - Cache keys, timings and runner behaviour: check them the cheap way first
   (`gh run view --json jobs`, `gh cache list`), not by pushing.
 
-## 5. When the answer needs a human, write it down
+## 6. When the answer needs a human, write it down
 
 Some things genuinely need eyes, ears, a phone, an account, or a signing identity.
 Do not automate those. Add a row to `docs/testing/manual-checks.md`:
@@ -90,7 +128,7 @@ Rules for that file:
 - A row that nobody will ever run is deleted, not kept "for completeness".
 - Link the row from the gate ledger row it closes, if any.
 
-## 6. CI: cheap on push, expensive on a schedule, never slow
+## 7. CI: cheap on push, expensive on a schedule, never slow
 
 Every-push jobs answer "did this commit break the build". Platform smoke tests that
 scaffold an app, boot a simulator or install on a device answer "does the product
@@ -124,7 +162,7 @@ Waiting is the enemy, not just the long job:
   minute rather than after the slowest job.
 - Never spend a CI round trip to find out whether something is flaky. Read the log.
 
-## 7. Report shape
+## 8. Report shape
 
 When you stop, say: what you ran, how long it took, what it proved, and what you
 deliberately did **not** run — and put the skipped part in the manual doc instead.

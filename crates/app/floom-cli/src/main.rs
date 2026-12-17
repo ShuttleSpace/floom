@@ -6,6 +6,7 @@
 
 mod doctor;
 mod drive;
+mod host_verify;
 mod native_project;
 mod pack;
 mod package;
@@ -34,6 +35,8 @@ COMMANDS:
     check <DIR>      Type-check the project in <DIR> (default: .)
     test <DIR>       Run the project's tests in <DIR> (default: .)
     verify <DIR>     Format check, type check and tests in one command
+    verify <DIR> --host HOST
+                     ...then launch it on HOST, drive it, write verify-report.json
     snapshot <DIR>   Run the snapshot tests; --update rewrites the goldens
     doctor <DIR>     Report which platforms this machine can build, and why not
     package <DIR>    Build a release binary (add --platform <P> for a platform artifact)
@@ -784,13 +787,38 @@ const VERIFY_STEPS: [&[&str]; 3] = [
     &["test", "--no-fail-fast"],
 ];
 
-/// `floom verify <DIR>` — what a reviewer runs, in one command and one exit code.
+/// `floom verify <DIR> [--host HOST]` — what a reviewer runs, in one command and
+/// one exit code.
+///
+/// Without `--host` it is the source-side steps only. With `--host` it then
+/// launches the app on that host, asks the drive channel what it presented, and
+/// writes `verify-report.json` (see `host_verify.rs`) — a source that checks out
+/// and an app that shows nothing is still a failure.
 fn verify(args: &[String]) -> Result<(), String> {
-    let opts = parse_lifecycle(args)?;
+    let mut host: Option<String> = None;
+    let mut rest = Vec::new();
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        if arg == "--host" {
+            host = Some(iter.next().ok_or("`--host` requires a value")?.clone());
+        } else if let Some(value) = arg.strip_prefix("--host=") {
+            host = Some(value.to_string());
+        } else {
+            rest.push(arg.clone());
+        }
+    }
+    let opts = parse_lifecycle(&rest)?;
     require_manifest(&opts.dir)?;
     for step in VERIFY_STEPS {
         cargo_run(&opts.dir, step)
             .map_err(|error| format!("{error} — `floom verify` stopped here"))?;
+    }
+    if let Some(host) = host {
+        let report = host_verify::run(&opts.dir, &host)?;
+        host_verify::write(&report, &opts.dir)?;
+        if !report.ok() {
+            return Err("host verification failed — see verify-report.json".to_string());
+        }
     }
     Ok(())
 }
