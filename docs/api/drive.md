@@ -28,6 +28,7 @@ Expo 的 Exact 把这件事做成了一个 driver：`tree`、`screenshot`、`tap
 | `clipboard set` | 余下整行即文本 | 写桌面剪贴板，返回 OS 是否收下 |
 | `insets` | — | 平台报告的"被系统界面盖住"的边距：`insets=top 62 right 0 bottom 34 left 0`。答 0 的意思是**这个后端没往宿主报过**（不是"设备没有状态栏"），所以它同时是一个后端能力的读数 |
 | `screenshot` | 文件路径 | 把**上一帧的像素**写成 BMP（不是重画一帧）。没有可读帧的后端答 `shot=none` |
+| `receipt` | — | 正在回答的构建：`receipt=mtime_ns=<u128> exe=<路径> bytes=<大小>`（可执行文件的 mtime，纳秒）。不比源码，源码比较在知道源码树的一侧做 |
 
 `tree` 按坐标排序而不是按元素 id，因为 id 每次运行都不同，账本要引用的是"第几行的哪个控件"。
 
@@ -99,13 +100,14 @@ Exact 的 `verify` 是"构建 + 测试 + 明暗 + 多屏宽 + a11y 树"一份报
 
 | 检查 | 问的是 |
 |---|---|
+| `fresh-build` | 应用的 `receipt` mtime 不早于 `DIR` 里最新的源码（`rs/toml/tsx/ts/ets` 等，跳过 `target`/`.git`/`node_modules`/`build`）——拒绝驱动过期的构建；失败时提示重跑 `cargo build` 和 `floom verify` |
 | `settles` | `settle` 在 8 帧上限内停下——app 会静止，而不是每帧都要重画 |
 | `tree-non-empty` | 至少有一个语义节点——它真的画了东西，不是空窗口 |
 | `controls-are-named` | button / text_field / link 等控件都有非空 label（`static_text` 不算） |
 
 端口不写死：app 用 `FLOOM_DRIVE=127.0.0.1:0` 绑定并打印 `floom: driving on <addr>`，CLI 读
-那一行。报告写在 app 目录的 `verify-report.json`，带 `host` 和 `commit`（证据会过期，先把
-"哪个提交、哪台宿主"记下来）。截图检查暂时没有：桌面 presenter 的 `capture()` 返回 `None`，
+那一行。报告写在 app 目录的 `verify-report.json`，带 `host`、`commit`、`build_mtime_ns` 和
+`source_mtime_ns`（证据会过期，先把"哪个提交、哪台宿主、哪个构建"记下来）。截图检查暂时没有：桌面 presenter 的 `capture()` 返回 `None`，
 写一条 `shot=none` 的检查只会是空头承诺，等桌面截图落地再加。`--host` 只接受本机宿主，手机/模拟器
 的验证仍是 `docs/testing/manual-checks.md` 里的行。实现在
 `crates/app/floom-cli/src/host_verify.rs`，客户端共用 `crates/app/floom-cli/src/drive.rs` 的 `ask`。

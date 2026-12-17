@@ -65,7 +65,7 @@
 | 维度 | Exact | Floom |
 |---|---|---|
 | Agent 驱动 | 10 个操作全平台 + 可寻址时钟 + 截图/胶片 | 四套手工命令，无统一词汇（本文件所述 `drive.rs` 是第一步） |
-| 证据新鲜度 | build receipt，过期会明说 | 账本靠人写日期，已出现过期引用（2026-11-29 修过一次） |
+| 证据新鲜度 | build receipt，过期会明说 | 账本靠人写日期，已出现过期引用（2026-11-29 修过一次）；2026-12-04 起 `verify-report.json` 带 host/commit/build_mtime/source_mtime，`fresh-build` 拒绝驱动的构建早于源码 |
 | 一条命令验证 | `verify` / `verify ios` | `scripts/gate.sh` 只验框架，不验 app |
 | 生态 | 60+ 一方包 | 插件体系起步（文件对话框、相机、webview…） |
 | 原生控件 | 全平台 | iOS/macOS/Android/OpenHarmony 已有原生文本控件，Windows 尚未 |

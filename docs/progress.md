@@ -752,3 +752,21 @@ presenter 的 `capture()` 返回 `None`，所以 `screenshot` 检查先删掉而
 on the nightly compiler``；可用写法是
 `OHM_BIN=$(dirname "$(rustup which --toolchain ohm rustc)"); PATH="$OHM_BIN:$PATH" cargo ...`，
 清理用 `cargo gc`。它只是本地迭代用的实验分支，gate / CI / 发布证据仍用 1.99.1。
+
+
+## 34. 2026-12-04 证据会过期：`receipt` 与 `fresh-build`
+
+竞品 Exact 的"证据会过期"和"不驱动过期的构建"落成了可执行的两半：
+
+- 驱动词汇表新增 `receipt`（`crates/app/floom-app/src/drive/server.rs`）：回答正在运行的
+  可执行文件 `mtime_ns`、路径和大小（`receipt=mtime_ns=<u128> exe=<路径> bytes=<大小>`）。
+  它是"这个构建是什么时候链接的"，不是"源码是什么时候改的"——源码树只有知道 `DIR`
+  的一侧才看得见，所以比较留给 CLI，不在应用里假装知道。
+- `floom verify --host` 每次先问 `receipt`，再扫 app 目录里最新的源文件（`rs/toml/tsx/ts/ets`
+  及原生源扩展，跳过 `target`/`.git`/`node_modules`/`build` 和 `verify-report.json`
+  输出），新增检查 `fresh-build`：二进制 mtime 早于最新源码就算失败，并提示重跑
+  `cargo build` 与 `floom verify`。`verify-report.json` 现在带 `build_mtime_ns` 与
+  `source_mtime_ns`，连同 `host`、`commit` 一起回答"哪次构建、哪台宿主、哪个提交"。
+
+这一节没跑 CI / 全量测试（按用户要求），只在收尾时一次性跑了 fmt、clippy、两个包的
+单测和一次真的 `/tmp/verifyapp` `--host macos` 验证。

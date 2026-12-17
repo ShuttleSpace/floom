@@ -44,6 +44,8 @@ pub enum Request {
     Insets,
     /// Write the last presented frame to a file.
     Screenshot(String),
+    /// Which build is answering: its executable's modification time.
+    Receipt,
     /// Replace the desktop clipboard.
     ClipboardSet(String),
     /// Anything the driver does not know, echoed back so a typo is visible.
@@ -79,6 +81,7 @@ impl Request {
             "tap-label" => Self::TapLabel(rest.trim().to_string()),
             "press" => Self::Press(rest.trim().to_string()),
             "screenshot" if !rest.trim().is_empty() => Self::Screenshot(rest.trim().to_string()),
+            "receipt" => Self::Receipt,
             "clipboard" if rest.trim().is_empty() || rest.trim() == "get" => Self::ClipboardGet,
             "insets" => Self::Insets,
             "clipboard" => match rest.strip_prefix("set ") {
@@ -190,6 +193,7 @@ pub fn serve<R: Presenter, P: Platform>(
         }
         Request::Settle(limit) => vec![format!("frames={}", driver.settle(*limit))],
         Request::Press(label) => vec![format!("pressed={}", driver.press(label))],
+        Request::Receipt => vec![receipt_line()],
         Request::Screenshot(path) => vec![match driver.screenshot(path) {
             Some((width, height)) => format!("shot={width}x{height} path={path}"),
             None => "shot=none".to_string(),
@@ -210,6 +214,34 @@ pub fn serve<R: Presenter, P: Platform>(
         }
         Request::Unknown(line) => vec![format!("unknown={line}")],
     }
+}
+
+/// The running executable's identity, enough for a driver to tell whether the
+/// app it is talking to predates the source it is about (`floom verify`'s
+/// `fresh-build` check). Nanoseconds so a same-second edit cannot look fresh.
+///
+/// It answers the *binary's* mtime, not the newest compiled source: Cargo only
+/// relinks when it decides to, so the comparison is done where the source tree
+/// is known — beside the CLI, not inside the app.
+fn receipt_line() -> String {
+    let Ok(exe) = std::env::current_exe() else {
+        return "receipt=none".to_string();
+    };
+    let Ok(meta) = std::fs::metadata(&exe) else {
+        return "receipt=none".to_string();
+    };
+    let Ok(modified) = meta.modified() else {
+        return "receipt=none".to_string();
+    };
+    let nanos = modified
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    format!(
+        "receipt=mtime_ns={nanos} exe={} bytes={}",
+        exe.display(),
+        meta.len()
+    )
 }
 
 struct Client {
@@ -327,5 +359,21 @@ pub fn key_with(code: KeyCode, modifiers: Modifiers) -> PlatformEvent {
         pressed: true,
         repeat: false,
         modifiers,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn receipt_is_one_word_on_the_wire() {
+        assert_eq!(Request::parse("receipt\n"), Request::Receipt);
+        assert_eq!(Request::parse("receipt"), Request::Receipt);
+        assert!(
+            receipt_line().starts_with("receipt=mtime_ns="),
+            "the running test binary must have a readable mtime: {}",
+            receipt_line()
+        );
     }
 }

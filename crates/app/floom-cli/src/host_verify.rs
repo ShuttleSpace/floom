@@ -36,6 +36,10 @@ pub struct Report {
     pub commit: String,
     pub checks: Vec<Check>,
     pub artifacts: Vec<String>,
+    /// Executable mtime reported by the app, in Unix nanoseconds.
+    pub build_mtime_ns: Option<u128>,
+    /// Newest source file in the app directory, in Unix nanoseconds.
+    pub source_mtime_ns: Option<u128>,
 }
 
 impl Report {
@@ -79,9 +83,10 @@ pub fn run(dir: &Path, host: &str) -> Result<Report, String> {
         }
     };
 
-    let checks = ask_the_app(host, &addr);
+    let source_mtime_ns = newest_source_ns(dir);
+    let (checks, build_mtime_ns) = ask_the_app(host, &addr, source_mtime_ns);
     stop(&mut child);
-    Ok(finish(dir, host, checks))
+    Ok(finish(dir, host, checks, build_mtime_ns, source_mtime_ns))
 }
 
 /// Spawns `cargo run` with the drive channel on loopback, port 0 so two runs
@@ -133,9 +138,28 @@ fn wait_for_drive(child: &mut Child) -> Result<String, String> {
     }
 }
 
-fn ask_the_app(host: &str, addr: &str) -> Vec<Check> {
+fn ask_the_app(
+    host: &str,
+    addr: &str,
+    source_mtime_ns: Option<u128>,
+) -> (Vec<Check>, Option<u128>) {
     let _ = host; // named in the report; no per-host check differs yet
     let mut checks = Vec::new();
+
+    let receipt = crate::drive::ask(addr, "receipt");
+    let build_mtime_ns = receipt
+        .as_ref()
+        .ok()
+        .and_then(|lines| parse_receipt_mtime(lines));
+    let receipt_text = match &receipt {
+        Ok(lines) => Some(lines.join(" ")),
+        Err(err) => Some(format!("receipt request failed: {err}")),
+    };
+    checks.push(fresh_build_check(
+        receipt_text,
+        build_mtime_ns,
+        source_mtime_ns,
+    ));
 
     let settle = crate::drive::ask(addr, "settle");
     checks.push(match settle {
@@ -186,7 +210,119 @@ fn ask_the_app(host: &str, addr: &str) -> Vec<Check> {
         }
     }
 
-    checks
+    (checks, build_mtime_ns)
+}
+
+/// Reads `mtime_ns=<n>` from the `receipt` reply.
+fn parse_receipt_mtime(lines: &[String]) -> Option<u128> {
+    lines
+        .iter()
+        .flat_map(|line| line.split_whitespace())
+        .find_map(|token| token.strip_prefix("receipt=mtime_ns="))
+        .and_then(|value| value.parse().ok())
+}
+
+fn fresh_build_check(
+    receipt: Option<String>,
+    build_mtime_ns: Option<u128>,
+    source_mtime_ns: Option<u128>,
+) -> Check {
+    let Some(build) = build_mtime_ns else {
+        return Check {
+            name: "fresh-build",
+            ok: false,
+            detail: match receipt {
+                Some(line) => format!("the app gave no usable receipt: {line}"),
+                None => "the app did not answer `receipt`".to_string(),
+            },
+        };
+    };
+    let Some(source) = source_mtime_ns else {
+        return Check {
+            name: "fresh-build",
+            ok: false,
+            detail: "no source files found to compare with the running binary".to_string(),
+        };
+    };
+    if build >= source {
+        Check {
+            name: "fresh-build",
+            ok: true,
+            detail: format!("binary mtime {build} >= newest source {source}"),
+        }
+    } else {
+        Check {
+            name: "fresh-build",
+            ok: false,
+            detail: format!(
+                "the running binary ({build}) is older than its source ({source});                  rebuild with `cargo build` and rerun `floom verify`"
+            ),
+        }
+    }
+}
+
+/// A source file is one whose edit can change the app: the Rust/TS source and
+/// the manifests around it. `verify-report.json` and screenshots are outputs,
+/// not inputs; counting them would make every second run stale.
+fn is_source_file(path: &Path) -> bool {
+    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+    if name == "verify-report.json" || name == "verify-shot.png" {
+        return false;
+    }
+    matches!(
+        path.extension().and_then(|e| e.to_str()).unwrap_or(""),
+        "rs" | "toml"
+            | "tsx"
+            | "ts"
+            | "ets"
+            | "swift"
+            | "kt"
+            | "java"
+            | "m"
+            | "mm"
+            | "c"
+            | "h"
+            | "cpp"
+            | "hpp"
+    )
+}
+
+/// Newest modification time under `dir`, skipping build trees. Recursive
+/// because an app may keep sources beside `src/`; symlinks are not followed,
+/// so a loop cannot trap it.
+fn newest_source_ns(dir: &Path) -> Option<u128> {
+    fn walk(dir: &Path, best: &mut Option<u128>) {
+        let Ok(entries) = fs::read_dir(dir) else {
+            return;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let Ok(file_type) = entry.file_type() else {
+                continue;
+            };
+            if file_type.is_dir() {
+                let name = entry.file_name();
+                let name = name.to_string_lossy();
+                if matches!(name.as_ref(), "target" | ".git" | "node_modules" | "build") {
+                    continue;
+                }
+                walk(&path, best);
+            } else if file_type.is_file() && is_source_file(&path) {
+                let Ok(meta) = entry.metadata() else { continue };
+                let Ok(modified) = meta.modified() else {
+                    continue;
+                };
+                let Ok(since) = modified.duration_since(std::time::UNIX_EPOCH) else {
+                    continue;
+                };
+                let ns = since.as_nanos();
+                *best = Some(best.map_or(ns, |current| current.max(ns)));
+            }
+        }
+    }
+    let mut best = None;
+    walk(dir, &mut best);
+    best
 }
 
 /// An interactive control with no label is a control no screen reader can
@@ -230,7 +366,13 @@ fn named_controls(lines: &[String]) -> Check {
     }
 }
 
-fn finish(dir: &Path, host: &str, checks: Vec<Check>) -> Report {
+fn finish(
+    dir: &Path,
+    host: &str,
+    checks: Vec<Check>,
+    build_mtime_ns: Option<u128>,
+    source_mtime_ns: Option<u128>,
+) -> Report {
     let commit = Command::new("git")
         .args(["rev-parse", "--short", "HEAD"])
         .current_dir(dir)
@@ -248,6 +390,8 @@ fn finish(dir: &Path, host: &str, checks: Vec<Check>) -> Report {
         commit,
         checks,
         artifacts,
+        build_mtime_ns,
+        source_mtime_ns,
     }
 }
 
@@ -261,6 +405,14 @@ pub fn write(report: &Report, dir: &Path) -> Result<(), String> {
     json.push_str(&format!("  \"host\": \"{}\",\n", report.host));
     json.push_str(&format!("  \"commit\": \"{}\",\n", report.commit));
     json.push_str(&format!("  \"ok\": {},\n", report.ok()));
+    json.push_str(&format!(
+        "  \"build_mtime_ns\": {},\n",
+        option_u128(report.build_mtime_ns)
+    ));
+    json.push_str(&format!(
+        "  \"source_mtime_ns\": {},\n",
+        option_u128(report.source_mtime_ns)
+    ));
     json.push_str("  \"checks\": [\n");
     for (i, check) in report.checks.iter().enumerate() {
         json.push_str(&format!(
@@ -303,6 +455,10 @@ pub fn write(report: &Report, dir: &Path) -> Result<(), String> {
     }
     println!("report: {}", path.display());
     Ok(())
+}
+
+fn option_u128(value: Option<u128>) -> String {
+    value.map_or_else(|| "null".to_string(), |n| n.to_string())
 }
 
 fn escape(text: &str) -> String {
@@ -362,6 +518,8 @@ mod tests {
         let report = Report {
             host: "macos".into(),
             commit: "abc1234".into(),
+            build_mtime_ns: Some(200),
+            source_mtime_ns: Some(100),
             checks: vec![
                 Check {
                     name: "settles",
@@ -387,6 +545,56 @@ mod tests {
             json.contains("quote \\\"and\\\" slash \\\\"),
             "detail must be escaped: {json}"
         );
+        assert!(json.contains("\"build_mtime_ns\": 200"), "{json}");
+        assert!(json.contains("\"source_mtime_ns\": 100"), "{json}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_binary_older_than_its_source_is_stale() {
+        let fresh = fresh_build_check(Some("receipt=mtime_ns=200".into()), Some(200), Some(100));
+        assert!(fresh.ok, "a binary newer than its source is fresh");
+        assert!(fresh.detail.contains(">= newest source"));
+
+        let stale = fresh_build_check(Some("receipt=mtime_ns=100".into()), Some(100), Some(200));
+        assert!(!stale.ok, "a binary older than its source must fail");
+        assert!(
+            stale.detail.contains("older than its source"),
+            "the detail must say what to do: {}",
+            stale.detail
+        );
+        assert!(stale.detail.contains("cargo build"));
+    }
+
+    #[test]
+    fn a_missing_receipt_is_a_failure_not_a_pass() {
+        assert!(!fresh_build_check(None, None, Some(1)).ok);
+        assert!(!fresh_build_check(Some("receipt=none".into()), None, Some(1)).ok);
+        assert!(!fresh_build_check(Some("receipt=mtime_ns=1".into()), Some(1), None).ok);
+    }
+
+    #[test]
+    fn the_receipt_reply_parses_its_timestamp() {
+        let lines = vec!["receipt=mtime_ns=123456 exe=/tmp/app bytes=99".to_string()];
+        assert_eq!(parse_receipt_mtime(&lines), Some(123456));
+        assert_eq!(parse_receipt_mtime(&["receipt=none".to_string()]), None);
+    }
+
+    #[test]
+    fn source_scan_skips_build_outputs_and_reads_newest() {
+        let dir = std::env::temp_dir().join("floom-verify-source-scan-test");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("target")).unwrap();
+        std::fs::create_dir_all(dir.join("src")).unwrap();
+        std::fs::write(dir.join("src/main.rs"), "fn main() {}").unwrap();
+        std::fs::write(dir.join("Cargo.toml"), "[package]").unwrap();
+        // An output newer than any source must not count as an input.
+        std::fs::write(dir.join("verify-report.json"), "{}").unwrap();
+        std::fs::write(dir.join("target/newer.rs"), "// build output").unwrap();
+        let newest = newest_source_ns(&dir);
+        assert!(newest.is_some(), "the app has source files");
+        assert!(!is_source_file(Path::new("verify-report.json")));
+        assert!(is_source_file(Path::new("src/main.rs")));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
