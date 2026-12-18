@@ -374,6 +374,7 @@ module-paths  every module is a src/name.rs, never a src/name/mod.rs
 parity     every gate above says where it runs (scripts/gate-ci-map.txt)
 gates      every path the platform ledgers cite exists
 release    the version, the release notes and the deprecations agree
+public-api the locked crates match the checked-in rustdoc API snapshot
 links      every path llms.txt names exists
 tests-assert  every integration test file asserts, or says why it cannot
 ecosystem-versions  every ecosystem crate pins the SDK version it needs
@@ -707,6 +708,13 @@ has_check tests-assert && run_check tests-assert "" ./scripts/check-test-asserti
 # and a deprecation has to name a release that already happened. None of the
 # three needs a registry or a machine, so it runs everywhere.
 has_check release && run_check release "" ./scripts/check-release-notes.sh
+
+# --- public API snapshot (G2) ------------------------------------------------
+# `docs/release-policy.md` locks the facade prelude, core traits, platform ABI
+# and widget vocabulary. Rustdoc is the projection: every public declaration,
+# module, inherent method and trait member is compared with the checked-in
+# baseline, so an unmarked removal or signature change fails until refreshed.
+has_check public-api && run_check public-api "" ./scripts/check-public-api.sh
 
 # --- llms.txt (G4) -----------------------------------------------------------
 # The fifteen-minute tier is what an agent reads first. A dead path in it costs

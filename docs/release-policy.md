@@ -56,10 +56,16 @@ The process, in the order it happens:
    the feature bundles (`desktop`, `mobile`, `web`, `embedded`) a user had to
    have enabled to hit it.
 
-What this gate does **not** check: that an API change *was* marked. That needs a
-public-API diff (`cargo public-api` against the previous release), which this
-tree does not carry yet; the roadmap row G2 says so rather than implying the
-gate is stronger than it is.
+What this gate does **not** check: that an API change *was* marked. A separate
+snapshot gate, `scripts/check-public-api.sh` (gate name `public-api`), runs
+`cargo doc --no-deps` over the semver-locked crates and compares every public
+module, item declaration, inherent method and trait member with
+`docs/public-api-baseline.txt`. Any removal, addition or signature change fails
+until the baseline is refreshed deliberately with
+`scripts/check-public-api.sh --update`, alongside the changelog entry and (for a
+breaking change) migration required above. The snapshot is a rustdoc projection,
+not a proof of layout/ABI or runtime behaviour; the conformance suites below
+still carry those.
 
 ### What is semver-locked
 

@@ -806,3 +806,11 @@ on the nightly compiler``；可用写法是
 `floom-cli` 现在随包提供 `floom skill` 与 `floom errors`：前者输出 `crates/app/floom-cli/skills/floom/SKILL.md`（列出 create/run/verify/drive/doctor 的闭环流程），后者输出 `docs/errors.md`（常见失败原因、下一步与退出码约定）。`floom` 的所有失败输出在 `error:` 后追加 `run \`floom errors\` for causes and next steps`，doctor/verify 的启动与报告错误同样走这条路径；usage 与 `--help` 列出两个资源命令。`docs/developer-experience.md` 与 `llms.txt` 同步链接。
 
 验证：`cargo test -p floom-cli` 133 passed（含 `resource_tests` 3 项：随包资源可读、失败行带错误参考提示、usage 列出命令）；`cargo fmt --all --check`、`./scripts/check-llms-links.sh` 通过。
+
+## 40. 2026-12-18 公开 API 快照门禁（循环 M3）
+
+新增 `scripts/check-public-api.sh`：对 7 个锁定 crate（`floom` 门面根/`prelude`/`advanced`/`reactive`/`platform`，以及 `floom-core`、`floom-widgets`、`floom-renderer`、`floom-platform`、`floom-native`、`floom-app`）运行 `cargo doc --no-deps`，把 rustdoc 中的公开模块、条目声明、固有方法和 trait 成员规范化后与 `docs/public-api-baseline.txt`（3049 条）逐条比较；增、删或签名变化都会失败并列出差异，只有显式 `./scripts/check-public-api.sh --update` 才能刷新基线。它只证明文档投影的公开面变化，不证明布局/ABI 或运行时行为。
+
+已接入 `scripts/gate.sh`（`public-api`，local 检查）、`scripts/gate-ci-map.txt` 和 `--list`，并在 `docs/release-policy.md` 与 `docs/roadmap.md` 说明与更新 G2 状态。
+
+验证：`./scripts/check-public-api.sh` → `ok: 3049 public API entries match ...`；临时把 `crates/app/floom/src/lib.rs` 的 `pub fn run` 改名为 `pub fn run_renamed`，脚本 exit 1 并报告 `1 removed/changed, 1 added`，恢复后再次通过；`./scripts/gate.sh public-api parity` 通过（2 passed）；`cargo fmt --all --check` 通过。
