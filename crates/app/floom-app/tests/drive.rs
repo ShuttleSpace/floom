@@ -376,3 +376,25 @@ fn clock_advances_animations_without_waiting_for_frames() {
         "the fade parked at its target: {final_value}"
     );
 }
+
+#[test]
+fn perf_reports_the_frames_the_runner_presented() {
+    let (mut runner, mut platform) = app(Size::new(200.0, 80.0), Text::new("hello"));
+    let mut driver = Driver::new(&mut runner, &mut platform, WindowId::default());
+    let before = driver.perf();
+    assert!(before.frames > 0, "the booted app presented a frame");
+    driver.clock(0.1);
+    let after = driver.perf();
+    assert!(
+        after.frames > before.frames,
+        "advancing the clock requests and presents a frame: before={before:?}, after={after:?}"
+    );
+    assert!(
+        after.frame_ms.is_some(),
+        "a presented frame has a frame time"
+    );
+    assert!(
+        after.paint_ms.is_some(),
+        "a presented frame has a host time"
+    );
+}

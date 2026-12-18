@@ -24,6 +24,7 @@ Expo 的 Exact 把这件事做成了一个 driver：`tree`、`screenshot`、`tap
 | `key` | `tab`/`enter`/`escape`/`backspace`/`space`/`arrow-*`/单字符，可加 `shift` | 一次按下 |
 | `settle` | 帧数上限 | 跑到应用不再要求新帧为止，返回跑了多少帧 |
 | `clock` | 可选秒数 | 读宿主的逻辑动画时钟；带秒数则推进该时钟并请求一帧，返回推进后的值（随后那一帧本身再加一个名义步长） |
+| `perf` | — | 已呈现帧数与最后一帧耗时：`frames=<n> frame_ms=<ms\|none> paint_ms=<ms\|none>`；还没有帧时两项时间为 `none` |
 | `press` | 标签 | 以辅助技术客户端的身份投递 `Activate`（不是点心，是走 `take_accessibility_actions` 那条门） |
 | `clipboard get` | — | 读桌面剪贴板；`clipboard=none` 表示这个后端够不到剪贴板，不是"剪贴板是空的" |
 | `clipboard set` | 余下整行即文本 | 写桌面剪贴板，返回 OS 是否收下 |
@@ -57,6 +58,7 @@ floom drive state
 floom drive settle
 floom drive clock            # 读逻辑时钟
 floom drive clock 60         # 跳过一段动画，不用等 60 秒
+floom drive perf             # 帧数与最后一帧耗时（毫秒）
 ```
 
 线上格式刻意不是 JSON：一行请求进去，若干行回答出来，最后一行是单独的 `.`（SMTP 的形状）。原因有二——`floom-app` 没有 serde 依赖，以及驱动输出要被人和 agent 直接读、直接抄进账本，`button|Increment|0,0,78,22|activate` 比 JSON 好读。
@@ -65,8 +67,8 @@ floom drive clock 60         # 跳过一段动画，不用等 60 秒
 
 ## 4. 已经证明的
 
-- 通道本身在真的端口上跑通（`crates/app/floom-app/tests/drive_server.rs`，9 个测试）：请求到达才回答、`tree` 到的是有序的管道行、**按 `tree` 给出的矩形中心点一下就能按下那个按钮**（驱动不需要知道布局）、未知命令有回答、`clock` 读/推进可解析、`Server` 销毁后端口能被重新绑定。
-- 词汇表本身（`crates/app/floom-app/tests/drive.rs`，8 个测试）：按名字按按钮并观察到回调、按占位符找到输入框并输入、`key tab` 点亮键盘焦点环并移动焦点、**输进系统控件持有的输入框**（`typing_reaches_a_field_the_os_owns`：`FakeNativeProvider` 授权后点开框，`type "hi"` 落进共享缓冲区）、`clock` 推进逻辑时钟让动画走到目标而不用等墙钟。
+- 通道本身在真的端口上跑通（`crates/app/floom-app/tests/drive_server.rs`，10 个测试）：请求到达才回答、`tree` 到的是有序的管道行、**按 `tree` 给出的矩形中心点一下就能按下那个按钮**（驱动不需要知道布局）、未知命令有回答、`clock` 读/推进可解析、`perf` 在无帧时有 `none` 且呈现后带帧数/耗时、`Server` 销毁后端口能被重新绑定。
+- 词汇表本身（`crates/app/floom-app/tests/drive.rs`，9 个测试）：按名字按按钮并观察到回调、按占位符找到输入框并输入、`key tab` 点亮键盘焦点环并移动焦点、**输进系统控件持有的输入框**（`typing_reaches_a_field_the_os_owns`：`FakeNativeProvider` 授权后点开框，`type "hi"` 落进共享缓冲区）、`clock` 推进逻辑时钟让动画走到目标而不用等墙钟、`perf` 随请求帧增加并给出最后一帧的 frame/paint 时间。
 - 真机（macOS，`/tmp/mactext`，2026-12-01）：`floom drive tree` 返回 `0|group|||0,0,360,240|`、`2|text_field|😀汉 emoji||0,22,320,66|activate`、`3|text_field|multiline||0,74,320,170|activate`；`tap` 返回 `tapped=true`；`state` 返回 `native_text=true native_slot=Some(0)`；`type` 返回 `typed=true` 且缓冲区确实被写（同一次运行里 `mactext: buffer = …` 与驱动写入的指针一致）。
 
 ## 5. 顺带修掉的真缺陷
@@ -82,6 +84,7 @@ floom drive clock 60         # 跳过一段动画，不用等 60 秒
 （2026-12-17 更新：`press`、`clipboard`、`screenshot` 都已补上；GPU presenter 也能回读最后一帧；三个移动宿主也已接线；文件选择仍未补。）
 
 - **`screenshot` 读的是 presenter 自己最后呈现的像素，不是重画一帧**。软件 presenter 直接交 CPU 缓冲；GPU presenter 复制最后一帧的 target 纹理并回读（会停顿设备），只在有人要截图时付这个代价。没有帧的后端仍答 `shot=none`。
+- **`perf` 只报最后一帧，不是分位数**。`frames` 是 runner 启动以来呈现的帧数，`frame_ms` 是最后一帧的墙上时间（含 presenter 的等待/同步），`paint_ms` 是宿主自己的布局/绘制部分；要分布或 GPU pass 时间，仍需探针脚本。
 - **时钟是逻辑时钟，不是墙钟**。`clock <seconds>` 推进宿主的动画时钟并请求一帧，用来跳过 60 秒动画而不用真的等；它不是墙钟计时器，也不驱动平台定时任务。`settle` 仍只等应用自己不再要求帧。
 - **文件选择没有驱动词**。`pick-file` 一类的操作会让驱动卡在一个必须有人按的模态框上，所以刻意没做；行的证据仍是 `/tmp/macfd` 那种手工记录。
 - **`type` 的回读仍然是"宿主知道的缓冲区"，不是"屏幕上看到的字"**。2026-12-02 之后 macOS 上两者已经一致（字段编辑器、帧、语义树三处都跟上，

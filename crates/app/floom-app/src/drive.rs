@@ -99,6 +99,17 @@ pub struct State {
     pub native_slot: Option<u32>,
 }
 
+/// Last-frame timing the runner has measured, in milliseconds.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Perf {
+    /// Frames presented since the runner started.
+    pub frames: u64,
+    /// Wall time of the last frame, `None` before the first frame.
+    pub frame_ms: Option<f64>,
+    /// The host's own share of that frame, `None` before the first frame.
+    pub paint_ms: Option<f64>,
+}
+
 /// Drives a running app through the operations a test or an agent uses.
 pub struct Driver<'a, R: Presenter, P: Platform> {
     runner: &'a mut AppRunner<R>,
@@ -405,6 +416,16 @@ impl<'a, R: Presenter, P: Platform> Driver<'a, R, P> {
 
     pub fn needs_frame(&self) -> bool {
         self.runner.host().needs_frame()
+    }
+
+    /// The runner's last presented frame and how long it took.
+    pub fn perf(&self) -> Perf {
+        let stats = self.runner.stats();
+        Perf {
+            frames: stats.frames,
+            frame_ms: stats.frame_time.map(|d| d.as_secs_f64() * 1000.0),
+            paint_ms: stats.paint_time.map(|d| d.as_secs_f64() * 1000.0),
+        }
     }
 
     /// The host's logical animation clock, in seconds.

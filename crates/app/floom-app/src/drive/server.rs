@@ -38,6 +38,8 @@ pub enum Request {
     Settle(usize),
     /// Read the logical animation clock (None), or advance it by seconds.
     Clock(Option<f64>),
+    /// Frame count and last-frame timings from the runner.
+    Perf,
     /// A press from an assistive client: the semantic element, not a point.
     Press(String),
     /// Read the desktop clipboard.
@@ -78,6 +80,7 @@ impl Request {
                 Ok(seconds) if seconds.is_finite() && seconds >= 0.0 => Self::Clock(Some(seconds)),
                 _ => Self::Unknown(line.to_string()),
             },
+            "perf" if rest.trim().is_empty() => Self::Perf,
             "tap" => match rest.trim().split_once(char::is_whitespace) {
                 Some((x, y)) => match (x.parse(), y.trim().parse()) {
                     (Ok(x), Ok(y)) => Self::Tap(Point::new(x, y)),
@@ -201,6 +204,18 @@ pub fn serve<R: Presenter, P: Platform>(
         Request::Settle(limit) => vec![format!("frames={}", driver.settle(*limit))],
         Request::Clock(None) => vec![format!("clock={:.3}", driver.clock_now())],
         Request::Clock(Some(seconds)) => vec![format!("clock={:.3}", driver.clock(*seconds))],
+        Request::Perf => {
+            let perf = driver.perf();
+            let ms = |value: Option<f64>| {
+                value.map_or_else(|| "none".to_string(), |ms| format!("{ms:.3}"))
+            };
+            vec![format!(
+                "frames={} frame_ms={} paint_ms={}",
+                perf.frames,
+                ms(perf.frame_ms),
+                ms(perf.paint_ms)
+            )]
+        }
         Request::Press(label) => vec![format!("pressed={}", driver.press(label))],
         Request::Receipt => vec![receipt_line()],
         Request::Screenshot(path) => vec![match driver.screenshot(path) {

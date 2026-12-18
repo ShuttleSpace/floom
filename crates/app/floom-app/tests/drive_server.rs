@@ -284,3 +284,53 @@ fn the_wire_carries_the_logical_clock() {
         "advancing the clock answers the new value: {answers:?}"
     );
 }
+
+#[test]
+fn the_wire_carries_frame_timings_before_and_after_a_frame() {
+    assert_eq!(Request::parse("perf"), Request::Perf);
+    assert_eq!(
+        Request::parse("perf extra"),
+        Request::Unknown("perf extra".to_string())
+    );
+
+    let mut host = WidgetHost::new();
+    host.mount_root(LayoutStyle::default(), Stack::new(Axis::Vertical));
+    let mut runner = AppRunner::new(host, SoftwarePresenter::new());
+    let mut platform = HostPlatform::new();
+    let window = platform.create_window(WindowConfig {
+        title: "empty".into(),
+        size: Size::new(200.0, 100.0),
+        resizable: false,
+    });
+    let before = serve(&mut runner, &mut platform, window, &Request::Perf);
+    assert_eq!(
+        before,
+        vec!["frames=0 frame_ms=none paint_ms=none".to_string()],
+        "before a frame there is nothing to time"
+    );
+
+    let (mut runner, mut platform, window) = app_with_two_buttons();
+    let after = serve(&mut runner, &mut platform, window, &Request::Perf);
+    assert_eq!(after.len(), 1);
+    let line = &after[0];
+    assert!(
+        line.starts_with("frames=") && line.contains(" frame_ms=") && line.contains(" paint_ms="),
+        "perf carries the three fields: {line}"
+    );
+    let frames: u64 = line
+        .trim_start_matches("frames=")
+        .split_whitespace()
+        .next()
+        .unwrap()
+        .parse()
+        .expect("a frame count");
+    assert!(frames > 0, "the booted app presented frames: {line}");
+    assert!(
+        !line.contains("frame_ms=none"),
+        "a presented frame has a time: {line}"
+    );
+    assert!(
+        !line.contains("paint_ms=none"),
+        "a presented frame has a host time: {line}"
+    );
+}

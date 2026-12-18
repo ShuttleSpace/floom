@@ -794,3 +794,9 @@ on the nightly compiler``；可用写法是
 
 将 screenshot 回读、`verify --host` 的 `frame-has-content` 与驱动 `clock` 提交为 `91e2bfd3`。
 提交前在 Rust 1.99.1 下重跑验证：`cargo fmt --all --check`、`cargo test -p floom-app --test drive --test drive_server`（8+9 passed）、`cargo test -p floom-cli`（130 passed）、`cargo clippy -p floom-app -p floom-cli -p floom-renderer-software -p floom-renderer-vello -p floom-renderer --all-targets -- -D warnings` 均通过。
+
+
+## 38. 2026-12-18 驱动增加 `perf`：帧数与最后一帧耗时
+
+`Driver::perf()` 从 `RunStats` 取 `frames`、`frame_time`、`paint_time`（毫秒）；线格式 `perf` 回答 `frames=<n> frame_ms=<ms|none> paint_ms=<ms|none>`，没有帧时两项为 `none`。CLI usage 同步。
+测试：`cargo test -p floom-app --test drive --test drive_server`（9+10 passed）覆盖无帧/有帧路径与帧数随请求帧增加；`docs/api/drive.md` 更新词汇表、示例与限制。`cargo clippy -p floom-app -p floom-cli --all-targets -- -D warnings` 通过。
