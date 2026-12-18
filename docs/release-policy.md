@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!-- SPDX-FileCopyrightText: The Floem Authors -->
-# Release policy (Floom 2.0)
+# Release policy (Floom)
 
 This is the gate a release has to pass, and the promise it makes once it has.
 Every claim here that can be checked mechanically is checked:
@@ -8,13 +8,27 @@ Every claim here that can be checked mechanically is checked:
 targets named below actually exist, and that the golden-example list matches
 `docs/examples.md`.
 
+## Naming — decided for 1.0 (2026-12-18)
+
+The product and the public Rust crate are **Floom**: applications write
+`use floom::...`, and that import name is part of the locked surface. The
+`floom` package name on crates.io is taken by an unrelated project, so the 1.0
+distribution name is **`floom-gui`**. At publication the facade package uses
+`[package] name = "floom-gui"` with `[lib] name = "floom"` (the workspace
+package stays `floom` until that publish switch), so the dependency line
+changes while every `floom::` API path stays as documented here.
+
+Rejected: `floem` would continue the upstream project's identity instead of
+Floom's; `floom-ui` names the optional design-system ecosystem; `floom-app` is
+an internal workspace crate; `floom-gui` is unused and unambiguous.
+
 ## Versioning
 
 | field | value |
 | --- | --- |
 | workspace version | `0.2.0` (`[workspace.package]`) |
 | edition | 2024 |
-| MSRV | **1.91** (`rust-version`; the toolchain used for the numbers below is rustc 1.98.0) |
+| MSRV | **1.91** (`rust-version`; release checks use the pinned rustc 1.99.1) |
 | licence | MIT |
 
 Pre-1.0, so the usual 0.x reading applies, stated explicitly rather than left
@@ -91,10 +105,10 @@ nothing more.
 | `x86_64-apple-darwin` | same | **untested** — no Intel Mac on this machine. The window lifecycle is winit's (portable), but nothing here has been measured. |
 | `x86_64-pc-windows-msvc` | `floom-platform-desktop` (winit, Win32) + `floom-renderer-software` | **tested (CI, software renderer)**: `Windows app in a window` opens a real window (the runner has a desktop session, no GPU) and asserts a surface plus a frame that carried ink (`scripts/desktop-smoke.sh`, `examples/floom-window-software`). **Not tested**: the GPU presenter inside a window; native-view composition on Win32 is still Phase 16.2. |
 | `x86_64-unknown-linux-gnu` | `floom-platform-desktop` (winit, X11) + `floom-renderer-software` | **tested (CI, software renderer)**: `Linux app in a window` opens a real X11 window under `xvfb-run` and asserts a surface plus a frame that carried ink (`scripts/desktop-smoke.sh`, `examples/floom-window-software`); `GPU pixels on lavapipe` runs the 11 vello pixel tests on Mesa's software Vulkan. **Not tested**: the GPU presenter inside a window (CI has no adapter). Native-view composition is still Phase 16.2. |
-| `aarch64-linux-android` | `floom-platform-android` | **device-gated (Phase 17)**: emulator-verified start+interaction+IME+CJK+clipboard; a11y/file picker/safe area pending emulator closure |
-| `aarch64-apple-ios` | `floom-platform-ios` (UIKit staticlib) | **device-gated (Phase 17)**: device-only — needs a signing identity. The simulator slice below is what runs in CI. |
+| `aarch64-linux-android` | `floom-platform-android` | **device-gated (Phase 17)**: emulator-verified start+interaction+IME+CJK+clipboard+safe-area (real-device `insets=top 0 right 0 bottom 16 left 0`); a11y works in `floom create`'s Java host but not the Java-free example, and the SAF file picker still needs `FloomNativeActivity` (see `docs/gates/android.md`) |
+| `aarch64-apple-ios` | `floom-platform-ios` (UIKit staticlib) | **device-gated (Phase 17)**: needs a signing identity; simulator slice below is tested in CI and macOS+iOS simulator device evidence is recorded in `docs/gates/ios.md`. File picking is unimplemented on iOS (`fail` gate row 5). |
 | `aarch64-apple-ios-sim` | same | **tested (CI)**: `ios-simulator-smoke` scaffolds an app with `floom create`, links it with `swiftc`, installs it on whatever iPhone runtime the runner's Xcode ships, launches it and counts the pixels it drew (`scripts/ios-smoke.sh`). Device behaviour (a11y actions, IME composition, safe area on notched hardware) is still device-gated. |
-| OpenHarmony | `floom-platform-harmony` (N-API cdylib) + `examples/floom-ohos` | **emulator-tested for render, touch and text input** (2026-11-27: 2210x2208 frame, `bbox=0x0-540x74`, tap reaches `host.activate`; 2026-11-28: typing into the ArkUI-hosted field produces `text edit slot=0 range=1..1 insert=b caret=2`, backspace a delete range, and CJK/emoji render); CI cross-builds and links the example. a11y/clipboard/file/focus still device-gated — nothing forwards them yet |
+| OpenHarmony | `floom-platform-harmony` (N-API cdylib) + `examples/floom-ohos` | **emulator-tested for render, touch, text input and back** (2026-11-27: 2210x2208 frame, tap reaches `host.activate`; 2026-11-28: `text edit slot=0 range=1..1 insert=b caret=2`, delete and CJK/emoji render; 2026-12-01: `uinput` back key); CI cross-builds and links the example. a11y/clipboard/file/focus remain device-gated gaps — see `docs/gates/ohos.md` |
 | `wasm32-unknown-unknown` | `floom-platform-web` | **target-gated** (Phase 19): headless WASM harness pending |
 | no-std / bare metal | `floom-platform-embedded` | **target-gated** (Phase 19): `aarch64-unknown-linux-ohos`/`x86_64-unknown-linux-ohos` ELF verified; bare-metal target pending |
 
@@ -242,8 +256,9 @@ runs the remaining headless examples.
 - **Deprecations.** Mark a locked-surface member with `#[deprecated]` and a
   replacement, then remove at the next minor release. No silent removals from a
   locked surface.
-- **The `floom` name.** The facade is `floom`; it is the public name, and
-  renaming it is a major event, not a minor one.
+- **The `floom` name.** The Rust facade/import name is `floom`; renaming it is
+  a major event, not a minor one. The crates.io distribution name is fixed to
+  `floom-gui` (see *Naming — decided for 1.0*).
 
 ## The gate
 

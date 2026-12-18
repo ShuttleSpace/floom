@@ -1403,52 +1403,6 @@ mod android {
         }
     }
 }
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn warn_policy_reports_and_continues() {
-        let backend = NoBackend;
-        assert!(
-            backend
-                .require(Capability::CLIPBOARD, OnUnsupported::Warn)
-                .is_ok()
-        );
-    }
-
-    #[test]
-    fn fail_policy_returns_the_missing_capability() {
-        let backend = NoBackend;
-        let error = backend
-            .require(Capability::CLIPBOARD, OnUnsupported::Fail)
-            .expect_err("no backend has a clipboard");
-        assert_eq!(error.capability, Capability::CLIPBOARD);
-        assert_eq!(error.backend, "none");
-        assert!(error.to_string().contains("does not support"));
-    }
-
-    #[test]
-    fn a_run_without_a_backend_explains_what_to_enable() {
-        let error = NoBackend
-            .run(
-                AppRequest {
-                    title: "t".into(),
-                    size: floom_types::Size::new(1.0, 1.0),
-                    resizable: false,
-                },
-                Box::new(|_| {}),
-            )
-            .expect_err("no backend");
-        assert!(error.contains("--features"), "{error}");
-    }
-
-    #[test]
-    fn every_available_backend_has_a_name() {
-        assert!(!current().name().is_empty());
-    }
-}
-
 /// Binds the desktop drive channel when `FLOOM_DRIVE` names an address.
 ///
 /// One helper for every desktop entry: the plain closure loop and the devtools
@@ -1533,4 +1487,50 @@ fn answer_drive<P>(
     };
     floom_app::drive::server::answer(&mut bound, runner, platform, window);
     *server = Some(bound);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn warn_policy_reports_and_continues() {
+        let backend = NoBackend;
+        assert!(
+            backend
+                .require(Capability::CLIPBOARD, OnUnsupported::Warn)
+                .is_ok()
+        );
+    }
+
+    #[test]
+    fn fail_policy_returns_the_missing_capability() {
+        let backend = NoBackend;
+        let error = backend
+            .require(Capability::CLIPBOARD, OnUnsupported::Fail)
+            .expect_err("no backend has a clipboard");
+        assert_eq!(error.capability, Capability::CLIPBOARD);
+        assert_eq!(error.backend, "none");
+        assert!(error.to_string().contains("does not support"));
+    }
+
+    #[test]
+    fn a_run_without_a_backend_explains_what_to_enable() {
+        let error = NoBackend
+            .run(
+                AppRequest {
+                    title: "t".into(),
+                    size: floom_types::Size::new(1.0, 1.0),
+                    resizable: false,
+                },
+                Box::new(|_| {}),
+            )
+            .expect_err("no backend");
+        assert!(error.contains("--features"), "{error}");
+    }
+
+    #[test]
+    fn every_available_backend_has_a_name() {
+        assert!(!current().name().is_empty());
+    }
 }

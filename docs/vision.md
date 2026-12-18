@@ -16,20 +16,29 @@
 | 来源 | 值得抄的 | floom 的决定 | 状态 |
 | --- | --- | --- | --- |
 | BUI | 损伤渲染、稳定帧 0 分配、按用量裁剪、缓存预算 | `DamageRegion` + 有界 `SceneFrameQueue` + `just gate size` 3 档 | 损伤渲染有；0 分配/缓存预算**无** |
-| nsh.dev | 只更新读了该 signal 的节点、perf trace 可量化、启动 75–155 µs | 细粒度响应式 + `floom-devtools` 逐帧快照 | 响应式有；trace 未接真实窗口 |
+| nsh.dev | 只更新读了该 signal 的节点、perf trace 可量化、启动 75–155 µs | 细粒度响应式 + `floom-devtools` 逐帧快照 | 响应式有；真实窗口 trace 已接（桌面） |
 | slint | <300 KiB 运行时、no-std、AOT | no-std/embedded feature 臂、headless floor 485,904 B | 有臂；未实测 RAM |
 | tauri | ~600 KB 二进制、不带 runtime、插件市场 | 默认 feature graph 不链窗口/GPU/工具（`feature_graph.rs` 守） | 有；无插件市场 |
 | dioxus | 默认 feature 图小、headless 测试 | `docs_parity.rs` + snapshot 测试 | 有 |
-| makepad | `cargo-makepad --strip/--brotli/--profile=small` 按用量裁剪 | `floom` CLI 的 `package` 子命令（**未实现**） | 缺 |
+| makepad | `cargo-makepad --strip/--brotli/--profile=small` 按用量裁剪 | `floom package` 单命令出 release/平台产物 | 有（`floom package`） |
 | freya | 增量渲染、Rope 富文本、tree-sitter 虚拟化 | 保留 scene + `floom-virtual` | 有 |
 | rune | headless 数值化验证、agent 自验 | `floom-snapshot` + `floom-accuracy` agent 模块 | 部分 |
-| flutter | CI 版本矩阵、DevTools performance、llms+MCP | `just gate` + `floom-devtools` + `llms.txt` | 部分 |
+| flutter | CI 版本矩阵、DevTools performance、llms+MCP | `just gate` + `floom-devtools` 真实窗口帧时间线/Style 计算值 + `llms.txt` + `floom-mcp` | 有（桌面） |
 | xilem/masonry | view diff 最小化更新 | 元素树 + 脏传播 | 有 |
 | gpui/gpui-kit | hybrid immediate+retained、75+ 组件 | 保留模式 + 设计系统三套 | 有 |
 | rinf | 零拷贝、零隐藏线程 | 帧队列有界、无后台隐藏线程 | 有 |
-| [tessera](https://github.com/tessera-ui/tessera) | 文件与代码组织：`src/name.rs` 禁用 `mod.rs`、每层一个职责 crate、`AGENTS.md` + 随 CLI 分发的 skill、错误码各有文档、依赖版本策略写进 `Cargo.toml` 注释、`scripts/check-imports.rs` 拒跨设计系统引用 | 29 个 `mod.rs` 全部改成 `name.rs` + `just gate module-paths`；新增根 `AGENTS.md`；`Cargo.toml` 补依赖策略注释 | 组织与注释已抄；`AGENTS.md`/门禁**新加**；随 CLI 分发的 skill、错误码文档**无** |
+| [tessera](https://github.com/tessera-ui/tessera) | 文件与代码组织：`src/name.rs` 禁用 `mod.rs`、每层一个职责 crate、`AGENTS.md` + 随 CLI 分发的 skill、错误码各有文档、依赖版本策略写进 `Cargo.toml` 注释、`scripts/check-imports.rs` 拒跨设计系统引用 | 29 个 `mod.rs` 全部改成 `name.rs` + `just gate module-paths`；根 `AGENTS.md`；`Cargo.toml` 依赖策略注释；`floom skill` / `floom errors` 随 CLI 内嵌 | 组织/注释/技能/错误码均有 |
 
-## 六维现状（1–5，推断；来自 2026-11 竞品评估，已归档）
+## 当前状态（2026-12-18 1.0 收尾快照）
+
+- **性能与资源**：真实帧循环的 `frame`/`paint` 预算由 `scripts/probe-frame-budget.sh` 测量；GPU pass 与 submit→readback 分开报告（Metal `4.67 ms` / `7.53 ms` median）；RSS/分配有基线门禁；体积四档 10% 门禁。
+- **平台覆盖**：CI 实测 macOS/Linux/Windows 窗口与像素回归 + iOS 模拟器 smoke；Android/OHOS 有模拟器实测；设备缺口（Android Java-free a11y/SAF、iOS file picker、OHOS a11y/clipboard/file）逐条记录在 `docs/gates/*.md`，不伪装通过。
+- **开发友好**：`floom create/run/check/test/verify/package/drive` 可用；失败工件默认落入 `target/floom-artifacts/<name>/`；`floom skill` 与 `floom errors` 随包分发；`verify --host` 覆盖真实窗口 raster/settle/interaction。
+- **AI first**：统一驱动词汇（`tree/state/tap/tap-label/type/key/settle/perf/clock/screenshot`）覆盖桌面/iOS/Android/OHOS；`tools` 可观察真实窗口帧时间线、Style 计算值和 public API 快照门禁。
+- **发布治理**：semver 锁定面 + `scripts/check-public-api.sh` 基线；13 道门禁中全部 `必达` 项已关闭（见 `roadmap.md`）；1.0 分布名定为 `floom-gui`，Rust 导入名保持 `floom`（见 `release-policy.md`）。
+- **1.0 后**：G5/G6/G7 三项 `1.0.x` 能力继续演进；移动端/非 Metal 的阈值与设备上限不作跨机承诺。
+
+## 六维历史评估（2026-11 归档；当前状态见上）
 
 | 维度 | floom | 5 分档选手 | 决定性问题 |
 | --- | --- | --- | --- |
@@ -63,5 +72,4 @@
 
 ## 命名
 
-crates.io 上 `floom` 已被无关项目占用（1.0.0，2023-11-23，1,543 下载）；`floem` 是本项目（0.2.0，46,812 下载）。
-可用名：`floom-gui`、`floom-ui`、`floom-app`、`xfloom`。发布前必须先在 [release-policy.md](release-policy.md) 里定下这一项。
+crates.io 上 `floom` 已被无关项目占用（1.0.0，2023-11-23，1,543 下载）；`floem` 是上游旧名。**1.0 决定：分布名为 `floom-gui`，Rust 导入/公开 crate 名保持 `floom`**（`use floom::...` 不变）。发布时 facade 使用 `[package] name = "floom-gui"` + `[lib] name = "floom"`；详细理由与被拒候选见 [release-policy.md](release-policy.md#naming--decided-for-10-2026-12-18)。

@@ -8,8 +8,8 @@
 
 A native Rust UI library with fine-grained reactivity and great ergonomics
 
-[![crates.io](https://img.shields.io/crates/v/floem.svg)](https://crates.io/crates/floem)
-[![docs.rs](https://docs.rs/floem/badge.svg)](https://docs.rs/floem)
+[![crates.io](https://img.shields.io/crates/v/floom-gui.svg)](https://crates.io/crates/floom-gui)
+[![docs.rs](https://docs.rs/floom-gui/badge.svg)](https://docs.rs/floom-gui)
 [![Discord](https://img.shields.io/discord/946858761413328946?color=%237289DA&label=discord)](https://discord.gg/RB6cRYerXX)
 
 </div>
@@ -18,7 +18,7 @@ _The project is still maturing. We will make occasional breaking changes and add
 
 Start here: **[docs/README.md](docs/README.md)** — the map of everything, plus a status dashboard with evidence.
 
-The crate is published on crates.io as [`floem`](https://crates.io/crates/floem); the workspace is named `floom`. The `floom` name on crates.io belongs to an unrelated project, so the final publish name is still an open decision (see [docs/vision.md](docs/vision.md#命名)).
+The 1.0 distribution name is [`floom-gui`](https://crates.io/crates/floom-gui); the Rust import crate remains `floom` (`use floom::prelude::*`). The `floom` package name on crates.io belongs to an unrelated project. Decision and publication notes: [docs/release-policy.md](docs/release-policy.md#naming--decided-for-10-2026-12-18).
 
 ## Quickstart
 
@@ -46,7 +46,7 @@ fn counter_view() -> impl IntoView {
 
 Inspired by [Xilem](https://github.com/linebender/xilem), [Leptos](https://github.com/leptos-rs/leptos) and [rui](https://github.com/audulus/rui), Floom aims to be a high performance declarative UI library with a highly ergonomic API.
 
-- **Cross-platform**: macOS (tested), Windows, Linux, Android, iOS, OpenHarmony, Web and a TUI backend exist as targets; only macOS is currently *tested*, the rest are device- or target-gated — see [docs/platforms.md](docs/platforms.md). Rendering goes through [vello](https://github.com/linebender/vello) on wgpu (Metal / Vulkan / GL / WebGPU), with a CPU rasteriser (`floom-renderer-software`) as the reference backend, a `<canvas>` blit for Web, and a character grid for TUI. There is no vger path and no Skia submit path: Skia exists only as a command *recorder* (`floom-renderer::skia_abi`), which counts what a real submit path would honour. Coverage per backend, including what is deliberately counted-not-drawn: [docs/renderer-backend-support.md](docs/renderer-backend-support.md).
+- **Cross-platform**: macOS, Linux and Windows are CI-tested (real window/pixel smoke), iOS is CI-tested on the simulator; Android and OpenHarmony are emulator-tested; Web/embedded/remaining device capabilities are target- or device-gated and recorded in [docs/platforms.md](docs/platforms.md) and [docs/gates/](docs/gates/). Rendering goes through [vello](https://github.com/linebender/vello) on wgpu (Metal / Vulkan / GL / WebGPU), with a CPU rasteriser (`floom-renderer-software`) as the reference backend, a `<canvas>` blit for Web, and a character grid for TUI. There is no vger path and no Skia submit path: Skia exists only as a command *recorder* (`floom-renderer::skia_abi`), which counts what a real submit path would honour. Coverage per backend, including what is deliberately counted-not-drawn: [docs/renderer-backend-support.md](docs/renderer-backend-support.md).
 - **Fine-grained reactivity**: The entire library is built around reactive primitives inspired by [leptos_reactive](https://crates.io/crates/leptos_reactive). The reactive "signals" allow you to keep your UI up-to-date with minimal effort, all while maintaining very high performance.
 - **Performance**: The view tree is constructed only once, safeguarding you from accidentally creating a bottleneck in a view generation function that slows down your entire application. Floom also provides tools to help you write efficient UI code, such as a [virtual list](crates/widgets/floom-virtual/src/lib.rs).
 - **Flexbox & Grid layout**: Using [Taffy](https://crates.io/crates/taffy), the library provides the Flexbox and Grid layout systems, which can be applied to any View node.

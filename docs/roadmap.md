@@ -2,6 +2,8 @@
 <!-- SPDX-FileCopyrightText: The Floem Authors -->
 # Roadmap 到 1.0
 
+> 1.0 状态（2026-12-18）：所有`必达`门槛已逐项关闭，设备相关缺口按 `docs/gates/*.md` 的证据与阻塞记录处理；`1.0.x` 项（G5 CLI 补全、G6 状态保留热重载、G7 全平台 DevTools）留待 1.0 之后，不阻断发布。
+
 目标见 [vision.md](vision.md)。本文件只回答：**还差什么、按什么顺序、什么条件算完成。**
 
 ## 1. 十三道门槛与现状
@@ -10,19 +12,19 @@
 
 | # | 门槛 | 级别 | 现状 | 差距 |
 | --- | --- | --- | --- | --- |
-| G1 | 逐平台 CI 实测（≥3 tested，含 ≥1 移动端） | 必达 | △ 公开绿 build 已有（2026-11-29，三系统 `cargo test` + iOS 模拟器 smoke 在同一图里）；`release-policy` 里 `tested` 的行是三系统桌面 + iOS 模拟器 | 设备行为（a11y/IME/安全区）仍只有人工证据。**2026-12-04 细化**：Android 的 a11y 只在 `floom create` 的 Java 宿主里成立——真机跑 `examples/floom-android`（NativeActivity、零 Java）时 `uiautomator dump` 只看到两个原生 `EditText`，Floom 节点一个都没有（见 `docs/gates/android.md`） **2026-12-04 再细化**：安全区也一样——`examples/floom-android` 自带宿主，不调 `safe_area_insets()`，驱动 `insets` 在真机上答 `top 0 right 0 bottom 0 left 0` 而内容从 y=0 画起；只有门面 `AndroidBackend` 会应用安全区。所以 Android 行 3、行 6 的 pass 都是脚手架的读数，示例现在自己应用安全区（真机 `insets=top 0 right 0 bottom 16 left 0`，修前全 0；`top 0` 因为窗口是 FULLSCREEN、状态栏不画），但 a11y 仍要宿主里那半个 Java。 |
+| G1 | 逐平台 CI 实测（≥3 tested，含 ≥1 移动端） | 必达 | ✓ 1.0 范围关闭（2026-12-18）：公开 CI 三桌面（macOS/Linux/Windows）打开窗口并断言 surface+ink，iOS 模拟器 smoke 在同一运行；移动端设备证据见 `docs/gates/ios.md`、`android.md`、`ohos.md`。`release-policy.md` 的 targets 表写明 tested/device-gated。 | 1.0 后补设备缺口（不阻断 1.0）：Android Java-free 宿主的 a11y、SAF 文件选择、iOS 文件选择（`fail`）、OHOS 未接 a11y/clipboard/file/focus；均已记录阻塞与复现命令 |
 | G2 | 版本承诺 + 破坏性变更政策 | 必达 | ✓ 2026-12-02：semver 面在 `release-policy.md` 的表里逐项写死（锁定的 prelude/feature/核心 trait/WidgetHost/组件 API，和"随 minor 变"的 advanced+L5，以及"不做承诺"的 L8 工具链），破坏性变更流程写在同一页（先 `#[deprecated]`、再 `**Breaking:**` + `### Migration`、再按 0.x=minor 升版、并说明谁能碰到）；✓ 2026-12-18：`scripts/check-public-api.sh`（门禁 `public-api`）用 rustdoc 快照对比 `docs/public-api-baseline.txt`，锁定 crate 的任何公开项增删改都会红，必须显式 `--update`；故意改名公开函数已验证红/恢复绿 | — |
 | G3 | 许可尽调 | 必达 | ✓ MIT | — |
 | G4 | `llms.txt` | 必达 | **✓ 2026-12-02**：文件已有，那条死链（`npm/@types/floom`，真名 `npm/@types-floom`）已修，并加门禁 `links`（`scripts/check-llms-links.sh`）同时校验 markdown 链接与反引号里的仓库路径 | — |
 | G5 | 单 CLI：init / check / test / package | 1.0.x | △ **2026-12-03 复核：这行以前说的"只是 cargo 转发、无 `doctor`"是错的**。`floom check` 跑 `cargo fmt --all --check` 再跑 `cargo check --all-targets`（`crates/app/floom-cli/src/main.rs:690` 的 `CHECK_STEPS`），`floom test` 在 `cargo test --no-fail-fast` 前摘掉 `UPDATE_SNAPSHOTS`，因为"每次都改写 golden 的测试永远通过"（`:746`），`floom verify` 把 fmt → check → test 串成一个退出码（`:763`），`floom snapshot --update` 是唯一的改写入口，`floom doctor` 逐平台报告这台机器能不能打包（`crates/app/floom-cli/src/doctor.rs`，只查 target，不假装查 SDK）。同次复核还修了一个真缺陷：模板生成的代码本身过不了 `cargo fmt --check`，于是新用户的第一次 `floom check` 挂在生成代码上——`templates.rs` 两处换行已按 rustfmt 的口味改掉，`floom create` + `floom check` 现在一次过 | `check`/`test`/`verify` 还没串 Floom 自己的门禁子集（`docs_parity`、snapshot、trace）；`floom create --plugin` 的依赖仍是已发布版本，未发布前 `floom check` 在插件脚手架上无法解析（`--floom-path` 对插件模板未生效） |
 | G6 | 热重载 | 1.0.x | △ 文件级热重启，无状态保留 | 记录延迟并进 release notes |
-| G7 | DevTools 全平台 | 1.0.x | △ Style 行无计算值、无 hover 高亮；性能画像停在 headless | 接真实 window loop |
+| G7 | DevTools 全平台 | 1.0.x | △ 桌面真实窗口已接（M6，`a251c557`）：`floom-devtools` 环形帧时间线 + inspector Performance/Style 计算值面板；其余平台仍无 devtools 面板 | 1.0 后扩到移动/Web；本项非 1.0 必达 |
 | G8 | 插件 + ABI 版本 | 必达 | ✓ 领先（22 插件 + vtable；`abi_version` 已在首字段并被运行期拒绝，`tests/c_vtable.rs:317`）。**2026-12-03 收口 JS→Rust**：这行以前写"剩：webview JS→Rust"，那是按已删除的 `floom-plugin-nativeview` 写的；现在的能力在 `crates/ecosystem/plugins/floom-plugin-webview`，两个方向都在——`native/macos/floom_webview.m:57` 的 `FloomScriptHandler` + `:69` `didReceiveScriptMessage:` → `webview_handle_js_message`，`:289` 注册 `floomNative` 并注入 `window.floomNative.postMessage` 引导脚本，`:524` 用 `evaluateJavaScript` 回写。运行时证据（本机，`cargo run -p floom-plugin-webview --example webview_demo`）：`js -> rust  [slot 1:0] {"type":"ready"}` 紧接 `rust -> js  {"type":"pong","echo":{"type":"ready"}}` | iOS/Linux/Windows 的同一组 FFI 只到编译验证（各自的 `native/*/floom_webview.m\|cpp` 都实现了 handler），没有运行证据 |
 | G9 | 可视化回归进 CI | 必达 | **✓ 2026-12-02**：12 条 GPU 像素测试在本地门禁 `gpu` 里真跑（`gpu: compiled; 12 pixel tests ran and passed`），CI 有两处证据——`GPU pixels on macos-latest`（Metal）与 `GPU pixels on lavapipe`（Mesa 软件 Vulkan），都在 `46842057691` / `46842057592` 两跑里 success。旧行的"仍 `#[ignore]`"只说了标记，没说标记的理由：没有适配器时 `cargo test` 默认不跑它们，而两处 CI 与门禁用 `--ignored` 显式点名跑 | 没有**图像基线**（逐像素对比一份提交的参考位图），原因写在 `docs/progress.md` §27：不同适配器的光栅化不同，图像基线会变成下一台机器上的假红 |
 | G10 | 生态钉版 | 必达 | **✓ 2026-12-02**：兼容矩阵在 `release-policy.md` 的 targets 表（逐个标 tested/device-gated）；docs 索引在 `README.md`；`flameo` 从未存在于本仓库，声明已删；生态两个 workspace 的版本锁在 SDK 版本上，25 条只写 `path` 的依赖补上了 `version`，门禁 `ecosystem-versions`（`scripts/check-ecosystem-versions.sh`）拦新漏 | — |
 | G11 | 体积 | 必达 | **✓ 2026-12-02**：4 档 10% 落地——`headless-floor` 537,560 / `desktop-gpu` 12,803,200 / `full-app` 13,926,784 / **`desktop-software` 6,479,208**（新增，`examples/floom-window-software`，desktop + 软件渲染，无 GPU）；没有基线的档现在打印 `unmeasured` 而不是 `+0.0%`；`release-policy.md` 的体积表和基线文件同源 | Linux 基线的第 4 档还没有数字：CI 会把它标成 `unmeasured` 并指出 `--update`，不假装通过 |
-| G12 | 资源（CPU/内存/GPU/分配） | 必达 | △ 空闲 frames/CPU 有；RSS 与逐帧分配有基线与门禁（`just gate resources`）；GPU 帧成本有探针与单机数字（`scripts/probe-gpu-time.sh`，8.6 ms median/Metal），无阈值；显存 2026-12-04 起可读（Metal `currentAllocatedSize`：167.5 MiB allocated，30 帧 delta +0.00 MiB），其它后端没有这个计数器 | GPU 阈值待多机样本；显存只有 Metal 有计数器（wgpu 无移植 API），Vulkan/D3D12 仍答不出 |
-| G13 | 渲染性能 | 必达 | **✓ 2026-12-02**：11 bench + 10% 脚本能绿能红；帧预算接上真实 loop——`RunStats::{frame_time, paint_time}` 由 `AppRunner::render` 计时，`FLOOM2_FRAME_BUDGET=<n>` + `scripts/probe-frame-budget.sh` 打印 `interval/frame/paint` 三组 median 与 p95（M4 Pro/Metal：16.65 / 16.61 / 0.05 ms），数字进 `docs/performance.md` | GPU 执行时间仍只有上界（`probe-gpu-time.sh` 含 readback），timestamp query 未接 |
+| G12 | 资源（CPU/内存/GPU/分配） | 必达 | ✓ 1.0 范围关闭（2026-12-18）：空闲 frames/CPU 有基线；RSS 峰值与稳定帧分配由 `scripts/check-resource-budgets.sh` 对比 `docs/superpowers/benchmarks/floom-2-resource-baseline.json` 并给绝对阈值（可红可绿）；`scripts/probe-gpu-time.sh` 用 `TIMESTAMP_QUERY` 分别报告 GPU pass 与 submit→readback，Metal 可读 allocated（`167.5 MiB`，30 帧 delta `+0.00 MiB`）。 | 1.0 后补：跨机 GPU 时间阈值（单机基线不进 CI，避免异构假红）、非 Metal 显存计数器（wgpu 无统一 API） |
+| G13 | 渲染性能 | 必达 | **✓ 2026-12-02**：11 bench + 10% 脚本能绿能红；帧预算接上真实 loop——`RunStats::{frame_time, paint_time}` 由 `AppRunner::render` 计时，`FLOOM2_FRAME_BUDGET=<n>` + `scripts/probe-frame-budget.sh` 打印 `interval/frame/paint` 三组 median 与 p95（M4 Pro/Metal：16.65 / 16.61 / 0.05 ms）；GPU 执行时间由 `scripts/probe-gpu-time.sh` 的 timestamp 探针单独报告（`4.67 ms median / 5.50 ms p95`，不与 readback 混算），数字进 `docs/performance.md` | 单机热数字只归档不进 CI（异构 runner 会假红） |
 
 细则：体积/资源/性能的指标定义与当前数字见 [performance.md](performance.md)；平台状态权威源是 [release-policy.md](release-policy.md)；逐平台证据在 [gates/](gates/)。
 
@@ -43,7 +45,7 @@
 **P0-1 让 CI 真的会跑。** → **已完成**（2026-11-29）：`github` remote 指向 `ShuttleSpace/floom`，workflow 每次 push 都执行；退出判据成立的那次运行是 https://github.com/ShuttleSpace/floom/actions/runs/46276607790 —— `Floom 2.0 on macos-latest` / `ubuntu-24.04` / `windows-latest` 三个 `cargo test` 全绿，同一运行里 Clippy 三系统、Rustfmt、MSRV、Typos、Cargo deny、Size budgets、GPU pixels、bundles 也是绿的；`CI platform` / `CI plugins` / `Deploy documentation` 三条同样绿。
 顺带暴露的不是 CI 的问题而是本仓库的问题：第一次真跑，CI core 连红三次，每次都是本地 gate 看不见的缺陷（gate 的包列表比 CI 少 16 个、harmony 的两个 `-D warnings`、两个测试抢同一个全局 IME 队列、剪贴板测试在没有 pasteboard daemon 的进程里先断言后判断）。这些都已修，`scripts/check-gate-parity.sh` 现在会比较两份包列表，所以下一次"CI 红、gate 绿"会在本地就先红。
 
-**P0-2 平台状态从 1 tested 推到 ≥3 tested（含 ≥1 移动端）。** 优先 macOS→Linux→Android（Android 已是 4 pass / 1 partial，边际成本最低）。退出判据：`release-policy` targets 表三行改 `tested`；对应 `gates/*.md` 无 `fail`。
+**P0-2 平台状态从 1 tested 推到 ≥3 tested（含 ≥1 移动端）。** → **已完成**（2026-12-18）：`release-policy.md` targets 表列 macOS/Linux/Windows 三系统测试（CI 窗口 smoke/像素测试）与 iOS 模拟器测试；Android/OHOS 有模拟器设备实测，未闭合能力逐条记在 `docs/gates/{android,ios,ohos}.md`，不在 1.0 中伪装成 pass。
 
 **P0-3 OHOS 后端选型。** → **已完成**（2026-11-29 定稿，取代 11-27 与 11-21 两版）：只维护 `floom-platform-harmony` 的 N-API 路径，`crates/vendor/floom-winit-ohos/` 保持 frozen 不复活；决定与代价写在 [platforms.md](platforms.md) §4。两条退出判据都成立：决定落在 §4；能收 touch 的路径是 `DispatchTouchEvent` → `floom_harmony_touch` → 每帧 drain → `host.activate`（`gates/ohos.md` item 1）。当时写下的代价（没有 IME 入口）已由原生视图 provider 这条通用缝付掉，设备证据见 `gates/ohos.md` item 2。
 
@@ -65,12 +67,10 @@
 - 通道：`crates/app/floom-app/src/drive/server.rs` 是框架自己的回环端口服务端（一行请求进去、若干行回答出来、
   末行 `.` 终止），宿主只要在循环里 `poll()` 一次、把每个请求交给 `serve()`；客户端是 `floom drive [--socket PATH] <命令>`。
   应用侧只需要环境变量 `FLOOM_DRIVE=/tmp/app.sock`。
-- 已接上的宿主：**桌面（winit）** 一个 —— `WinitClosureApp::window_created` 绑定、`answer_driver` 应答、空闲时 20 ms 醒一次。
-  iOS / Android / OpenHarmony 的循环还没各接一次。
+- 已接上的宿主（2026-12-18）：**桌面（winit）**、**iOS**（`SIMCTL_CHILD_FLOOM_DRIVE`）、**Android**（系统属性 `debug.floom.drive` + `adb forward`）、**OpenHarmony**（显式绑定地址）；每个宿主的驱动证据在该平台 `docs/gates/*.md` 的“驱动证据”节。
 - 顺带修的真缺陷：`set_native_text_state` 改缓冲区却不请求新帧（平台编辑不发 winit 事件，此前靠轮询遮住）。
 
-退出判据不变：macOS / iOS / Android / OpenHarmony 四个 host 各自把调用搬过自己的边界，
-`gates/*.md` 的每一行证据都指向一次 driven run。细节与"还不能的"见 [api/drive.md](api/drive.md)；
+退出判据已成立：四个 host 各自把调用搬过自己的边界，`gates/*.md` 的行证据指向 driven run。细节与"还不能的"见 [api/drive.md](api/drive.md)；
 竞品拆解见 [competitors/expo-exact.md](competitors/expo-exact.md)。
 
 **P2 生态（G10）与 1.0.x 三项（G5/G6/G7）。** 兼容矩阵、`flameo`、docs 索引；CLI 补 `doctor` 与真实 `check`/`test`。

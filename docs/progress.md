@@ -845,3 +845,24 @@ fake-host 单元测试（127.0.0.1:0 临时 TCP server）覆盖成功路径与�
 
 真实 macOS 窗口验证（`/tmp/verifyapp`，`target/debug/floom verify --host macos`）全过：
 `PASS fresh-build`、`PASS settles`、`PASS tree-non-empty 3 node(s)`、`PASS controls-are-named`、`PASS interaction activated node 2 button "Increment"; frames 2 -> 4; settle 8 frame(s); tree still 3 node(s)`、`PASS process-still-running`、`PASS frame-has-content 720x480 BMP, 7159 pixel(s) differ from the background`。报告写入默认工件目录的 `verify-report.json`，截图同目录 `verify-shot.bmp`。
+
+
+## 45. 2026-12-18 1.0 交付收尾（循环 M8）
+
+在 `docs/release-policy.md` 定下分布名 **`floom-gui`**：Rust 导入/公开 crate 名保持 `floom`（`use floom::...` 不变），发布时 facade 用 `[package] name = "floom-gui"` + `[lib] name = "floom"`；不采用已被源码/生态占用的 `floem`，`floom-ui` 留给设计系统生态。`docs/vision.md` 增补 2026-12-18 1.0 收尾快照并把旧六维评估标为历史；`docs/roadmap.md` 逐项关闭 `必达` 项（G1/G12 写为 1.0 范围关闭，G13 记录 timestamp；设备缺口继续逐条记在 `docs/gates/*.md`），P0-2/P0-4 更新到三桌面 CI、iOS 模拟器 smoke、四宿主 drive 的真实状态。`README.md` 徽章与平台声明同步。
+
+验证：`cargo test -p floom --test docs_parity --quiet` 7 passed；`cargo fmt --all --check` 通过。`platform.rs` 的 `mod tests` 移到文件末尾以消除 `clippy::items_after_test_module`（`bind_drive_desktop`/`drive_server` 在测试后触发）。完整 `./scripts/gate.sh`（Rust 1.99.1）：
+
+```
+gate: Darwin arm64, 2026-12-18 22:07
+
+PASS  fmt / clippy / test / ecosystem / doc / gpu / arch / probe / plugins /
+      plugin-template / plugin-facades / android / ios / windows / linux /
+      ohos / golden / size / resources / components / style / module-paths /
+      gates / tests-assert / release / public-api / links /
+      ecosystem-versions / parity
+      gpu: compiled; 12 pixel tests ran and passed
+gate: 29 passed, 0 skipped, 0 failed
+```
+
+G5/G6/G7 为 1.0.x 项，1.0 后继续；非 Metal GPU 时间与跨机阈值按 `docs/roadmap.md`/`docs/performance.md` 的记录范围不设硬门禁。
