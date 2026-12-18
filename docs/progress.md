@@ -789,3 +789,8 @@ on the nightly compiler``；可用写法是
 
 `Driver` 现在能推进 `WidgetHost` 的动画时钟：`clock(seconds)` 调 `tick_animations(seconds)`，再请求并泵一帧，返回推进后的时钟；`clock_now()` 只读，不渲染。服务端词汇表加 `clock`（无参数读时钟，带非负有限秒数推进并渲染），CLI usage 同步，线格式拒绝负数/非数字。
 测试：`cargo test -p floom-app --test drive --test drive_server clock` 两个测试通过（`clock_advances_animations_without_waiting_for_frames` 验证 1 秒淡出在 0.25 秒时未结束、再跳 2 秒后停在 0；`the_wire_carries_the_logical_clock` 验证读/推进/解析）。`docs/api/drive.md` 更新词汇表与限制说明。
+
+## 37. 2026-12-18 提交 §35–36 已验证改动（循环 M0）
+
+将 screenshot 回读、`verify --host` 的 `frame-has-content` 与驱动 `clock` 提交为 `91e2bfd3`。
+提交前在 Rust 1.99.1 下重跑验证：`cargo fmt --all --check`、`cargo test -p floom-app --test drive --test drive_server`（8+9 passed）、`cargo test -p floom-cli`（130 passed）、`cargo clippy -p floom-app -p floom-cli -p floom-renderer-software -p floom-renderer-vello -p floom-renderer --all-targets -- -D warnings` 均通过。
