@@ -100,7 +100,7 @@ floom drive perf             # 帧数与最后一帧耗时（毫秒）
 ## 一条命令验证（`floom verify --host`）
 
 Exact 的 `verify` 是"构建 + 测试 + 明暗 + 多屏宽 + a11y 树"一份报告；Floom 先做能做的部分：
-`floom verify <DIR> --host macos` 在三条 source 步骤之后启动 app、经驱动通道问四个问题，
+`floom verify <DIR> --host macos` 在三条 source 步骤之后启动 app、经驱动通道问它能否真正呈现并响应，
 任一失败则非零退出：
 
 | 检查 | 问的是 |
@@ -109,7 +109,9 @@ Exact 的 `verify` 是"构建 + 测试 + 明暗 + 多屏宽 + a11y 树"一份报
 | `settles` | `settle` 在 8 帧上限内停下——app 会静止，而不是每帧都要重画 |
 | `tree-non-empty` | 至少有一个语义节点——它真的画了东西，不是空窗口 |
 | `controls-are-named` | button / text_field / link 等控件都有非空 label（`static_text` 不算） |
-| `frame-has-content` | `screenshot` 写出的 BMP 至少有一个像素与背景不同——不是一张只有底色的空白帧；失败说清是 `shot=none`、文件读不到还是全空白 |
+| `interaction` | `tree` 里至少有一个具名且带 `activate` 的控件；对它发 `press <label>`，要求 `pressed=true`，随后 `settle`、`perf`、`tree` 都仍应答，目标控件、前后帧数与 settle 帧数写进 `detail`（`settle` 到上限是允许的动画帧数，不是失败；没有可激活控件或未具名会明确失败） |
+| `process-still-running` | 交互后启动的 app 进程仍在运行（`try_wait` 没有拿到退出状态） |
+| `frame-has-content` | 交互之后 `screenshot` 写出的 BMP 至少有一个像素与背景不同——不是一张只有底色的空白帧；失败说清是 `shot=none`、文件读不到还是全空白 |
 
 端口不写死：app 用 `FLOOM_DRIVE=127.0.0.1:0` 绑定并打印 `floom: driving on <addr>`，CLI 读
 那一行。报告写在项目命令的默认工件目录（`<app>/target/floom-artifacts/<name>/verify-report.json`，可用

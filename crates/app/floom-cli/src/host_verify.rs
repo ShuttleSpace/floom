@@ -85,6 +85,7 @@ pub fn run(dir: &Path, host: &str, artifact_dir: Option<&Path>) -> Result<Report
 
     let source_mtime_ns = newest_source_ns(dir);
     let (mut checks, build_mtime_ns) = ask_the_app(host, &addr, source_mtime_ns);
+    checks.push(process_alive_check(&mut child));
     checks.push(screenshot_check(&addr, artifact_dir));
     stop(&mut child);
     Ok(finish(
@@ -217,8 +218,161 @@ fn ask_the_app(
             });
         }
     }
+    checks.push(interaction_check(addr, &tree));
 
     (checks, build_mtime_ns)
+}
+
+/// Presses one real control through its accessibility action, then proves the
+/// app is still answering with a frame and a tree. A tree that renders is not
+/// the same thing as a control that does what it says.
+fn interaction_check(addr: &str, tree: &Result<Vec<String>, String>) -> Check {
+    let fail = |detail: String| Check {
+        name: "interaction",
+        ok: false,
+        detail,
+    };
+    let lines = match tree {
+        Ok(lines) => lines,
+        Err(err) => {
+            return fail(format!(
+                "cannot choose an interactive control: tree failed: {err}"
+            ));
+        }
+    };
+    let activate: Vec<(&str, &str, &str)> = lines
+        .iter()
+        .filter_map(|line| {
+            let cells: Vec<&str> = line.split('|').collect();
+            let actions = cells.get(5).copied().unwrap_or("");
+            if cells.len() >= 6 && actions.split(',').any(|a| a.trim() == "activate") {
+                Some((
+                    cells[0],
+                    cells.get(1).copied().unwrap_or(""),
+                    cells.get(2).copied().unwrap_or(""),
+                ))
+            } else {
+                None
+            }
+        })
+        .collect();
+    let Some(&(index, role, label)) = activate
+        .iter()
+        .find(|(_, _, label)| !label.trim().is_empty())
+    else {
+        let detail = if activate.is_empty() {
+            "the tree has no control with the activate action".to_string()
+        } else {
+            format!(
+                "activate control node(s) {} have no label to press",
+                activate
+                    .iter()
+                    .map(|(index, _, _)| *index)
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )
+        };
+        return fail(detail);
+    };
+
+    let before = match crate::drive::ask(addr, "perf") {
+        Ok(lines) => match parse_frames(&lines) {
+            Some(frames) => frames,
+            None => {
+                return fail(format!(
+                    "`perf` did not report a frame count: {}",
+                    lines.join(" ")
+                ));
+            }
+        },
+        Err(err) => return fail(format!("cannot read frames before interaction: {err}")),
+    };
+    let pressed = match crate::drive::ask(addr, &format!("press {label}")) {
+        Ok(lines) => lines.join(" "),
+        Err(err) => return fail(format!("cannot press node {index} ({label:?}): {err}")),
+    };
+    if pressed.trim() != "pressed=true" {
+        return fail(format!(
+            "node {index} {role} {label:?} did not activate: press answered {pressed:?}"
+        ));
+    }
+    let settled = match crate::drive::ask(addr, "settle") {
+        Ok(lines) => match parse_frames(&lines) {
+            Some(frames) => frames,
+            None => {
+                return fail(format!(
+                    "`settle` did not report a frame count: {}",
+                    lines.join(" ")
+                ));
+            }
+        },
+        Err(err) => {
+            return fail(format!(
+                "cannot settle after activating node {index}: {err}"
+            ));
+        }
+    };
+    let after = match crate::drive::ask(addr, "perf") {
+        Ok(lines) => match parse_frames(&lines) {
+            Some(frames) => frames,
+            None => {
+                return fail(format!(
+                    "`perf` did not report a frame count after interaction: {}",
+                    lines.join(" ")
+                ));
+            }
+        },
+        Err(err) => return fail(format!("cannot read frames after interaction: {err}")),
+    };
+    let after_tree = match crate::drive::ask(addr, "tree") {
+        Ok(lines) => lines,
+        Err(err) => {
+            return fail(format!(
+                "the app stopped answering `tree` after interaction: {err}"
+            ));
+        }
+    };
+    if after_tree.is_empty() {
+        return fail("the app answered `tree` with no nodes after interaction".to_string());
+    }
+    Check {
+        name: "interaction",
+        ok: true,
+        detail: format!(
+            "activated node {index} {role} {label:?}; frames {before} -> {after}; settle {settled} frame(s); tree still {} node(s)",
+            after_tree.len()
+        ),
+    }
+}
+
+fn parse_frames(lines: &[String]) -> Option<usize> {
+    lines
+        .iter()
+        .flat_map(|line| line.split_whitespace())
+        .find_map(|token| token.strip_prefix("frames="))
+        .and_then(|value| value.parse().ok())
+}
+
+/// The launched app must survive the interaction; `cargo run` also exits when
+/// the app does, so a dead child is visible here before the screenshot request.
+fn process_alive_check(child: &mut Child) -> Check {
+    match child.try_wait() {
+        Ok(None) => Check {
+            name: "process-still-running",
+            ok: true,
+            detail: "the launched app is still running after interaction".to_string(),
+        },
+        Ok(Some(status)) => Check {
+            name: "process-still-running",
+            ok: false,
+            detail: format!("the launched app exited during interaction: {status}"),
+        },
+        Err(err) => Check {
+            name: "process-still-running",
+            ok: false,
+            detail: format!("cannot check whether the app is still running: {err}"),
+        },
+    }
 }
 
 /// Asks the app for the last presented frame and checks that it carries
@@ -619,6 +773,150 @@ fn stop(child: &mut Child) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Write;
+    use std::net::TcpListener;
+    use std::sync::{Arc, Mutex};
+    use std::thread::JoinHandle;
+
+    fn fake_host<F>(
+        requests: usize,
+        handler: F,
+    ) -> (String, Arc<Mutex<Vec<String>>>, JoinHandle<()>)
+    where
+        F: Fn(usize, &str) -> Vec<String> + Send + 'static,
+    {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap().to_string();
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let server_seen = Arc::clone(&seen);
+        let handle = std::thread::spawn(move || {
+            for index in 0..requests {
+                let (mut socket, _) = listener.accept().unwrap();
+                let mut reader = BufReader::new(socket.try_clone().unwrap());
+                let mut line = String::new();
+                reader.read_line(&mut line).unwrap();
+                let command = line.trim_end_matches(['\r', '\n']).to_string();
+                server_seen.lock().unwrap().push(command.clone());
+                for reply in handler(index, &command) {
+                    writeln!(socket, "{reply}").unwrap();
+                }
+                writeln!(socket, ".").unwrap();
+                socket.flush().unwrap();
+            }
+        });
+        (addr, seen, handle)
+    }
+
+    fn tree_with_button() -> Result<Vec<String>, String> {
+        Ok(vec![
+            "0|static_text|Overview||0,0,80,10|".to_string(),
+            "1|button|Open||0,0,80,22|activate".to_string(),
+        ])
+    }
+
+    #[test]
+    fn interaction_presses_a_named_control_and_records_frames() {
+        let (addr, seen, handle) = fake_host(5, |index, _| match index {
+            0 => vec!["frames=3 frame_ms=1.000 paint_ms=none".to_string()],
+            1 => vec!["pressed=true".to_string()],
+            2 => vec!["frames=2".to_string()],
+            3 => vec!["frames=5 frame_ms=1.000 paint_ms=0.500".to_string()],
+            _ => vec!["1|button|Open||0,0,80,22|activate".to_string()],
+        });
+        let check = interaction_check(&addr, &tree_with_button());
+        handle.join().unwrap();
+        assert!(check.ok, "{}", check.detail);
+        assert!(
+            check.detail.contains("node 1 button \"Open\""),
+            "{}",
+            check.detail
+        );
+        assert!(check.detail.contains("frames 3 -> 5"), "{}", check.detail);
+        assert_eq!(
+            *seen.lock().unwrap(),
+            vec!["perf", "press Open", "settle", "perf", "tree"]
+        );
+    }
+
+    #[test]
+    fn a_refused_activation_fails_but_a_long_settle_is_recorded() {
+        let (addr, seen, handle) = fake_host(2, |index, _| {
+            if index == 0 {
+                vec!["frames=3".to_string()]
+            } else {
+                vec!["pressed=false".to_string()]
+            }
+        });
+        let refused = interaction_check(&addr, &tree_with_button());
+        handle.join().unwrap();
+        assert!(!refused.ok);
+        assert!(
+            refused.detail.contains("did not activate"),
+            "{}",
+            refused.detail
+        );
+        assert!(
+            refused.detail.contains("pressed=false"),
+            "{}",
+            refused.detail
+        );
+        assert_eq!(*seen.lock().unwrap(), vec!["perf", "press Open"]);
+
+        // A control may start an animation; `settle` reaching its cap is a
+        // frame count to report, not a failed press.
+        let (addr, _, handle) = fake_host(5, |index, _| match index {
+            0 => vec!["frames=3".to_string()],
+            1 => vec!["pressed=true".to_string()],
+            2 => vec!["frames=8".to_string()],
+            3 => vec!["frames=11".to_string()],
+            _ => vec!["1|button|Open||0,0,80,22|activate".to_string()],
+        });
+        let busy = interaction_check(&addr, &tree_with_button());
+        handle.join().unwrap();
+        assert!(busy.ok, "{}", busy.detail);
+        assert!(busy.detail.contains("settle 8 frame(s)"), "{}", busy.detail);
+        assert!(busy.detail.contains("frames 3 -> 11"), "{}", busy.detail);
+    }
+
+    #[test]
+    fn a_tree_without_a_named_activate_control_fails_before_pressing() {
+        let no_actions =
+            interaction_check("unused", &Ok(vec!["0|button|Open||0,0,80,22|".to_string()]));
+        assert!(!no_actions.ok);
+        assert!(
+            no_actions
+                .detail
+                .contains("no control with the activate action"),
+            "{}",
+            no_actions.detail
+        );
+
+        let unnamed = interaction_check(
+            "unused",
+            &Ok(vec!["0|button|||0,0,80,22|activate".to_string()]),
+        );
+        assert!(!unnamed.ok);
+        assert!(
+            unnamed.detail.contains("have no label to press"),
+            "{}",
+            unnamed.detail
+        );
+    }
+
+    #[test]
+    fn a_tree_that_disappears_after_activation_fails() {
+        let (addr, _, handle) = fake_host(5, |index, _| match index {
+            0 => vec!["frames=3".to_string()],
+            1 => vec!["pressed=true".to_string()],
+            2 => vec!["frames=1".to_string()],
+            3 => vec!["frames=4".to_string()],
+            _ => Vec::new(),
+        });
+        let check = interaction_check(&addr, &tree_with_button());
+        handle.join().unwrap();
+        assert!(!check.ok);
+        assert!(check.detail.contains("with no nodes"), "{}", check.detail);
+    }
 
     #[test]
     fn an_unnamed_button_fails_and_a_named_one_passes() {

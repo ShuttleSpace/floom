@@ -835,3 +835,13 @@ on the nightly compiler``；可用写法是
 验证：`cargo test -p floom-devtools -p floom-app -p floom -p floom-accessibility`、`cargo test -p floom-platform-desktop accessibility`、`cargo clippy -p floom-devtools -p floom-app -p floom -p floom-accessibility -p floom-platform-desktop --all-targets -- -D warnings`、`cargo fmt --all --check`、`./scripts/check-public-api.sh`（3052 条，含 `FrameTiming`/`set_frame_observer` 迁移说明）均通过。新增覆盖：profiler 默认时钟非零与严格递增时间线索引、`host_measured_frames_use_the_same_bounded_timeline`、panel 计算值渲染、真实窗口 `frame`/`paint`/`present` 行。
 
 真机 macOS（`FLOOM_DRIVE=127.0.0.1:7914 target/debug/floom-showcase`，F12 打开，`floom drive tree`）：Performance 页观察到 `frame 10 0.92 ms ok` / `paint 0.91 ms` / `present 0.01 ms`，以及超预算行 `frame 9 27.66 ms OVER` / `paint 19.99 ms` / `present 7.67 ms`；Style 页选中卡片按钮后读出 `background #2B6CB0@255`、`color`（白色）、`font-size 14`、`radius 6`、`padding 16`、`border-color #E1E5EB@255`。截图临时保存在 `/tmp/floom-m6-style.png`（未入库）。
+
+
+## 44. 2026-12-18 `floom verify --host` 真实交互检查（循环 M7）
+
+`host_verify.rs` 在 `tree` 非空与控件命名之后新增 `interaction`：选第一个具名且动作带 `activate` 的节点，先问 `perf` 记帧数，再走和辅助客户端相同的 `press <label>` 门；没有带 `activate` 的控件或激活控件无 label 会明确失败（不静默通过）。要求 `pressed=true`，随后依次 `settle`、`perf`、`tree` 都仍应答，detail 记录目标节点（index/role/label）、交互前后帧数、settle 帧数和交互后的 tree 节点数；`settle` 达到 8 帧上限时作为动画帧数记录而不是失败（真实按钮激活可能还在动画中）。另加 `process-still-running` 在交互后检查 launched child 未退出，`frame-has-content` 截图发生在交互之后，证明选择后的帧仍有内容。
+
+fake-host 单元测试（127.0.0.1:0 临时 TCP server）覆盖成功路径与请求序列 `perf → press Open → settle → perf → tree`、拒绝激活 `pressed=false`、无 activate 控件/无 label、交互后空 tree，以及 settle 到 8 帧仍通过并记录帧数。`cargo test -p floom-cli host_verify --quiet` → 12 passed（含 4 个新交互测试）；`cargo fmt --all --check` 通过。
+
+真实 macOS 窗口验证（`/tmp/verifyapp`，`target/debug/floom verify --host macos`）全过：
+`PASS fresh-build`、`PASS settles`、`PASS tree-non-empty 3 node(s)`、`PASS controls-are-named`、`PASS interaction activated node 2 button "Increment"; frames 2 -> 4; settle 8 frame(s); tree still 3 node(s)`、`PASS process-still-running`、`PASS frame-has-content 720x480 BMP, 7159 pixel(s) differ from the background`。报告写入默认工件目录的 `verify-report.json`，截图同目录 `verify-shot.bmp`。

@@ -16,7 +16,7 @@
 | doctor 缺少 target | `not buildable here`、`missing`、`rustup target add` | 请求的平台 target 没装，行里会给出确切的 `rustup target add ...` | 执行 doctor 输出的安装命令（SDK/设备信任不归 doctor 检查） |
 | verify 宿主不可用 | `--host ... is not driven from this machine`、`launches today are the desktop ones` | `verify --host` 只直接驱动当前桌面宿主（macos/linux/windows） | 用本机对应宿主；手机/模拟器按 `docs/testing/manual-checks.md` 手工记录 |
 | 应用没有启动 | `did not print \`floom: driving on <addr>\``、`cannot start the app` | 应用在 45 秒内没建窗口、没带 drive 通道，或提前 panic | 在工程目录跑 `cargo run` 看错误；确认依赖的 `floom` 带 drive 能力（默认桌面构建即可） |
-| verify 检查失败 | `host verification failed`、`verify-report.json` | 应用起来了，但 fresh-build/收敛/控件命名/截图有内容等检查至少一项失败 | 打开工件目录（默认 `<app>/target/floom-artifacts/<name>/`）下的 `verify-report.json`，每条 check 有 `ok` 和 `detail`，按失败项修应用 |
+| verify 检查失败 | `host verification failed`、`verify-report.json` | 应用起来了，但 fresh-build/收敛/控件命名/真实交互/进程存活/截图有内容等检查至少一项失败 | 打开工件目录（默认 `<app>/target/floom-artifacts/<name>/`）下的 `verify-report.json`，每条 check 有 `ok` 和 `detail`，按失败项修应用 |
 | 生命周期拒绝 | `floom check` / `verify` / `snapshot` 后出现 `stopped here` | 前面的格式/检查/测试步骤失败，后续步骤没有运行 | 先修第一条失败的命令；`check`/`verify` 故意先跑便宜步骤 |
 | 错误资源本身不可用 | 没有任何输出或找不到 `docs/errors.md` | 这是安装损坏，不是使用错误 | 重新安装/重新构建 `floom`；`floom errors` 的输出应始终非空 |
 
