@@ -346,12 +346,76 @@ fn switching_tab_or_element_asks_the_host_to_rebuild_the_rows() {
     assert!(!cx.reconciled());
 }
 
-/// A hidden panel collapses its row key to `(false, ..)`, so a tab change while
-/// it is down is not remembered as "already mounted" and skipped when it opens.
-///
-/// The panel is hidden most of the time. If the key carried the tab even while
-/// hidden, a tab change made with the panel down would compare equal on the
-/// next update and the rows for the new tab would never be mounted.
+/// A changed row key has to change the wrapper child's key too: the host
+/// reuses an existing child when its key matches and only replaces its build
+/// closure for reactive widgets, so a fixed key would keep the old rows.
+#[test]
+fn a_changed_rows_key_remounts_the_wrapper_child() {
+    let state = Arc::new(Mutex::new(DevtoolsState::new()));
+    let mut panel = DevtoolsPanel::new(state.clone(), |state| {
+        vec![ReadoutRow::new("tab", format!("{:?}", state.tab()))]
+    });
+    let id = ElementId::new(1, 1);
+    panel.handle_key(&f12(), &default_shortcut());
+    let mut cx = RecordingUpdateContext::new();
+    panel.update(&mut cx, id);
+    let before = panel.children()[0].key;
+
+    state.lock().unwrap().set_tab(DevtoolsTab::Style);
+    let mut cx = RecordingUpdateContext::new();
+    panel.update(&mut cx, id);
+    let after = panel.children()[0].key;
+    assert_ne!(before, after, "new rows must get a fresh wrapper key");
+
+    let mut cx = RecordingUpdateContext::new();
+    panel.update(&mut cx, id);
+    assert_eq!(panel.children()[0].key, after, "settled key is stable");
+}
+
+/// A performance snapshot arrives after every rendered frame, so it must not
+/// dirty the panel by itself: that would keep an idle window redrawing forever.
+/// Switching to the Performance tab picks up the latest snapshot.
+#[test]
+fn performance_snapshots_do_not_dirty_the_panel() {
+    let state = Arc::new(Mutex::new(DevtoolsState::new()));
+    let mut panel = DevtoolsPanel::new(state.clone(), |state| {
+        if state.tab() == DevtoolsTab::Performance {
+            vec![ReadoutRow::new(
+                "frames",
+                state.performance().frames.len().to_string(),
+            )]
+        } else {
+            vec![ReadoutRow::new("tab", format!("{:?}", state.tab()))]
+        }
+    });
+    let id = ElementId::new(1, 1);
+    panel.handle_key(&f12(), &default_shortcut());
+    let mut cx = RecordingUpdateContext::new();
+    panel.update(&mut cx, id);
+    let mut cx = RecordingUpdateContext::new();
+    panel.update(&mut cx, id);
+    assert!(!cx.reconciled(), "settled");
+
+    let mut snapshot = floom_inspector::PerformanceSnapshot::default();
+    snapshot.frames.push(floom_inspector::FrameSummary {
+        index: 0,
+        budget_exceeded: false,
+        stages: Vec::new(),
+    });
+    state.lock().unwrap().set_performance(snapshot);
+    let mut cx = RecordingUpdateContext::new();
+    panel.update(&mut cx, id);
+    assert!(
+        !cx.reconciled(),
+        "a snapshot alone does not request a frame"
+    );
+
+    state.lock().unwrap().set_tab(DevtoolsTab::Performance);
+    let mut cx = RecordingUpdateContext::new();
+    panel.update(&mut cx, id);
+    assert!(cx.reconciled(), "the tab switch mounts the latest snapshot");
+}
+
 #[test]
 fn a_tab_changed_while_hidden_still_rebuilds_on_open() {
     let state = Arc::new(Mutex::new(DevtoolsState::new()));

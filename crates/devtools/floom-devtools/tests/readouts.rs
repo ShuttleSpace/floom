@@ -449,3 +449,62 @@ fn a_live_tree_with_no_style_still_reads_out() {
     let rows = elements_readout(&inspector, &state);
     assert_eq!(printed(&rows), vec!["[Elements]"]);
 }
+
+const STYLED_DOC: &str = r#"
+root = stack axis=vertical {
+    heading = text label="hello" background=#112233 foreground=#445566 opacity=0.8 font_size=14 padding=4 radius=3 border_width=1 border_color=#778899 elevation=2
+}
+"#;
+
+#[test]
+fn the_style_readout_reports_the_resolved_computed_properties() {
+    let document = floom_dsl::compile(STYLED_DOC)
+        .expect("valid document")
+        .document;
+    let mut tree = LiveTree::new();
+    tree.mount(&document);
+    let inspector = Inspector::new(&tree);
+    let lines = printed(&style_rows(&inspector, "heading"));
+    for expected in [
+        "background  #112233@255",
+        "color  #445566@255",
+        "opacity  0.8",
+        "font-size  14",
+        "padding  4",
+        "radius  3",
+        "border-width  1",
+        "border-color  #778899@255",
+        "elevation  2",
+    ] {
+        assert!(
+            lines.iter().any(|line| line.trim() == expected),
+            "missing `{expected}` in computed style rows: {lines:?}"
+        );
+    }
+}
+
+#[test]
+fn the_elements_panel_can_show_performance_rows() {
+    let live = mounted();
+    let inspector = Inspector::new(&live);
+    let mut state = DevtoolsState::new();
+    state.set_tab(DevtoolsTab::Performance);
+    let mut snapshot = PerformanceSnapshot::default();
+    snapshot.frames.push(FrameSummary {
+        index: 7,
+        budget_exceeded: false,
+        stages: vec![StageSpan {
+            stage: "paint".into(),
+            duration_ns: 2_000_000,
+        }],
+    });
+    state.set_performance(snapshot);
+    let lines = printed(&elements_readout(&inspector, &state));
+    assert_eq!(lines[0], "[Elements]");
+    assert_eq!(lines[1], "[Performance]");
+    assert!(
+        lines.iter().any(|l| l == "frame 7  2.00 ms  ok"),
+        "{lines:?}"
+    );
+    assert!(lines.iter().any(|l| l == "  paint  2.00 ms"), "{lines:?}");
+}

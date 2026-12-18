@@ -500,6 +500,7 @@ where
     R: Fn(&devtools::DevtoolsState) -> Vec<devtools::ReadoutRow> + Send + Sync + 'static,
 {
     use floom_app::{AppRunner, WidgetHost};
+    use floom_platform::Platform as _;
     use floom_platform_desktop::winit_backend::{WinitApp, WinitPlatform, run};
     use floom_renderer_vello::VelloGpuPresenter;
 
@@ -509,6 +510,8 @@ where
         runner: Option<AppRunner<VelloGpuPresenter>>,
         devtools: Option<devtools::Devtools>,
         picker: Option<devtools::PickHandle>,
+        /// The command channel, when the app was started with `FLOOM_DRIVE`.
+        drive: Option<floom_app::drive::server::Server>,
         /// Everything the devtools controls from outside the tree, as of the
         /// last frame hook.
         ///
@@ -536,6 +539,18 @@ where
     );
 
     impl<F, R> DevtoolsApp<F, R> {
+        /// Answers whatever the command channel has received since the last frame.
+        fn answer_driver(&mut self, platform: &mut WinitPlatform) {
+            let Some(mut server) = self.drive.take() else {
+                return;
+            };
+            let window = self.runner.as_ref().and_then(AppRunner::primary_window);
+            if let (Some(runner), Some(window)) = (self.runner.as_mut(), window) {
+                floom_app::drive::server::answer(&mut server, runner, platform, window);
+            }
+            self.drive = Some(server);
+        }
+
         /// Everything the devtools controls from outside the tree, as one
         /// comparable value.
         ///
@@ -605,6 +620,7 @@ where
             // alternative — a bare `attach` — would leave the panel showing the
             // tree as it was at startup, which is a stale answer.
             let devtools = devtools::attach_with_rows(&mut host, readout);
+            let state = devtools.state().clone();
             // The picker is mounted alongside the panel: its highlight is a
             // passthrough overlay above the panel, so the box is visible over
             // everything and clickable through.
@@ -617,10 +633,30 @@ where
                 );
                 return;
             };
-            self.runner = Some(AppRunner::new(host, presenter));
+            let mut runner = AppRunner::new(host, presenter);
+            let profiler = devtools::profiler::Profiler::new(16_666_667);
+            let observer = profiler.clone();
+            runner.set_frame_observer(move |timing| {
+                let total = u64::try_from(timing.frame.as_nanos()).unwrap_or(u64::MAX);
+                let paint = u64::try_from(timing.paint.as_nanos()).unwrap_or(u64::MAX);
+                let present = u64::try_from(timing.present.as_nanos()).unwrap_or(u64::MAX);
+                observer.record_frame(
+                    total,
+                    &[
+                        (devtools::profiler::Stage::Paint, paint),
+                        (devtools::profiler::Stage::Present, present),
+                    ],
+                );
+                if let Ok(mut state) = state.lock() {
+                    state.set_performance(observer.snapshot());
+                }
+            });
+            self.runner = Some(runner);
+            self.drive = crate::platform::bind_drive_desktop();
         }
 
         fn events(&mut self, platform: &mut WinitPlatform) {
+            self.answer_driver(platform);
             // Split the borrow up front: the panel and the host are two fields
             // of the same struct, and `sync` needs one of each.
             let Self {
@@ -630,6 +666,7 @@ where
                 picker,
                 runner,
                 outside_was,
+                drive: _,
             } = self;
             let Some(runner) = runner.as_mut() else {
                 return;
@@ -701,9 +738,23 @@ where
             consumed
         }
 
+        fn poll_interval(&self) -> Option<std::time::Duration> {
+            // A driven app has to notice a request that arrives while idle.
+            self.drive
+                .is_some()
+                .then(|| std::time::Duration::from_millis(20))
+        }
+
         fn about_to_wait(&mut self, platform: &mut WinitPlatform) {
+            self.answer_driver(platform);
             if let Some(runner) = self.runner.as_mut() {
                 runner.pump(platform);
+            }
+            if let Some(runner) = self.runner.as_ref()
+                && let Some(window) = runner.primary_window()
+                && runner.host().needs_frame()
+            {
+                platform.request_frame(window);
             }
         }
     }
@@ -721,6 +772,7 @@ where
             devtools: None,
             picker: None,
             outside_was: None,
+            drive: None,
         },
         windows,
     )

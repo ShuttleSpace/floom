@@ -6,7 +6,7 @@ use floom_accessibility::{
     AccessibilityAdapter, AccessibilityCapabilities, SemanticsAction, SemanticsDiff, SemanticsNode,
     SemanticsRole,
 };
-use floom_platform_desktop::accessibility::DesktopAccessibilityAdapter;
+use floom_platform_desktop::accessibility::{DesktopAccessibilityAdapter, accesskit_node_id};
 use floom_types::ElementId;
 
 fn id(n: u32) -> ElementId {
@@ -171,6 +171,43 @@ fn the_frame_becomes_an_accesskit_tree() {
     assert!(button_node.supports_action(accesskit::Action::Click));
     let bounds = button_node.bounds().expect("published bounds travel");
     assert_eq!((bounds.x0, bounds.y1), (10.0, 60.0));
+}
+
+#[test]
+fn a_detached_overlay_root_joins_the_published_tree() {
+    let (root, overlay, button) = (id(1), id(2), id(3));
+    let mut adapter = DesktopAccessibilityAdapter::new();
+    let mut diff = SemanticsDiff {
+        root: Some(root),
+        ..Default::default()
+    };
+    diff.added.push((
+        root,
+        SemanticsNode::new(SemanticsRole::Group).with_child(button),
+    ));
+    diff.added.push((
+        overlay,
+        SemanticsNode::new(SemanticsRole::Dialog)
+            .with_label("Devtools")
+            .with_child(id(4)),
+    ));
+    diff.added.push((
+        button,
+        SemanticsNode::new(SemanticsRole::Button).with_label("Open"),
+    ));
+    diff.added
+        .push((id(4), SemanticsNode::new(SemanticsRole::Button)));
+    adapter.update(&diff);
+
+    let update = adapter.tree_update().expect("tree");
+    assert_eq!(update.tree.as_ref().unwrap().root, accesskit_node_id(root));
+    let root_node = &update
+        .nodes
+        .iter()
+        .find(|(node, _)| *node == accesskit_node_id(root))
+        .unwrap()
+        .1;
+    assert!(root_node.children().contains(&accesskit_node_id(overlay)));
 }
 
 #[test]

@@ -188,6 +188,24 @@ impl DesktopAccessibilityAdapter {
     /// it does not carry is a protocol violation, not a partial tree.
     pub fn tree_update(&self) -> Option<TreeUpdate> {
         let root = self.root()?;
+        // Overlay roots are mounted outside the main tree, but accesskit's
+        // TreeUpdate must be one connected tree. Attach every other unclaimed
+        // top-level node to the published root; nesting the overlay under the
+        // window root is exactly what it is visually.
+        let claimed: std::collections::HashSet<ElementId> = self
+            .frame
+            .nodes
+            .values()
+            .flat_map(|node| node.children.iter().copied())
+            .filter(|child| self.frame.nodes.contains_key(child))
+            .collect();
+        let detached: Vec<ElementId> = self
+            .frame
+            .nodes
+            .keys()
+            .filter(|id| **id != root && !claimed.contains(id))
+            .copied()
+            .collect();
         let mut nodes = Vec::with_capacity(self.frame.nodes.len());
         let mut focus = node_id(root);
         for (id, published) in &self.frame.nodes {
@@ -229,14 +247,16 @@ impl DesktopAccessibilityAdapter {
             {
                 node.add_action(Action::SetValue);
             }
-            node.set_children(
-                published
-                    .children
-                    .iter()
-                    .filter(|child| self.frame.nodes.contains_key(child))
-                    .map(|child| node_id(*child))
-                    .collect::<Vec<_>>(),
-            );
+            let mut children: Vec<ElementId> = published
+                .children
+                .iter()
+                .copied()
+                .filter(|child| self.frame.nodes.contains_key(child))
+                .collect();
+            if *id == root {
+                children.extend(detached.iter().copied());
+            }
+            node.set_children(children.into_iter().map(node_id).collect::<Vec<_>>());
             nodes.push((node_id(*id), node));
         }
         Some(TreeUpdate {
@@ -322,6 +342,7 @@ impl AccessibilityAdapter for DesktopAccessibilityAdapter {
             self.frame.nodes.remove(id);
             self.handlers.remove(id);
         }
+        self.frame.root = diff.root;
     }
 
     fn capabilities(&self) -> AccessibilityCapabilities {

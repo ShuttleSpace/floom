@@ -89,6 +89,18 @@ pub struct RunStats {
     pub frames_skipped_suspended: u64,
 }
 
+/// The wall-clock cost of one presented frame, as reported to a frame observer.
+///
+/// `paint` is the part the app controls (`WidgetHost::frame`); `present` is
+/// handing the scene to the backend, which may wait on the swap chain or
+/// display and therefore describes the backend as much as the app.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FrameTiming {
+    pub frame: std::time::Duration,
+    pub paint: std::time::Duration,
+    pub present: std::time::Duration,
+}
+
 /// Per-window bookkeeping the runner needs across events.
 #[derive(Debug, Clone, Copy)]
 struct WindowRecord {
@@ -141,6 +153,8 @@ pub struct AppRunner<R: Presenter> {
     /// dropped, and the host's animation clock is frozen so a paused app does
     /// not queue animated work it cannot show.
     suspended: bool,
+    /// Called after every rendered frame with that frame's timing.
+    frame_observer: Option<Box<dyn FnMut(FrameTiming)>>,
 }
 
 impl<R: Presenter> AppRunner<R> {
@@ -159,6 +173,7 @@ impl<R: Presenter> AppRunner<R> {
             window_scopes: HashMap::new(),
             boundary: None,
             suspended: false,
+            frame_observer: None,
         }
     }
 
@@ -177,6 +192,15 @@ impl<R: Presenter> AppRunner<R> {
     /// The installed boundary, if any (for reading or clearing reports).
     pub fn boundary(&self) -> Option<&ErrorBoundary> {
         self.boundary.as_ref()
+    }
+
+    /// Observe every rendered frame after its timings are taken.
+    ///
+    /// The devtools trace uses this rather than reading `RunStats` after a
+    /// pump: one pump may drain several `RedrawRequested`s, and reading the
+    /// last frame's time would collapse all of them into one entry.
+    pub fn set_frame_observer(&mut self, observer: impl FnMut(FrameTiming) + 'static) {
+        self.frame_observer = Some(Box::new(observer));
     }
 
     /// The app-scoped service registry. Services registered here resolve from
@@ -674,11 +698,20 @@ impl<R: Presenter> AppRunner<R> {
         let presenter = &mut self.presenter;
         let frame_stats = host.frame();
         self.stats.paint_time = Some(started.elapsed());
+        let present_started = std::time::Instant::now();
         if ready {
             presenter.present(host.scene(), host.resources());
             self.stats.frames += 1;
         }
+        let present = present_started.elapsed();
         self.stats.frame_time = Some(started.elapsed());
+        if let Some(observer) = self.frame_observer.as_mut() {
+            observer(FrameTiming {
+                frame: self.stats.frame_time.unwrap_or_default(),
+                paint: self.stats.paint_time.unwrap_or_default(),
+                present,
+            });
+        }
         frame_stats
     }
 

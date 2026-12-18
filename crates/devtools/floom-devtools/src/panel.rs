@@ -38,7 +38,7 @@ use floom_widgets::{Button, Scroll, Stack, Surface, Text};
 use crate::tree::row_child;
 use crate::{Inspector, SemanticsEntry, UpdatePath};
 use floom_hot_reload::NodeKey;
-use floom_inspector::TreeNodeInfo;
+use floom_inspector::{PerformanceSnapshot, TreeNodeInfo};
 
 pub use crate::tree::RowNode;
 
@@ -106,6 +106,12 @@ pub struct DevtoolsState {
     /// the only thing that survives a rebuild — rows are rebuilt from the
     /// inspector every frame, and a flag on a row would be thrown away with it.
     collapsed: BTreeSet<String>,
+    /// The newest frame snapshots to show in the Performance tab.
+    ///
+    /// Excluded from `MountedRowsKey`: snapshots change after every rendered
+    /// frame, and rebuilding the panel on each one would keep the redraw loop
+    /// from ever settling. The tab reads the latest snapshot when opened.
+    performance: PerformanceSnapshot,
 }
 
 /// The readouts the panel can show, in the order the tabs appear.
@@ -122,6 +128,8 @@ pub enum DevtoolsTab {
     Semantics,
     /// The bindings targeting an element and the ancestors they invalidate.
     Updates,
+    /// Frame timings from the stage profiler.
+    Performance,
 }
 
 impl DevtoolsTab {
@@ -133,6 +141,7 @@ impl DevtoolsTab {
             DevtoolsTab::Layout => "Layout",
             DevtoolsTab::Semantics => "Semantics",
             DevtoolsTab::Updates => "Updates",
+            DevtoolsTab::Performance => "Performance",
         }
     }
 
@@ -142,12 +151,13 @@ impl DevtoolsTab {
     /// a selection, and Semantics/Updates last because they are the two a caller
     /// has to feed — a panel that opened on a dead tab would be a panel whose
     /// first impression is a button that does nothing.
-    pub const ALL: [DevtoolsTab; 5] = [
+    pub const ALL: [DevtoolsTab; 6] = [
         DevtoolsTab::Tree,
         DevtoolsTab::Style,
         DevtoolsTab::Layout,
         DevtoolsTab::Semantics,
         DevtoolsTab::Updates,
+        DevtoolsTab::Performance,
     ];
 
     /// The tabs [`elements_readout`] can fill from the tree alone.
@@ -159,6 +169,15 @@ impl DevtoolsTab {
     /// buttons on the bar that switch to nothing.
     pub const ELEMENTS: [DevtoolsTab; 3] =
         [DevtoolsTab::Tree, DevtoolsTab::Style, DevtoolsTab::Layout];
+
+    /// The tabs [`elements_readout`] fills together with the profiler: the
+    /// three inspector readouts plus the Performance tab.
+    pub const PANEL: [DevtoolsTab; 4] = [
+        DevtoolsTab::Tree,
+        DevtoolsTab::Style,
+        DevtoolsTab::Layout,
+        DevtoolsTab::Performance,
+    ];
 }
 
 impl DevtoolsState {
@@ -169,6 +188,7 @@ impl DevtoolsState {
             selected: None,
             hovered: None,
             collapsed: BTreeSet::new(),
+            performance: PerformanceSnapshot::default(),
         }
     }
 
@@ -229,6 +249,18 @@ impl DevtoolsState {
     /// Forgets the selection, so Style and Layout have nothing to be about.
     pub fn clear_selection(&mut self) {
         self.selected = None;
+    }
+
+    /// The latest frame snapshots shown by the Performance tab.
+    pub fn performance(&self) -> &PerformanceSnapshot {
+        &self.performance
+    }
+
+    /// Replaces the performance snapshot when it changed.
+    pub fn set_performance(&mut self, snapshot: PerformanceSnapshot) {
+        if self.performance != snapshot {
+            self.performance = snapshot;
+        }
     }
 
     /// The keys of the nodes whose children are collapsed.
@@ -304,6 +336,12 @@ pub struct DevtoolsPanel {
     /// panel that only compared visibility would keep drawing the previous
     /// tab's rows until something else happened to dirty it.
     mounted_rows: Option<MountedRowsKey>,
+    /// Bumped whenever the mounted rows change, so the host's keyed reconcile
+    /// remounts the wrapper child instead of reusing the old row closure.
+    rows_generation: u64,
+    /// The rows last mounted, compared against the inspector readout so a tree
+    /// or style change repaints while the panel is open.
+    rows_cache: Option<Vec<ReadoutRow>>,
     /// The tabs to put on the bar, in order. Empty means no bar at all.
     ///
     /// Empty is the right default for [`DevtoolsPanel::new`]: the caller's
@@ -413,6 +451,8 @@ impl DevtoolsPanel {
             reported: None,
             mounted,
             mounted_rows,
+            rows_generation: 0,
+            rows_cache: None,
             tabs: Vec::new(),
         }
     }
@@ -530,10 +570,28 @@ impl Widget for DevtoolsPanel {
         // without changing visibility, and neither comes through an argument to
         // `update`. A panel that only watched visibility would show the previous
         // tab until an unrelated repaint happened to rebuild it.
-        let rows = self.mounted_rows_key(visible);
-        if self.mounted_rows.as_ref() != Some(&rows) || self.mounted != visible {
+        let rows_key = self.mounted_rows_key(visible);
+        let key_changed = self.mounted_rows.as_ref() != Some(&rows_key) || self.mounted != visible;
+        // Performance rows change on every rendered frame; comparing them here
+        // would make the panel ask for the frame that changes them again. They
+        // refresh when the tab is selected instead.
+        let tab = self.state.lock().map(|s| s.tab()).unwrap_or_default();
+        if visible && (key_changed || tab != DevtoolsTab::Performance) {
+            let rows = self.rows();
+            if key_changed || self.rows_cache.as_ref() != Some(&rows) {
+                self.mounted = visible;
+                self.mounted_rows = Some(rows_key);
+                self.rows_cache = Some(rows);
+                self.rows_generation = self.rows_generation.wrapping_add(1);
+                cx.mark_children_dirty(id);
+                cx.mark_layout_dirty(id);
+                cx.mark_dirty(id);
+            }
+        } else if !visible && key_changed {
             self.mounted = visible;
-            self.mounted_rows = Some(rows);
+            self.mounted_rows = Some(rows_key);
+            self.rows_cache = None;
+            self.rows_generation = self.rows_generation.wrapping_add(1);
             cx.mark_children_dirty(id);
             cx.mark_layout_dirty(id);
             cx.mark_dirty(id);
@@ -643,7 +701,7 @@ impl Widget for DevtoolsPanel {
         let stack = std::sync::Arc::new(stack);
         let outer = stack.clone();
         vec![Child::new(
-            ChildKey::index(0),
+            ChildKey::keyed(self.rows_generation),
             LayoutRequest::new().fill(),
             move || {
                 let stack = outer.clone();
@@ -717,6 +775,9 @@ pub fn elements_readout(inspector: &Inspector<'_>, state: &DevtoolsState) -> Vec
             } else {
                 rows.extend(layout_rows(inspector, key));
             }
+        }
+        DevtoolsTab::Performance => {
+            rows.extend(performance_rows(state.performance()));
         }
         // The two tabs a caller has to feed. Nothing here invents rows for them:
         // a panel that drew an empty Semantics heading would be claiming a

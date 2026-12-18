@@ -165,6 +165,12 @@ pub struct SemanticsDiff {
     pub updated: Vec<(ElementId, SemanticsNode)>,
     /// Elements whose node was removed.
     pub removed: Vec<ElementId>,
+    /// The root the tree is publishing, when it has one.
+    ///
+    /// Carried with the diff because adapters rebuild their frame from diffs;
+    /// without it the root is only recoverable by guessing which node nothing
+    /// claims, and an overlay is a second such root.
+    pub root: Option<ElementId>,
 }
 
 impl SemanticsDiff {
@@ -322,6 +328,7 @@ impl SemanticsTree {
             added,
             updated,
             removed,
+            root: self.root.filter(|id| self.nodes.contains_key(id)),
         }
     }
 }

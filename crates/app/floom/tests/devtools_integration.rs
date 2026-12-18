@@ -517,6 +517,20 @@ fn opening_the_panel_leaves_the_keyboard_with_the_app() {
 }
 
 #[test]
+fn the_runtime_panel_offers_the_performance_tab() {
+    let mut host = host_with_app(Arc::new(AtomicUsize::new(0)));
+    let mut devtools = floom::devtools::attach_with_rows(&mut host, |_| Vec::new());
+    devtools.show();
+    devtools.sync(&mut host);
+    host.frame();
+    let labels: Vec<String> = overlay_buttons(&host, devtools.overlay())
+        .into_iter()
+        .map(|(_, label)| label)
+        .collect();
+    assert_eq!(labels, vec!["Elements", "Style", "Layout", "Performance"]);
+}
+
+#[test]
 fn the_tab_bar_switches_the_readout_in_a_live_host() {
     let mut host = host_with_app(Arc::new(AtomicUsize::new(0)));
     let mut devtools = floom::devtools::attach_with_tabs(

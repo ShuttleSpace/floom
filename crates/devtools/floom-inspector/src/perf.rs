@@ -9,7 +9,7 @@ use crate::{JsonSnapshot, ProtocolVersion};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StageSpan {
     /// `"input"`, `"reactive"`, `"layout"`, `"paint"`, `"scene"`, `"render"`,
-    /// `"native"`.
+    /// `"native"`, `"present"`.
     pub stage: String,
     pub duration_ns: u64,
 }
@@ -60,12 +60,23 @@ impl CacheStats {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PerformanceSnapshot {
     pub version: ProtocolVersion,
     pub frames: Vec<FrameSummary>,
     pub allocations: AllocSummary,
     pub caches: Vec<CacheStats>,
+}
+
+impl Default for PerformanceSnapshot {
+    fn default() -> Self {
+        Self {
+            version: ProtocolVersion::current(),
+            frames: Vec::new(),
+            allocations: AllocSummary::default(),
+            caches: Vec::new(),
+        }
+    }
 }
 
 impl JsonSnapshot for PerformanceSnapshot {}

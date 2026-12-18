@@ -272,7 +272,7 @@ where
             rows.extend(elements_readout(&inspector, state));
             rows
         },
-        &DevtoolsTab::ELEMENTS,
+        &DevtoolsTab::PANEL,
     );
     devtools.with_tree_cell(shared)
 }

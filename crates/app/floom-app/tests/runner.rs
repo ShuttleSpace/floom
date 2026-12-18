@@ -78,6 +78,32 @@ fn content_edited_outside_the_frame_loop_drives_frames_until_it_settles() {
     );
 }
 
+/// The frame observer gets one timing per rendered frame, after paint and
+/// present have both been measured.
+#[test]
+fn the_frame_observer_sees_every_rendered_frame() {
+    let mut platform = FakePlatform::new();
+    let mut host = WidgetHost::new();
+    host.mount_root(LayoutStyle::default(), Text::new("hello"));
+    let mut runner = AppRunner::new(host, SoftwarePresenter::new());
+    let seen = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let recorder = seen.clone();
+    runner.set_frame_observer(move |timing| recorder.borrow_mut().push(timing));
+    platform.create_window(small_window());
+    let stats = settle(&mut platform, &mut runner);
+    let seen = seen.borrow();
+    assert!(!seen.is_empty(), "a rendered window reports its frames");
+    assert_eq!(
+        seen.len() as u64,
+        stats.frames,
+        "one timing per presented frame"
+    );
+    for timing in seen.iter() {
+        assert!(timing.frame >= timing.paint + timing.present);
+        assert!(timing.frame.as_nanos() > 0);
+    }
+}
+
 /// Pumps a few times so the queue drains and the requested frame is presented.
 ///
 /// `request_frame` pushes a `RedrawRequested` back onto the platform queue, so

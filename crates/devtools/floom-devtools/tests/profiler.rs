@@ -184,4 +184,49 @@ fn every_stage_has_the_protocol_spelling() {
     assert_eq!(Stage::Scene.name(), "scene");
     assert_eq!(Stage::Render.name(), "render");
     assert_eq!(Stage::Native.name(), "native");
+    assert_eq!(Stage::Present.name(), "present");
+}
+
+#[test]
+fn the_default_clock_measures_real_elapsed_time() {
+    // Regression: the wall clock used to return `Instant::now().elapsed()`, which
+    // is always ~0. Every frame in the runtime profiler read as 0.00 ms until it
+    // captured an epoch and measured against that.
+    let profiler = Profiler::new(60_000_000);
+    profiler.begin_frame();
+    let paint = profiler.stage(Stage::Paint);
+    std::thread::sleep(std::time::Duration::from_millis(2));
+    drop(paint);
+    let frame = profiler.end_frame().expect("a frame");
+    let elapsed: u64 = frame.stages.iter().map(|s| s.duration_ns).sum();
+    assert!(
+        elapsed >= 1_000_000,
+        "the default clock must report real nanoseconds; got {elapsed}"
+    );
+    assert_eq!(frame.stages.len(), 1);
+    assert_eq!(frame.stages[0].stage, "paint");
+    assert!(frame.stages[0].duration_ns >= 1_000_000);
+}
+
+#[test]
+fn host_measured_frames_use_the_same_bounded_timeline() {
+    let profiler = Profiler::new(100);
+    for _ in 0..floom_devtools::profiler::TIMELINE_CAPACITY + 5 {
+        profiler.record_frame(10, &[(Stage::Paint, 4), (Stage::Render, 6)]);
+    }
+    let timeline = profiler.timeline();
+    assert_eq!(timeline.len(), floom_devtools::profiler::TIMELINE_CAPACITY);
+    assert_eq!(timeline[0].index, 5, "the oldest five frames were evicted");
+    assert_eq!(timeline.last().map(|f| f.index), Some(244));
+    assert!(
+        timeline
+            .windows(2)
+            .all(|pair| pair[0].index < pair[1].index),
+        "timeline keeps frames in monotonic order"
+    );
+    assert_eq!(timeline[0].stages.len(), 2);
+    assert!(!timeline[0].budget_exceeded);
+
+    let over = profiler.record_frame(101, &[(Stage::Render, 101)]);
+    assert!(over.budget_exceeded);
 }

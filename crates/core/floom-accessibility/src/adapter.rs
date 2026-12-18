@@ -102,6 +102,7 @@ impl AccessibilityAdapter for CapabilityLimitedAccessibilityAdapter {
         for id in &diff.removed {
             self.frame.nodes.remove(id);
         }
+        self.frame.root = diff.root;
     }
 
     fn capabilities(&self) -> AccessibilityCapabilities {

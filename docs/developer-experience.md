@@ -43,9 +43,9 @@
 
 `floom-devtools` 的检查器是 Chrome 布局的：树 + 标签栏 + picker（鼠标点选元素、高亮盒子、看到自己那一行 style）。
 
-- 已有：树、picker、逐帧 `budget_exceeded`、分配计数、`PerformanceSnapshot`、语义树视图。
-- 缺口 G7：Style 行只显示**声明值**，没有计算值；缺 hover 高亮。
-- 缺口（接真实窗口）：性能画像停在 headless 协议，`app wiring pending`。
+- 已有：树、picker、逐帧 `budget_exceeded`、分配计数、`PerformanceSnapshot`、语义树视图；Style 页显示解析后的计算值（background/color/font-size/padding/radius/border/elevation，覆盖各状态）；真实窗口每帧通过 `AppRunner::set_frame_observer` 进入 Performance 面板与有界 240 帧时间线（`docs/progress.md` §43）。
+- 仍缺：Elements 行自身的 hover 背景高亮（树的 hover 轮廓已有，行不画 hover 是因为平台没有 `PointerPhase::Leave`，见 `docs/api/devtools-tree-rows.md`）。
+- 真实窗口 trace 已接线（`floom run` 带 devtools），headless 仍可通过同一 `Profiler` API 使用。
 - 快捷键接线在事件循环里，不在树里——这是有意的（面板不能吃掉应用的按键）。
 
 ## 模板与示例

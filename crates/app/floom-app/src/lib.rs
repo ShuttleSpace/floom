@@ -28,7 +28,7 @@ pub use floom_persistence::{
     FileStore, KeyValueStore, MemoryStore, RestorationSnapshot, StoreError, get, get_string, set,
     set_string,
 };
-pub use runner::{AppRunner, RunStats};
+pub use runner::{AppRunner, FrameTiming, RunStats};
 pub use services::{Disposal, Scope, Services};
 
 use std::any::Any;

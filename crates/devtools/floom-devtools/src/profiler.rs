@@ -26,6 +26,7 @@
 #![forbid(unsafe_code)]
 
 use std::cell::RefCell;
+use std::collections::VecDeque;
 use std::rc::Rc;
 
 use floom_inspector::{
@@ -43,6 +44,8 @@ pub enum Stage {
     Scene,
     Render,
     Native,
+    /// Host-measured present, including swap-chain/display wait.
+    Present,
 }
 
 impl Stage {
@@ -56,15 +59,24 @@ impl Stage {
             Stage::Scene => "scene",
             Stage::Render => "render",
             Stage::Native => "native",
+            Stage::Present => "present",
         }
     }
 }
 
 type Clock = Rc<dyn Fn() -> u64>;
 
-/// Nanoseconds, from a real clock by default.
+/// How many recent frames the timeline keeps.
+///
+/// A profiler that grew one allocation per frame forever would be the leak it
+/// exists to find. 240 frames is four seconds at 60 Hz — long enough to see a
+/// hitch pattern, bounded enough for a long-running window.
+pub const TIMELINE_CAPACITY: usize = 240;
+
+/// Nanoseconds since this profiler was created, from a real clock by default.
 fn wall_clock() -> Clock {
-    Rc::new(|| std::time::Instant::now().elapsed().as_nanos() as u64)
+    let epoch = std::time::Instant::now();
+    Rc::new(move || epoch.elapsed().as_nanos() as u64)
 }
 
 struct OpenSpan {
@@ -78,7 +90,7 @@ struct Inner {
     now: u64,
     open: Vec<OpenSpan>,
     closed: Vec<StageSpan>,
-    frames: Vec<FrameSummary>,
+    frames: VecDeque<FrameSummary>,
     frame_start: Option<u64>,
     frame_index: u64,
     allocations: AllocSummary,
@@ -89,6 +101,13 @@ impl Inner {
     fn read_clock(&mut self) -> u64 {
         self.now = (self.clock)();
         self.now
+    }
+
+    fn push_frame(&mut self, frame: FrameSummary) {
+        if self.frames.len() == TIMELINE_CAPACITY {
+            self.frames.pop_front();
+        }
+        self.frames.push_back(frame);
     }
 }
 
@@ -108,7 +127,7 @@ impl Clone for Profiler {
 
 impl Default for Profiler {
     fn default() -> Self {
-        Self::new(16_666) // 60 Hz
+        Self::new(16_666_667) // 60 Hz in nanoseconds
     }
 }
 
@@ -130,7 +149,7 @@ impl Profiler {
                 now: 0,
                 open: Vec::new(),
                 closed: Vec::new(),
-                frames: Vec::new(),
+                frames: VecDeque::with_capacity(TIMELINE_CAPACITY),
                 frame_start: None,
                 frame_index: 0,
                 allocations: AllocSummary::default(),
@@ -184,13 +203,37 @@ impl Profiler {
             stages: std::mem::take(&mut inner.closed),
         };
         inner.frame_index += 1;
-        inner.frames.push(frame.clone());
+        inner.push_frame(frame.clone());
         Some(frame)
+    }
+
+    /// Record one finished frame whose timing was measured by the host.
+    ///
+    /// The window loop already measures its own frame (`RunStats`), so this is
+    /// the bridge for a host that has no need to open and close spans around
+    /// its own work. The timeline is bounded by [`TIMELINE_CAPACITY`]: the
+    /// oldest frame is evicted when a newer one arrives.
+    pub fn record_frame(&self, total_ns: u64, stages: &[(Stage, u64)]) -> FrameSummary {
+        let mut inner = self.inner.borrow_mut();
+        let frame = FrameSummary {
+            index: inner.frame_index,
+            budget_exceeded: total_ns > inner.budget_ns,
+            stages: stages
+                .iter()
+                .map(|(stage, duration_ns)| StageSpan {
+                    stage: stage.name().to_string(),
+                    duration_ns: *duration_ns,
+                })
+                .collect(),
+        };
+        inner.frame_index += 1;
+        inner.push_frame(frame.clone());
+        frame
     }
 
     /// The accumulated timeline.
     pub fn timeline(&self) -> Vec<FrameSummary> {
-        self.inner.borrow().frames.clone()
+        self.inner.borrow().frames.iter().cloned().collect()
     }
 
     /// Count one allocation of `bytes` (host-driven; see the crate docs).
@@ -228,7 +271,7 @@ impl Profiler {
         let inner = self.inner.borrow();
         PerformanceSnapshot {
             version: ProtocolVersion::current(),
-            frames: inner.frames.clone(),
+            frames: inner.frames.iter().cloned().collect(),
             allocations: inner.allocations,
             caches: inner.caches.iter().map(CacheTracker::stats).collect(),
         }

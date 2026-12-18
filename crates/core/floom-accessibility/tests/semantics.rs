@@ -209,3 +209,23 @@ fn capability_limited_adapter_retains_frame_but_cannot_invoke() {
     adapter.reset();
     assert_eq!(adapter.frame(), &AccessibilityFrame::default());
 }
+
+#[test]
+fn collect_updates_carries_the_tree_root() {
+    let mut tree = SemanticsTree::new();
+    let root = id(1);
+    tree.set_node(root, SemanticsNode::new(SemanticsRole::Group));
+    tree.set_root(root);
+
+    let diff = tree.collect_updates();
+    assert_eq!(diff.root, Some(root));
+}
+
+#[test]
+fn a_root_that_was_not_published_is_not_reported() {
+    let mut tree = SemanticsTree::new();
+    let missing = id(9);
+    tree.set_root(missing);
+
+    assert_eq!(tree.collect_updates().root, None);
+}

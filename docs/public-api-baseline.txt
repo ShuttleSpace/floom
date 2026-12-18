@@ -299,6 +299,7 @@
   floom::prelude::AppRunner [method.renderer_capabilities] :: pub fn renderer_capabilities(&self) -> RendererCapabilities
   floom::prelude::AppRunner [method.request_frame] :: pub fn request_frame<P>(&mut self, platform: &mut P)where P: Platform,
   floom::prelude::AppRunner [method.services] :: pub fn services(&self) -> &Services
+  floom::prelude::AppRunner [method.set_frame_observer] :: pub fn set_frame_observer( &mut self, observer: impl FnMut(FrameTiming) + 'static, )
   floom::prelude::AppRunner [method.stats] :: pub fn stats(&self) -> RunStats
   floom::prelude::AppRunner [method.window_scope] :: pub fn window_scope(&mut self, window: WindowId) -> &Scope
   floom::prelude::AppRunner [method.window_size] :: pub fn window_size(&self) -> Option<Size>
@@ -947,6 +948,7 @@
   floom_app::runner::AppRunner [method.renderer_capabilities] :: pub fn renderer_capabilities(&self) -> RendererCapabilities
   floom_app::runner::AppRunner [method.request_frame] :: pub fn request_frame<P: Platform>(&mut self, platform: &mut P)
   floom_app::runner::AppRunner [method.services] :: pub fn services(&self) -> &Services
+  floom_app::runner::AppRunner [method.set_frame_observer] :: pub fn set_frame_observer( &mut self, observer: impl FnMut(FrameTiming) + 'static, )
   floom_app::runner::AppRunner [method.stats] :: pub fn stats(&self) -> RunStats
   floom_app::runner::AppRunner [method.window_scope] :: pub fn window_scope(&mut self, window: WindowId) -> &Scope
   floom_app::runner::AppRunner [method.window_size] :: pub fn window_size(&self) -> Option<Size>
@@ -2827,6 +2829,7 @@ struct floom_app::drive::State :: pub struct State { pub focused: Option<Element
 struct floom_app::drive::server::Server :: pub struct Server { /* private fields */ }
 struct floom_app::image_codec::DecodedImage :: pub struct DecodedImage { pub width: u32, pub height: u32, pub pixels: Vec<u8>, }
 struct floom_app::runner::AppRunner :: pub struct AppRunner<R: Presenter> { /* private fields */ }
+struct floom_app::runner::FrameTiming :: pub struct FrameTiming { pub frame: Duration, pub paint: Duration, pub present: Duration, }
 struct floom_app::runner::RunStats :: pub struct RunStats { pub events: u64, pub frames: u64, pub frame_time: Option<Duration>, pub paint_time: Option<Duration>, pub input_dispatched: u64, pub windows_created: u64, pub windows_closed: u64, pub redraws_requested: u64, pub auto_redraws: u64, pub errors_caught: u64, pub frames_skipped_suspended: u64, }
 struct floom_app::services::Scope :: pub struct Scope { /* private fields */ }
 struct floom_app::services::Services :: pub struct Services { /* private fields */ }

@@ -269,9 +269,21 @@ static NO_BACKEND: NoBackend = NoBackend;
 /// What a caller can watch after every pump — a test hook, not a UI feature.
 /// Named because spelling it inline twice is what `clippy::type_complexity`
 /// objects to, and because the name is the explanation.
+#[cfg(all(
+    feature = "desktop",
+    any(feature = "renderer-gpu", feature = "renderer-software"),
+    not(target_arch = "wasm32"),
+    not(target_os = "android")
+))]
 type Observer<P> = Box<dyn FnMut(&mut floom_app::AppRunner<P>)>;
 
 /// How a caller rebuilds the tree in place for in-process reload.
+#[cfg(all(
+    feature = "desktop",
+    any(feature = "renderer-gpu", feature = "renderer-software"),
+    not(target_arch = "wasm32"),
+    not(target_os = "android")
+))]
 type Rebuilder = Box<dyn Fn(&mut floom_app::WidgetHost)>;
 
 #[cfg(all(
@@ -339,15 +351,7 @@ impl<P: floom_renderer::Presenter + 'static> floom_platform_desktop::winit_backe
         // A driven app answers on a socket the driver names. Binding here
         // rather than in `floom::run` keeps every backend that reaches this
         // loop drivable with the same one call.
-        if let Ok(at) = std::env::var("FLOOM_DRIVE") {
-            match floom_app::drive::server::Server::bind(&at) {
-                Ok(server) => {
-                    eprintln!("floom: driving on {}", server.at());
-                    self.drive = Some(server);
-                }
-                Err(err) => eprintln!("floom: cannot drive on {at}: {err}"),
-            }
-        }
+        self.drive = bind_drive_desktop();
         let _ = (platform, window);
         match self.build.take() {
             Some(build) => build(&mut host),
@@ -1442,6 +1446,30 @@ mod tests {
     #[test]
     fn every_available_backend_has_a_name() {
         assert!(!current().name().is_empty());
+    }
+}
+
+/// Binds the desktop drive channel when `FLOOM_DRIVE` names an address.
+///
+/// One helper for every desktop entry: the plain closure loop and the devtools
+/// loop are the same host and must expose the same drive vocabulary.
+#[cfg(all(
+    feature = "desktop",
+    any(feature = "renderer-gpu", feature = "renderer-software"),
+    not(target_arch = "wasm32"),
+    not(target_os = "android")
+))]
+pub(crate) fn bind_drive_desktop() -> Option<floom_app::drive::server::Server> {
+    let at = std::env::var("FLOOM_DRIVE").ok()?;
+    match floom_app::drive::server::Server::bind(&at) {
+        Ok(server) => {
+            eprintln!("floom: driving on {}", server.at());
+            Some(server)
+        }
+        Err(err) => {
+            eprintln!("floom: cannot drive on {at}: {err}");
+            None
+        }
     }
 }
 
