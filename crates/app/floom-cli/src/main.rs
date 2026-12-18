@@ -19,6 +19,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
+const SKILL: &str = include_str!("../skills/floom/SKILL.md");
+const ERRORS: &str = include_str!("../../../../docs/errors.md");
+const ERROR_HINT: &str = "run `floom errors` for causes and next steps";
+
 const USAGE: &str = "\
 floom — command line tools for Floom
 
@@ -40,6 +44,8 @@ COMMANDS:
     snapshot <DIR>   Run the snapshot tests; --update rewrites the goldens
     doctor <DIR>     Report which platforms this machine can build, and why not
     package <DIR>    Build a release binary (add --platform <P> for a platform artifact)
+    skill            Print the bundled agent skill
+    errors           Print the CLI error reference
 OPTIONS (run):
     --release              Build the app in release mode
     --no-run               Compile the app without launching it
@@ -96,10 +102,22 @@ fn main() -> ExitCode {
     match run(&args) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("error: {e}");
+            eprintln!("{}", failure(&e));
             ExitCode::FAILURE
         }
     }
+}
+
+fn failure(error: &str) -> String {
+    format!("error: {error}\n{ERROR_HINT}")
+}
+
+fn print_resource(text: &str, name: &str, rest: &[String]) -> Result<(), String> {
+    if !rest.is_empty() {
+        return Err(format!("`floom {name}` takes no arguments"));
+    }
+    print!("{text}");
+    Ok(())
 }
 
 fn run(args: &[String]) -> Result<(), String> {
@@ -117,6 +135,8 @@ fn run(args: &[String]) -> Result<(), String> {
         "snapshot" => snapshot(&args[1..]),
         "doctor" => doctor::run(&args[1..]),
         "package" => package::run(&args[1..]),
+        "skill" => print_resource(SKILL, "skill", &args[1..]),
+        "errors" => print_resource(ERRORS, "errors", &args[1..]),
         "drive" => drive::run(&args[1..]),
         "help" | "-h" | "--help" => {
             print!("{USAGE}");
@@ -1993,5 +2013,37 @@ mod tests {
         // Two positional dirs, or an unknown flag, are rejected.
         assert!(parse_lifecycle(&["a".into(), "b".into()]).is_err());
         assert!(parse_lifecycle(&["--bogus".into()]).is_err());
+    }
+}
+
+#[cfg(test)]
+mod resource_tests {
+    use super::*;
+
+    #[test]
+    fn bundled_skill_and_errors_answer_their_commands() {
+        assert!(SKILL.contains("floom drive"), "skill must teach the driver");
+        assert!(
+            ERRORS.contains("verify-report.json"),
+            "errors must explain verify"
+        );
+        assert!(SKILL.contains("floom errors"));
+        assert!(print_resource(SKILL, "skill", &[]).is_ok());
+        assert!(print_resource(ERRORS, "errors", &[]).is_ok());
+        let error = print_resource(SKILL, "skill", &["extra".into()]).unwrap_err();
+        assert!(error.contains("takes no arguments"), "got: {error}");
+    }
+
+    #[test]
+    fn every_failure_points_at_the_error_reference() {
+        let text = failure("boom");
+        assert!(text.contains("error: boom"), "got: {text}");
+        assert!(text.contains("floom errors"), "got: {text}");
+    }
+
+    #[test]
+    fn the_usage_lists_the_resource_commands() {
+        assert!(USAGE.contains("skill            Print the bundled agent skill"));
+        assert!(USAGE.contains("errors           Print the CLI error reference"));
     }
 }

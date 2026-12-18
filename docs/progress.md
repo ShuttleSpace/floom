@@ -800,3 +800,9 @@ on the nightly compiler``；可用写法是
 
 `Driver::perf()` 从 `RunStats` 取 `frames`、`frame_time`、`paint_time`（毫秒）；线格式 `perf` 回答 `frames=<n> frame_ms=<ms|none> paint_ms=<ms|none>`，没有帧时两项为 `none`。CLI usage 同步。
 测试：`cargo test -p floom-app --test drive --test drive_server`（9+10 passed）覆盖无帧/有帧路径与帧数随请求帧增加；`docs/api/drive.md` 更新词汇表、示例与限制。`cargo clippy -p floom-app -p floom-cli --all-targets -- -D warnings` 通过。
+
+## 39. 2026-12-18 CLI 嵌入代理技能与错误参考（循环 M2）
+
+`floom-cli` 现在随包提供 `floom skill` 与 `floom errors`：前者输出 `crates/app/floom-cli/skills/floom/SKILL.md`（列出 create/run/verify/drive/doctor 的闭环流程），后者输出 `docs/errors.md`（常见失败原因、下一步与退出码约定）。`floom` 的所有失败输出在 `error:` 后追加 `run \`floom errors\` for causes and next steps`，doctor/verify 的启动与报告错误同样走这条路径；usage 与 `--help` 列出两个资源命令。`docs/developer-experience.md` 与 `llms.txt` 同步链接。
+
+验证：`cargo test -p floom-cli` 133 passed（含 `resource_tests` 3 项：随包资源可读、失败行带错误参考提示、usage 列出命令）；`cargo fmt --all --check`、`./scripts/check-llms-links.sh` 通过。

@@ -21,6 +21,7 @@
 | `floom snapshot` | 只跑快照测试（`cargo test -- snapshot`）；`--update` 置 `UPDATE_SNAPSHOTS=1` 重写 golden | 有（2026-11-24） |
 | `floom package` | 按平台打包（`--platform <target>`，`pack::pack`，自包含，不依赖仓内 `scripts/build.sh`） | 有，真实实现 |
 | `floom doctor` | 报 rustc/cargo/host、每个平台所需 target 是否安装、工程钉住的 floom 版本；`--platform X` 让该平台缺 target 变成失败 | 有（2026-11-21）；**不查** GPU、字体、SDK、设备信任 |
+| `floom skill` / `floom errors` | 打印随包嵌入的代理技能与错误参考（`skills/floom/SKILL.md`、`docs/errors.md`）；每次 CLI 失败都提示 `run \`floom errors\`` | 有（2026-12-18）；测试见 `main.rs` 的 `resource_tests` |
 
 所以 G5 的真实缺口不是"命令没有"：`doctor` 已经有了（只回答"这台机器能不能构建这个平台"，判据是 target 是否安装），`check` 会在 cargo 之前先把"这个目录里没有工程"说成人话。`check` 与 `test` 现在各自带着一条真实语义（静态门禁顺序 / 不允许顺手 bless golden），但仍**没有**把 `docs_parity`、`gate` 的其余子集（size、perf、style、module-paths）与 trace 串进来——那是"开发便利 3 分 → 5 分"剩下的距离。
 
@@ -77,6 +78,8 @@ adb logcat -s floom
 2. 运行期：能力缺失报"这个平台支持什么"，不是 `Option::None`。
 3. 平台侧：`PlatformCapabilities` 声明与实现不符是**故意可见的 bug**，不允许用 `unwrap_or_default()` 掩盖（见 [platforms.md](platforms.md)）。
 4. 测试失败：`just gate` 的 skip 必须打印原因，`SKIP ≠ PASS`。
+5. CLI 失败：统一打印 `error: …` 后附 `run \`floom errors\` for causes and next steps`；完整分类见
+   [errors.md](errors.md)，`floom errors` 随包打印同一份。
 
 ## TSX / DSL / 编辑器
 

@@ -65,6 +65,7 @@ native hosts already wired (`floom package --platform ios|android` builds them).
 - [Components](docs/components.md) — widget inventory and the ten contract rules
 - [Tokens](docs/tokens.md) — the four layers a colour or a size may come from
 - [Developer experience](docs/developer-experience.md) — `floom` CLI lifecycle, `run --watch`, devtools
+- [CLI errors](docs/errors.md) — `floom errors`: causes, exit codes and next steps (`floom skill` prints the bundled agent skill at `crates/app/floom-cli/skills/floom/SKILL.md`)
 - [AI first](docs/ai-first.md) — the agent protocol and its MCP server
 - [Platforms](docs/platforms.md) — 9 targets and per-platform capability bindings in one table
 - [Performance](docs/performance.md) — metric ledger, current numbers, gates
