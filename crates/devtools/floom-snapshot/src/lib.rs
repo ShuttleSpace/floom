@@ -145,7 +145,13 @@ pub fn assert_pixels(snapshot: &PixelSnapshot, manifest_dir: &str, name: &str) {
     if expected == png {
         return;
     }
-    let actual = golden.with_file_name(format!("{name}-actual.png"));
+    let actual = match std::env::var_os("FLOOM_ARTIFACT_DIR").filter(|dir| !dir.is_empty()) {
+        Some(dir) => std::path::PathBuf::from(dir).join(format!("{name}-actual.png")),
+        None => golden.with_file_name(format!("{name}-actual.png")),
+    };
+    if let Some(parent) = actual.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
     let written = std::fs::write(&actual, &png);
     let where_it_is = match written {
         Ok(()) => format!("the picture that failed is at {}", actual.display()),

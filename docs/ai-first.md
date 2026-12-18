@@ -25,7 +25,7 @@
 | A1 | ~~跑起来的 app 没有 agent 口~~ **已闭（2026-11-23）**：`AgentApp` 抽成 trait，`WindowApp` 让协议直接驱动真实 `WidgetHost`，`spawn_bridge` 把 loopback 请求交给持有窗口的线程；`floom-window-software --agent <port>` 在 CI 里被脚本问出树、点中按钮 | — | 见下节「已闭的缺口」 |
 | A2 | ~~**无 `floom mcp`**~~ **已闭（2026-11-24）**：`floom-mcp` 把五个工具（树/语义/点/输入/截图）包成 MCP，stdio + JSON-RPC；它只附到已在跑的 app，不启动进程 | harness 里不用再写胶水 | `crates/app/floom-mcp`、`tests/protocol.rs` 8 passed |
 | A3 | ~~**语义动作 ID 不稳定**~~ **已闭（2026-11-24）**：`Selector::Key("increment")` 按作者声明的名字定位，跨位置、跨文案、跨列表重排都不变；`Selector::Id` 仍可用但不持久 | 一次 i18n 改动不会再让脚本报废 | `Child::named` / `WidgetHost::set_agent_key` + `tests/agent_keys.rs` 4 passed |
-| A4 | ~~失败工件不成套~~ **已闭（2026-11-24）**：拒绝的命令现在落一目录证据；像素 golden 失败会写出 `-actual.png` | 见「已闭的缺口」 | `floom-accuracy/src/agent/session.rs`、`floom-snapshot/src/lib.rs` |
+| A4 | ~~失败工件不成套~~ **已闭（2026-11-24，2026-12-18 接入默认目录）**：拒绝的命令落一目录证据；像素 golden 失败写出 `-actual.png`；`floom run`/`test`/`check`/`verify`/`snapshot` 默认统一落到 `target/floom-artifacts/<name>/`，可用 `--artifact-dir` 覆盖或 `--no-artifacts` 关闭 | 见「已闭的缺口」 | `floom-cli/src/artifacts.rs`、`floom-accuracy/src/agent/session.rs`、`floom-snapshot/src/lib.rs` |
 | A5 | ~~**token 分层文档**~~ **已闭（2026-11-24）**：四层（全局主题 → 设计系统 → 组件表 → 实例 prop）、各层谁能写、改一层会动什么，以及门禁**不**检查什么 | agent 不必再猜"能不能直接写颜色" | [tokens.md](tokens.md)、`gate style` |
 | A6 | ~~**CLI 没有 agent 子命令**~~ **已闭（2026-11-24）**：`floom verify`（fmt → check → test 一条命令一个退出码）与 `floom snapshot [--update]`（只跑快照测试） | agent 不必再手敲三条 cargo 命令 | `floom-cli/src/main.rs` 的 `VERIFY_STEPS`/`SNAPSHOT_STEPS` |
 
@@ -42,9 +42,11 @@
 - **命令被拒**（agent 侧）：`AgentSession::with_artifact_dir(dir)` 后，每条失败的请求写 `dir/failure-NN/`，内含 `command.json`（请求 + 拒绝原因）、`tree.json`、`semantics.json`、`screenshot.png`（真实像素，`PixelSnapshot` → PNG）、`README.md`（说明每个文件是什么）。编号取自目录（不是计数器），因为桥每条连接一个 session，两个不能互相覆盖。写失败只在 stderr 说一句，原错误原样返回——工件不能掩盖失败。
 - **像素 golden 变了**（测试侧）：`floom_snapshot::assert_pixels(&snapshot, manifest_dir, name)` 把 golden 存成同名 `.png`，不符时把失败的那张写成 `<name>-actual.png`，panic 消息直接说"golden 在 X，失败的那张在 Y"。文本 golden 本来就有行 diff，像素没有，所以证据就是两张图。
 
-证据：`crates/system/floom-accuracy/tests/agent_artifacts.rs`（3 个测试：拒绝留下五件、成功什么都不写、两次失败各有编号）、`crates/devtools/floom-snapshot/tests/pixel_golden.rs`（2 个：bless 后同图通过且不留文件；变了的图 panic 消息点名 `-actual.png` 且文件是 PNG）。
+- **默认目录（2026-12-18）**：`floom run`、`test`、`check`、`verify`、`snapshot` 每次启动先清空 `<app>/target/floom-artifacts/<name>/`（`<name>` 取包名；TSX 取文件 stem），再把绝对路径放进 `FLOOM_ARTIFACT_DIR` 传给子进程。`--artifact-dir <PATH>` 换目录，`--no-artifacts` 不清理、不创建、并从子进程环境移除该变量。CLI 自己失败时写 `command.txt`（argv/状态/cwd）与 `stdout.log`/`stderr.log`；现有记录器直接复用同一个环境变量：`AgentSession::new` 默认读取它，`assert_pixels` 失败时把 `-actual.png` 写到该目录；`verify --host` 把 `verify-report.json`/`verify-shot.bmp` 写进去，关闭工件时报告只打印不落盘（临时截图用完即删）。
 
-未做：把 agent 工件接进 `floom test`/`floom run` 的默认行为（要定"默认目录"与清理策略），以及 trace（现在只有树/语义/像素，没有请求时间线）。
+证据：`crates/system/floom-accuracy/tests/agent_artifacts.rs`（3 个测试：拒绝留下五件、成功什么都不写、两次失败各有编号）、`crates/devtools/floom-snapshot/tests/pixel_golden.rs`（3 个：bless 后同图通过且不留文件；变了的图 panic 消息点名 `-actual.png` 且文件是 PNG；设置工件目录后失败图写到该目录而不是 golden 旁）、`crates/app/floom-cli/tests/artifacts.rs`（3 个端到端：`test` 默认清理/覆盖/关闭并验证子进程环境；失败命令留下日志；`run` 同样清理与关闭）、`crates/app/floom-cli/src/artifacts.rs` 单元测试（默认/覆盖/关闭）。
+
+未做：trace（现在只有树/语义/像素，没有请求时间线）。
 
 ## 已闭的缺口
 

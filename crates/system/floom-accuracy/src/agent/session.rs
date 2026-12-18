@@ -118,7 +118,9 @@ impl<'a, A: AgentApp> AgentSession<'a, A> {
             app,
             token: None,
             stats: PerformanceSummary::default(),
-            artifacts: None,
+            artifacts: std::env::var_os("FLOOM_ARTIFACT_DIR")
+                .filter(|dir| !dir.is_empty())
+                .map(std::path::PathBuf::from),
             failures: 0,
         }
     }

@@ -6,7 +6,7 @@
 //! "does this app, on a host, present a frame and a named control tree" — an app
 //! can pass every test and still come up blank. So this phase launches the app
 //! with the drive channel on, asks it the questions a user's eyes would, and
-//! writes the answers to `verify-report.json` next to the app.
+//! writes the answers to `verify-report.json` in the command artifact directory.
 //!
 //! Copied from Expo Exact's `verify` (see `docs/competitors/expo-exact.md` §4):
 //! one command, one exit code, and every check named with what it proves.
@@ -64,7 +64,7 @@ pub fn local_host() -> &'static str {
 }
 
 /// Runs the host phase for `host` in `dir` and returns the report.
-pub fn run(dir: &Path, host: &str) -> Result<Report, String> {
+pub fn run(dir: &Path, host: &str, artifact_dir: Option<&Path>) -> Result<Report, String> {
     let local = local_host();
     if host != local {
         return Err(format!(
@@ -85,9 +85,16 @@ pub fn run(dir: &Path, host: &str) -> Result<Report, String> {
 
     let source_mtime_ns = newest_source_ns(dir);
     let (mut checks, build_mtime_ns) = ask_the_app(host, &addr, source_mtime_ns);
-    checks.push(screenshot_check(dir, &addr));
+    checks.push(screenshot_check(&addr, artifact_dir));
     stop(&mut child);
-    Ok(finish(dir, host, checks, build_mtime_ns, source_mtime_ns))
+    Ok(finish(
+        dir,
+        host,
+        checks,
+        build_mtime_ns,
+        source_mtime_ns,
+        artifact_dir,
+    ))
 }
 
 /// Spawns `cargo run` with the drive channel on loopback, port 0 so two runs
@@ -216,9 +223,23 @@ fn ask_the_app(
 
 /// Asks the app for the last presented frame and checks that it carries
 /// content rather than a blank surface.
-fn screenshot_check(dir: &Path, addr: &str) -> Check {
-    let path = dir.join("verify-shot.bmp");
-    let _ = fs::remove_file(&path);
+fn screenshot_check(addr: &str, artifact_dir: Option<&Path>) -> Check {
+    let (path, temporary) = match artifact_dir {
+        Some(dir) => (dir.join("verify-shot.bmp"), false),
+        None => (
+            std::env::temp_dir().join(format!("floom-verify-shot-{}.bmp", std::process::id())),
+            true,
+        ),
+    };
+    let result = screenshot_check_at(&path, addr);
+    if temporary {
+        let _ = fs::remove_file(&path);
+    }
+    result
+}
+
+fn screenshot_check_at(path: &Path, addr: &str) -> Check {
+    let _ = fs::remove_file(path);
     let command = format!("screenshot {}", path.display());
     let reply = match crate::drive::ask(addr, &command) {
         Ok(lines) => lines.join(" "),
@@ -237,7 +258,7 @@ fn screenshot_check(dir: &Path, addr: &str) -> Check {
             detail: format!("screenshot answered: {reply}"),
         };
     };
-    let bytes = match fs::read(&path) {
+    let bytes = match fs::read(path) {
         Ok(bytes) => bytes,
         Err(err) => {
             return Check {
@@ -476,6 +497,7 @@ fn finish(
     checks: Vec<Check>,
     build_mtime_ns: Option<u128>,
     source_mtime_ns: Option<u128>,
+    artifact_dir: Option<&Path>,
 ) -> Report {
     let commit = Command::new("git")
         .args(["rev-parse", "--short", "HEAD"])
@@ -485,7 +507,10 @@ fn finish(
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
         .unwrap_or_else(|| "unknown".to_string());
-    let artifacts = if dir.join("verify-shot.bmp").is_file() {
+    let artifacts = if artifact_dir
+        .map(|artifact_dir| artifact_dir.join("verify-shot.bmp").is_file())
+        .unwrap_or(false)
+    {
         vec!["verify-shot.bmp".to_string()]
     } else {
         Vec::new()
@@ -504,7 +529,7 @@ fn finish(
 ///
 /// Hand-written JSON on purpose: `floom-cli` is dependency-free by design (see
 /// its `Cargo.toml`), and the report has no strings that need escaping today.
-pub fn write(report: &Report, dir: &Path) -> Result<(), String> {
+pub fn write(report: &Report, dir: Option<&Path>) -> Result<(), String> {
     let mut json = String::new();
     json.push_str("{\n");
     json.push_str(&format!("  \"host\": \"{}\",\n", report.host));
@@ -546,8 +571,10 @@ pub fn write(report: &Report, dir: &Path) -> Result<(), String> {
         ));
     }
     json.push_str("]\n}\n");
-    let path = dir.join("verify-report.json");
-    fs::write(&path, json).map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+    let path = dir.map(|dir| dir.join("verify-report.json"));
+    if let Some(path) = &path {
+        fs::write(path, json).map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+    }
 
     println!("host verify ({}) on commit {}", report.host, report.commit);
     for check in &report.checks {
@@ -558,7 +585,10 @@ pub fn write(report: &Report, dir: &Path) -> Result<(), String> {
             check.detail
         );
     }
-    println!("report: {}", path.display());
+    match path {
+        Some(path) => println!("report: {}", path.display()),
+        None => println!("report: not written (--no-artifacts)"),
+    }
     Ok(())
 }
 
@@ -639,7 +669,7 @@ mod tests {
             ],
             artifacts: vec![],
         };
-        write(&report, &dir).unwrap();
+        write(&report, Some(&dir)).unwrap();
         let json = std::fs::read_to_string(dir.join("verify-report.json")).unwrap();
         assert!(json.contains("\"commit\": \"abc1234\""), "{json}");
         assert!(

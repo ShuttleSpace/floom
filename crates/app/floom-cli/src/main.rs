@@ -4,6 +4,7 @@
 //! Stage 1 ships `floom create`, which scaffolds a Flutter-style project: a
 //! Rust core under `src/` plus one directory per target platform.
 
+mod artifacts;
 mod doctor;
 mod drive;
 mod host_verify;
@@ -55,6 +56,8 @@ OPTIONS (run):
     --poll-ms <N>          Watch poll period in ms (default: 200)
     --debounce-ms <N>      Settle time before a rebuild fires (default: 100)
     --no-relaunch          Watch + rebuild only, no window (latency harness)
+    --artifact-dir <PATH>  Artifact directory (default: <app>/target/floom-artifacts/<name>)
+    --no-artifacts         Disable the artifact directory for this command
 
 OPTIONS (create):
     --template <KIND>      app (default) or plugin
@@ -76,6 +79,8 @@ OPTIONS (check / test / package):
     --features <LIST>      Cargo features (repeatable)
     --platform <NAME>      One platform to target (package only):
                              android,ios,ohos,web,windows,linux,macos
+    --artifact-dir <PATH>  Artifact directory (default: <app>/target/floom-artifacts/<name>)
+    --no-artifacts         Disable the artifact directory for this command
 
 OPTIONS (package):
     --abi <ABI>            Android ABI to build (default: arm64-v8a)
@@ -672,6 +677,8 @@ struct LifecycleOpts {
     release: bool,
     features: Vec<String>,
     platform: Option<String>,
+    artifact_dir: Option<String>,
+    no_artifacts: bool,
 }
 
 fn parse_lifecycle(args: &[String]) -> Result<LifecycleOpts, String> {
@@ -679,6 +686,8 @@ fn parse_lifecycle(args: &[String]) -> Result<LifecycleOpts, String> {
     let mut release = false;
     let mut features = Vec::new();
     let mut platform = None;
+    let mut artifact_dir = None;
+    let mut no_artifacts = false;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -699,6 +708,18 @@ fn parse_lifecycle(args: &[String]) -> Result<LifecycleOpts, String> {
                         .to_string(),
                 );
             }
+            "--artifact-dir" => {
+                i += 1;
+                artifact_dir = Some(
+                    args.get(i)
+                        .ok_or("`--artifact-dir` requires a value")?
+                        .to_string(),
+                );
+            }
+            "--no-artifacts" => no_artifacts = true,
+            flag if flag.starts_with("--artifact-dir=") => {
+                artifact_dir = Some(flag["--artifact-dir=".len()..].to_string());
+            }
             flag if flag.starts_with('-') => {
                 return Err(format!("unknown option `{flag}` for this command"));
             }
@@ -716,7 +737,18 @@ fn parse_lifecycle(args: &[String]) -> Result<LifecycleOpts, String> {
         release,
         features,
         platform,
+        artifact_dir,
+        no_artifacts,
     })
+}
+
+fn lifecycle_artifacts(opts: &LifecycleOpts) -> Result<artifacts::Artifacts, String> {
+    artifacts::Artifacts::prepare(
+        &opts.dir,
+        &artifacts::project_name(&opts.dir),
+        opts.artifact_dir.as_deref(),
+        opts.no_artifacts,
+    )
 }
 
 /// `floom check <DIR>` — type-check the project without producing a binary.
@@ -732,10 +764,11 @@ const CHECK_STEPS: [&[&str]; 2] = [&["fmt", "--all", "--check"], &["check", "--a
 fn check(args: &[String]) -> Result<(), String> {
     let opts = parse_lifecycle(args)?;
     require_manifest(&opts.dir)?;
+    let artifacts = lifecycle_artifacts(&opts)?;
     for step in CHECK_STEPS {
         let argv = check_argv(step, &opts.features);
         let borrowed: Vec<&str> = argv.iter().map(String::as_str).collect();
-        cargo_run(&opts.dir, &borrowed)
+        cargo_run(&opts.dir, &borrowed, Some(&artifacts))
             .map_err(|error| format!("{error} — `floom check` stopped here"))?;
     }
     Ok(())
@@ -780,6 +813,7 @@ fn require_manifest(dir: &Path) -> Result<(), String> {
 fn test(args: &[String]) -> Result<(), String> {
     let opts = parse_lifecycle(args)?;
     require_manifest(&opts.dir)?;
+    let artifacts = lifecycle_artifacts(&opts)?;
     let mut cmd = Command::new("cargo");
     cmd.args(["test", "--no-fail-fast"])
         .env_remove("UPDATE_SNAPSHOTS")
@@ -787,8 +821,8 @@ fn test(args: &[String]) -> Result<(), String> {
     for feature in &opts.features {
         cmd.arg("--features").arg(feature);
     }
-    let status = cmd
-        .status()
+    let status = artifacts
+        .run_logged(&mut cmd)
         .map_err(|e| format!("cannot run `cargo test`: {e}"))?;
     if status.success() {
         Ok(())
@@ -829,15 +863,22 @@ fn verify(args: &[String]) -> Result<(), String> {
     }
     let opts = parse_lifecycle(&rest)?;
     require_manifest(&opts.dir)?;
+    let artifacts = lifecycle_artifacts(&opts)?;
     for step in VERIFY_STEPS {
-        cargo_run(&opts.dir, step)
+        cargo_run(&opts.dir, step, Some(&artifacts))
             .map_err(|error| format!("{error} — `floom verify` stopped here"))?;
     }
     if let Some(host) = host {
-        let report = host_verify::run(&opts.dir, &host)?;
-        host_verify::write(&report, &opts.dir)?;
+        let report = host_verify::run(&opts.dir, &host, artifacts.dir()).inspect_err(|error| {
+            artifacts.record_error("verify-error.txt", error);
+        })?;
+        host_verify::write(&report, artifacts.dir())?;
         if !report.ok() {
-            return Err("host verification failed — see verify-report.json".to_string());
+            let where_it_is = artifacts
+                .dir()
+                .map(|dir| dir.join("verify-report.json").display().to_string())
+                .unwrap_or_else(|| "the printed report".to_string());
+            return Err(format!("host verification failed — see {where_it_is}"));
         }
     }
     Ok(())
@@ -856,19 +897,20 @@ fn snapshot(args: &[String]) -> Result<(), String> {
     }
     let opts = parse_lifecycle(&rest)?;
     require_manifest(&opts.dir)?;
+    let artifacts = lifecycle_artifacts(&opts)?;
     let mut cmd = Command::new("cargo");
     cmd.args(SNAPSHOT_STEPS[0]).current_dir(&opts.dir);
     if update {
         cmd.env("UPDATE_SNAPSHOTS", "1");
     }
-    let status = cmd
-        .status()
+    let status = artifacts
+        .run_logged(&mut cmd)
         .map_err(|e| format!("cannot run `cargo test`: {e}"))?;
     if status.success() {
         Ok(())
     } else {
         Err(format!(
-            "snapshot tests failed ({status}) — the failing picture is next to its golden as `-actual.png`"
+            "snapshot tests failed ({status}) — the failing picture is in the artifact directory"
         ))
     }
 }
@@ -877,12 +919,18 @@ fn snapshot(args: &[String]) -> Result<(), String> {
 const SNAPSHOT_STEPS: [&[&str]; 1] = [&["test", "--no-fail-fast", "--", "snapshot"]];
 
 /// Run one cargo invocation in `dir` and report which one failed.
-fn cargo_run(dir: &Path, argv: &[&str]) -> Result<(), String> {
-    let status = Command::new("cargo")
-        .args(argv)
-        .current_dir(dir)
-        .status()
-        .map_err(|e| format!("cannot run `cargo {}`: {e}", argv.join(" ")))?;
+fn cargo_run(
+    dir: &Path,
+    argv: &[&str],
+    artifacts: Option<&artifacts::Artifacts>,
+) -> Result<(), String> {
+    let mut cmd = Command::new("cargo");
+    cmd.args(argv).current_dir(dir);
+    let status = match artifacts {
+        Some(artifacts) => artifacts.run_logged(&mut cmd),
+        None => cmd.status(),
+    }
+    .map_err(|e| format!("cannot run `cargo {}`: {e}", argv.join(" ")))?;
     if status.success() {
         Ok(())
     } else {

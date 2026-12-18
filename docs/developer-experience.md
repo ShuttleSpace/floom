@@ -15,9 +15,9 @@
 | `floom run` | 构建 + 启动 | 有 |
 | `floom run --watch` | 监听文件，改动后重建并重启 | 有（**文件级热重启**，非状态保留） |
 | `floom check` | 先看目录里有没有工程，然后按 CI 的便宜门禁顺序跑：`cargo fmt --all --check` → `cargo check --all-targets`（`--features` 只加在后者） | 有（2026-11-25）；不再是 `cargo check` 的改名——绿了意味着 CI 的两个静态 job 也会绿 |
-| `floom test` | 转发 `cargo test` | 有，但**只是转发**：不输出 ops/mount/nodes 级 trace |
+| `floom test` | 转发 `cargo test`；默认清空并导出工件目录 `target/floom-artifacts/<name>/`（`--artifact-dir` 覆盖，`--no-artifacts` 关闭） | 有，但**只是转发**：不输出 ops/mount/nodes 级 trace |
 | `floom verify` | `cargo fmt --all --check` → `cargo check --all-targets` → `cargo test --no-fail-fast`，一条命令一个退出码 | 有（2026-11-24）；便宜的先跑，测试最后 |
-| `floom verify --host <host>` | 上面三步之后真的把 app 跑起来（`FLOOM_DRIVE=127.0.0.1:0`，从应用打印的 `floom: driving on` 读端口），用驱动问它：`receipt` 的构建不早于源码（`fresh-build`）、`settle` 是否停下来、`tree` 非空、每个控件有名字、截图帧有内容（`frame-has-content`）；写 `verify-report.json`（host、commit、build/source mtime、每条检查、artifact） | 有（2026-12-04）；今天只驱动桌面宿主（macos/linux/windows），手机是人工清单的一行 |
+| `floom verify --host <host>` | 上面三步之后真的把 app 跑起来（`FLOOM_DRIVE=127.0.0.1:0`，从应用打印的 `floom: driving on` 读端口），用驱动问它：`receipt` 的构建不早于源码（`fresh-build`）、`settle` 是否停下来、`tree` 非空、每个控件有名字、截图帧有内容（`frame-has-content`）；写工件目录下的 `verify-report.json`（host、commit、build/source mtime、每条检查、artifact） | 有（2026-12-04，2026-12-18 接入默认工件目录）；今天只驱动桌面宿主（macos/linux/windows），手机是人工清单的一行 |
 | `floom snapshot` | 只跑快照测试（`cargo test -- snapshot`）；`--update` 置 `UPDATE_SNAPSHOTS=1` 重写 golden | 有（2026-11-24） |
 | `floom package` | 按平台打包（`--platform <target>`，`pack::pack`，自包含，不依赖仓内 `scripts/build.sh`） | 有，真实实现 |
 | `floom doctor` | 报 rustc/cargo/host、每个平台所需 target 是否安装、工程钉住的 floom 版本；`--platform X` 让该平台缺 target 变成失败 | 有（2026-11-21）；**不查** GPU、字体、SDK、设备信任 |

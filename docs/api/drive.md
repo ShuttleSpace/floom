@@ -112,9 +112,10 @@ Exact 的 `verify` 是"构建 + 测试 + 明暗 + 多屏宽 + a11y 树"一份报
 | `frame-has-content` | `screenshot` 写出的 BMP 至少有一个像素与背景不同——不是一张只有底色的空白帧；失败说清是 `shot=none`、文件读不到还是全空白 |
 
 端口不写死：app 用 `FLOOM_DRIVE=127.0.0.1:0` 绑定并打印 `floom: driving on <addr>`，CLI 读
-那一行。报告写在 app 目录的 `verify-report.json`，带 `host`、`commit`、`build_mtime_ns` 和
-`source_mtime_ns`（证据会过期，先把"哪个提交、哪台宿主、哪个构建"记下来）。截图的 BMP 写到 app 目录的
-`verify-shot.bmp`，检查通过时作为 artifact 记进报告。软件 presenter 和 GPU presenter（回读最后一帧纹理）都能答，
+那一行。报告写在项目命令的默认工件目录（`<app>/target/floom-artifacts/<name>/verify-report.json`，可用
+`--artifact-dir` 覆盖）的 `verify-report.json`，带 `host`、`commit`、`build_mtime_ns` 和
+`source_mtime_ns`（证据会过期，先把"哪个提交、哪台宿主、哪个构建"记下来）。截图的 BMP 写到同目录的
+`verify-shot.bmp`，检查通过时作为 artifact 记进报告；`--no-artifacts` 时报告只打印、临时截图用完即删。软件 presenter 和 GPU presenter（回读最后一帧纹理）都能答，
 读不到帧的后端仍写 `shot=none` 并让检查失败。`--host` 只接受本机宿主，手机/模拟器
 的验证仍是 `docs/testing/manual-checks.md` 里的行。实现在
 `crates/app/floom-cli/src/host_verify.rs`，客户端共用 `crates/app/floom-cli/src/drive.rs` 的 `ask`。

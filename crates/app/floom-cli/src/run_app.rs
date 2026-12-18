@@ -22,6 +22,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
 use std::time::{Duration, Instant};
 
+use crate::artifacts::{self, Artifacts};
 use crate::watch::{Watch, WatchError};
 
 const DEFAULT_FEATURES: &str = "desktop,renderer-gpu";
@@ -61,6 +62,8 @@ struct RunOpts {
     poll_ms: u64,
     debounce_ms: u64,
     no_relaunch: bool,
+    artifact_dir: Option<String>,
+    no_artifacts: bool,
 }
 
 /// Entry point for `floom run`.
@@ -71,7 +74,13 @@ pub fn run(args: &[String]) -> Result<(), String> {
         .canonicalize()
         .map_err(|e| format!("cannot open {}: {e}", opts.app.display()))?;
     if app.is_dir() {
-        return run_rust_dir(&app, &opts);
+        let artifacts = Artifacts::prepare(
+            &app,
+            &artifacts::project_name(&app),
+            opts.artifact_dir.as_deref(),
+            opts.no_artifacts,
+        )?;
+        return run_rust_dir(&app, &opts, &artifacts);
     }
     if !app.is_file() {
         return Err(format!("{} is not a file", app.display()));
@@ -86,10 +95,20 @@ pub fn run(args: &[String]) -> Result<(), String> {
         }
     }
 
+    let app_dir = app.parent().unwrap_or(Path::new("."));
+    let name = app
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "app".to_string());
+    let artifacts = Artifacts::prepare(
+        app_dir,
+        &name,
+        opts.artifact_dir.as_deref(),
+        opts.no_artifacts,
+    )?;
     let floom_root = resolve_floom_path(opts.floom_path.as_deref(), &app)?;
     let crates = locate_crates(&floom_root)?;
     let patches = forwarded_patches(&floom_root);
-    let app_dir = app.parent().unwrap_or(Path::new("."));
     let crate_dir = app_dir.join(".floom").join("run");
 
     write_project(&crate_dir, &app, &crates, &opts.features, &patches)?;
@@ -104,11 +123,11 @@ pub fn run(args: &[String]) -> Result<(), String> {
     };
 
     if opts.watch {
-        return watch_run(&opts, &crate_dir, &target_dir, &app);
+        return watch_run(&opts, &crate_dir, &target_dir, &app, &artifacts);
     }
 
     if opts.build_only {
-        build_app(&crate_dir, &target_dir, opts.release)?;
+        build_app(&crate_dir, &target_dir, opts.release, &artifacts)?;
         return Ok(());
     }
 
@@ -121,7 +140,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
         cmd.arg("--release");
     }
     cmd.env("CARGO_TARGET_DIR", &target_dir);
-    let status = cmd.status().map_err(|e| format!("cannot run cargo: {e}"))?;
+    let status = artifacts
+        .run_logged(&mut cmd)
+        .map_err(|e| format!("cannot run cargo: {e}"))?;
     if status.success() {
         Ok(())
     } else {
@@ -142,7 +163,12 @@ fn binary_path(target_dir: &Path, release: bool) -> PathBuf {
 
 /// `cargo build` the generated crate, forwarding `--release`. Used by both the
 /// `--no-run` path and the watch loop; errors carry the cargo failure.
-fn build_app(crate_dir: &Path, target_dir: &Path, release: bool) -> Result<PathBuf, String> {
+fn build_app(
+    crate_dir: &Path,
+    target_dir: &Path,
+    release: bool,
+    artifacts: &Artifacts,
+) -> Result<PathBuf, String> {
     let mut cmd = Command::new("cargo");
     cmd.arg("build")
         .arg("--manifest-path")
@@ -151,7 +177,9 @@ fn build_app(crate_dir: &Path, target_dir: &Path, release: bool) -> Result<PathB
         cmd.arg("--release");
     }
     cmd.env("CARGO_TARGET_DIR", target_dir);
-    let status = cmd.status().map_err(|e| format!("cannot run cargo: {e}"))?;
+    let status = artifacts
+        .run_logged(&mut cmd)
+        .map_err(|e| format!("cannot run cargo: {e}"))?;
     if status.success() {
         Ok(binary_path(target_dir, release))
     } else {
@@ -174,8 +202,9 @@ fn watch_run(
     crate_dir: &Path,
     target_dir: &Path,
     app: &Path,
+    artifacts: &Artifacts,
 ) -> Result<(), String> {
-    let bin = build_app(crate_dir, target_dir, opts.release)?;
+    let bin = build_app(crate_dir, target_dir, opts.release, artifacts)?;
     println!(
         "floom: watching {} for changes (poll {}ms, debounce {}ms)",
         app.display(),
@@ -216,7 +245,7 @@ fn watch_run(
         }
 
         let rebuild_start = Instant::now();
-        let bin = build_app(crate_dir, target_dir, opts.release)?;
+        let bin = build_app(crate_dir, target_dir, opts.release, artifacts)?;
         let rebuild_ms = rebuild_start.elapsed();
 
         let relaunch_ms = if opts.no_relaunch {
@@ -243,7 +272,7 @@ fn watch_run(
 /// apps that answer it are the ones built on `run_desktop_software_watched`, which
 /// rebuilds in place and keeps widget state; an app that ignores the flag simply
 /// runs, which is why this is a flag and not a contract.
-fn run_rust_dir(dir: &Path, opts: &RunOpts) -> Result<(), String> {
+fn run_rust_dir(dir: &Path, opts: &RunOpts, artifacts: &Artifacts) -> Result<(), String> {
     let manifest = dir.join("Cargo.toml");
     if !manifest.is_file() {
         return Err(format!(
@@ -259,9 +288,10 @@ fn run_rust_dir(dir: &Path, opts: &RunOpts) -> Result<(), String> {
             dir.display()
         );
     }
-    let status = Command::new(&argv[0])
-        .args(&argv[1..])
-        .status()
+    let mut cmd = Command::new(&argv[0]);
+    cmd.args(&argv[1..]);
+    let status = artifacts
+        .run_logged(&mut cmd)
         .map_err(|e| format!("cannot run {}: {e}", argv[0]))?;
     if status.success() {
         Ok(())
@@ -308,6 +338,8 @@ fn parse(args: &[String]) -> Result<RunOpts, String> {
     let mut poll_ms = DEFAULT_POLL_MS;
     let mut debounce_ms = DEFAULT_DEBOUNCE_MS;
     let mut no_relaunch = false;
+    let mut artifact_dir = None;
+    let mut no_artifacts = false;
 
     let mut i = 0;
     while i < args.len() {
@@ -352,6 +384,15 @@ fn parse(args: &[String]) -> Result<RunOpts, String> {
                         .to_string(),
                 );
             }
+            "--artifact-dir" => {
+                i += 1;
+                artifact_dir = Some(
+                    args.get(i)
+                        .ok_or("`--artifact-dir` requires a value")?
+                        .to_string(),
+                );
+            }
+            "--no-artifacts" => no_artifacts = true,
             flag if flag.starts_with('-') => {
                 return Err(format!("unknown option `{flag}` for `run`"));
             }
@@ -374,6 +415,8 @@ fn parse(args: &[String]) -> Result<RunOpts, String> {
         poll_ms,
         debounce_ms,
         no_relaunch,
+        artifact_dir,
+        no_artifacts,
     })
 }
 
@@ -470,7 +513,7 @@ fn locate_crates(root: &Path) -> Result<BTreeMap<String, PathBuf>, String> {
 
 /// The package name in a manifest, read without a TOML parser: the `name` key
 /// of the `[package]` table is enough for a path dependency.
-fn package_name(manifest: &Path) -> Option<String> {
+pub(crate) fn package_name(manifest: &Path) -> Option<String> {
     let text = fs::read_to_string(manifest).ok()?;
     let mut in_package = false;
     for line in text.lines() {
