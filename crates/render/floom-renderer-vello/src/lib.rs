@@ -17,7 +17,7 @@ mod gpu;
 #[cfg(feature = "gpu")]
 pub use budget::{CacheTrimTelemetry, GpuCacheBudget, MemoryPressure};
 #[cfg(feature = "gpu")]
-pub use gpu::{GpuFrameStats, VelloGpuPresenter};
+pub use gpu::{GpuFrameStats, GpuFrameTiming, VelloGpuPresenter};
 
 use floom_renderer::{FrameInfo, Renderer, RendererCapabilities};
 use floom_scene::{DamageRegion, Scene, SceneNode};

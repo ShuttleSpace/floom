@@ -9,18 +9,23 @@
 //!
 //! ## What is being measured, exactly
 //!
-//! Wall time around `render_offscreen_scaled`, which ends by polling the device
-//! until the work is done and mapping the readback buffer. So the number
-//! includes encoding on the CPU, the submit, the GPU actually finishing, and
-//! one copy of the pixels back to memory. It is **not** the GPU's own idea of
-//! its execution time: that needs timestamp queries, and this presenter asks
-//! for no device features (`DeviceDescriptor::default()`), so claiming
-//! "GPU time" would be claiming something the probe does not measure.
+//! Two numbers per frame, both from the same offscreen render:
 //!
-//! Readback is in the number because the alternative — timing a submit that a
-//! GPU finishes after the timer has already stopped — reads fast and says
-//! nothing. A window frame presents instead of reading back, so treat these
-//! numbers as an upper bound on present cost, not as the window's frame time.
+//! * `submit_to_readback_*` — wall time around Vello's render submission and
+//!   the pixel readback (including command recording, the GPU wait and one
+//!   copy of the pixels back to host memory). A window presents instead of
+//!   reading back, so this remains an upper bound on present cost.
+//! * `gpu_pass_*` — GPU timestamp span from a pass written just before Vello's
+//!   render submission to one written just after it, enabled only when the
+//!   adapter/device exposes `TIMESTAMP_QUERY`. When it is missing the probe
+//!   says `timestamps=unavailable` and prints `none` for the GPU numbers
+//!   instead of inventing one.
+//!
+//! Readback is in the wall number because timing a submit the GPU finishes
+//! later reads fast and says nothing. GPU timestamps wrap the render work
+//! only, not the readback copy. They still include the tiny timestamp passes
+//! and the wait for the end stamp to become resolvable, so read the span as
+//! the GPU work between the two stamps, not a bare kernel time.
 //!
 //! ## Why it asserts almost nothing
 //!
@@ -42,8 +47,6 @@
 //! `--ignored`.
 
 #![cfg(feature = "gpu")]
-
-use std::time::Instant;
 
 use floom_renderer_vello::VelloGpuPresenter;
 use floom_scene::{ResourceRegistry, Scene, SceneNode};
@@ -155,6 +158,7 @@ fn a_frame_of_a_realistic_scene_has_a_measurable_cost() {
         return;
     };
     let adapter = gpu.adapter_info();
+    let timestamps = gpu.gpu_timestamps_enabled();
     let mut resources = ResourceRegistry::new();
     let scene = frame(&mut resources);
 
@@ -163,38 +167,75 @@ fn a_frame_of_a_realistic_scene_has_a_measurable_cost() {
             .expect("the warm-up frame renders and reads back");
     }
 
-    let mut samples = Vec::with_capacity(FRAMES);
+    let mut wall_samples = Vec::with_capacity(FRAMES);
+    let mut gpu_samples = Vec::with_capacity(FRAMES);
     for _ in 0..FRAMES {
-        let started = Instant::now();
-        let pixels = gpu
-            .render_offscreen_scaled(&scene, &resources, W, H, SCALE)
+        let (pixels, timing) = gpu
+            .render_offscreen_scaled_timed(&scene, &resources, W, H, SCALE)
             .expect("the timed frame renders and reads back");
-        samples.push(started.elapsed().as_secs_f64() * 1_000.0);
         // A frame that drew nothing is fast and meaningless; this keeps a
         // broken encoder from reporting an excellent time.
         assert!(
             pixels.iter().any(|byte| *byte != 0),
             "the timed frame carried no ink, so its time is not a frame time"
         );
+        wall_samples.push(timing.submit_to_readback_ms);
+        match timing.gpu_pass_ms {
+            Some(value) => gpu_samples.push(value),
+            None if timestamps => {
+                panic!("TIMESTAMP_QUERY was enabled but the GPU timestamp could not be read")
+            }
+            None => {}
+        }
     }
+    assert!(
+        !timestamps || gpu_samples.len() == FRAMES,
+        "every frame must report a GPU span when timestamps are enabled"
+    );
 
-    samples.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
-    let median = samples[samples.len() / 2];
-    let p95 = samples[(samples.len() * 95) / 100];
-    let worst = samples[samples.len() - 1];
+    wall_samples.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    gpu_samples.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    let wall_median = wall_samples[FRAMES / 2];
+    let wall_p95 = wall_samples[(FRAMES * 95) / 100];
+    let wall_worst = wall_samples[FRAMES - 1];
+    let (gpu_median, gpu_p95, gpu_worst) = if gpu_samples.len() == FRAMES {
+        (
+            format!("{:.2}ms", gpu_samples[FRAMES / 2]),
+            format!("{:.2}ms", gpu_samples[(FRAMES * 95) / 100]),
+            format!("{:.2}ms", gpu_samples[FRAMES - 1]),
+        )
+    } else {
+        ("none".to_string(), "none".to_string(), "none".to_string())
+    };
     let stats = gpu.stats();
 
     println!(
         "gpu-time: adapter=\"{adapter}\" extent={W}x{H} scale={SCALE} \
-         frames={FRAMES} median={median:.2}ms p95={p95:.2}ms worst={worst:.2}ms \
+         frames={FRAMES} timestamps={} \
+         submit_to_readback_median={wall_median:.2}ms \
+         submit_to_readback_p95={wall_p95:.2}ms submit_to_readback_worst={wall_worst:.2}ms \
+         gpu_pass_median={gpu_median} gpu_pass_p95={gpu_p95} gpu_pass_worst={gpu_worst} \
          rects={} glyph_runs={}",
-        stats.rects, stats.glyph_runs
+        if timestamps {
+            "supported"
+        } else {
+            "unavailable"
+        },
+        stats.rects,
+        stats.glyph_runs
     );
 
     assert!(
-        median.is_finite() && median > 0.0,
-        "the median frame time is {median}, which is not a measurement"
+        wall_median.is_finite() && wall_median > 0.0,
+        "the median submit-to-readback time is {wall_median}, which is not a measurement"
     );
+    if timestamps {
+        let gpu_median = gpu_samples[FRAMES / 2];
+        assert!(
+            gpu_median.is_finite() && gpu_median > 0.0,
+            "the median GPU pass time is {gpu_median}, which is not a measurement"
+        );
+    }
 }
 
 /// What the driver says it has allocated, before and after frames go by.

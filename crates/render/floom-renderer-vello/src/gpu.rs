@@ -55,6 +55,7 @@ use floom_renderer::{
 use floom_scene::{ResourceKind, ResourceRegistry, Scene, SceneNode};
 use floom_types::{ClipRegion, PathSeg, Rect, Shader, Size, SurfaceId, WindowId};
 use std::collections::{HashMap, HashSet};
+use std::time::Instant;
 
 use crate::budget::{CacheTrimTelemetry, GpuCacheBudget, MemoryPressure, TrimPlan, plan_trim};
 
@@ -73,10 +74,10 @@ use vello::wgpu::util::TextureBlitter;
 
 use vello::wgpu::{
     BindGroupLayout, BindGroupLayoutDescriptor, BindGroupLayoutEntry, BindingType,
-    BufferBindingType, CompositeAlphaMode, DeviceDescriptor, Instance, InstanceDescriptor,
-    PipelineLayout, PipelineLayoutDescriptor, PresentMode, RenderPipeline, RequestAdapterOptions,
-    ShaderStages, Surface, SurfaceConfiguration, Texture, TextureFormat, TextureUsages,
-    TextureViewDescriptor,
+    BufferBindingType, CompositeAlphaMode, DeviceDescriptor, Features, Instance,
+    InstanceDescriptor, PipelineLayout, PipelineLayoutDescriptor, PresentMode, QuerySet,
+    QuerySetDescriptor, QueryType, RenderPipeline, RequestAdapterOptions, ShaderStages, Surface,
+    SurfaceConfiguration, Texture, TextureFormat, TextureUsages, TextureViewDescriptor,
 };
 use vello::{AaConfig, RenderParams, RendererOptions, Scene as VelloScene};
 
@@ -295,6 +296,31 @@ impl GpuFrameStats {
             shaders_skipped: self.shaders_skipped,
         }
     }
+}
+
+/// One offscreen frame's timings.
+///
+/// `submit_to_readback_ms` is CPU wall time around the render submission and
+/// pixel readback (including command recording and the GPU wait).
+/// `gpu_pass_ms` is the timestamp-query span between passes written just
+/// before and just after Vello's render submission; `None` when the
+/// adapter/device does not expose `Features::TIMESTAMP_QUERY` (explicit
+/// degradation, never a made-up number).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GpuFrameTiming {
+    pub submit_to_readback_ms: f64,
+    pub gpu_pass_ms: Option<f64>,
+}
+
+/// Reusable GPU timestamp resources for one presenter. Query sets themselves
+/// are created per timed frame; see `write_gpu_timestamp_and_resolve`.
+struct TimestampProbe {
+    pass_target: wgpu::TextureView,
+    pipeline: wgpu::RenderPipeline,
+    resolve_start: wgpu::Buffer,
+    resolve_end: wgpu::Buffer,
+    readback: wgpu::Buffer,
+    period_ns: f64,
 }
 
 /// Scratch texture for partial rasterisation: vello has no scissor, so a
@@ -942,6 +968,9 @@ pub struct VelloGpuPresenter {
     /// after the whole scene has been encoded, so `encode` records the spans and
     /// `render_filter_scopes` renders, blurs and composites them.
     pending_filters: Vec<PendingFilterScope>,
+    /// Timestamp resources, present only when the adapter/device enabled
+    /// `TIMESTAMP_QUERY`.
+    timestamps: Option<TimestampProbe>,
 }
 
 impl std::fmt::Debug for VelloGpuPresenter {
@@ -1004,8 +1033,104 @@ impl VelloGpuPresenter {
         }))
         .ok()?;
 
+        // Timestamp queries are optional: the presenter still paints on an
+        // adapter without them, and the probe reports `gpu_pass_ms=None` rather
+        // than inventing a number.
+        let wanted_timestamps = Features::TIMESTAMP_QUERY;
+        let timestamps_supported = adapter.features().contains(wanted_timestamps);
+        let mut device_descriptor = DeviceDescriptor::default();
+        if timestamps_supported {
+            device_descriptor.required_features = wanted_timestamps;
+        }
         let (device, queue) =
-            pollster::block_on(adapter.request_device(&DeviceDescriptor::default())).ok()?;
+            pollster::block_on(adapter.request_device(&device_descriptor)).ok()?;
+        let timestamps = if timestamps_supported {
+            let resolve_start = device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("floom-gpu-timestamp-resolve-start"),
+                size: 256,
+                usage: wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC,
+                mapped_at_creation: false,
+            });
+            let resolve_end = device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("floom-gpu-timestamp-resolve-end"),
+                size: 256,
+                usage: wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC,
+                mapped_at_creation: false,
+            });
+            let readback = device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("floom-gpu-timestamps-readback"),
+                size: 16,
+                usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+                mapped_at_creation: false,
+            });
+            let pass_target = device
+                .create_texture(&wgpu::TextureDescriptor {
+                    label: Some("floom-gpu-timestamps-target"),
+                    size: wgpu::Extent3d {
+                        width: 1,
+                        height: 1,
+                        depth_or_array_layers: 1,
+                    },
+                    mip_level_count: 1,
+                    sample_count: 1,
+                    dimension: wgpu::TextureDimension::D2,
+                    format: wgpu::TextureFormat::Rgba8Unorm,
+                    usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+                    view_formats: &[],
+                })
+                .create_view(&wgpu::TextureViewDescriptor::default());
+            let timestamp_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+                label: Some("floom-gpu-timestamps-shader"),
+                source: wgpu::ShaderSource::Wgsl(
+                    r#"
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+    var p = array<vec2f, 3>(vec2f(-1.0, -1.0), vec2f(3.0, -1.0), vec2f(-1.0, 3.0));
+    return vec4f(p[i], 0.0, 1.0);
+}
+@fragment fn fs() -> @location(0) vec4f {
+    return vec4f(0.0, 0.0, 0.0, 0.0);
+}
+"#
+                    .into(),
+                ),
+            });
+            let timestamp_pipeline =
+                device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+                    label: Some("floom-gpu-timestamps-pipeline"),
+                    layout: None,
+                    vertex: wgpu::VertexState {
+                        module: &timestamp_shader,
+                        entry_point: "vs".into(),
+                        compilation_options: wgpu::PipelineCompilationOptions::default(),
+                        buffers: &[],
+                    },
+                    fragment: Some(wgpu::FragmentState {
+                        module: &timestamp_shader,
+                        entry_point: "fs".into(),
+                        compilation_options: wgpu::PipelineCompilationOptions::default(),
+                        targets: &[Some(wgpu::ColorTargetState {
+                            format: wgpu::TextureFormat::Rgba8Unorm,
+                            blend: None,
+                            write_mask: wgpu::ColorWrites::ALL,
+                        })],
+                    }),
+                    primitive: wgpu::PrimitiveState::default(),
+                    depth_stencil: None,
+                    multisample: wgpu::MultisampleState::default(),
+                    multiview: None,
+                    cache: None,
+                });
+            Some(TimestampProbe {
+                pass_target,
+                pipeline: timestamp_pipeline,
+                resolve_start,
+                resolve_end,
+                readback,
+                period_ns: f64::from(queue.get_timestamp_period()),
+            })
+        } else {
+            None
+        };
 
         let renderer = vello::Renderer::new(
             &device,
@@ -1068,6 +1193,7 @@ impl VelloGpuPresenter {
             shader_textures: Vec::new(),
             shader_clock: 0.0,
             pending_filters: Vec::new(),
+            timestamps,
         })
     }
 
@@ -1313,6 +1439,41 @@ impl VelloGpuPresenter {
         height: u32,
         scale: f64,
     ) -> Option<Vec<u8>> {
+        self.render_offscreen_scaled_inner(scene, resources, width, height, scale, false)
+            .map(|(pixels, _)| pixels)
+    }
+
+    /// Whether this presenter's device enabled timestamp queries, so
+    /// [`Self::render_offscreen_scaled_timed`] can return `gpu_pass_ms`.
+    pub fn gpu_timestamps_enabled(&self) -> bool {
+        self.timestamps.is_some()
+    }
+
+    /// Like [`Self::render_offscreen_scaled`], also reporting timings for the
+    /// final scene rasterisation. `gpu_pass_ms` is `None` (explicit
+    /// degradation) when the adapter lacked timestamp queries.
+    pub fn render_offscreen_scaled_timed(
+        &mut self,
+        scene: &Scene,
+        resources: &ResourceRegistry,
+        width: u32,
+        height: u32,
+        scale: f64,
+    ) -> Option<(Vec<u8>, GpuFrameTiming)> {
+        let (pixels, timing) =
+            self.render_offscreen_scaled_inner(scene, resources, width, height, scale, true)?;
+        Some((pixels, timing.expect("timed path always records wall time")))
+    }
+
+    fn render_offscreen_scaled_inner(
+        &mut self,
+        scene: &Scene,
+        resources: &ResourceRegistry,
+        width: u32,
+        height: u32,
+        scale: f64,
+        measure: bool,
+    ) -> Option<(Vec<u8>, Option<GpuFrameTiming>)> {
         if width == 0 || height == 0 {
             return None;
         }
@@ -1354,7 +1515,7 @@ impl VelloGpuPresenter {
         self.render_filter_scopes(scene, resources, width, height, &mut filter_stats);
         self.stats.filters_skipped = encoded.filters_skipped + filter_stats.filters_skipped;
         self.stats.filters_drawn = encoded.filters_drawn + filter_stats.filters_drawn;
-        self.rasterize_offscreen(width, height)
+        self.rasterize_offscreen_inner(width, height, measure)
     }
 
     /// Rasterises the encoded `vello_scene` into a fresh offscreen texture and
@@ -1376,6 +1537,16 @@ impl VelloGpuPresenter {
     /// vacuous — an empty scene read back as a sheet of white paper, and the
     /// clip, shadow and filter-scope tests failed on it.
     fn rasterize_offscreen(&mut self, width: u32, height: u32) -> Option<Vec<u8>> {
+        self.rasterize_offscreen_inner(width, height, false)
+            .map(|(pixels, _)| pixels)
+    }
+
+    fn rasterize_offscreen_inner(
+        &mut self,
+        width: u32,
+        height: u32,
+        measure: bool,
+    ) -> Option<(Vec<u8>, Option<GpuFrameTiming>)> {
         let (texture, view) = create_offscreen_target(&self.device, width, height);
         let params = RenderParams {
             base_color: PenikoColor::TRANSPARENT,
@@ -1383,6 +1554,27 @@ impl VelloGpuPresenter {
             height,
             antialiasing_method: AaConfig::Msaa16,
         };
+        let measuring = measure && self.timestamps.is_some();
+        // Per-frame query sets keep a timed sample from reading a reused
+        // counter buffer's previous value.
+        let timestamp_queries = measuring.then(|| {
+            (
+                self.device.create_query_set(&QuerySetDescriptor {
+                    label: Some("floom-gpu-timestamp-start"),
+                    ty: QueryType::Timestamp,
+                    count: 1,
+                }),
+                self.device.create_query_set(&QuerySetDescriptor {
+                    label: Some("floom-gpu-timestamp-end"),
+                    ty: QueryType::Timestamp,
+                    count: 1,
+                }),
+            )
+        });
+        if let Some((start, _)) = timestamp_queries.as_ref() {
+            self.write_gpu_timestamp(start)?;
+        }
+        let started = Instant::now();
         if self
             .renderer
             .render_to_texture(&self.device, &self.queue, &self.vello_scene, &view, &params)
@@ -1390,8 +1582,126 @@ impl VelloGpuPresenter {
         {
             return None;
         }
+        if let Some((start, end)) = timestamp_queries.as_ref() {
+            self.write_gpu_timestamp_and_resolve(start, end)?;
+        }
+        // Start mapping the timestamp readback before the pixel readback's
+        // poll: that poll completes both copies, so no second device wait is
+        // needed (a second `poll(Wait)` after the queue is idle blocks).
+        let timestamp_map = if measuring {
+            let probe = self.timestamps.as_ref()?;
+            let slice = probe.readback.slice(..16);
+            let (tx, rx) = std::sync::mpsc::channel();
+            slice.map_async(wgpu::MapMode::Read, move |result| {
+                let _ = tx.send(result);
+            });
+            Some(rx)
+        } else {
+            None
+        };
+        let pixels = read_texture(&self.device, &self.queue, &texture, width, height)?;
+        let submit_to_readback_ms = started.elapsed().as_secs_f64() * 1_000.0;
+        let gpu_pass_ms = if let Some(rx) = timestamp_map {
+            rx.recv().ok()?.ok()?;
+            let probe = self.timestamps.as_ref()?;
+            let mapped = probe.readback.slice(..16).get_mapped_range();
+            let begin = u64::from_le_bytes(mapped[0..8].try_into().ok()?);
+            let end = u64::from_le_bytes(mapped[8..16].try_into().ok()?);
+            drop(mapped);
+            probe.readback.unmap();
+            if end < begin {
+                return None;
+            }
+            let value = (end - begin) as f64 * probe.period_ns / 1_000_000.0;
+            if !value.is_finite() || value < 0.0 {
+                return None;
+            }
+            Some(value)
+        } else {
+            None
+        };
+        let timing = measure.then_some(GpuFrameTiming {
+            submit_to_readback_ms,
+            gpu_pass_ms,
+        });
+        Some((pixels, timing))
+    }
 
-        read_texture(&self.device, &self.queue, &texture, width, height)
+    /// Records one timestamp at the start of a 1x1 render pass.
+    ///
+    /// `CommandEncoder::write_timestamp` hung the Metal queue on its second
+    /// submission (wgpu 27), while render-pass timestamp writes did not.
+    fn write_gpu_timestamp(&self, query_set: &QuerySet) -> Option<()> {
+        let probe = self.timestamps.as_ref()?;
+        let mut encoder = self
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("floom-gpu-timestamp"),
+            });
+        Self::write_timestamp_pass(&mut encoder, query_set, &probe.pass_target, &probe.pipeline);
+        self.queue.submit([encoder.finish()]);
+        Some(())
+    }
+
+    fn write_timestamp_pass(
+        encoder: &mut wgpu::CommandEncoder,
+        query_set: &QuerySet,
+        pass_target: &wgpu::TextureView,
+        pipeline: &wgpu::RenderPipeline,
+    ) {
+        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            label: Some("floom-gpu-timestamp-write"),
+            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                view: pass_target,
+                depth_slice: None,
+                resolve_target: None,
+                ops: wgpu::Operations {
+                    load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
+                    store: wgpu::StoreOp::Discard,
+                },
+            })],
+            depth_stencil_attachment: None,
+            timestamp_writes: Some(wgpu::RenderPassTimestampWrites {
+                query_set,
+                beginning_of_pass_write_index: Some(0),
+                end_of_pass_write_index: None,
+            }),
+            occlusion_query_set: None,
+        });
+        pass.set_pipeline(pipeline);
+        pass.draw(0..3, 0..1);
+    }
+
+    fn write_gpu_timestamp_and_resolve(
+        &self,
+        start_query: &QuerySet,
+        end_query: &QuerySet,
+    ) -> Option<()> {
+        let probe = self.timestamps.as_ref()?;
+        let mut encoder = self
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("floom-gpu-timestamp-end"),
+            });
+        Self::write_timestamp_pass(&mut encoder, end_query, &probe.pass_target, &probe.pipeline);
+        self.queue.submit([encoder.finish()]);
+        // wgpu 27 Metal: resolving before the pass's submission completes
+        // sometimes returns zero or the previous frame's timestamp; wait first.
+        let _ = self.device.poll(wgpu::PollType::Wait {
+            submission_index: None,
+            timeout: None,
+        });
+        let mut encoder = self
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("floom-gpu-timestamp-resolve"),
+            });
+        encoder.resolve_query_set(start_query, 0..1, &probe.resolve_start, 0);
+        encoder.resolve_query_set(end_query, 0..1, &probe.resolve_end, 0);
+        encoder.copy_buffer_to_buffer(&probe.resolve_start, 0, &probe.readback, 0, 8);
+        encoder.copy_buffer_to_buffer(&probe.resolve_end, 0, &probe.readback, 8, 8);
+        self.queue.submit([encoder.finish()]);
+        Some(())
     }
 
     /// Renders each filter scope found by the last `encode`, blurs it, and

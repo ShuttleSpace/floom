@@ -15,7 +15,7 @@
 | P4 | 空闲帧数 | 无输入 8 s 内的重绘次数 | **2** | 冒烟测试，人工比对 | `FLOOM2_WINDOW_IDLE=1 FLOOM2_WINDOW_IDLE_SECS=8 cargo run -p floom-window --features real` |
 | P5 | 空闲 CPU | 同上区间的 CPU 时间 | **0.15 s（≈0.5% 核）** | 同上 | 同上 |
 | P6 | RSS / 峰值内存 | 常驻与峰值 | **峰值 14.8 MiB**（1,000 行树 + 300 帧后 15.0）；`WidgetHost` 基线 9 MiB（字体上下文） | 有（`just gate resources`：峰值 ≤ 基线 +10%，基线 15,908,864 B；单测另有 300 帧增长 < 8 MiB） | `crates/app/floom-app/tests/memory.rs` + `docs/superpowers/benchmarks/floom-2-resource-baseline.json` |
-| P7 | GPU 时间 / 显存 | 每帧 submit→readback 的墙钟时间（含一次像素拷贝） | **7.6 ms median / 9.0 ms p95**（Apple M4 Pro / Metal，1280×800 @2×，141 rect + 300 glyph run，30 帧）；显存 **167.5 MiB allocated，30 帧 delta +0.00 MiB**（Apple M4 Pro / Metal；只 Metal 能答，见下） | **无**（探针有数字，阈值待多机样本） | `scripts/probe-gpu-time.sh` + `crates/render/floom-renderer-vello/tests/gpu_time.rs` |
+| P7 | GPU 时间 / 显存 | GPU pass 时间（timestamp query，Vello 提交前后的两个 stamp）；另报 submit→readback 墙钟时间（含一次像素拷贝） | **GPU pass 4.67 ms median / 5.50 ms p95**；submit→readback 7.53 ms median / 8.82 ms p95（Apple M4 Pro / Metal，1280×800 @2×，141 rect + 300 glyph run，30 帧）；显存 **167.5 MiB allocated，30 帧 delta +0.00 MiB**（只 Metal 能答，见下） | **无**（探针有数字，阈值待多机样本） | `scripts/probe-gpu-time.sh` + `crates/render/floom-renderer-vello/tests/gpu_time.rs` |
 | P8 | 逐帧分配 | 稳定态每帧 heap 分配次数 | 稳定态帧 **1 次分配**（预算 ≤8），到 100k 节点不随节点增长（10/100/1k/10k 组 × 10 叶） | 有（`just gate resources` 按 1 次/帧的基线卡，单测另有 ≤8 的断言） | `crates/app/floom-app/tests/allocation.rs` + `floom-2-resource-baseline.json` |
 | P9 | 帧时间 | 热基准 median，10% 阈值 | 9 条预算 best-of-N 全绿，能绿能红；**真实 window loop 已有探针**（2026-12-02） | `scripts/check-perf-budgets.sh`、`scripts/probe-frame-budget.sh` | `floom-2-budget-baseline.json` |
 | P10 | 首帧 | 启动→首次绘制 | 2,000 节点树首帧 **≤1 帧**内全部绘制，之后无欠账（本机 6.4 ms，无头） | 有（帧数） | `crates/app/floom-app/tests/latency.rs` |
@@ -53,7 +53,7 @@
 | flutter | 引擎自带（大） | Impeller 预编译 shader | — | stateful hot reload ~978 ms |
 
 读法：floom 的 P1（0.5 MiB）与 nsh(1.1 MB)/dioxus(<3 MB)/BUI(6.3 MB) 同量级或更优；P4/P5 是 BUI "idle 0% CPU" 的可测等价物；P9 是本清单里最严的性能证据。
-**差距不在引擎，在"预算没接线"**：只剩 P7（GPU/VRAM）全缺；P6、P8、P10、P11 已有门禁（见上表）。
+**差距不在引擎，在"预算没接线"**：P7（GPU/VRAM）有探针数字但没有阈值；P6、P8、P10、P11 已有门禁（见上表）。
 
 ## 命令
 
@@ -81,16 +81,19 @@ FLOOM2_WINDOW_IDLE=1 FLOOM2_WINDOW_IDLE_SECS=8 \
    （2026-11-29）：`scripts/check-resource-budgets.sh` 跑两个测试、读它们打印的数字、与
    `floom-2-resource-baseline.json` 比（RSS 允许 +10%，分配按绝对次数），退出码 0/1/2 与体积
    门禁一致；`--update` 连测三次取最差，因为峰值 RSS 单次采样会被后续运行反超。
-2. GPU 时间与显存采集（P7）——**探针已落地**（2026-11-29）：`scripts/probe-gpu-time.sh` 跑
+2. GPU 时间与显存采集（P7）——**探针已落地**（2026-11-29，GPU timestamp 已接）：`scripts/probe-gpu-time.sh` 跑
    `crates/render/floom-renderer-vello/tests/gpu_time.rs`，在真实适配器上渲染固定场景 30 帧并打印
-   `median/p95/worst`。数字含 CPU 编码、submit、GPU 完成与一次 readback 拷贝，所以它是**窗口上屏成本的上界**，
-   不是 GPU 自己的执行时间（那需要 timestamp query；当前 presenter 不申请任何 device feature，称它"GPU 时间"
-   会是在说一件探针没测的事）。显存现在有一个能读的数（2026-12-04）：wgpu 没有 VRAM 查询，但 Metal 设备自己有
+   `median/p95/worst`。两列分开读：`submit_to_readback_*` 含 CPU 编码、submit、GPU 完成与一次 readback 拷贝，
+   是**窗口上屏成本的上界**；`gpu_pass_*` 用 timestamp query 夹住 Vello 提交前后的 GPU 时间；end pass 要先等提交完成再
+   resolve（wgpu 27/Metal 上不等会读到旧值或 0），所以它是两 stamp 之间、含两次极小 timestamp
+   pass 与等待的 GPU 跨度，不是裸 kernel 时间。没有 `TIMESTAMP_QUERY` 的适配器
+   把 GPU 数字报成 `none` / `timestamps=unavailable`，不编造。显存现在有一个能读的数（2026-12-04）：wgpu 没有 VRAM 查询，但 Metal 设备自己有
    `currentAllocatedSize`，所以 `VelloGpuPresenter::allocated_bytes()` 经 HAL 读它，探针打印
    `gpu-memory: allocated=167.5MiB … delta=+0.00MiB`（30 帧）。读法要说准：这是**驱动自己的分配总量**，
    不是 Floom 需要的显存；有用的是 delta——它说缓存到平台期而不是每帧漏一份缓冲。其它后端没有这个计数器，
    探针就只打时间那一行。两个测量各起一个进程，因为同进程里第二个 presenter 会把总量翻倍。阈值待多机样本。
    像素**正确性**已不再只靠 Metal：`GPU pixels on lavapipe` 在 Mesa 的软件 Vulkan 上跑同一批 11 个测试。
+   Apple M4 Pro 上的探针读数：`gpu_pass_median=4.67ms gpu_pass_p95=5.50ms`，同轮 `submit_to_readback_median=7.53ms`。
 3. ~~首帧与输入延迟基线（P10、P11）~~ → 已用**帧数**而非毫秒落地（`tests/latency.rs`）：毫秒数在无头 runner 上不可持守，帧数跨机器成立；真机毫秒仍待设备。
 4. `floom-devtools` 的 `budget_exceeded` / 分配计数从 headless 协议接到真实 window loop（当前 app wiring pending）。
    **帧时间那一半已接**（2026-12-02）：`RunStats::frame_time` / `RunStats::paint_time` 在真实 loop 里由
@@ -100,7 +103,7 @@ FLOOM2_WINDOW_IDLE=1 FLOOM2_WINDOW_IDLE_SECS=8 \
    ——**读法**：interval 是"每帧间隔"，vsync 下等于显示器刷新率，只证明这一帧装得下，不证明还有余量；
    `frame` 含 `present`（Metal 上它阻塞到 swap chain 给出 drawable，所以几乎等于 interval）；
    `paint` 是宿主自己那半（布局 + 绘制 + 场景编码），0.05 ms 说明瓶颈不在 CPU 侧。
-   GPU 的执行时间仍要 timestamp query，探针不申请 device feature，所以不去叫它"GPU 时间"。
+   GPU 的执行时间由上面的 offscreen timestamp 探针单独报 `gpu_pass_*`，不混进这里的 `frame`/`paint`。
 5. ~~体积第 4 档（desktop + software 组合）~~ → 已落地（2026-12-02，6,479,208 B）。
 6. ~~发布记录表~~ → 已建（见下表），每次发布加一行。
 
@@ -111,7 +114,7 @@ FLOOM2_WINDOW_IDLE=1 FLOOM2_WINDOW_IDLE_SECS=8 \
 
 | 版本 | 体积（headless 下限 / showcase / desktop-gpu macOS / Linux） | 空闲 | 内存（1000 行峰値） | 帧时间 | 分配（settled 帧） | GPU |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0.2.0（未发布，2026-11-25） | 485,904 B / 11.9 MiB / 11,626,912 B / 20,115,008 B | 8 s 内 2 帧，CPU 0.15 s | 14.8 MiB | 2000 行首帧 6.427 ms；tap→提交 308 µs | ≤8 次/帧 | 7.6 ms median（M4 Pro/Metal，1280×800@2×，含 readback；显存未测） |
+| 0.2.0（未发布，2026-11-25） | 485,904 B / 11.9 MiB / 11,626,912 B / 20,115,008 B | 8 s 内 2 帧，CPU 0.15 s | 14.8 MiB | 2000 行首帧 6.427 ms；tap→提交 308 µs | ≤8 次/帧 | GPU pass 4.67 ms median / 5.50 ms p95；submit→readback 7.6 ms median（M4 Pro/Metal，1280×800@2×） |
 
 ## 体积门禁现在两套宿主各一份（2026-11-23）
 

@@ -8,9 +8,11 @@
 # `docs/performance.md` was missing when it said "未测".
 #
 # What the number includes (and does not): see the header of
-# `crates/render/floom-renderer-vello/tests/gpu_time.rs` — wall time around a
-# render that ends by reading the pixels back, so it is an upper bound on a
-# window's present cost rather than the GPU's own execution time.
+# `crates/render/floom-renderer-vello/tests/gpu_time.rs`. It reports the
+# submit->readback wall time (an upper bound on present cost) and, when the
+# adapter exposes TIMESTAMP_QUERY, the GPU pass span from timestamp queries.
+# Without timestamp queries the GPU number is `none` and the line says
+# `timestamps=unavailable`.
 #
 # It also prints the driver's own allocation total before and after frames go
 # by (Metal only — wgpu has no portable VRAM query). That answers "does a frame
@@ -49,6 +51,9 @@ if [ -z "$line" ]; then
   exit 2
 fi
 echo "$line"
+if printf '%s\n' "$line" | grep -q 'timestamps=unavailable'; then
+  echo "probe: GPU timestamps unavailable on this adapter — reporting submit→readback wall time only" >&2
+fi
 
 # Metal only; on any other backend the test is compiled out and this prints
 # nothing, which is the honest answer (wgpu has no portable VRAM query).

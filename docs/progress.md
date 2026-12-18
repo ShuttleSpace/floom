@@ -646,7 +646,7 @@ Linux 基线（`floom-2-size-baseline-linux-x86_64.json`）里第 4 档以 0 列
 adapter=Apple M4 Pro (Metal) frame-budget: frames=180 interval_median=16.65ms interval_p95=17.46ms frame_median=16.61ms frame_p95=17.44ms paint_median=0.05ms paint_p95=0.07ms
 ```
 
-**诚实的读法**（写进 `docs/performance.md`）：`interval` 在 vsync 下就是刷新率，它证明这一帧装得下，不证明还有余量；`frame` 含 `present`，而 Metal 上 `present` 阻塞到 swap chain 给出 drawable，所以它几乎等于 `interval`，描述的是显示器不只是帧；`paint` 0.05 ms 说明 CPU 侧不是瓶颈。GPU 真正执行了多久仍要 timestamp query，当前 presenter 不申请 device feature，所以不去叫它"GPU 时间"——离屏探针（`probe-gpu-time.sh`，7.6 ms 含 readback）仍是 GPU 侧唯一的上界数字。
+**诚实的读法**（写进 `docs/performance.md`）：`interval` 在 vsync 下就是刷新率，它证明这一帧装得下，不证明还有余量；`frame` 含 `present`，而 Metal 上 `present` 阻塞到 swap chain 给出 drawable，所以它几乎等于 `interval`，描述的是显示器不只是帧；`paint` 0.05 ms 说明 CPU 侧不是瓶颈。GPU 真正执行了多久当时仍要 timestamp query，presenter 不申请 device feature，所以不去叫它"GPU 时间"。（后续 P7 已接 `TIMESTAMP_QUERY`，离屏探针现在分别报 `gpu_pass_*` 与含 readback 的 `submit_to_readback_*`。）
 
 没有阈值：单机毫秒数在下一台机器上就是假红。
 
@@ -814,3 +814,10 @@ on the nightly compiler``；可用写法是
 已接入 `scripts/gate.sh`（`public-api`，local 检查）、`scripts/gate-ci-map.txt` 和 `--list`，并在 `docs/release-policy.md` 与 `docs/roadmap.md` 说明与更新 G2 状态。
 
 验证：`./scripts/check-public-api.sh` → `ok: 3049 public API entries match ...`；临时把 `crates/app/floom/src/lib.rs` 的 `pub fn run` 改名为 `pub fn run_renamed`，脚本 exit 1 并报告 `1 removed/changed, 1 added`，恢复后再次通过；`./scripts/gate.sh public-api parity` 通过（2 passed）；`cargo fmt --all --check` 通过。
+
+
+## 41. 2026-12-18 GPU timestamp 探针（循环 M4）
+
+`VelloGpuPresenter` 现在在设备支持 `Features::TIMESTAMP_QUERY` 时给每帧的 Vello 提交前后各写一个 1×1 timestamp pass，并把 **GPU pass 时间**（两个 stamp 之间）与 **submit→readback 墙钟时间**分开报告；`GpuFrameTiming` 随 `render_offscreen_scaled_timed` 返回，探针打印 `gpu_pass_median/p95/worst` 与 `submit_to_readback_median/p95/worst`。不支持时 `gpu_pass_ms` / `gpu_pass_*` 为 `none`，行内写 `timestamps=unavailable`。Metal 上 end pass 提交后必须先 `poll` 等完成再 resolve，否则可能读到 0 或上一帧的值；`gpu_pass_*` 因此包含两次极小 timestamp pass 与这次等待，不是裸 kernel 时间。
+
+本机探针（`./scripts/probe-gpu-time.sh`）：`gpu_pass_median=4.67ms gpu_pass_p95=5.50ms`，同轮 `submit_to_readback_median=7.53ms submit_to_readback_p95=8.82ms`；显存 `167.5MiB`，30 帧 delta `+0.00MiB`。`cargo test -p floom-renderer-vello --features gpu --test gpu_time`、`cargo fmt --all -- --check`、`cargo clippy -p floom-renderer-vello --features gpu --tests -- -D warnings` 通过；`docs/performance.md` P7/测量口径与版本表已更新。
