@@ -117,7 +117,7 @@ impl Presenter for SoftwarePresenter {
         true
     }
 
-    fn capture(&self) -> Option<(u32, u32, &[u8])> {
+    fn capture(&mut self) -> Option<(u32, u32, &[u8])> {
         self.last_frame()
     }
 

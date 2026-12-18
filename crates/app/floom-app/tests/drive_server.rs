@@ -250,3 +250,37 @@ fn the_wire_carries_the_insets_the_platform_reported() {
         vec!["insets=top 0 right 0 bottom 0 left 0".to_string()]
     );
 }
+
+#[test]
+fn the_wire_carries_the_logical_clock() {
+    assert_eq!(Request::parse("clock"), Request::Clock(None));
+    assert_eq!(Request::parse("clock 0.25"), Request::Clock(Some(0.25)));
+    assert_eq!(Request::parse("clock +75"), Request::Clock(Some(75.0)));
+    assert_eq!(
+        Request::parse("clock -1"),
+        Request::Unknown("clock -1".to_string()),
+        "negative time is a typo, not a rewind"
+    );
+    assert_eq!(
+        Request::parse("clock soon"),
+        Request::Unknown("clock soon".to_string())
+    );
+
+    let (mut runner, mut platform, window) = app_with_two_buttons();
+    let answers = serve(&mut runner, &mut platform, window, &Request::Clock(None));
+    assert_eq!(answers.len(), 1);
+    assert!(
+        answers[0].starts_with("clock="),
+        "reading the clock answers a value: {answers:?}"
+    );
+    let answers = serve(
+        &mut runner,
+        &mut platform,
+        window,
+        &Request::Clock(Some(1.5)),
+    );
+    assert!(
+        answers[0].starts_with("clock="),
+        "advancing the clock answers the new value: {answers:?}"
+    );
+}

@@ -8,6 +8,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use floom_animation::{AnimKind, CompositorProp, Easing, Tween};
 use floom_app::{AppRunner, WidgetHost, drive::Driver};
 use floom_core::Length;
 use floom_core::{Axis, Child, ChildKey, LayoutRequest};
@@ -305,4 +306,73 @@ fn a_screenshot_is_the_pixels_the_presenter_kept() {
         "a frame with a button on it is not a blank page"
     );
     let _ = std::fs::remove_file(path);
+}
+
+#[test]
+fn clock_advances_animations_without_waiting_for_frames() {
+    let mut host = WidgetHost::new();
+    host.set_size(Size::new(200.0, 80.0));
+    let label = host.mount_root(LayoutStyle::default(), Text::new("hello"));
+    let mut runner = AppRunner::new(host, SoftwarePresenter::new());
+    let mut platform = HostPlatform::new();
+    let window = platform.create_window(WindowConfig {
+        title: "clock".into(),
+        size: Size::new(200.0, 80.0),
+        resizable: false,
+    });
+    for _ in 0..3 {
+        runner.pump(&mut platform);
+    }
+    runner.host_mut().animate(
+        label,
+        AnimKind::Tween(
+            Tween::new(1.0, 0.0, 1.0)
+                .with_easing(Easing::Linear)
+                .with_compositor(CompositorProp::Opacity(0.0)),
+        ),
+    );
+    let start = runner.host().anim_clock();
+    let mid = {
+        let mut driver = Driver::new(&mut runner, &mut platform, window);
+        driver.clock(0.25)
+    };
+    assert!(
+        mid >= start + 0.25,
+        "the clock advanced by at least the requested 0.25 s: start={start}, mid={mid}"
+    );
+    let mid_value = runner
+        .host()
+        .animation_value(label)
+        .expect("the animation has a parked sample");
+    assert!(
+        (0.0..1.0).contains(&mid_value),
+        "a quarter second into a one-second fade is neither start nor finish: {mid_value}"
+    );
+    assert_eq!(
+        runner.host().animations_running(),
+        1,
+        "the animation is still running after 0.25 s"
+    );
+
+    let end = {
+        let mut driver = Driver::new(&mut runner, &mut platform, window);
+        driver.clock(2.0)
+    };
+    assert!(
+        end >= mid + 2.0,
+        "a second jump advances the same logical clock: mid={mid}, end={end}"
+    );
+    assert_eq!(
+        runner.host().animations_running(),
+        0,
+        "a 1 s fade is over after another 2 s"
+    );
+    let final_value = runner
+        .host()
+        .animation_value(label)
+        .expect("the finished sample stays parked");
+    assert!(
+        (final_value - 0.0).abs() < 1e-6,
+        "the fade parked at its target: {final_value}"
+    );
 }

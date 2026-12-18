@@ -84,7 +84,8 @@ pub fn run(dir: &Path, host: &str) -> Result<Report, String> {
     };
 
     let source_mtime_ns = newest_source_ns(dir);
-    let (checks, build_mtime_ns) = ask_the_app(host, &addr, source_mtime_ns);
+    let (mut checks, build_mtime_ns) = ask_the_app(host, &addr, source_mtime_ns);
+    checks.push(screenshot_check(dir, &addr));
     stop(&mut child);
     Ok(finish(dir, host, checks, build_mtime_ns, source_mtime_ns))
 }
@@ -213,6 +214,109 @@ fn ask_the_app(
     (checks, build_mtime_ns)
 }
 
+/// Asks the app for the last presented frame and checks that it carries
+/// content rather than a blank surface.
+fn screenshot_check(dir: &Path, addr: &str) -> Check {
+    let path = dir.join("verify-shot.bmp");
+    let _ = fs::remove_file(&path);
+    let command = format!("screenshot {}", path.display());
+    let reply = match crate::drive::ask(addr, &command) {
+        Ok(lines) => lines.join(" "),
+        Err(err) => {
+            return Check {
+                name: "frame-has-content",
+                ok: false,
+                detail: err,
+            };
+        }
+    };
+    let Some((width, height)) = parse_shot_reply(&reply) else {
+        return Check {
+            name: "frame-has-content",
+            ok: false,
+            detail: format!("screenshot answered: {reply}"),
+        };
+    };
+    let bytes = match fs::read(&path) {
+        Ok(bytes) => bytes,
+        Err(err) => {
+            return Check {
+                name: "frame-has-content",
+                ok: false,
+                detail: format!(
+                    "the app reported {width}x{height} but cannot read {}: {err}",
+                    path.display()
+                ),
+            };
+        }
+    };
+    match bmp_ink(&bytes) {
+        Ok((bmp_width, bmp_height, ink)) if ink > 0 => Check {
+            name: "frame-has-content",
+            ok: true,
+            detail: format!(
+                "{bmp_width}x{bmp_height} BMP, {ink} pixel(s) differ from the background"
+            ),
+        },
+        Ok((bmp_width, bmp_height, _)) => Check {
+            name: "frame-has-content",
+            ok: false,
+            detail: format!("{bmp_width}x{bmp_height} frame is a single blank colour"),
+        },
+        Err(err) => Check {
+            name: "frame-has-content",
+            ok: false,
+            detail: format!("unreadable screenshot: {err}"),
+        },
+    }
+}
+
+fn parse_shot_reply(reply: &str) -> Option<(u32, u32)> {
+    let token = reply
+        .split_whitespace()
+        .find_map(|token| token.strip_prefix("shot="))?;
+    let (width, height) = token.split_once('x')?;
+    Some((width.parse().ok()?, height.parse().ok()?))
+}
+
+/// Reads a 24-bit bottom-up BMP and counts pixels that differ from the first
+/// pixel, which is the background on Floom's white-cleared present target.
+fn bmp_ink(bytes: &[u8]) -> Result<(u32, u32, u64), String> {
+    if bytes.len() < 54 || &bytes[..2] != b"BM" {
+        return Err("not a BMP".into());
+    }
+    let offset = u32::from_le_bytes(bytes[10..14].try_into().unwrap()) as usize;
+    let width = i32::from_le_bytes(bytes[18..22].try_into().unwrap());
+    let height = i32::from_le_bytes(bytes[22..26].try_into().unwrap());
+    let bpp = u16::from_le_bytes(bytes[28..30].try_into().unwrap());
+    if width <= 0 || height <= 0 || bpp != 24 {
+        return Err(format!(
+            "expected a positive 24-bit BMP, got {width}x{height} {bpp}bpp"
+        ));
+    }
+    let (w, h) = (width as u32, height as u32);
+    let row = (w as usize * 3).div_ceil(4) * 4;
+    let end = offset
+        .checked_add(row * h as usize)
+        .ok_or("BMP dimensions overflow")?;
+    if end > bytes.len() {
+        return Err("BMP is shorter than its header claims".into());
+    }
+    let pixels = &bytes[offset..end];
+    let first = [pixels[0], pixels[1], pixels[2]];
+    let mut ink = 0u64;
+    for y in 0..h as usize {
+        let start = y * row;
+        for x in 0..w as usize {
+            let i = start + x * 3;
+            if [pixels[i], pixels[i + 1], pixels[i + 2]] != first {
+                ink += 1;
+            }
+        }
+    }
+    Ok((w, h, ink))
+}
+
 /// Reads `mtime_ns=<n>` from the `receipt` reply.
 fn parse_receipt_mtime(lines: &[String]) -> Option<u128> {
     lines
@@ -266,7 +370,7 @@ fn fresh_build_check(
 /// not inputs; counting them would make every second run stale.
 fn is_source_file(path: &Path) -> bool {
     let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
-    if name == "verify-report.json" || name == "verify-shot.png" {
+    if name == "verify-report.json" || name == "verify-shot.bmp" {
         return false;
     }
     matches!(
@@ -381,10 +485,11 @@ fn finish(
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
         .unwrap_or_else(|| "unknown".to_string());
-    // No screenshot artifact yet: `presenter().capture()` answers `None` on the
-    // desktop presenter, so a shot would be an empty promise. A frame check comes
-    // back when desktop capture does.
-    let artifacts = Vec::new();
+    let artifacts = if dir.join("verify-shot.bmp").is_file() {
+        vec!["verify-shot.bmp".to_string()]
+    } else {
+        Vec::new()
+    };
     Report {
         host: host.to_string(),
         commit,
@@ -596,5 +701,59 @@ mod tests {
         assert!(!is_source_file(Path::new("verify-report.json")));
         assert!(is_source_file(Path::new("src/main.rs")));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_shot_reply_and_bmp_must_show_something() {
+        assert_eq!(
+            parse_shot_reply("shot=320x240 path=/tmp/x.bmp"),
+            Some((320, 240))
+        );
+        assert_eq!(parse_shot_reply("shot=none"), None);
+
+        let blank = make_bmp(4, 2, &[[255, 255, 255]; 8]);
+        assert_eq!(
+            bmp_ink(&blank).unwrap(),
+            (4, 2, 0),
+            "a blank frame has no ink"
+        );
+        let mut pixels = [[255, 255, 255]; 8];
+        pixels[3] = [0, 0, 0];
+        let with_ink = make_bmp(4, 2, &pixels);
+        assert_eq!(
+            bmp_ink(&with_ink).unwrap(),
+            (4, 2, 1),
+            "one dark pixel is content"
+        );
+        // Width 3 has a padded 12-byte row; row padding must not read as ink.
+        let odd_blank = make_bmp(3, 2, &[[255, 255, 255]; 6]);
+        assert_eq!(bmp_ink(&odd_blank).unwrap(), (3, 2, 0));
+        assert!(bmp_ink(b"not a bmp").is_err());
+    }
+
+    fn make_bmp(width: u32, height: u32, bgr_pixels: &[[u8; 3]]) -> Vec<u8> {
+        let row = (width as usize * 3).div_ceil(4) * 4;
+        let pixels = row * height as usize;
+        let mut out = Vec::with_capacity(54 + pixels);
+        out.extend_from_slice(b"BM");
+        out.extend_from_slice(&((54 + pixels) as u32).to_le_bytes());
+        out.extend_from_slice(&[0; 4]);
+        out.extend_from_slice(&54u32.to_le_bytes());
+        out.extend_from_slice(&40u32.to_le_bytes());
+        out.extend_from_slice(&(width as i32).to_le_bytes());
+        out.extend_from_slice(&(height as i32).to_le_bytes());
+        out.extend_from_slice(&1u16.to_le_bytes());
+        out.extend_from_slice(&24u16.to_le_bytes());
+        out.extend_from_slice(&0u32.to_le_bytes());
+        out.extend_from_slice(&(pixels as u32).to_le_bytes());
+        out.extend_from_slice(&[0; 16]);
+        for y in 0..height as usize {
+            let start = out.len();
+            for x in 0..width as usize {
+                out.extend_from_slice(&bgr_pixels[y * width as usize + x]);
+            }
+            out.resize(start + row, 0);
+        }
+        out
     }
 }

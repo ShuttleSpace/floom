@@ -135,12 +135,11 @@ pub trait Presenter {
     /// The pixels the last presented frame left behind, when the backend keeps
     /// them where a caller can read them.
     ///
-    /// A software presenter owns an RGBA8 buffer, so it can answer. A GPU
-    /// presenter's frame lives on the device, and "read it back and hand it
-    /// over" is a different operation with a different cost — so the default is
-    /// `None`, and a caller that needs a picture has to say so per backend
-    /// instead of assuming every presenter can produce one.
-    fn capture(&self) -> Option<(u32, u32, &[u8])> {
+    /// A software presenter owns an RGBA8 buffer and answers directly. A GPU
+    /// presenter copies its last target texture back and stalls the device;
+    /// `&mut self` makes that cost visible at the call site, and a caller that
+    /// needs a picture pays it only when it asks.
+    fn capture(&mut self) -> Option<(u32, u32, &[u8])> {
         None
     }
 

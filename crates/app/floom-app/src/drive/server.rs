@@ -36,6 +36,8 @@ pub enum Request {
     Type(String),
     Key(KeyCode, Modifiers),
     Settle(usize),
+    /// Read the logical animation clock (None), or advance it by seconds.
+    Clock(Option<f64>),
     /// A press from an assistive client: the semantic element, not a point.
     Press(String),
     /// Read the desktop clipboard.
@@ -71,6 +73,11 @@ impl Request {
             "state" => Self::State,
             "type" => Self::Type(rest.to_string()),
             "settle" => Self::Settle(rest.trim().parse().unwrap_or(8)),
+            "clock" if rest.trim().is_empty() => Self::Clock(None),
+            "clock" => match rest.trim().parse::<f64>() {
+                Ok(seconds) if seconds.is_finite() && seconds >= 0.0 => Self::Clock(Some(seconds)),
+                _ => Self::Unknown(line.to_string()),
+            },
             "tap" => match rest.trim().split_once(char::is_whitespace) {
                 Some((x, y)) => match (x.parse(), y.trim().parse()) {
                     (Ok(x), Ok(y)) => Self::Tap(Point::new(x, y)),
@@ -192,6 +199,8 @@ pub fn serve<R: Presenter, P: Platform>(
             vec![format!("pressed={}", driver.key_with(*code, *modifiers))]
         }
         Request::Settle(limit) => vec![format!("frames={}", driver.settle(*limit))],
+        Request::Clock(None) => vec![format!("clock={:.3}", driver.clock_now())],
+        Request::Clock(Some(seconds)) => vec![format!("clock={:.3}", driver.clock(*seconds))],
         Request::Press(label) => vec![format!("pressed={}", driver.press(label))],
         Request::Receipt => vec![receipt_line()],
         Request::Screenshot(path) => vec![match driver.screenshot(path) {

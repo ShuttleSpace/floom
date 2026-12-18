@@ -770,3 +770,22 @@ on the nightly compiler``；可用写法是
 
 这一节没跑 CI / 全量测试（按用户要求），只在收尾时一次性跑了 fmt、clippy、两个包的
 单测和一次真的 `/tmp/verifyapp` `--host macos` 验证。
+
+## 35. 2026-12-17 GPU presenter 读回最后一帧，`floom verify` 接上截图检查
+
+此前 `Presenter::capture()` 是 `&self` 且只有软件 presenter 实现，GPU 后端答 `None`，所以 `floom verify --host` 没有截图检查。
+现在把捕获改成 `&mut self`（GPU 读回是真实代价，由调用方决定是否付），`VelloGpuPresenter` 给自己的 target texture 加
+`COPY_SRC`，`capture()` 把上一帧纹理复制到 staging buffer 再读回 RGBA，复用 `rasterize_offscreen` 的 256 字节行对齐
+读回逻辑；软件 presenter 仍直接返回 CPU 缓冲。没有呈现过帧（`stats.frames == 0`）或没有 surface 时仍答 `None`。
+
+`host_verify` 新增 `frame-has-content`：调用 `screenshot <app dir>/verify-shot.bmp`，解析 `shot=WxH`，按 24-bit BMP
+的行填充检查至少一个像素与背景不同；`shot=none`、读不到文件或全空白都明确失败。报告通过时把 `verify-shot.bmp`
+记入 `artifacts`。`host_verify` 单测覆盖回复解析、空白帧失败、有墨迹通过、奇数宽度行填充不算墨迹与坏文件。
+验证：`cargo test -p floom-cli host_verify` 8 passed，`cargo test -p floom-app --test drive` 7 passed，
+`cargo clippy -p floom-renderer-vello -p floom-renderer-software -p floom-app -p floom-cli --all-targets -- -D warnings` 通过；
+真机 macOS `/tmp/verifyapp` 上 `floom verify --host macos` 全过：`frame-has-content 720x480 BMP, 7226 pixel(s) differ from the background`。
+
+## 36. 2026-12-18 驱动增加逻辑时钟 `clock`
+
+`Driver` 现在能推进 `WidgetHost` 的动画时钟：`clock(seconds)` 调 `tick_animations(seconds)`，再请求并泵一帧，返回推进后的时钟；`clock_now()` 只读，不渲染。服务端词汇表加 `clock`（无参数读时钟，带非负有限秒数推进并渲染），CLI usage 同步，线格式拒绝负数/非数字。
+测试：`cargo test -p floom-app --test drive --test drive_server clock` 两个测试通过（`clock_advances_animations_without_waiting_for_frames` 验证 1 秒淡出在 0.25 秒时未结束、再跳 2 秒后停在 0；`the_wire_carries_the_logical_clock` 验证读/推进/解析）。`docs/api/drive.md` 更新词汇表与限制说明。

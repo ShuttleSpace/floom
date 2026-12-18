@@ -910,6 +910,10 @@ pub struct VelloGpuPresenter {
     /// so the next present must run even if the scene reports no damage.
     /// Cleared once a frame has actually been presented.
     needs_present: bool,
+    /// The last on-demand capture of the target texture, kept here because
+    /// `Presenter::capture` returns a borrowed slice and a GPU readback has to
+    /// be stored somewhere the presenter owns.
+    captured: Option<(u32, u32, Vec<u8>)>,
     /// Scratch texture for partial rasterisation, grown on demand and reused
     /// across frames (a damaged region rarely keeps the same size).
     scratch: Option<ScratchTarget>,
@@ -1054,6 +1058,7 @@ impl VelloGpuPresenter {
             external: ExternalTextureCache::new(),
             fragments: HashMap::new(),
             needs_present: true,
+            captured: None,
             scratch: None,
             budget: GpuCacheBudget::for_current_platform(),
             trim_telemetry: CacheTrimTelemetry::default(),
@@ -1386,70 +1391,7 @@ impl VelloGpuPresenter {
             return None;
         }
 
-        // A texel copy's row stride must be a multiple of 256; pad, then copy
-        // each row out at its true width.
-        let row_bytes = width * 4;
-        let stride = 256u32 * row_bytes.div_ceil(256);
-        let staging = self.device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("floom-offscreen-staging"),
-            size: u64::from(stride) * u64::from(height),
-            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
-            mapped_at_creation: false,
-        });
-        let mut encoder = self
-            .device
-            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
-                label: Some("floom-offscreen-copy"),
-            });
-        encoder.copy_texture_to_buffer(
-            wgpu::TexelCopyTextureInfo {
-                texture: &texture,
-                mip_level: 0,
-                origin: wgpu::Origin3d::ZERO,
-                aspect: wgpu::TextureAspect::All,
-            },
-            wgpu::TexelCopyBufferInfo {
-                buffer: &staging,
-                layout: wgpu::TexelCopyBufferLayout {
-                    offset: 0,
-                    bytes_per_row: Some(stride),
-                    rows_per_image: Some(height),
-                },
-            },
-            wgpu::Extent3d {
-                width,
-                height,
-                depth_or_array_layers: 1,
-            },
-        );
-        self.queue.submit([encoder.finish()]);
-
-        let slice = staging.slice(..);
-        let (tx, rx) = std::sync::mpsc::channel();
-        slice.map_async(wgpu::MapMode::Read, move |result| {
-            let _ = tx.send(result);
-        });
-        if self
-            .device
-            .poll(wgpu::PollType::Wait {
-                submission_index: None,
-                timeout: None,
-            })
-            .is_err()
-        {
-            return None;
-        }
-        rx.recv().ok()?.ok()?;
-
-        let mapped = slice.get_mapped_range();
-        let mut out = Vec::with_capacity((width * height * 4) as usize);
-        for row in 0..height {
-            let start = (row * stride) as usize;
-            out.extend_from_slice(&mapped[start..start + row_bytes as usize]);
-        }
-        drop(mapped);
-        staging.unmap();
-        Some(out)
+        read_texture(&self.device, &self.queue, &texture, width, height)
     }
 
     /// Renders each filter scope found by the last `encode`, blurs it, and
@@ -2586,6 +2528,79 @@ impl VelloGpuPresenter {
 /// difference matters: vello writes through a storage binding (so
 /// `STORAGE_BINDING` is mandatory, not optional), and a readback needs
 /// `COPY_SRC`, which the on-screen target never asks for.
+/// Copies an RGBA8 texture into host memory, stripping the 256-byte row
+/// padding a texel copy requires.
+fn read_texture(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    texture: &wgpu::Texture,
+    width: u32,
+    height: u32,
+) -> Option<Vec<u8>> {
+    if width == 0 || height == 0 {
+        return None;
+    }
+    let row_bytes = width * 4;
+    let stride = 256u32 * row_bytes.div_ceil(256);
+    let staging = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("floom-readback-staging"),
+        size: u64::from(stride) * u64::from(height),
+        usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+        mapped_at_creation: false,
+    });
+    let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+        label: Some("floom-readback-copy"),
+    });
+    encoder.copy_texture_to_buffer(
+        wgpu::TexelCopyTextureInfo {
+            texture,
+            mip_level: 0,
+            origin: wgpu::Origin3d::ZERO,
+            aspect: wgpu::TextureAspect::All,
+        },
+        wgpu::TexelCopyBufferInfo {
+            buffer: &staging,
+            layout: wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(stride),
+                rows_per_image: Some(height),
+            },
+        },
+        wgpu::Extent3d {
+            width,
+            height,
+            depth_or_array_layers: 1,
+        },
+    );
+    queue.submit([encoder.finish()]);
+
+    let slice = staging.slice(..);
+    let (tx, rx) = std::sync::mpsc::channel();
+    slice.map_async(wgpu::MapMode::Read, move |result| {
+        let _ = tx.send(result);
+    });
+    if device
+        .poll(wgpu::PollType::Wait {
+            submission_index: None,
+            timeout: None,
+        })
+        .is_err()
+    {
+        return None;
+    }
+    rx.recv().ok()?.ok()?;
+
+    let mapped = slice.get_mapped_range();
+    let mut out = Vec::with_capacity((width * height * 4) as usize);
+    for row in 0..height {
+        let start = (row * stride) as usize;
+        out.extend_from_slice(&mapped[start..start + row_bytes as usize]);
+    }
+    drop(mapped);
+    staging.unmap();
+    Some(out)
+}
+
 fn create_offscreen_target(
     device: &wgpu::Device,
     width: u32,
@@ -2629,7 +2644,8 @@ fn create_target(
         dimension: wgpu::TextureDimension::D2,
         usage: TextureUsages::STORAGE_BINDING
             | TextureUsages::TEXTURE_BINDING
-            | TextureUsages::COPY_DST,
+            | TextureUsages::COPY_DST
+            | TextureUsages::COPY_SRC,
         format: TextureFormat::Rgba8Unorm,
         view_formats: &[],
     });
@@ -2930,12 +2946,36 @@ impl Presenter for VelloGpuPresenter {
         self.stats.frames += 1;
     }
 
+    fn capture(&mut self) -> Option<(u32, u32, &[u8])> {
+        if self.stats.frames == 0 {
+            return None;
+        }
+        let (width, height, pixels) = {
+            let surface = self.surface.as_ref()?;
+            let width = surface.config.width;
+            let height = surface.config.height;
+            let pixels = read_texture(
+                &self.device,
+                &self.queue,
+                &surface.target_texture,
+                width,
+                height,
+            )?;
+            (width, height, pixels)
+        };
+        self.captured = Some((width, height, pixels));
+        self.captured
+            .as_ref()
+            .map(|(w, h, pixels)| (*w, *h, pixels.as_slice()))
+    }
+
     fn detach(&mut self) {
         // Dropping the `RenderSurface` releases the swap-chain while the wgpu
         // device stays alive, so a later `attach` only reconfigures.
         self.surface = None;
         self.window = None;
         self.surface_id = None;
+        self.captured = None;
     }
 
     fn frames_presented(&self) -> u64 {

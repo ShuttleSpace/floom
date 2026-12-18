@@ -17,6 +17,7 @@ USAGE: floom drive [--at HOST:PORT] <command...>
   type <text>              type into the focused or first text field
   key <name> [shift]       tab, enter, escape, backspace, space, arrow-*, or one char
   settle [frames]          run frames until the app stops asking for more
+  clock [seconds]          read the logical clock, or advance it and request a frame
 
 The app must have been started with FLOOM_DRIVE=<host:port>. Use --at to name
 one directly.

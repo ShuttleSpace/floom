@@ -342,16 +342,14 @@ impl<'a, R: Presenter, P: Platform> Driver<'a, R, P> {
     ///
     /// The picture is the presenter's own pixels, not a re-render: a screenshot
     /// that redraws the scene can disagree with what the user saw, which is the
-    /// one thing a screenshot is for. That is also why a GPU host answers
-    /// `none` here — its frame lives on the device, and copying it back after
-    /// the fact would mean drawing a *second* frame that nobody saw. Hosts with
-    /// a software presenter (the CI pixel gates, headless harnesses) have the
-    /// pixels in hand and do answer.
+    /// one thing a screenshot is for. A software presenter hands over its CPU
+    /// buffer; a GPU presenter pays a readback of the target texture it last
+    /// presented into. Backends with no frame in hand still answer `none`.
     ///
     /// BMP rather than PNG because a PNG encoder is a dependency and five
     /// header fields are not; `sips -s format png shot.bmp` converts it.
     pub fn screenshot(&mut self, path: &str) -> Option<(u32, u32)> {
-        let (width, height, rgba) = self.runner.presenter().capture()?;
+        let (width, height, rgba) = self.runner.presenter_mut().capture()?;
         let bytes = bmp(width, height, rgba);
         std::fs::write(path, bytes).ok()?;
         Some((width, height))
@@ -407,6 +405,25 @@ impl<'a, R: Presenter, P: Platform> Driver<'a, R, P> {
 
     pub fn needs_frame(&self) -> bool {
         self.runner.host().needs_frame()
+    }
+
+    /// The host's logical animation clock, in seconds.
+    pub fn clock_now(&self) -> f64 {
+        self.runner.host().anim_clock()
+    }
+
+    /// Advances the logical animation clock by `seconds` and requests a frame.
+    ///
+    /// This is how a driven run reaches a point in an animation without waiting
+    /// wall-clock time, or sleeping for a frame per 16 ms: the host's clock is
+    /// deterministic. A poll-driven platform drains the requested frame here;
+    /// a real window loop presents it on its next turn. Returns the clock right
+    /// after the advance (the frame itself will add its nominal step).
+    pub fn clock(&mut self, seconds: f64) -> f64 {
+        self.runner.host_mut().tick_animations(seconds);
+        self.runner.request_frame(self.platform);
+        self.runner.pump(self.platform);
+        self.runner.host().anim_clock()
     }
 
     pub fn settle(&mut self, limit: usize) -> usize {
