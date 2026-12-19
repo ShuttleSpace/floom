@@ -9,8 +9,7 @@ use floom_ui_composites::{
     IconButton, IconButtonIcon, IconButtonPaint, IconButtonStyle, IconButtonVariant,
 };
 use floom_widgets::testkit::{
-    paint_snapshot, semantics_snapshot, AllocatingCreateContext, RecordingUpdateContext,
-    TestEventContext,
+    paint_snapshot, AllocatingCreateContext, RecordingUpdateContext, TestEventContext,
 };
 use floom_widgets::{Pressable, Ripple, Surface, VectorIcon};
 
@@ -353,12 +352,12 @@ fn the_icon_is_a_node_so_a_disabled_toggle_can_restyle_it() {
     );
 
     assert_eq!(
-        drive_update(&enabled).fill(),
+        drive_update(enabled.as_ref()).fill(),
         style().foreground,
         "CONTROL: after one update the glyph really is the foreground"
     );
     assert_eq!(
-        drive_update(&disabled).fill(),
+        drive_update(disabled.as_ref()).fill(),
         style().disabled_foreground,
         "and a disabled button's glyph is the disabled colour — not the one the \\
          kit handed in, which is what a build-time icon would still be showing"
@@ -390,8 +389,8 @@ fn the_icon_the_kit_built_is_neither_resolved_colour() {
 
 /// Run one `update` over the icon node, the way the host does each frame, and read
 /// the icon back.
-fn drive_update(node: &Box<dyn WidgetAny>) -> VectorIcon {
-    let mut owned = node.as_any().downcast_ref::<IconButtonIcon>().unwrap();
+fn drive_update(node: &dyn WidgetAny) -> VectorIcon {
+    let owned = node.as_any().downcast_ref::<IconButtonIcon>().unwrap();
     // A `WidgetAny` is only reachable immutably through `children()[0].build()`'s
     // box, so the update runs through a mutable borrow of a fresh clone of the
     // node's own data. `IconButtonIcon` is `Clone` precisely so a host can hold a

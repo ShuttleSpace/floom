@@ -5,8 +5,6 @@ use std::sync::Arc;
 
 use floom_core::Widget;
 
-use floom_core_theme::props::locale_provider::LocaleProviderProps;
-
 use floom_fluent::widgets::locale_provider::FluentLocaleProvider;
 
 #[test]

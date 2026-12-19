@@ -1,6 +1,5 @@
 #![cfg(feature = "alert")]
 //! The ported Cupertino alert banner.
-//!
 
 use floom_core::Widget;
 use floom_core_theme::component_tokens::{ComponentId, ComponentTokens};
@@ -28,15 +27,6 @@ fn alert() -> CupertinoAlert {
     CupertinoAlert::new()
         .title("Sync failed")
         .message("Try again in a moment")
-}
-
-fn to_paint(c: floom_core_theme::tokens::color::Color) -> floom_types::Color {
-    floom_types::Color {
-        r: c.r,
-        g: c.g,
-        b: c.b,
-        a: c.a,
-    }
 }
 
 // --- the tokens -----------------------------------------------------------

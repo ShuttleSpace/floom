@@ -1,6 +1,5 @@
 #![cfg(feature = "progress_circular")]
 //! Cupertino circular progress: the ring, and the two numbers this kit owns.
-//!
 
 use floom_core::Widget;
 use floom_types::{Color, Length, Rect};
@@ -43,7 +42,7 @@ fn tokens() -> floom_core_theme::component_tokens::ProgressCircularTokens {
 }
 
 fn ring(p: CupertinoProgressCircular) -> Vec<PaintOp> {
-    let mut p = p.view();
+    let p = p.view();
     let mut create = AllocatingCreateContext::new();
     let id = p.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);

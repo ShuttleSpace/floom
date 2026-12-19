@@ -1,3 +1,4 @@
+#[derive(Default)]
 pub struct CheckboxProps {
     pub label: String,
     pub checked: bool,
@@ -22,15 +23,5 @@ impl std::fmt::Debug for CheckboxProps {
             .field("disabled", &self.disabled)
             .field("on_change", &self.on_change.as_ref().map(|_| "Fn(bool)"))
             .finish()
-    }
-}
-impl Default for CheckboxProps {
-    fn default() -> Self {
-        Self {
-            label: String::new(),
-            checked: false,
-            disabled: false,
-            on_change: None,
-        }
     }
 }

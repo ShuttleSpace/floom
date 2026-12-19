@@ -241,7 +241,7 @@ mod tests {
         );
         assert_eq!(pressed.opacity, Some(PRESSED_OPACITY));
         assert_eq!(disabled.opacity, Some(DISABLED_OPACITY));
-        assert!(DISABLED_OPACITY < PRESSED_OPACITY);
+        const { assert!(DISABLED_OPACITY < PRESSED_OPACITY) };
     }
 
     #[test]

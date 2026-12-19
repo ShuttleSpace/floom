@@ -1,7 +1,3 @@
-use std::any::Any;
-use std::sync::atomic::Ordering;
-use std::sync::Arc;
-
 use floom_accessibility::SemanticsRole;
 use floom_core::{
     Child, ChildKey, CreateContext, ElementId, LayoutRequest, OverlayHandle, OverlayKind,
@@ -10,7 +6,6 @@ use floom_core::{
 
 use crate::overlay::Overlay;
 use floom_widgets::primitives::SemanticsHint;
-use floom_widgets::Grid;
 
 use crate::overlay_bookkeeping::OverlayHost;
 
@@ -29,10 +24,11 @@ use crate::overlay_bookkeeping::OverlayHost;
 /// arbitrary rect will eventually name one that puts the panel off-screen, and
 /// "below the thing I own" is the property that keeps a dropdown attached to its
 /// field.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub enum PopupPlacement {
     /// Cover the control's own box. The original behaviour, and the default, so
     /// every existing `Popup` is unchanged.
+    #[default]
     Fill,
     /// Directly below the control, as wide as it, `gap` pixels of daylight between.
     ///
@@ -47,12 +43,6 @@ pub enum PopupPlacement {
     /// content height this widget does not have, and a control that silently flips
     /// sides between frames is worse than one that is consistently underneath.
     Above { gap: f64, height: f64 },
-}
-
-impl Default for PopupPlacement {
-    fn default() -> Self {
-        PopupPlacement::Fill
-    }
 }
 
 /// The rect a placement asks the host for, given the anchor's box.

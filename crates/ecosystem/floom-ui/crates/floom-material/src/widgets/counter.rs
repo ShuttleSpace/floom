@@ -138,7 +138,7 @@ impl MdCounter {
         }
         counter = counter.step_size(self.props.step);
         if let Some(on_change) = self.props.on_change {
-            counter = counter.on_change(move |v| on_change(v));
+            counter = counter.on_change(on_change);
         }
         counter
     }

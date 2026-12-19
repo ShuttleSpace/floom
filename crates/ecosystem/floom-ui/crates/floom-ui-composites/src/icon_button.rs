@@ -15,20 +15,15 @@ use floom_widgets::vector_icon::VectorIcon;
 /// The variant decides the box's fill, its outline, and the ripple's ink. It does
 /// **not** decide the icon's colour, which follows `disabled` alone in all three
 /// kits.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum IconButtonVariant {
     /// No fill, no outline. The icon alone.
+    #[default]
     Text,
     /// Filled with the primary colour, outlined in the same colour.
     Contained,
     /// No fill, outlined in the outline colour.
     Outlined,
-}
-
-impl Default for IconButtonVariant {
-    fn default() -> Self {
-        IconButtonVariant::Text
-    }
 }
 
 /// One variant's resolved appearance.

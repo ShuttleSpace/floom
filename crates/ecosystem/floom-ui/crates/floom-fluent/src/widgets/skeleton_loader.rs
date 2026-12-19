@@ -167,7 +167,6 @@ fn content_of(props: &SkeletonLoaderProps, style: &FluentSkeletonStyle) -> Box<d
                 .request(LayoutRequest::new().width_pct(100.0));
             for _ in 0..lines {
                 column = column.push({
-                    let fill = fill;
                     let text_height = style.text_height;
                     let corner_radius = style.corner_radius;
                     move || {
@@ -191,11 +190,10 @@ fn content_of(props: &SkeletonLoaderProps, style: &FluentSkeletonStyle) -> Box<d
                 )
                 .background(fill)
                 .radius(CIRCLE_RADIUS);
-            let lines = props.lines.max(1).min(3);
+            let lines = props.lines.clamp(1, 3);
             let mut column = Stack::new(Axis::Vertical).gap(style.gap);
             for _ in 0..lines {
                 column = column.push({
-                    let fill = fill;
                     let text_height = style.text_height;
                     let corner_radius = style.corner_radius;
                     move || {

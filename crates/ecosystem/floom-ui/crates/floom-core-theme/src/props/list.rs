@@ -1,5 +1,6 @@
 use crate::props::menu::MenuItem;
 
+#[derive(Default)]
 pub struct ListProps {
     /// Clickable list items. Reuses `MenuItem` so the row contract matches `Menu`.
     pub items: Vec<MenuItem>,
@@ -18,11 +19,5 @@ impl std::fmt::Debug for ListProps {
         f.debug_struct("ListProps")
             .field("items", &self.items)
             .finish()
-    }
-}
-
-impl Default for ListProps {
-    fn default() -> Self {
-        Self { items: Vec::new() }
     }
 }

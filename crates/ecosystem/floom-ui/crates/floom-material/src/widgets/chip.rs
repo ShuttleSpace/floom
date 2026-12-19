@@ -119,7 +119,7 @@ impl MaterialChip {
             .border(0.0, to_paint(style.container_color))
             .disabled(self.props.disabled);
         if let Some(on_click) = self.props.on_click {
-            chip = chip.on_click(move || on_click());
+            chip = chip.on_click(on_click);
         }
         chip
     }

@@ -1,4 +1,5 @@
 /// Shared, design-system-agnostic props for the `ConfirmEdit` component.
+#[derive(Default)]
 pub struct ConfirmEditProps {
     /// The value being edited (displayed when not in edit mode).
     pub value: String,
@@ -21,14 +22,5 @@ impl std::fmt::Debug for ConfirmEditProps {
             .field("value", &self.value)
             .field("on_save", &self.on_save.as_ref().map(|_| "Fn(String)"))
             .finish()
-    }
-}
-
-impl Default for ConfirmEditProps {
-    fn default() -> Self {
-        Self {
-            value: String::new(),
-            on_save: None,
-        }
     }
 }

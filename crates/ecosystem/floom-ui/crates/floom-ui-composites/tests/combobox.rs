@@ -1,6 +1,6 @@
 use std::sync::{Arc, Mutex};
 
-use floom_core::{Color, OverlayHandle, WidgetAny};
+use floom_core::{OverlayHandle, WidgetAny};
 use floom_types::{OverlayKind, Rect};
 
 use floom_ui_composites::combobox::{

@@ -1069,7 +1069,7 @@ pub fn ios_podspec(name: &str) -> String {
   s.name             = 'floom-plugin-{name}'
   s.version          = '0.1.0'
   s.summary          = 'The {name} plugin for Floom.'
-  s.homepage         = 'https://github.com/lapce/floom'
+  s.homepage         = 'https://github.com/ShuttleSpace/floom'
   s.license          = {{ :type => 'MIT' }}
   s.author           = {{ 'Floom' => 'floom@example.com' }}
   s.source           = {{ :path => '.' }}
@@ -1853,6 +1853,13 @@ mod tests {
                 "{name} does not start with an XML declaration: {xml:?}"
             );
         }
+    }
+
+    #[test]
+    fn an_ios_podspec_points_at_the_floom_repository() {
+        let spec = ios_podspec("camera");
+        assert!(spec.contains("s.homepage         = 'https://github.com/ShuttleSpace/floom'"));
+        assert!(!spec.contains("lapce/floom"));
     }
 
     #[test]

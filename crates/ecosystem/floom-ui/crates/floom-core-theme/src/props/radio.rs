@@ -1,3 +1,4 @@
+#[derive(Default)]
 pub struct RadioProps {
     pub label: String,
     pub value: String,
@@ -25,16 +26,5 @@ impl std::fmt::Debug for RadioProps {
             .field("disabled", &self.disabled)
             .field("on_change", &self.on_change.as_ref().map(|_| "Fn(bool)"))
             .finish()
-    }
-}
-impl Default for RadioProps {
-    fn default() -> Self {
-        Self {
-            label: String::new(),
-            value: String::new(),
-            checked: false,
-            disabled: false,
-            on_change: None,
-        }
     }
 }

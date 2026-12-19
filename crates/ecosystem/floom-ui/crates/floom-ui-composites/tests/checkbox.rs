@@ -418,7 +418,7 @@ fn the_state_layer_is_a_box_around_the_indicator_and_gated_four_ways() {
     // And suppressed while disabled, which is the flag Cupertino and Fluent set
     // and Material does not.
     let mut off = Checkbox::new("x").style(cupertino).disabled(true);
-    let off_id = allocate(&mut off);
+    let off_id = allocate(&off);
     hover(&mut off, off_id);
     let off_paint = paint_snapshot(&off, off_id, ROW);
     assert_eq!(
@@ -442,7 +442,7 @@ fn the_state_layer_is_a_box_around_the_indicator_and_gated_four_ways() {
         ..CheckboxStyle::default()
     };
     let mut focused = Checkbox::new("x").style(material);
-    let focused_id = allocate(&mut focused);
+    let focused_id = allocate(&focused);
     focused.set_focused(true);
     let focus_paint = paint_snapshot(&focused, focused_id, ROW);
     assert!(
@@ -452,7 +452,7 @@ fn the_state_layer_is_a_box_around_the_indicator_and_gated_four_ways() {
     );
 
     let mut focused_pressed = Checkbox::new("x").style(material);
-    let fp_id = allocate(&mut focused_pressed);
+    let fp_id = allocate(&focused_pressed);
     dispatch(
         &mut focused_pressed,
         fp_id,
@@ -489,7 +489,7 @@ fn a_focus_ring_goes_around_the_whole_control_and_only_while_focused() {
     );
 
     let mut focused = Checkbox::new("x").style(style);
-    let focused_id = allocate(&mut focused);
+    let focused_id = allocate(&focused);
     focused.set_focused(true);
     let focused_paint = paint_snapshot(&focused, focused_id, ROW);
     assert!(

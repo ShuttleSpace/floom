@@ -119,7 +119,6 @@ impl MaterialDataIterator {
         }
         for (index, item) in items.iter().enumerate() {
             if divided && index > 0 {
-                let outline = outline;
                 column = column.push(move || {
                     Box::new(
                         Divider::new()

@@ -1,7 +1,7 @@
 #![cfg(feature = "button_group")]
 use floom_core::Widget;
 use floom_types::{Color, Insets};
-use floom_widgets::{Axis, Stack, Surface};
+use floom_widgets::{Axis, Stack};
 
 use floom_core_theme::component_tokens::{ComponentId, ComponentTokens};
 use floom_core_theme::global_theme::DesignSystem;

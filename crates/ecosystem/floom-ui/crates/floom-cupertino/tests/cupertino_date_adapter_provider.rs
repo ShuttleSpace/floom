@@ -1,12 +1,9 @@
 #![cfg(feature = "date_adapter_provider")]
 //! Cupertino date_adapter_provider: the value it shares, and the subtree it wraps.
-//!
 
 use std::sync::Arc;
 
 use floom_core::Widget;
-
-use floom_core_theme::props::date_adapter_provider::DateAdapterProviderProps;
 
 use floom_cupertino::widgets::date_adapter_provider::CupertinoDateAdapterProvider;
 

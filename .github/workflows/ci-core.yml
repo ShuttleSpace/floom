@@ -50,7 +50,7 @@ jobs:
       # pass the entire list as a single package argument.
       FLOOM2_PACKAGES: >-
         --package=floom-types --package=floom-core --package=floom-signal --package=floom-style --package=floom-layout --package=floom-scene --package=floom-runtime-core --package=floom-accessibility
-        --package=floom-accuracy --package=floom-animation
+        --package=floom-accuracy --package=floom-animation --package=floom-persistence
         --package=floom-dsl --package=floom-tsx
         --package=floom-text --package=floom-virtual --package=floom-widgets --package=floom-widgets-data
         --package=floom-native --package=floom-native-ffi
@@ -279,6 +279,9 @@ jobs:
 
       - name: Check architecture dependency boundaries
         run: ./scripts/check-architecture-deps.sh
+
+      - name: Check workspace governance
+        run: ./scripts/check-workspace-governance.py
 
   fmt:
     name: Rustfmt

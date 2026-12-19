@@ -26,7 +26,7 @@ fn theme() -> MultiTheme {
 #[test]
 fn the_root_is_a_full_viewport_box_in_the_background_colour() {
     let app = FluentApp::new().with_theme(theme());
-    let mut surface = app.view();
+    let surface = app.view();
     let mut create = AllocatingCreateContext::new();
     let id = surface.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);

@@ -50,7 +50,7 @@ fn main() {
         return;
     }
 
-    let result = floom::run_desktop("floom - IDE", Size::new(1180.0, 720.0), move |host| {
+    let result = floom::run("floom - IDE", Size::new(1180.0, 720.0), move |host| {
         mount_ide(host, &ide);
     });
 
@@ -90,7 +90,7 @@ fn render_png(ide: &Ide, path: &std::path::Path) {
     // The renderer's buffer is RGBA; a PPM is RGB, and the alpha is dropped
     // rather than composited over anything because the scene fills every
     // pixel it draws.
-    for chunk in pixels.chunks_exact(4) {
+    for chunk in pixels.as_chunks::<4>().0 {
         out.extend_from_slice(&chunk[..3]);
     }
     std::fs::write(path, out).unwrap_or_else(|error| {

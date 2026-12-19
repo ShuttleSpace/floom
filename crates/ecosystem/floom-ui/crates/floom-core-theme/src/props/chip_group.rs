@@ -1,4 +1,5 @@
 /// Shared, design-system-agnostic props for the `ChipGroup` component.
+#[derive(Default)]
 pub struct ChipGroupProps {
     /// Allow multiple chips to be selected simultaneously.
     pub multiple: bool,
@@ -28,15 +29,5 @@ impl std::fmt::Debug for ChipGroupProps {
                 &self.on_change.as_ref().map(|_| "Fn(Vec<usize>)"),
             )
             .finish()
-    }
-}
-
-impl Default for ChipGroupProps {
-    fn default() -> Self {
-        Self {
-            multiple: false,
-            mandatory: false,
-            on_change: None,
-        }
     }
 }

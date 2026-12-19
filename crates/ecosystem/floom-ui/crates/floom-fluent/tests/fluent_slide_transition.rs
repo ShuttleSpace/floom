@@ -2,11 +2,11 @@
 //! Fluent slide transition: the transition it plays, and the flag that
 
 use floom_core::{ElementId, Widget};
-use floom_types::{PresenceChannel, PresenceTransition, SlideAxis};
+use floom_types::{PresenceChannel, SlideAxis};
 use floom_widgets::testkit::{AllocatingCreateContext, RecordingUpdateContext};
 
 use floom_core_theme::component_tokens::{ComponentId, ComponentTokens};
-use floom_core_theme::global_theme::{set_design_system, DesignSystem};
+use floom_core_theme::global_theme::DesignSystem;
 use floom_core_theme::props::slide_transition::SlideDirection;
 use floom_core_theme::theme::{MultiTheme, Theme};
 

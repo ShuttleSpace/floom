@@ -27,7 +27,7 @@ LAYERS = {
     'floom-plugin-file-dialog': 5, 'floom-plugin-prefs': 5, 'floom-plugin-wakelock': 5,
     'floom-plugin-network-info': 5, 'floom-plugin-background-work': 5, 'floom-plugin-mdns': 5,
     'floom-plugin-secure-storage': 5, 'floom-plugin-tray': 5,
-    'floom-animation': 5, 'floom-focus': 5, 'floom-persistence': 5,
+    'floom-animation': 5, 'floom-persistence': 5,
     'floom-widgets': 6, 'floom-widgets-data': 6,
     'floom-app': 7,
     'floom-testkit': 8, 'floom-snapshot': 8, 'floom-dsl': 8, 'floom-hot-reload': 8,

@@ -318,10 +318,7 @@ impl Default for CupertinoSlideGroup {
 
 /// The item that is chosen right now.
 fn chosen_of(flags: &[SharedFlag]) -> usize {
-    flags
-        .iter()
-        .position(|flag| read_flag(flag))
-        .unwrap_or_default()
+    flags.iter().position(read_flag).unwrap_or_default()
 }
 
 /// Makes `index` the chosen item, and every other item un-chosen.

@@ -31,7 +31,7 @@ fn text_widget(
     Option<floom_types::FontWeight>,
     Option<String>,
 ) {
-    let mut w = t.view();
+    let w = t.view();
     let mut create = AllocatingCreateContext::new();
     let id: ElementId = w.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);

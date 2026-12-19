@@ -1,6 +1,5 @@
 #![cfg(feature = "hover")]
 //! The ported Cupertino hover -- a box that fills while the pointer is over it.
-//!
 
 use floom_core::{ElementId, Point, PointerEvent, Rect, Widget};
 use floom_types::{Color, PointerPhase};

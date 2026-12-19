@@ -53,7 +53,7 @@ fn to_engine(c: floom_core_theme::tokens::color::Color) -> Color {
 
 /// The fill and the label the engine actually painted.
 fn painted(b: &CupertinoButton) -> (Option<Color>, Option<Color>) {
-    let mut b = b.resolve();
+    let b = b.resolve();
     let mut create = AllocatingCreateContext::new();
     let id: ElementId = b.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);
@@ -75,7 +75,7 @@ fn painted(b: &CupertinoButton) -> (Option<Color>, Option<Color>) {
 
 /// The radius the fill was painted with.
 fn painted_radius(b: &CupertinoButton) -> f32 {
-    let mut b = b.resolve();
+    let b = b.resolve();
     let mut create = AllocatingCreateContext::new();
     let id: ElementId = b.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);

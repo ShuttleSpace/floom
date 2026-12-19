@@ -68,7 +68,7 @@ fn submit_slot(kit: MaterialForm) -> Box<dyn WidgetAny> {
     content.children().remove(2).build()
 }
 
-fn mounted_submit(slot: &Box<dyn WidgetAny>) -> Box<dyn WidgetAny> {
+fn mounted_submit(slot: &dyn WidgetAny) -> Box<dyn WidgetAny> {
     for child in slot.children() {
         let mut conditional = child.build();
         let mut create = AllocatingCreateContext::new();
@@ -83,13 +83,13 @@ fn mounted_submit(slot: &Box<dyn WidgetAny>) -> Box<dyn WidgetAny> {
 }
 
 /// The submit button's own box.
-fn submit_surface(slot: &Box<dyn WidgetAny>) -> Box<dyn WidgetAny> {
+fn submit_surface(slot: &dyn WidgetAny) -> Box<dyn WidgetAny> {
     let pressable = mounted_submit(slot);
     pressable.children().remove(0).build()
 }
 
 /// The fill the submit button painted.
-fn submit_fill(slot: &Box<dyn WidgetAny>) -> Option<Color> {
+fn submit_fill(slot: &dyn WidgetAny) -> Option<Color> {
     let surface = submit_surface(slot);
     let ops = ops_of(&*surface);
     ops.iter().find_map(|op| match op {
@@ -100,7 +100,7 @@ fn submit_fill(slot: &Box<dyn WidgetAny>) -> Option<Color> {
 }
 
 /// The text and the ink the submit label painted.
-fn submit_label_painted(slot: &Box<dyn WidgetAny>) -> (String, f32, Color) {
+fn submit_label_painted(slot: &dyn WidgetAny) -> (String, f32, Color) {
     let surface = submit_surface(slot);
     let content = surface.children().remove(0).build();
     let text = content.children().remove(0).build();
@@ -135,7 +135,7 @@ fn error_messages_painted(kit: MaterialForm) -> Vec<(String, f32, Color)> {
 }
 
 /// Taps the submit button, the way the host would.
-fn tap_submit(slot: &Box<dyn WidgetAny>) {
+fn tap_submit(slot: &dyn WidgetAny) {
     let mut pressable = mounted_submit(slot);
     let mut create = AllocatingCreateContext::new();
     let id = pressable.create(&mut create);
@@ -240,7 +240,7 @@ fn the_valid_submit_button_paints_primary_and_the_invalid_one_does_not() {
     let valid = kit();
     let slot = submit_slot(valid);
     assert_eq!(
-        submit_fill(&slot),
+        submit_fill(slot.as_ref()),
         Some(paint(style.submit_background)),
         "the valid button's fill"
     );
@@ -249,7 +249,7 @@ fn the_valid_submit_button_paints_primary_and_the_invalid_one_does_not() {
     invalid.set_valid(false);
     let slot = submit_slot(invalid);
     assert_eq!(
-        submit_fill(&slot),
+        submit_fill(slot.as_ref()),
         Some(paint(style.invalid_submit_background)),
         "the invalid button's fill"
     );
@@ -261,14 +261,14 @@ fn the_submit_label_is_on_primary_in_both_cases() {
 
     let valid = kit();
     let slot = submit_slot(valid);
-    let (_, size, ink) = submit_label_painted(&slot);
+    let (_, size, ink) = submit_label_painted(slot.as_ref());
     assert_eq!(size, style.submit_font_size, "v1's 14");
     assert_eq!(ink, paint(style.submit_ink), "v1's `on_primary`");
 
     let invalid = kit();
     invalid.set_valid(false);
     let slot = submit_slot(invalid);
-    let (_, _, ink) = submit_label_painted(&slot);
+    let (_, _, ink) = submit_label_painted(slot.as_ref());
     assert_eq!(
         ink,
         paint(style.submit_ink),
@@ -331,7 +331,7 @@ fn the_submit_callback_fires_while_the_form_is_valid() {
     });
     let slot = submit_slot(kit);
 
-    tap_submit(&slot);
+    tap_submit(slot.as_ref());
     assert_eq!(*seen.lock().unwrap(), 1, "v1's callback fired");
 }
 
@@ -346,7 +346,7 @@ fn the_submit_button_does_not_answer_while_the_form_is_invalid() {
     kit.set_valid(false);
     let slot = submit_slot(kit);
 
-    tap_submit(&slot);
+    tap_submit(slot.as_ref());
     assert_eq!(
         *seen.lock().unwrap(),
         0,

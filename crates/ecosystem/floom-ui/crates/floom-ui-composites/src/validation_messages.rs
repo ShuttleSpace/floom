@@ -1,5 +1,3 @@
-use std::sync::Arc;
-
 use floom_core::{
     Child, ChildKey, Color, CreateContext, ElementId, LayoutRequest, PaintContext,
     SemanticsContext, UpdateContext, Widget, WidgetAny,

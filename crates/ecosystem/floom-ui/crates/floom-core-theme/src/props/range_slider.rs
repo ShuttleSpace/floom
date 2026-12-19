@@ -1,3 +1,6 @@
+/// Callback for a range selection change.
+pub type RangeChangeCallback = Box<dyn Fn((f32, f32))>;
+
 pub struct RangeSliderProps {
     /// Lower bound of the selected range.
     pub low: f32,
@@ -12,7 +15,7 @@ pub struct RangeSliderProps {
     /// Whether the slider is interactive.
     pub disabled: bool,
     /// Called with the new (low, high) pair whenever either thumb is dragged.
-    pub on_change: Option<Box<dyn Fn((f32, f32))>>,
+    pub on_change: Option<RangeChangeCallback>,
 }
 
 impl Clone for RangeSliderProps {

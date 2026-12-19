@@ -1,10 +1,14 @@
+/// Callback for a text field value change.
+pub type TextFieldChangeCallback = Box<dyn Fn(&str)>;
+
+#[derive(Default)]
 pub struct TextFieldProps {
     pub placeholder: String,
     pub value: String,
     pub is_password: bool,
     pub max_length: Option<usize>,
     pub disabled: bool,
-    pub on_change: Option<Box<dyn Fn(&str)>>,
+    pub on_change: Option<TextFieldChangeCallback>,
 }
 impl Clone for TextFieldProps {
     fn clone(&self) -> Self {
@@ -27,17 +31,5 @@ impl std::fmt::Debug for TextFieldProps {
             .field("disabled", &self.disabled)
             .field("on_change", &self.on_change.as_ref().map(|_| "Fn(&str)"))
             .finish()
-    }
-}
-impl Default for TextFieldProps {
-    fn default() -> Self {
-        Self {
-            placeholder: String::new(),
-            value: String::new(),
-            is_password: false,
-            max_length: None,
-            disabled: false,
-            on_change: None,
-        }
     }
 }

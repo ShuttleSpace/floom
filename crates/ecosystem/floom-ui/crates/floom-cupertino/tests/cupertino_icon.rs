@@ -1,10 +1,9 @@
 #![cfg(feature = "icon")]
 //! The icon path table and the engine widget built from it.
-//!
 
 use floom_types::{ElementId, Rect};
 
-use floom_widgets::testkit::{paint_snapshot, AllocatingCreateContext};
+use floom_widgets::testkit::paint_snapshot;
 use floom_widgets::VectorIcon;
 
 use floom_cupertino::widgets::icon::{

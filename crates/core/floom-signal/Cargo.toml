@@ -2,7 +2,7 @@
 name = "floom-signal"
 version.workspace = true
 edition.workspace = true
-repository = "https://github.com/lapce/floom"
+repository.workspace = true
 description = "Fine-grained reactivity primitives: signals, effects, memos and derived state for Floom 2.0"
 license.workspace = true
 

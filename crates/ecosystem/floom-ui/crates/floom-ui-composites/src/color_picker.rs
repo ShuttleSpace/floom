@@ -759,3 +759,9 @@ impl ColorPicker {
             .push(move || Box::new(stack.clone()) as Box<dyn WidgetAny>)
     }
 }
+
+impl Default for ColorPicker {
+    fn default() -> Self {
+        Self::new()
+    }
+}

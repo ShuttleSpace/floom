@@ -10,7 +10,7 @@ use floom_types::Color;
 /// `#0078D4`/`#FFB900`. Keeping one copy of each here is what makes them
 /// comparable — the alternative was the same literal in `alert.rs` and
 /// `banner.rs`, which is how they drift apart.
-
+///
 /// `#0078D4`, the accent Fluent uses for informational banners.
 pub(crate) const INFO: ThemeColor = ThemeColor::rgb(0, 120, 212);
 

@@ -1,7 +1,6 @@
 #![cfg(feature = "data_iterator")]
 use floom_core::Widget;
-use floom_types::{Color, Rect};
-use floom_widgets::testkit::{AllocatingCreateContext, PaintOp, SceneRecorder};
+use floom_types::Color;
 use floom_widgets::{Divider, Stack};
 
 use floom_core_theme::component_tokens::{ComponentId, ComponentTokens};
@@ -9,13 +8,6 @@ use floom_core_theme::global_theme::{set_design_system, DesignSystem};
 use floom_core_theme::theme::{MultiTheme, Theme};
 
 use floom_material::widgets::data_iterator::{MaterialDataIterator, MaterialDataIteratorStyle};
-
-const BOX: Rect = Rect {
-    x0: 0.0,
-    y0: 0.0,
-    x1: 200.0,
-    y1: 200.0,
-};
 
 /// The Material theme, with Material selected.
 fn theme() -> MultiTheme {

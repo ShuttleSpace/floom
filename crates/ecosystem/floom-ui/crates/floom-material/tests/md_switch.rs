@@ -100,7 +100,7 @@ fn the_resting_colours_come_from_the_theme() {
 /// The palette reaches the pixels, not just the style struct.
 #[test]
 fn the_palette_reaches_the_painted_pixels() {
-    let theme = MultiTheme::new_for(DesignSystem::Material);
+    let _theme = MultiTheme::new_for(DesignSystem::Material);
     let style = material().resolved_style();
     let expected = format!(
         "#{:02X}{:02X}{:02X}{:02X}",
@@ -132,7 +132,7 @@ fn the_disabled_alphas_are_v1_s_own_two_values() {
 /// turned off rather than approximated with four near-identical colours.
 #[test]
 fn hover_and_press_do_not_change_anything() {
-    let mut resting = material().switch();
+    let resting = material().switch();
     let mut hovered = material().switch();
     hovered.state_mut().hovered = true;
 

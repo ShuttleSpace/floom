@@ -5,7 +5,6 @@ use floom_core_theme::global_theme::DesignSystem;
 use floom_core_theme::props::treeview::TreeviewNode;
 use floom_core_theme::theme::{MultiTheme, Theme};
 use floom_ui_composites::visible_rows;
-use floom_ui_composites::{TreeNode, TreeView};
 
 use floom_material::widgets::treeview::{to_engine_nodes, MdTreeview};
 
@@ -223,7 +222,7 @@ fn the_kit_hands_back_a_tree_view() {
         tree().resolved_style().row_height
     );
     assert!(
-        view.children().len() >= 1,
+        !view.children().is_empty(),
         "and it assembles into rows without any further help"
     );
 }

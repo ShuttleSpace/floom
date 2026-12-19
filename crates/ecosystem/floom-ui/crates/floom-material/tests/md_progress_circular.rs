@@ -33,7 +33,7 @@ fn tokens() -> floom_core_theme::component_tokens::ProgressCircularTokens {
 }
 
 fn ring(p: MaterialProgressCircular) -> Vec<PaintOp> {
-    let mut p = p.view();
+    let p = p.view();
     let mut create = AllocatingCreateContext::new();
     let id = p.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);

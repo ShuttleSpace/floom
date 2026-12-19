@@ -1,6 +1,5 @@
 #![cfg(feature = "icon")]
 //! What this crate's API *is* now, replacing v1's builder-and-style test.
-//!
 
 use floom_types::Color;
 use floom_widgets::VectorIcon;

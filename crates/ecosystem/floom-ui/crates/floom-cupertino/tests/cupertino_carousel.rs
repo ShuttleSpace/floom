@@ -1,6 +1,5 @@
 #![cfg(feature = "carousel")]
 //! The ported Cupertino carousel -- one slide at a time, with arrows and dots.
-//!
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;

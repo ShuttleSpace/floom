@@ -413,6 +413,8 @@ use floom_widgets::vector_icon::VectorIcon;
 use floom_widgets::Stack;
 
 /// A text field, a chevron, and a filtered list under them.
+type IconLookup = Arc<dyn Fn(&str) -> Option<VectorIcon> + Send + Sync + 'static>;
+
 pub struct Combobox {
     /// The option list. Shared because a row's click handler needs the option text to
     /// put in the field, and a row is built inside a `Send + Sync` closure that cannot
@@ -424,7 +426,7 @@ pub struct Combobox {
     style: ComboboxStyle,
     /// Icon path data by name, for the same reason `TreeView` takes one: three kits'
     /// icon sets differ and the engine has no business choosing between them.
-    icons: Arc<dyn Fn(&str) -> Option<VectorIcon> + Send + Sync + 'static>,
+    icons: IconLookup,
     disabled: bool,
     on_change: Option<Arc<dyn Fn(Option<usize>) + Send + Sync + 'static>>,
     /// Held as a field rather than returned as a child — see `OverlayHost`'s note on
@@ -592,12 +594,11 @@ impl Combobox {
             guard.selected = repointed;
         }
         if let Ok(mut buffer) = self.query.lock() {
-            match &chosen_text {
+            if let Some(text) = &chosen_text {
                 // Keep showing what was chosen, even if it moved.
-                Some(text) => *buffer = text.clone(),
-                // Nothing was chosen, so the field is the user's typing: leave it be.
-                None => {}
+                *buffer = text.clone();
             }
+            // Nothing was chosen, so the field is the user's typing: leave it be.
         }
         if repointed.is_none() {
             if let Ok(mut buffer) = self.query.lock() {

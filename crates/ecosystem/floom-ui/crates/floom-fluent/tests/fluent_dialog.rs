@@ -59,7 +59,7 @@ fn a_flag_from_outside_is_shared_not_copied() {
     assert!(external);
 
     let flag = floom_widgets::shared_flag(false);
-    let mut dialog = dialog().with_open_flag(flag.clone());
+    let dialog = dialog().with_open_flag(flag.clone());
     assert!(Arc::ptr_eq(&flag, &dialog.open_flag()), "one allocation");
 
     write_flag(&flag, true);
@@ -115,7 +115,7 @@ fn a_shut_dialog_asks_for_nothing() {
 
 #[test]
 fn a_host_dismissal_clears_the_caller_s_flag() {
-    let mut dialog = dialog().open(true);
+    let dialog = dialog().open(true);
     let flag = dialog.open_flag();
     let mut view = dialog.view();
 
@@ -140,7 +140,7 @@ fn a_host_dismissal_clears_the_caller_s_flag() {
 
 #[test]
 fn the_flag_opens_it_again_after_a_dismissal() {
-    let mut dialog = dialog().open(true);
+    let dialog = dialog().open(true);
     let flag = dialog.open_flag();
     let mut view = dialog.view();
     let mut cx = RecordingUpdateContext::with_viewport(VIEWPORT, VIEWPORT);

@@ -163,7 +163,6 @@ impl CupertinoRadioGroup {
         for label in self.props.options {
             // The style is `Copy` and the label is cloned: the row's content
             // builder is a replayed `Fn`, so it has to own what it reads.
-            let style = style;
             let label = label.clone();
             group = group.row_with_state(label.clone(), move |chosen| {
                 // The ring: an outline, with the dot inside it when this option

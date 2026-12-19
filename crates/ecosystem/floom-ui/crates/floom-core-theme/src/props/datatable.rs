@@ -1,15 +1,10 @@
 /// Horizontal alignment of a table column's cells.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ColumnAlign {
+    #[default]
     Start,
     Center,
     End,
-}
-
-impl Default for ColumnAlign {
-    fn default() -> Self {
-        ColumnAlign::Start
-    }
 }
 
 /// A single column definition for the data table.
@@ -31,6 +26,7 @@ impl Default for DataTableColumn {
 }
 
 /// Neutral, design-system-agnostic props for the data table.
+#[derive(Default)]
 pub struct DataTableProps {
     /// Column headers + alignment.
     pub columns: Vec<DataTableColumn>,
@@ -68,17 +64,5 @@ impl std::fmt::Debug for DataTableProps {
                 &self.on_row_click.as_ref().map(|_| "Fn(usize)"),
             )
             .finish()
-    }
-}
-
-impl Default for DataTableProps {
-    fn default() -> Self {
-        Self {
-            columns: Vec::new(),
-            rows: Vec::new(),
-            on_row_click: None,
-            striped: false,
-            dense: false,
-        }
     }
 }

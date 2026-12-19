@@ -1,7 +1,7 @@
 #![cfg(feature = "color_picker")]
 use std::sync::{Arc, Mutex};
 
-use floom_core::{ElementId, Event, Point, Rect, Widget, WidgetAny};
+use floom_core::{ElementId, Event, Point, Rect, WidgetAny};
 use floom_types::{Color, PointerEvent};
 use floom_widgets::testkit::{AllocatingCreateContext, PaintOp, SceneRecorder, TestEventContext};
 

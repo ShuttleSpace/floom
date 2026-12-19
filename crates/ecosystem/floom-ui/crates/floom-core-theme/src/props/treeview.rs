@@ -1,5 +1,5 @@
 /// A node in the tree, carrying an optional leading icon name and children.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct TreeviewNode {
     /// Text shown for the node.
     pub label: String,
@@ -11,18 +11,8 @@ pub struct TreeviewNode {
     pub expanded: bool,
 }
 
-impl Default for TreeviewNode {
-    fn default() -> Self {
-        Self {
-            label: String::new(),
-            icon: None,
-            children: Vec::new(),
-            expanded: false,
-        }
-    }
-}
-
 /// Neutral, design-system-agnostic props for the tree view.
+#[derive(Default)]
 pub struct TreeviewProps {
     /// Root-level nodes.
     pub nodes: Vec<TreeviewNode>,
@@ -48,14 +38,5 @@ impl std::fmt::Debug for TreeviewProps {
                 &self.on_node_click.as_ref().map(|_| "Fn(String)"),
             )
             .finish()
-    }
-}
-
-impl Default for TreeviewProps {
-    fn default() -> Self {
-        Self {
-            nodes: Vec::new(),
-            on_node_click: None,
-        }
     }
 }

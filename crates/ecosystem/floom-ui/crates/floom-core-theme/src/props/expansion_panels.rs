@@ -1,4 +1,5 @@
 /// Shared, design-system-agnostic props for the `ExpansionPanels` component.
+#[derive(Default)]
 pub struct ExpansionPanelsProps {
     /// Allow more than one panel to be open at the same time.
     pub multiple: bool,
@@ -24,14 +25,5 @@ impl std::fmt::Debug for ExpansionPanelsProps {
                 &self.on_change.as_ref().map(|_| "Fn(usize, bool)"),
             )
             .finish()
-    }
-}
-
-impl Default for ExpansionPanelsProps {
-    fn default() -> Self {
-        Self {
-            multiple: false,
-            on_change: None,
-        }
     }
 }

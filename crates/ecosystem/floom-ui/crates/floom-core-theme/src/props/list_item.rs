@@ -1,3 +1,4 @@
+#[derive(Default)]
 pub struct ListItemProps {
     /// Primary line of text.
     pub title: String,
@@ -32,17 +33,5 @@ impl std::fmt::Debug for ListItemProps {
             .field("nav", &self.nav)
             .field("on_click", &self.on_click.as_ref().map(|_| "Fn()"))
             .finish()
-    }
-}
-
-impl Default for ListItemProps {
-    fn default() -> Self {
-        Self {
-            title: String::new(),
-            subtitle: None,
-            disabled: false,
-            nav: false,
-            on_click: None,
-        }
     }
 }

@@ -85,7 +85,7 @@ impl MaterialGrid {
         let cols = style.cols.max(1);
         let mut children = self.children;
 
-        while !children.is_empty() && children.len() % cols != 0 {
+        while !children.is_empty() && !children.len().is_multiple_of(cols) {
             children.push(Arc::new(|| {
                 Box::new(floom_widgets::Text::new(String::new()))
             }));

@@ -1,3 +1,4 @@
+#[derive(Default)]
 pub struct FloatingActionButtonProps {
     /// Optional text label; when non-empty the FAB renders as an extended FAB.
     pub label: String,
@@ -28,16 +29,5 @@ impl std::fmt::Debug for FloatingActionButtonProps {
             .field("disabled", &self.disabled)
             .field("on_click", &self.on_click.as_ref().map(|_| "Fn()"))
             .finish()
-    }
-}
-
-impl Default for FloatingActionButtonProps {
-    fn default() -> Self {
-        Self {
-            label: String::new(),
-            extended: false,
-            disabled: false,
-            on_click: None,
-        }
     }
 }

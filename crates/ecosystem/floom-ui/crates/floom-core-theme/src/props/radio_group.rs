@@ -1,3 +1,4 @@
+#[derive(Default)]
 pub struct RadioGroupProps {
     /// Selectable option labels, in display order.
     pub options: Vec<String>,
@@ -28,16 +29,5 @@ impl std::fmt::Debug for RadioGroupProps {
             .field("disabled", &self.disabled)
             .field("on_change", &self.on_change.as_ref().map(|_| "Fn(usize)"))
             .finish()
-    }
-}
-
-impl Default for RadioGroupProps {
-    fn default() -> Self {
-        Self {
-            options: Vec::new(),
-            selected: None,
-            disabled: false,
-            on_change: None,
-        }
     }
 }

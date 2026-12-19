@@ -2,7 +2,7 @@
 use floom_core::{ElementId, Widget};
 use floom_types::Rect;
 use floom_widgets::testkit::{AllocatingCreateContext, PaintOp, SceneRecorder};
-use floom_widgets::{Align, Surface};
+use floom_widgets::Align;
 
 use floom_core_theme::component_tokens::{ComponentId, ComponentTokens};
 use floom_core_theme::global_theme::DesignSystem;
@@ -97,7 +97,7 @@ fn the_text_is_the_muted_ink_at_the_token_size() {
     let surface = MaterialListSubheader::new("Section")
         .with_theme(theme())
         .view();
-    let mut child = surface.children()[0].build();
+    let child = surface.children()[0].build();
     let mut create = AllocatingCreateContext::new();
     let id: ElementId = child.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);

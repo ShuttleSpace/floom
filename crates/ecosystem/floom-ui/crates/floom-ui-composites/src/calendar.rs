@@ -93,7 +93,7 @@ impl Default for CalendarStyle {
 }
 
 /// The month on display, shared between the kit and the cells that draw it.
-
+///
 /// Read the selected date, treating a poisoned cell as the default.
 pub fn read_value(value: &SharedDate) -> CalendarDate {
     *value
@@ -647,5 +647,11 @@ impl Calendar {
             // v1's `.border(1.0)` and `.border_color(outline at 120)`.
             .border(1.0, outline)
             .push(move || Box::new(body.clone()))
+    }
+}
+
+impl Default for Calendar {
+    fn default() -> Self {
+        Self::new()
     }
 }

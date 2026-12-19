@@ -5,7 +5,7 @@ use floom_core::Widget;
 use floom_types::{Color, Rect};
 use floom_widgets::testkit::{AllocatingCreateContext, PaintOp, SceneRecorder};
 
-use floom_core_theme::component_tokens::{ComponentId, ComponentTokens, KbdTokens};
+use floom_core_theme::component_tokens::{ComponentId, ComponentTokens};
 use floom_core_theme::global_theme::{set_design_system, DesignSystem};
 use floom_core_theme::theme::{MultiTheme, Theme};
 
@@ -49,14 +49,14 @@ fn the_mono_flag_is_carried_and_reported() {
     let kit = FluentKbd::new().with_theme(theme()).mono(true);
     assert!(kit.props().mono, "the prop is what the caller asked for");
     assert!(kit.resolved_style().mono, "and the style reports it");
-    assert_eq!(kit.props().mono, true);
+    assert!(kit.props().mono);
 }
 
 #[test]
 fn the_surface_carries_the_fill_and_the_padding() {
     let b = FluentKbd::new().with_theme(theme()).content("x");
     let style = b.resolved_style();
-    let mut surface = b.view();
+    let surface = b.view();
     let mut create = AllocatingCreateContext::new();
     let id = surface.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);
@@ -92,13 +92,13 @@ fn the_surface_carries_the_fill_and_the_padding() {
 fn the_text_is_the_themes_ink_at_the_tokens_size() {
     let b = FluentKbd::new().with_theme(theme()).content("x");
     let style = b.resolved_style();
-    let mut surface = b.view();
+    let surface = b.view();
     let mut create = AllocatingCreateContext::new();
     let id = surface.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);
     surface.paint(&mut recorder, id);
     recorder.finish();
-    let mut text = surface.children()[0].build();
+    let text = surface.children()[0].build();
     let mut create = AllocatingCreateContext::new();
     let text_id = text.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);

@@ -1,6 +1,5 @@
 #![cfg(feature = "list_group")]
 //! Cupertino list group: the header, the chevron, and the rows it reveals.
-//!
 
 use std::sync::{Arc, Mutex};
 

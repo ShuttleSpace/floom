@@ -325,7 +325,6 @@ impl CupertinoSpeedDial {
         ));
 
         let fan_slot = {
-            let fan = fan;
             // The coercion is inside the closure: a closure whose return type
             // is inferred from its body keeps `Box<Conditional>`, and the
             // unsizing to `Box<dyn WidgetAny>` cannot happen afterwards.

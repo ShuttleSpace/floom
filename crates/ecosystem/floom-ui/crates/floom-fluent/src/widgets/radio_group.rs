@@ -139,7 +139,6 @@ impl FluentRadioGroup {
             });
 
         for label in self.props.options {
-            let style = style;
             let label = label.clone();
             group = group.row_with_state(label.clone(), move |chosen| {
                 let dot = Surface::new()
@@ -176,7 +175,6 @@ impl FluentRadioGroup {
                     .push(move || Box::new(ring.clone()))
                     .push({
                         let label = label.clone();
-                        let style = style;
                         move || {
                             Box::new(
                                 Text::new(label.clone())

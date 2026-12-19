@@ -69,7 +69,7 @@ To help you master Floom: [docs/README.md](docs/README.md) is the map, [llms.txt
 
 ## Contributions
 
-<a href="https://ws.lap.dev/#https://github.com/lapce/floom" target="_blank">
+<a href="https://ws.lap.dev/#https://github.com/ShuttleSpace/floom" target="_blank">
       <img src="https://lap.dev/images/open-in-lapdev.svg?version=8" alt="Open in Lapdev">
 </a>
 

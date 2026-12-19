@@ -2,7 +2,7 @@
 ///
 /// A system bar is a thin status strip (window controls, clock, battery, etc.)
 /// at the very top of the application shell. It mirrors Vuetify's `v-system-bar`.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct SystemBarProps {
     /// Bar height in dp. `None` defers to the active design system's
     /// `SystemBarTokens::height` (M3 24 / Cupertino 22 / Fluent 28).
@@ -12,14 +12,4 @@ pub struct SystemBarProps {
     /// Horizontal padding inside the bar. `None` defers to the active design
     /// system's `SystemBarTokens::pad` (M3 8 / Cupertino 6 / Fluent 8).
     pub pad: Option<f32>,
-}
-
-impl Default for SystemBarProps {
-    fn default() -> Self {
-        Self {
-            height: None,
-            dark: false,
-            pad: None,
-        }
-    }
 }

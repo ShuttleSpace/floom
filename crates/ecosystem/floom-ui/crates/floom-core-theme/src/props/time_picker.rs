@@ -1,14 +1,8 @@
 /// A wall-clock time of day.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct TimeValue {
     pub hour: u8,   // 0..=23
     pub minute: u8, // 0..=59
-}
-
-impl Default for TimeValue {
-    fn default() -> Self {
-        Self { hour: 0, minute: 0 }
-    }
 }
 
 pub struct TimePickerProps {

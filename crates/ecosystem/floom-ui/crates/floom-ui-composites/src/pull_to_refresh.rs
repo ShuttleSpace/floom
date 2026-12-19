@@ -312,3 +312,9 @@ impl PullToRefresh {
             .push(move || Box::new(column.clone()))
     }
 }
+
+impl Default for PullToRefresh {
+    fn default() -> Self {
+        Self::new()
+    }
+}

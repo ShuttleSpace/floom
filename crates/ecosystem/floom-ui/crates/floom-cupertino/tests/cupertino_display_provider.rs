@@ -1,12 +1,9 @@
 #![cfg(feature = "display_provider")]
 //! Cupertino display_provider: the value it shares, and the subtree it wraps.
-//!
 
 use std::sync::Arc;
 
 use floom_core::Widget;
-
-use floom_core_theme::props::display_provider::DisplayProviderProps;
 
 use floom_cupertino::widgets::display_provider::CupertinoDisplayProvider;
 
@@ -14,7 +11,7 @@ use floom_cupertino::widgets::display_provider::CupertinoDisplayProvider;
 #[test]
 fn the_props_report_the_value() {
     let provider = CupertinoDisplayProvider::new().dense(true);
-    assert_eq!(provider.props().dense, true);
+    assert!(provider.props().dense);
 }
 
 /// The handle the descendants read holds the value.

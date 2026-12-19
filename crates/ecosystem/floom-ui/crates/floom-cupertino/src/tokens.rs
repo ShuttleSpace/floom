@@ -10,7 +10,7 @@ use floom_types::Color;
 /// `#0078D4`/`#FFB900`. Keeping one copy of each here is what makes them
 /// comparable — the alternative was the same literal in `alert.rs` and
 /// `banner.rs`, which is how they drift apart.
-
+///
 /// `systemBlue`, which Cupertino uses where Material says Info.
 pub(crate) const INFO: ThemeColor = ThemeColor::rgb(0, 122, 255);
 

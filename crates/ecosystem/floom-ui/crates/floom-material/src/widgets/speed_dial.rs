@@ -276,10 +276,7 @@ impl MaterialSpeedDial {
             move || Box::new(buttons.clone()),
         ));
 
-        let fan_slot = {
-            let fan = fan;
-            move || Box::new(fan.clone()) as Box<dyn WidgetAny>
-        };
+        let fan_slot = { move || Box::new(fan.clone()) as Box<dyn WidgetAny> };
 
         let mut dial = Stack::new(dial_axis(direction))
             .gap(style.gap)

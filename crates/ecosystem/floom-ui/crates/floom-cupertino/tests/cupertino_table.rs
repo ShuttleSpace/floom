@@ -75,13 +75,13 @@ fn rows(table: &impl Widget) -> Vec<Box<dyn WidgetAny>> {
 }
 
 /// The cells of a row.
-fn cells(row: &Box<dyn WidgetAny>) -> Vec<Box<dyn WidgetAny>> {
+fn cells(row: &dyn WidgetAny) -> Vec<Box<dyn WidgetAny>> {
     row.children().into_iter().map(|c| c.build()).collect()
 }
 
 /// The fills a painted box drew, in the order it drew them.
-fn fills(row: &Box<dyn WidgetAny>) -> Vec<Color> {
-    ops_of(&**row)
+fn fills(row: &dyn WidgetAny) -> Vec<Color> {
+    ops_of(row)
         .iter()
         .filter_map(|op| match op {
             PaintOp::Rect { color, .. } => Some(*color),
@@ -92,7 +92,7 @@ fn fills(row: &Box<dyn WidgetAny>) -> Vec<Color> {
 }
 
 /// The text a cell paints, with its size, its ink and its weight.
-fn cell_text(cell: &Box<dyn WidgetAny>) -> Option<(String, f32, Color, FontWeight)> {
+fn cell_text(cell: &dyn WidgetAny) -> Option<(String, f32, Color, FontWeight)> {
     let mut children = cell.children();
     assert_eq!(children.len(), 1, "a cell holds one text");
     let text = children.remove(0).build();
@@ -227,7 +227,7 @@ fn the_header_row_is_filled_in_v1_s_colour() {
     let table_rows = rows(&table().view());
     assert_eq!(table_rows.len(), 3, "the header and the two body rows");
     let header = &table_rows[0];
-    let fills = fills(header);
+    let fills = fills(header.as_ref());
     assert_eq!(fills.len(), 1, "the header's fill and nothing else");
     assert_eq!(fills[0], paint(style.surface_variant), "v1's header fill");
 }
@@ -239,24 +239,24 @@ fn the_rows_are_filled_in_v1_s_colours() {
     let style = table().resolved_style();
     let table_rows = rows(&table().view());
     assert_eq!(
-        fills(&table_rows[1])[0],
+        fills(table_rows[1].as_ref())[0],
         paint(style.surface),
         "the first row"
     );
     assert_eq!(
-        fills(&table_rows[2])[0],
+        fills(table_rows[2].as_ref())[0],
         paint(style.surface),
         "the second row"
     );
 
     let striped = rows(&table().striped(true).view());
     assert_eq!(
-        fills(&striped[1])[0],
+        fills(striped[1].as_ref())[0],
         paint(style.surface),
         "the first row is not striped"
     );
     assert_eq!(
-        fills(&striped[2])[0],
+        fills(striped[2].as_ref())[0],
         paint(style.surface_variant),
         "the second row is"
     );
@@ -267,7 +267,7 @@ fn the_rows_are_filled_in_v1_s_colours() {
 fn the_body_rows_carry_v1_s_rule() {
     let style = table().resolved_style();
     let rows = rows(&table().view());
-    let fills = fills(&rows[1]);
+    let fills = fills(rows[1].as_ref());
     assert_eq!(fills.len(), 2, "the fill and the rule under it");
     assert_eq!(fills[1], paint(style.outline), "v1's rule colour");
 }
@@ -279,18 +279,18 @@ fn the_cells_are_painted_in_v1_s_ink() {
     let rows = rows(&table().view());
 
     // The header's cells.
-    let header_cells = cells(&rows[0]);
+    let header_cells = cells(rows[0].as_ref());
     assert_eq!(header_cells.len(), 2, "one cell per header");
-    let (text, size, ink, weight) = cell_text(&header_cells[0]).expect("the header's text");
+    let (text, size, ink, weight) = cell_text(header_cells[0].as_ref()).expect("the header's text");
     assert_eq!(text, "Name");
     assert_eq!(size, style.header_font_size, "v1's header size");
     assert_eq!(ink, paint(style.on_surface), "v1's header ink");
     assert_eq!(weight, style.header_weight, "v1's header weight");
 
     // The body cells.
-    let body_cells = cells(&rows[1]);
+    let body_cells = cells(rows[1].as_ref());
     assert_eq!(body_cells.len(), 2, "one cell per value");
-    let (text, size, ink, _) = cell_text(&body_cells[0]).expect("the cell's text");
+    let (text, size, ink, _) = cell_text(body_cells[0].as_ref()).expect("the cell's text");
     assert_eq!(text, "Ada");
     assert_eq!(size, style.font_size, "v1's body size");
     assert_eq!(ink, paint(style.on_surface_variant), "v1's body ink");
@@ -303,15 +303,15 @@ fn the_cells_are_painted_in_v1_s_ink() {
 fn the_header_comes_first_and_the_last_row_is_the_last_row() {
     let rows = rows(&table().view());
     assert_eq!(rows.len(), 3);
-    let header_cells = cells(&rows[0]);
+    let header_cells = cells(rows[0].as_ref());
     assert_eq!(
-        cell_text(&header_cells[0]).expect("text").0,
+        cell_text(header_cells[0].as_ref()).expect("text").0,
         "Name",
         "the header is first"
     );
-    let last_cells = cells(&rows[2]);
+    let last_cells = cells(rows[2].as_ref());
     assert_eq!(
-        cell_text(&last_cells[0]).expect("text").0,
+        cell_text(last_cells[0].as_ref()).expect("text").0,
         "Grace",
         "and the last row is the last row"
     );

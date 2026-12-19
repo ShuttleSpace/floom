@@ -1,5 +1,4 @@
 #![cfg(feature = "expansion_panels")]
-//!
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -258,7 +257,6 @@ fn the_change_callback_survives_being_shared_into_the_tree() {
     );
 }
 
-#[test]
 #[test]
 fn the_colours_are_this_design_system_s_own() {
     let theme = theme();

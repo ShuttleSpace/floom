@@ -9,7 +9,7 @@ use floom_widgets::testkit::{AllocatingCreateContext, PaintOp, SceneRecorder, Te
 use floom_widgets::Pressable;
 
 use floom_core_theme::global_theme::DesignSystem;
-use floom_core_theme::theme::{MultiTheme, Theme};
+use floom_core_theme::theme::MultiTheme;
 
 use floom_cupertino::widgets::chip_group::{CupertinoChipGroup, CupertinoChipGroupStyle};
 

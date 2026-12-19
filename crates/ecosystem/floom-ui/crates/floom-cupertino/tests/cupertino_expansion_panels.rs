@@ -1,6 +1,5 @@
 #![cfg(feature = "expansion_panels")]
 //! The ported Cupertino expansion panels — the *stateful* reference port.
-//!
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -328,7 +327,6 @@ fn the_change_callback_survives_being_shared_into_the_tree() {
 /// the only thing that distinguishes the kits is the colour. A test that
 /// compared the kit against whatever theme the thread happened to hold would
 /// pass for any of the three, so the palette is pinned here.
-#[test]
 #[test]
 fn the_colours_are_this_design_system_s_own() {
     let theme = theme();

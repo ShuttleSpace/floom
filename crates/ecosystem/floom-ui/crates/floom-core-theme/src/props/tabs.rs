@@ -1,3 +1,4 @@
+#[derive(Default)]
 pub struct TabsProps {
     /// Tab labels, in display order.
     pub tabs: Vec<String>,
@@ -24,15 +25,5 @@ impl std::fmt::Debug for TabsProps {
             .field("selected", &self.selected)
             .field("on_change", &self.on_change.as_ref().map(|_| "Fn(usize)"))
             .finish()
-    }
-}
-
-impl Default for TabsProps {
-    fn default() -> Self {
-        Self {
-            tabs: Vec::new(),
-            selected: 0,
-            on_change: None,
-        }
     }
 }

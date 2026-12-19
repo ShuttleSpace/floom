@@ -1,6 +1,4 @@
-use floom_core::{
-    Child, ChildKey, ElementId, LayoutRequest, OverlayRequest, UpdateContext, Widget, WidgetAny,
-};
+use floom_core::{Child, ChildKey, ElementId, LayoutRequest, OverlayRequest, Widget, WidgetAny};
 use floom_types::{OverlayHandle, OverlayKind, Rect};
 
 use floom_ui_composites::{OverlayHost, Popup};
@@ -231,7 +229,7 @@ fn a_granted_overlay_mounts_nothing_in_tree() {
 /// outlive the reason it exists.
 #[test]
 fn a_closed_surface_mounts_nothing_in_tree() {
-    let mut host = OverlayHost::new(false);
+    let host = OverlayHost::new(false);
     assert!(
         host.fallback_children(Some(content()), ChildKey::index(0))
             .is_empty(),

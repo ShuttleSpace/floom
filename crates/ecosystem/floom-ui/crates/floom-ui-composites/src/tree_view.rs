@@ -195,6 +195,8 @@ pub fn node_at<'a>(forest: &'a [TreeNode], path: &[usize]) -> Option<&'a TreeNod
     node
 }
 
+type IconLookup = Arc<dyn Fn(&str) -> Option<VectorIcon> + Send + Sync + 'static>;
+
 /// A tree of rows.
 pub struct TreeView {
     tree: SharedTree,
@@ -207,7 +209,7 @@ pub struct TreeView {
     /// v1 resolved the name inside `MdIcon`, which is a kit's job; here the kit
     /// supplies the lookup, because three kits' icon sets differ and the engine has no
     /// business choosing between them.
-    icons: Arc<dyn Fn(&str) -> Option<VectorIcon> + Send + Sync + 'static>,
+    icons: IconLookup,
 }
 
 impl std::fmt::Debug for TreeView {

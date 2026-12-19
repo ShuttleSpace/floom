@@ -318,6 +318,12 @@ impl DatePicker {
     }
 }
 
+impl Default for DatePicker {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl DatePicker {
     /// The text the field shows: the chosen date, or the placeholder.
     fn label(&self) -> String {

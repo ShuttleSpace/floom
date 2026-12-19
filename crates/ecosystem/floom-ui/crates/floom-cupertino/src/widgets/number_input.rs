@@ -310,9 +310,6 @@ impl CupertinoNumberInput {
                     ChildKey::index(0),
                     LayoutRequest::new().width(size).height(size),
                     {
-                        let background = background;
-                        let radius = radius;
-                        let ink = ink;
                         move || {
                             Box::new(Surface::new().background(background).radius(radius).push(
                                 move || Box::new(Text::new("-").color(ink)) as Box<dyn WidgetAny>,
@@ -356,9 +353,6 @@ impl CupertinoNumberInput {
                     ChildKey::index(0),
                     LayoutRequest::new().width(size).height(size),
                     {
-                        let background = background;
-                        let radius = radius;
-                        let ink = ink;
                         move || {
                             Box::new(Surface::new().background(background).radius(radius).push(
                                 move || Box::new(Text::new("+").color(ink)) as Box<dyn WidgetAny>,

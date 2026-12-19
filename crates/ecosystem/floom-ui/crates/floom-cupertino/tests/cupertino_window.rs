@@ -1,6 +1,5 @@
 #![cfg(feature = "window")]
 //! The ported Cupertino window -- a box of pages, with arrows and dots.
-//!
 
 use std::sync::{Arc, Mutex};
 

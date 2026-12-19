@@ -3,7 +3,7 @@
 
 use floom_types::{ElementId, Rect};
 
-use floom_widgets::testkit::{paint_snapshot, AllocatingCreateContext};
+use floom_widgets::testkit::paint_snapshot;
 use floom_widgets::VectorIcon;
 
 use floom_fluent::widgets::icon::{fluent_icon, fluent_icon_path, fluent_icon_svg, VIEW_BOX};

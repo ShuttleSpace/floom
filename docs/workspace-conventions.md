@@ -20,41 +20,43 @@ source attribution, and a root `deny.toml` for license compliance.
   - `-widgets` built-in widgets
   - `-app` the application shell
   - `-testkit` testing harness
-- **Legacy (v1) crates are quarantined under `legacy/` with the `floom-legacy-`
-  prefix** so they are unmistakable next to their 2.0 successors. Example:
-  `crates/render/floom-renderer` (`floom-legacy-renderer`) vs
-  `crates/render/floom-renderer` (`floom-renderer`).
+- **Legacy (v1) crates are not part of the current workspace.** They live in
+  the archive outside this tree; do not create a `legacy/` directory in the
+  active layer tree.
 
 ## 2. Layered directory topology
 
-Directories encode the architecture layer (enforced by
-`scripts/check-architecture-deps.sh`):
+The root workspace is a ten-level dependency graph (L0–L9), enforced by
+`scripts/check-architecture-deps.sh`. The directories group crates by role;
+the layer table in that script and `docs/architecture.md` is the authority.
 
-| Layer | Directory | Example |
-|------|-----------|---------|
-| L0 | `foundation/` | `floom-types`, `floom-core` |
-| L1 | `runtime/` | `floom-runtime-core`, `floom-runtime`, `floom-scheduler` |
-| L2 | `runtime/` | (runtime services) |
-| L3 | `scene/`, `layout/`, `text/` | `floom-scene`, `floom-style`, `floom-text` |
-| L4 | `render/`, `platform/`, `native/` | `floom-renderer`, `floom-platform-desktop`, `floom-native` |
-| L5 | `framework/` | `floom-store`, `floom-task`, `floom-theme` |
-| L6 | `widgets/` | `floom-widgets` |
-| L7 | `app/` | `floom-app` |
-| L8 | `tooling/` | `floom-testkit` |
-| — | `legacy/` | `floom-legacy-renderer`, `floom-legacy-reactive`, `floom-legacy-test` |
-| — | `ui-events/` | `floem-winit` — the ui-events ↔ winit input bridge |
-| — | `crates/vendor/` | forked third-party crates (excluded from the workspace) |
-| — | `examples/` | runnable examples (`examples/*`) |
-| — | `crates/ecosystem/` | satellite projects, each its own nested workspace (excluded) |
+| Layer | Directories / crates |
+|------|----------------------|
+| L0 | `crates/core/floom-types` |
+| L1 | `crates/core/floom-core` |
+| L2 | `crates/core/floom-runtime-core`, `crates/core/floom-signal` |
+| L3 | `crates/core/floom-layout`, `floom-style`, `floom-scene`, `floom-accessibility`, `crates/widgets/floom-text`, `floom-virtual` |
+| L4 | `crates/render/*`, `crates/platform/*`, `crates/native/*` |
+| L5 | `crates/system/floom-animation`, `crates/core/floom-persistence`, `crates/ecosystem/plugins/*` |
+| L6 | `crates/widgets/floom-widgets`, `floom-widgets-data` |
+| L7 | `crates/app/floom-app` |
+| L8 | `crates/devtools/*`, `crates/frontend/*`, `crates/system/floom-accuracy` |
+| L9 | `crates/app/floom` (facade), `floom-cli`, `floom-mcp` |
 
-A lower layer must never depend on a higher one. New 2.0 crates are registered in
-the layer table in `scripts/check-architecture-deps.sh`.
+Outside the ladder: `crates/vendor/` (excluded upstream forks), `examples/*`
+(leaf applications), and the three satellite workspaces under
+`crates/ecosystem/` (`floom-ui`, `floom-editor`, `plugins`).
+
+A lower layer must never depend on a higher one. New crates are registered in
+the layer table in `scripts/check-architecture-deps.sh`; the docs parity test
+checks the table against `docs/architecture.md`.
 
 ## 2b. Satellites → `crates/ecosystem/`
 
-The official satellites (`floom-ui`, `floom-editor`) live in this
-repository under `crates/ecosystem/`, but each is its **own workspace** — the root
-`Cargo.toml` excludes the whole directory. Consequences worth knowing:
+The satellites (`floom-ui`, `floom-editor`, `plugins`) live in this repository
+under `crates/ecosystem/`, but each is its **own workspace** — the root
+`Cargo.toml` excludes the whole directory. Each has its own `Cargo.lock` and
+CI coverage in `.github/workflows/ci-plugins.yml` (formatting, lint, and tests). Consequences worth knowing:
 
 - `cargo test --workspace` at the root does not build them. Run cargo from
   `crates/ecosystem/<satellite>/` instead.
@@ -62,45 +64,30 @@ repository under `crates/ecosystem/`, but each is its **own workspace** — the 
   reaching `floom` by path must **re-declare** the vendored `[patch]`
   (`floem-winit`, `floem-winit-core`, `dpi` / `floom`). Skipping this silently
   produces two instances of a type across the boundary.
-- The `floom-editor` satellite is one self-contained crate at
-  `crates/ecosystem/floom-editor/floom-editor`: it owns the editor model as
-  `floom_editor::core` and exposes the `text_editor()` / `TextEditor` API.
-- Import history is preserved with `git subtree add` where the satellite had real
-  history (`floom-ui`, 17 commits); single-commit scaffolds were imported flat.
+- The `floom-editor` satellite at `crates/ecosystem/floom-editor` is a
+  workspace with `floom-editor` plus runnable examples; the library owns the
+  editor model as `floom_editor::core` and exposes the `text_editor()` /
+  `TextEditor` API.
 
 ## 3. Forked / vendored third-party code → `crates/vendor/`
 
-Forked upstream crates live in **`crates/vendor/`** (lore uses the same name). A fork
-that has to stay a workspace member — because it compiles against a
-workspace-wide dependency pin — lives under its own directory instead (see
-`ui-events/`), but the attribution rule is identical. **Every fork carries a
-`NOTICE.md`** stating:
+Forked upstream crates live in **`crates/vendor/`** (lore uses the same name)
+and are excluded from the root workspace. **Every fork carries attribution (`NOTICE.md`, or `USAGE.md` for `harmony-app-rs`)**
+stating:
 
 - the upstream project URL,
 - the exact fork rev / version,
 - the local delta (what was changed and why),
 - the exit criterion (when the fork can be deleted).
 
-They are wired in via `[patch]` in the root `Cargo.toml` and are listed in
-`exclude = ["vendor"]` so they are not ordinary workspace members. License
-compliance for them is recorded in the archived
-`../floem-archive/notices/manual-additions.toml`.
+Current forks under `crates/vendor/`:
 
-Current forks:
-
-- `crates/vendor/floem-winit` — fork of [lapce/winit](https://github.com/lapce/winit)
-  (iOS open-URL forwarding). See `crates/vendor/floem-winit/NOTICE.md`.
-- `crates/vendor/floom-winit-ohos` — fork of `tgui-winit-ohos` 0.4.11 (OHOS
-  `floem-winit-core` retarget, renamed off the `tgui` namespace). See
-  `crates/vendor/floom-winit-ohos/NOTICE.md`.
-- `crates/vendor/harmony-app-rs` — patches for `taoyuan11/harmony-app-rs`
-  (`cargo-ohos-app`) making the OHOS packaging flow work on macOS/Linux. See
-  `crates/vendor/harmony-app-rs/USAGE.md`.
-- `ui-events/floem-winit` — fork of
-  [endoli/ui-events](https://github.com/endoli/ui-events) (`ui-events-winit`
-  0.1.0). This one stays a **workspace member** (it is built against the
-  workspace's own `winit` pin), so it is not `exclude`d — but it carries a
-  `NOTICE.md` all the same. See `ui-events/floem-winit/NOTICE.md`.
+- `floem-winit` — fork of [lapce/winit](https://github.com/lapce/winit)
+  (iOS open-URL forwarding, `dpi`, and the shared winit-core layer).
+- `floom-winit-ohos` — fork of `tgui-winit-ohos` 0.4.11 (OHOS
+  `floem-winit-core` retarget, renamed off the `tgui` namespace).
+- `harmony-app-rs` — patches for `taoyuan11/harmony-app-rs`
+  (`cargo-ohos-app`) making the OHOS packaging flow work on macOS/Linux.
 
 ## 4. License compliance → `deny.toml`
 
@@ -122,7 +109,7 @@ consistent metadata and dependency versions. Crates reference shared deps with
 
 - Do not add a bare-name crate at the workspace root (e.g. `renderer`, `skia`) —
   it breaks the `floom-` convention. Put it under its layer directory.
-- Do not fork a crate without a `NOTICE.md` and a `[patch]` entry.
+- Do not fork a crate without attribution (`NOTICE.md` or `USAGE.md`) and a `[patch]` entry.
 - Do not let a `legacy/` crate gain new dependents from 2.0 code; 2.0 should
   depend only on 2.0 crates.
 

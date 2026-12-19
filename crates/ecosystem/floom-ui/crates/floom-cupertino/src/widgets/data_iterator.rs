@@ -124,7 +124,6 @@ impl CupertinoDataIterator {
         for (index, item) in items.iter().enumerate() {
             // v1: `if divided && i > 0` -- a rule between the items, never before
             if divided && index > 0 {
-                let outline = outline;
                 column = column.push(move || {
                     Box::new(
                         Divider::new()

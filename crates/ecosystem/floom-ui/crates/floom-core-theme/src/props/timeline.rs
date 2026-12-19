@@ -6,14 +6,8 @@ pub struct TimelineItem {
     pub description: String,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct TimelineProps {
     /// Ordered list of events, top to bottom.
     pub items: Vec<TimelineItem>,
-}
-
-impl Default for TimelineProps {
-    fn default() -> Self {
-        Self { items: Vec::new() }
-    }
 }

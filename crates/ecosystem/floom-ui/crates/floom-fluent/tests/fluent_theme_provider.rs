@@ -5,14 +5,12 @@ use std::sync::Arc;
 
 use floom_core::Widget;
 
-use floom_core_theme::props::theme_provider::ThemeProviderProps;
-
 use floom_fluent::widgets::theme_provider::FluentThemeProvider;
 
 #[test]
 fn the_props_report_the_value() {
     let provider = FluentThemeProvider::new().dark(true);
-    assert_eq!(provider.props().dark, true);
+    assert!(provider.props().dark);
 }
 
 #[test]

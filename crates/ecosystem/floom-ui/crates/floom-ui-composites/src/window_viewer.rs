@@ -165,6 +165,12 @@ impl WindowViewer {
     }
 }
 
+impl Default for WindowViewer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl WindowViewer {
     /// The page on show.
     pub fn index(&self) -> usize {

@@ -1,6 +1,5 @@
 #![cfg(feature = "tabs")]
 //! The ported Cupertino tabs -- a row of labels, with the active one marked.
-//!
 
 use std::sync::{Arc, Mutex};
 

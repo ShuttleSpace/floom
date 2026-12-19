@@ -1,4 +1,5 @@
 /// Shared, design-system-agnostic props for the `ListGroup` component.
+#[derive(Default)]
 pub struct ListGroupProps {
     /// Initial collapsed/expanded state.
     pub expanded: bool,
@@ -29,16 +30,5 @@ impl std::fmt::Debug for ListGroupProps {
             .field("title", &self.title)
             .field("on_toggle", &self.on_toggle.as_ref().map(|_| "Fn(bool)"))
             .finish()
-    }
-}
-
-impl Default for ListGroupProps {
-    fn default() -> Self {
-        Self {
-            expanded: false,
-            inset: false,
-            title: None,
-            on_toggle: None,
-        }
     }
 }

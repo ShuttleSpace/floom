@@ -188,7 +188,7 @@ fn toggle_rejects_a_path_that_does_not_resolve() {
 /// **how many rows the widget has**, not just what one of them looks like.
 #[test]
 fn toggling_changes_the_row_count() {
-    let mut tree = tree();
+    let tree = tree();
     assert_eq!(tree.rows().len(), 4, "four rows to begin with");
 
     tree.toggle(&[0, 0]);
@@ -207,7 +207,7 @@ fn toggling_changes_the_row_count() {
 /// flattening — a test that only checked one of them would not notice a divergence.
 #[test]
 fn the_widget_child_count_matches_the_rows() {
-    let mut tree = tree();
+    let tree = tree();
     assert_eq!(tree.children().len(), tree.rows().len());
     tree.toggle(&[0, 0]);
     assert_eq!(tree.children().len(), tree.rows().len(), "after a collapse");
@@ -219,7 +219,7 @@ fn the_widget_child_count_matches_the_rows() {
 /// is the bug a `SelectGroup` would have had too if it had keyed by index.
 #[test]
 fn row_keys_follow_the_path_not_the_position() {
-    let mut tree = tree();
+    let tree = tree();
     let before = labels(&tree);
     tree.toggle(&[0, 0]);
     let after = labels(&tree);
@@ -243,7 +243,7 @@ fn row_keys_follow_the_path_not_the_position() {
 /// the label.
 #[test]
 fn a_row_has_an_indent_an_expander_an_icon_and_a_label() {
-    let mut tree = tree();
+    let tree = tree();
     let row = tree.children().remove(0);
     let built = row.build();
     let stack = built
@@ -262,7 +262,7 @@ fn a_row_has_an_indent_an_expander_an_icon_and_a_label() {
 /// row in a `Surface`, adding a node per row to carry one number.
 #[test]
 fn the_row_declares_its_own_height_and_padding() {
-    let mut tree = tree();
+    let tree = tree();
     let row = tree.children().remove(0);
     let built = row.build();
     let stack = built.as_any().downcast_ref::<Stack>().unwrap();
@@ -295,7 +295,7 @@ fn the_row_declares_its_own_height_and_padding() {
 /// around when a label is long.
 #[test]
 fn the_label_is_the_only_part_that_grows() {
-    let mut tree = tree();
+    let tree = tree();
     let row = tree.children().remove(0);
     let built = row.build();
     let stack = built.as_any().downcast_ref::<Stack>().unwrap().clone();
@@ -329,7 +329,7 @@ fn the_label_is_the_only_part_that_grows() {
 /// targets and not one.
 #[test]
 fn the_expander_is_its_own_click_target() {
-    let mut tree = tree();
+    let tree = tree();
     let row = tree.children().remove(0);
     let built = row.build();
     let stack = built.as_any().downcast_ref::<Stack>().unwrap().clone();
@@ -357,7 +357,7 @@ fn the_expander_is_its_own_click_target() {
 /// missing icon must not shift the labels.
 #[test]
 fn a_childless_nodes_expander_box_is_empty_but_the_same_size() {
-    let mut tree = tree();
+    let tree = tree();
     // Row 3 is `sibling`, which has no children.
     let row = tree.children().remove(3);
     let built = row.build();
@@ -408,7 +408,7 @@ fn the_indent_is_depth_minus_one_indents() {
 #[test]
 fn the_label_click_reports_the_labels_string() {
     let hits = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
-    let mut tree = {
+    let tree = {
         let hits = hits.clone();
         tree().on_node_click(move |label| hits.lock().unwrap().push(label))
     };
@@ -435,7 +435,7 @@ fn the_label_click_reports_the_labels_string() {
 #[test]
 fn the_expander_click_reports_the_path_and_changes_the_tree() {
     let toggled = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
-    let mut tree = {
+    let tree = {
         let toggled = toggled.clone();
         tree().on_toggle(move |path| toggled.lock().unwrap().push(path))
     };
@@ -594,11 +594,7 @@ fn the_label_is_text_at_the_styles_size() {
     let built = row.build();
     let stack = built.as_any().downcast_ref::<Stack>().unwrap().clone();
     let pressable = stack.children()[3].build();
-    let pressable = pressable
-        .as_any()
-        .downcast_ref::<Pressable>()
-        .unwrap()
-        .clone();
+    let pressable = pressable.as_any().downcast_ref::<Pressable>().unwrap();
     let inner = pressable.children()[0].build();
     let text = inner.as_any().downcast_ref::<Text>().expect("a `Text`");
 

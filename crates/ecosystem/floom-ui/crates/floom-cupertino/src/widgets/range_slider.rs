@@ -92,6 +92,8 @@ pub struct CupertinoRangeSliderStyle {
 }
 
 /// Cupertino's range slider.
+type RangeChange = Arc<dyn Fn((f32, f32)) + Send + Sync + 'static>;
+
 pub struct CupertinoRangeSlider {
     props: RangeSliderProps,
     theme: RwSignal<MultiTheme>,
@@ -101,7 +103,7 @@ pub struct CupertinoRangeSlider {
     ///
     /// Not the props' own slot: the shared props type is `Box<dyn Fn(..)>`, and
     /// a `Box<dyn Fn(..)>` cannot be held by a `Send + Sync` closure.
-    on_change: Option<Arc<dyn Fn((f32, f32)) + Send + Sync + 'static>>,
+    on_change: Option<RangeChange>,
 }
 
 impl CupertinoRangeSlider {

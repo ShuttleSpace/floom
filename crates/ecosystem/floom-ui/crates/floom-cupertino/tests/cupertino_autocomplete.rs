@@ -1,13 +1,14 @@
 #![cfg(feature = "autocomplete")]
 //! Cupertino's autocomplete as a kit crate: the text-shaped callback, the commit point,
 
+use floom_core_theme::theme::Theme;
+
 use std::sync::{Arc, Mutex};
 
 use floom_core::Widget;
 
 use floom_widgets::testkit::{AllocatingCreateContext, RecordingUpdateContext};
 
-use floom_core_theme::theme::Theme;
 use floom_cupertino::widgets::autocomplete::CupertinoAutocomplete;
 
 fn options() -> Vec<String> {
@@ -157,7 +158,7 @@ fn committing_matches_an_option_regardless_of_case() {
 /// that only reads the state gets.
 #[test]
 fn committing_without_a_callback_is_fine() {
-    let mut combo = CupertinoAutocomplete::new().options(options());
+    let combo = CupertinoAutocomplete::new().options(options());
     *combo.query().lock().unwrap() = "kiwi".to_string();
     assert!(
         combo.commit(),
@@ -245,7 +246,7 @@ fn the_call_site_constants_match_the_comboboxs() {
 /// because nothing has called `set_design_system`.
 #[test]
 fn the_theme_is_not_selected_by_naming_it() {
-    let cupertino = CupertinoAutocomplete::new().resolved_style();
+    let _cupertino = CupertinoAutocomplete::new().resolved_style();
     let cupertino = CupertinoAutocomplete::new()
         .with_theme(floom_core_theme::theme::MultiTheme::new_for(
             floom_core_theme::global_theme::DesignSystem::Cupertino,

@@ -1,3 +1,4 @@
+#[derive(Default)]
 pub struct DialogProps {
     pub title: String,
     pub content: String,
@@ -27,16 +28,5 @@ impl std::fmt::Debug for DialogProps {
             .field("on_close", &self.on_close.as_ref().map(|_| "Fn()"))
             .field("actions", &self.actions.len())
             .finish()
-    }
-}
-impl Default for DialogProps {
-    fn default() -> Self {
-        Self {
-            title: String::new(),
-            content: String::new(),
-            open: false,
-            on_close: None,
-            actions: Vec::new(),
-        }
     }
 }

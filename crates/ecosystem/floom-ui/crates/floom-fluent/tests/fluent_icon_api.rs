@@ -1,5 +1,4 @@
 #![cfg(feature = "icon")]
-//!
 
 use floom_types::Color;
 use floom_widgets::VectorIcon;

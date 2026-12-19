@@ -29,24 +29,12 @@ Companion pages: [`EXAMPLES.md`](EXAMPLES.md) (the golden examples) and
 | `floom-plugin-webview` | L5 | a plugin whose capability is a native web view, with one native half per platform (Objective-C/AppKit, WKWebView, WebView2, WebKitGTK) |
 | `floom-plugin-camera`, `floom-plugin-battery`, `floom-plugin-connectivity`, `floom-plugin-device-info`, `floom-plugin-local-auth`, `floom-plugin-location`, `floom-plugin-notifications`, `floom-plugin-sensors`, `floom-plugin-share`, `floom-plugin-vibration`, `floom-plugin-package-info`, `floom-plugin-paths`, `floom-plugin-open-url`, `floom-plugin-file-dialog`, `floom-plugin-prefs`, `floom-plugin-wakelock`, `floom-plugin-network-info`, `floom-plugin-background-work`, `floom-plugin-mdns`, `floom-plugin-secure-storage`, `floom-plugin-tray` | L5 | the capability plugins: one capability each, opt-in by dependency. They live in `crates/ecosystem/plugins/`, their own workspace: the SDK ships none of them and does not build them |
 | `floom-platform-android`, `floom-platform-ios` | L4 | mobile OS adapters. `floom-platform-android` carries the JNI bridge (JavaVM/activity + `with_env`), the key-code table and the window-level packages (`clipboard`, `keyboard`, `safe_area`, `system_chrome`) with real JNI implementations. `floom-platform-ios` is a UIKit staticlib with the same packages: `clipboard`/`system_chrome` via objc2, safe-area/keyboard/IME via a C ABI seam fed by the host. The crate that used to hold both (`floom-platform-mobile`) was removed; OS-free types and pure logic live in `floom-platform::mobile` |
-| `floom-animation`, `floom-focus`, `floom-persistence` | L5 | framework services, widget-free by design. `floom-persistence` owns key-value stores (`MemoryStore`, `FileStore`) and versioned `RestorationSnapshot`s — it lived inside `floom-app` until it had more documentation than callers |
+| `floom-animation`, `floom-persistence` | L5 | framework services, widget-free by design. `floom-persistence` owns key-value stores (`MemoryStore`, `FileStore`) and versioned `RestorationSnapshot`s — it lived inside `floom-app` until it had more documentation than callers |
 | _(design systems)_ | — | `floom-theme`, `floom-design`, `floom-material`, `floom-cupertino`, `floom-fluent` live in the `floom-ui` workspace, which the root workspace `exclude`s. Each DS ships one crate with a per-component feature (`floom-harmony` was removed 2026-11-15). They emit `floom-style` property values rather than paint calls, and their own dependency graph is checked by that workspace's build, not by `scripts/check-architecture-deps.sh`. |
 | `floom-widgets`, `floom-widgets-data` | L6 | widgets: Tier-0 primitives, controls, composites, data widgets |
 | `floom-app` | L7 | the headless app shell: `WidgetHost`, `AppRunner`, input routing, semantics publication |
 | `floom-testkit`, `floom-snapshot`, `floom-dsl`, `floom-hot-reload`, `floom-inspector`, `floom-devtools`, `floom-accuracy`, `floom-tsx` | L8 | tooling and compilers — **not** shipped in an application binary. (`floom-codegen`, the native-glue compiler, and `floom-ui-ir`, the versioned UI IR, are folded into `floom-dsl` as its `codegen` and `ui_ir` modules; the Phase-25 agent protocol is folded into `floom-accuracy` as its `agent` module) |
 | `floom`, `floom-cli`, `floom-mcp` | L9 | the public facade, the scaffolder that targets it, and the MCP adapter that drives a running app: `floom::prelude`, feature bundles. It aggregates the tooling tier too, which is why it sits above L8 even though it *is* shipped. |
-
-Two crates sit outside the ladder on purpose:
-
-- **`floom`** — the public facade (`src/`). It is unlayered and sits above the
-  ladder on purpose: it re-exports the layered crates under their own names and
-  curates the beginner-facing prelude. It is the *only* crate the stack is allowed
-  to depend on that is not in the table, and it reaches every layer to do so.
-- **`examples/*`, `crates/ecosystem/*`, `crates/vendor/*`** — not layered (examples are
-  leaves; the satellite repos are separate workspaces). The one exception is
-  `crates/ecosystem/plugins/`: its members *are* in this table at L5, and the gate
-  loads that workspace's metadata as a second source so their edges are checked
-  whether or not an example happens to depend on them.
 
 The editor is a satellite rather than an L5 member: the single `floom-editor`
 package at `crates/ecosystem/floom-editor/floom-editor` owns its model as
@@ -55,43 +43,35 @@ package at `crates/ecosystem/floom-editor/floom-editor` owns its model as
 ## Dependency diagram
 
 ```text
-                         ┌─────────────────────────────┐
-   L9  facade           │ floom  (prelude, bundles)  │
-                         └──────────────┬──────────────┘
-        ┌───────────────────────────────┼──────────────────────────────┐
-        │                               │                              │
-   L8  tooling ─ floom-testkit, floom-snapshot, floom-inspector,       │
-                 floom-devtools, floom-dsl (+ui_ir +codegen),          │
-                 floom-hot-reload, floom-accuracy (+agent)             │
-                                        │                              │
-   L7  app shell ─────────────── floom-app ────────────────────────────┘
-                                        │
-   L6  widgets ────────── floom-widgets ── floom-widgets-data
-                                        │
-   L5  framework ── animation, focus, gesture, overlay, theme, store,
-                    task, forms, navigation, persistence, services,
-                    error, ime, editor
-                    design systems: design, material, cupertino, fluent, harmony
-                                        │
-   L4  ABI + backends ── renderer ─┬── renderer-software
-                        │          ├── renderer-vello  ── wgpu
-                        │          └── renderer-skia
-                        ├── platform ─┬── platform-desktop (winit)
-                        │             ├── platform-android / ios / harmony
-                        │             └── platform-web / platform-embedded
-                        └── native (composition, slots, pooling)
-                                        │
-   L3  layout, style, text, scene, virtual, accessibility
-                                        │
-   L2  runtime-core (arena, dirty) ── runtime (routing) ── scheduler
-                                        │
-   L1  core (Widget contract, contexts)
-                                        │
-   L0  types ── and, below everything, the platform/renderer implementations
+L9  facade/tools  floom, floom-cli, floom-mcp
+L8  tooling       floom-testkit, floom-snapshot, floom-dsl, floom-tsx,
+                  floom-hot-reload, floom-inspector, floom-devtools, floom-accuracy
+L7  app shell     floom-app
+L6  widgets       floom-widgets, floom-widgets-data
+L5  services      floom-animation, floom-persistence; capability plugins
+L4  ABIs/backends floom-renderer{,-software,-vello,-tui,-web},
+                  floom-platform{,-desktop,-android,-ios,-harmony,-embedded,-web,-tui},
+                  floom-ui-events-winit, floom-native, floom-native-ffi
+L3  presentation  floom-layout, floom-style, floom-text, floom-scene,
+                  floom-virtual, floom-accessibility
+L2  runtime       floom-runtime-core, floom-signal
+L1  contract      floom-core
+L0  types         floom-types
 ```
 
-Arrows point down. `floom` is the only crate that may reach L8; no crate below
-it may.
+Arrows point down. The layer table above is authoritative; `floom` is the
+public facade at L9.
+
+## Outside the root workspace
+
+- `examples/*` are leaf applications built by the root workspace;
+  `examples/floom-plugin-demo` has its own workspace and is excluded.
+- `crates/vendor/*` holds pinned upstream forks and is excluded.
+- `crates/ecosystem/*` holds the three satellite workspaces (`floom-ui`,
+  `floom-editor`, `plugins`). The capability plugin crates are listed at L5
+  because the architecture gate loads that workspace's metadata as a second
+  source. The `floom-editor` and `floom-ui` design-system crates are checked by
+  their own builds.
 
 ## The three ABIs
 

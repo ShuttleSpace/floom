@@ -293,8 +293,8 @@ fn replacing_the_options_keeps_a_selection_that_still_resolves() {
 /// keyboard, so the chevron stops toggling too.
 #[test]
 fn a_disabled_combobox_paints_differently_from_a_live_one() {
-    let mut live = combo();
-    let mut disabled = combo().disabled(true);
+    let live = combo();
+    let disabled = combo().disabled(true);
     // `Combobox::paint` draws nothing on purpose — the trigger is a child — so this
     // has to paint the trigger. A test that painted the widget would compare two
     // empty scenes and pass for the wrong reason.

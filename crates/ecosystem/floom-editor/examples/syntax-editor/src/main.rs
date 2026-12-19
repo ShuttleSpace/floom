@@ -145,7 +145,7 @@ fn main() {
         .style(EditorStyle::dark())
         .styling(Arc::new(RustStyling::default()));
 
-    let result = floom::run_desktop("floom — syntax editor", Size::new(720.0, 480.0), {
+    let result = floom::run("floom — syntax editor", Size::new(720.0, 480.0), {
         let editor = editor.clone();
         move |host: &mut WidgetHost| {
             let root = Stack::new(Axis::Vertical).gap(8.0).child(Child::new(

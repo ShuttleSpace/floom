@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
 # `crates/vendor/` holds forked upstream trees wired in via `[patch]` / path deps.
-# `crates/ecosystem/` holds the satellite projects (floom-editor, floem-ui,
+# `crates/ecosystem/` holds the satellite projects (floom-editor, floom-ui,
 # plugins); each is its own workspace, so the root `cargo test --workspace`
 # stays focused on the core. Build them from their own directory, or by path
 # from an application — `plugins/` is where every capability plugin lives.
@@ -112,7 +112,7 @@ license = "MIT"
 version = "0.2.0"
 edition = "2024"
 rust-version = "1.91"
-repository = "https://gitee.com/floem/floem"
+repository = "https://github.com/ShuttleSpace/floom"
 
 # Dependency requirements.
 #

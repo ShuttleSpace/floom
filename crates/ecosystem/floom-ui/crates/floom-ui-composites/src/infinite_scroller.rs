@@ -234,6 +234,12 @@ impl InfiniteScrollerView {
     }
 }
 
+impl Default for InfiniteScrollerView {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Widget for InfiniteScrollerView {
     fn create(&self, cx: &mut dyn CreateContext) -> ElementId {
         cx.alloc_child()
@@ -272,7 +278,7 @@ impl Widget for InfiniteScrollerView {
         };
         let max = (f64::from(read_number(&self.height)) - f64::from(self.viewport)).max(0.0);
         let current = read_offset(&self.offset);
-        let next = (current + delta.delta_y).clamp(0.0, f64::from(max));
+        let next = (current + delta.delta_y).clamp(0.0, max);
         if next != current {
             write_offset(&self.offset, next);
             cx.request_scroll(ScrollOffset::new(0.0, next));

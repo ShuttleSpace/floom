@@ -1,6 +1,5 @@
 #![cfg(feature = "icons_provider")]
 //! Cupertino icons_provider: the map it shares, and the subtree it wraps.
-//!
 
 use std::collections::HashMap;
 use std::sync::Arc;

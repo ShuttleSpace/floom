@@ -98,6 +98,12 @@ impl TabsBar {
     }
 }
 
+impl Default for TabsBar {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub struct TabsBar {
     /// The tab labels, in display order.
     tabs: Vec<String>,

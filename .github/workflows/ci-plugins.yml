@@ -148,3 +148,19 @@ jobs:
             echo "::endgroup::"
           done
           exit "$status"
+
+      - name: Lint the standalone satellites
+        # The plugins have their own matrix above. These two previously ran tests
+        # only, so warnings and unformatted files could land unnoticed.
+        run: |
+          status=0
+          for dir in crates/ecosystem/floom-ui crates/ecosystem/floom-editor; do
+            echo "::group::clippy $dir"
+            if [ "$dir" = "crates/ecosystem/floom-ui" ]; then
+              (cd "$dir" && cargo clippy --workspace --all-targets --all-features -- --deny warnings) || status=1
+            else
+              (cd "$dir" && cargo clippy --workspace --all-targets -- --deny warnings) || status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$status"

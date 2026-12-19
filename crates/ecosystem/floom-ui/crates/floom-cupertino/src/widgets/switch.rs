@@ -52,6 +52,8 @@ pub struct CupertinoSwitchStyle {
     pub inset: f32,
 }
 
+type SwitchChange = Rc<Option<Box<dyn Fn(bool)>>>;
+
 pub struct CupertinoSwitch {
     props: SwitchProps,
     checked: RwSignal<bool>,
@@ -63,7 +65,7 @@ pub struct CupertinoSwitch {
     /// borrowed into the engine's `'static` callback closure. An `Rc` around the
     /// whole `Option` is the same move `md-checkbox` makes, and matches v1,
     /// which handed the props to the view closure.
-    on_change: Rc<Option<Box<dyn Fn(bool)>>>,
+    on_change: SwitchChange,
 }
 
 impl CupertinoSwitch {

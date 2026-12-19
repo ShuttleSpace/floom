@@ -3,15 +3,13 @@ use std::sync::Arc;
 
 use floom_core::Widget;
 
-use floom_core_theme::props::theme_provider::ThemeProviderProps;
-
 use floom_material::widgets::theme_provider::MaterialThemeProvider;
 
 /// The props report what the caller set.
 #[test]
 fn the_props_report_the_value() {
     let provider = MaterialThemeProvider::new().dark(true);
-    assert_eq!(provider.props().dark, true);
+    assert!(provider.props().dark);
 }
 
 /// The handle the descendants read holds the value.

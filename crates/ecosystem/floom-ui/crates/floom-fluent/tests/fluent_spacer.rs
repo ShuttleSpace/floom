@@ -2,7 +2,6 @@
 //! Fluent's spacer: the grow factor, and the widget it reaches.
 
 use floom_core::Widget;
-use floom_types::Length;
 use floom_widgets::Spacer;
 
 use floom_fluent::widgets::spacer::FluentSpacer;

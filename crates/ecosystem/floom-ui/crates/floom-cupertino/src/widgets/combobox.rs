@@ -25,7 +25,7 @@ use floom_core_theme::tokens::color::Color;
 /// comments said v1 "genuinely used" it -- which turned out to be a reading of
 /// their own import rather than of v1: both had used their own table and
 /// lost it. All four are repointed now.
-
+///
 fn resolve_icon(name: &str) -> Option<floom_widgets::VectorIcon> {
     Some(crate::widgets::icon::cupertino_icon(name))
 }

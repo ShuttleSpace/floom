@@ -5,7 +5,6 @@
 use floom_core_theme::component_tokens::{ComponentId, ComponentTokens};
 use floom_core_theme::global_theme::DesignSystem;
 use floom_core_theme::theme::{MultiTheme, Theme};
-use floom_core_theme::tokens::color::Color;
 
 use floom_widgets::text_input::{read_flag, write_flag};
 
@@ -44,8 +43,8 @@ fn show_writes_the_shared_flag() {
     assert!(!read_flag(&flag));
     o = o.show(true);
     assert!(read_flag(&flag));
-    o = o.show(false);
-    assert!(!read_flag(&flag));
+    let o = o.show(false);
+    assert!(!read_flag(&o.open_flag()));
 }
 
 #[test]

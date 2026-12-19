@@ -141,7 +141,6 @@ impl CupertinoAppBar {
 
         row = row.push({
             let title = title.clone();
-            let title_color = title_color;
             move || Box::new(Text::new(title.clone()).size(title_size).color(title_color))
         });
 

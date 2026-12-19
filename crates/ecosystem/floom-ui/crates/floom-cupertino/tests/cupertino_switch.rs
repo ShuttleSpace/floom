@@ -1,6 +1,5 @@
 #![cfg(feature = "switch")]
 //! Cupertino switch: v1's geometry and colours, exactly.
-//!
 
 use floom_core::{ElementId, Widget};
 use floom_signal::SignalUpdate;
@@ -141,7 +140,7 @@ fn the_resting_colours_come_from_the_theme() {
 /// The palette reaches the pixels, not just the style struct.
 #[test]
 fn the_palette_reaches_the_painted_pixels() {
-    let theme = MultiTheme::new_for(DesignSystem::Cupertino);
+    let _theme = MultiTheme::new_for(DesignSystem::Cupertino);
     let style = cupertino().resolved_style();
     let expected = format!(
         "#{:02X}{:02X}{:02X}{:02X}",
@@ -176,7 +175,7 @@ fn the_disabled_alphas_are_v1_s_own_two_values() {
 /// turned off rather than approximated with four near-identical colours.
 #[test]
 fn hover_and_press_do_not_change_anything() {
-    let mut resting = cupertino().switch();
+    let resting = cupertino().switch();
     let mut hovered = cupertino().switch();
     hovered.state_mut().hovered = true;
 

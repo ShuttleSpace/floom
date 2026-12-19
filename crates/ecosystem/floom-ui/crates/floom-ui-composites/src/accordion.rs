@@ -1,5 +1,3 @@
-use std::any::Any;
-use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 
 use floom_accessibility::SemanticsRole;
@@ -1398,10 +1396,7 @@ mod select_group_tests {
         // And it is *reported*, not merely stored.
         let mut row = mount_row(&group, 1);
         let cx = tick(&mut row);
-        assert_eq!(
-            row.last_selected, true,
-            "the row noticed it was already chosen"
-        );
+        assert!(row.last_selected, "the row noticed it was already chosen");
         let _ = cx;
     }
 
@@ -1468,7 +1463,7 @@ mod select_group_tests {
     fn a_row_reports_its_own_change_rather_than_being_told() {
         let group = three_rows();
         let mut row = mount_row(&group, 0);
-        assert_eq!(row.last_selected, false, "unselected to begin with");
+        assert!(!row.last_selected, "unselected to begin with");
 
         // A first tick with nothing changed reports nothing.
         let quiet = tick(&mut row);
@@ -1480,7 +1475,7 @@ mod select_group_tests {
         click_row(&group, 0);
         let loud = tick(&mut row);
         assert!(loud.dirty_count() > 0, "and this row noticed by itself");
-        assert_eq!(row.last_selected, true);
+        assert!(row.last_selected);
 
         // And settles: a second tick after the change is quiet again.
         let settled = tick(&mut row);
@@ -1495,7 +1490,7 @@ mod select_group_tests {
         let group = three_rows().selected([0]);
         let mut row = mount_row(&group, 0);
         tick(&mut row);
-        assert_eq!(row.last_selected, true);
+        assert!(row.last_selected);
 
         click_row(&group, 1);
         let cx = tick(&mut row);
@@ -1503,7 +1498,7 @@ mod select_group_tests {
             cx.dirty_count() > 0,
             "losing the selection is a change worth reporting"
         );
-        assert_eq!(row.last_selected, false);
+        assert!(!row.last_selected);
     }
 
     // --- the two appearances ----------------------------------------------
@@ -1937,7 +1932,7 @@ mod accordion_tests {
     /// pointer only.
     #[test]
     fn a_disabled_group_does_not_answer() {
-        let mut group = SelectGroup::new()
+        let group = SelectGroup::new()
             .row("One", || Box::new(Text::new("row")))
             .disabled(true);
         assert!(group.is_disabled(), "the group is turned off");

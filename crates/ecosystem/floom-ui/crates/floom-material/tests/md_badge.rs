@@ -2,7 +2,6 @@
 use floom_core_theme::component_tokens::{ComponentId, ComponentTokens};
 use floom_core_theme::global_theme::DesignSystem;
 use floom_core_theme::theme::{MultiTheme, Theme};
-use floom_core_theme::tokens::color::Color;
 
 use floom_material::widgets::badge::{MdBadge, MdBadgeStyle};
 

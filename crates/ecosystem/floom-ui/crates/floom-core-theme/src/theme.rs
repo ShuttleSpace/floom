@@ -194,6 +194,12 @@ impl MaterialTheme {
     }
 }
 
+impl Default for MaterialTheme {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Theme for MaterialTheme {
     fn colors(&self) -> &ColorTokens {
         if is_dark() {
@@ -305,6 +311,12 @@ impl CupertinoTheme {
     }
 }
 
+impl Default for CupertinoTheme {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Theme for CupertinoTheme {
     fn colors(&self) -> &ColorTokens {
         if is_dark() {
@@ -413,6 +425,12 @@ impl FluentTheme {
             motion: MotionTokens::default(),
             component_tokens: MaterialComponentTokens::fluent(),
         }
+    }
+}
+
+impl Default for FluentTheme {
+    fn default() -> Self {
+        Self::new()
     }
 }
 

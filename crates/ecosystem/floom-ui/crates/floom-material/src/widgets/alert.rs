@@ -161,13 +161,11 @@ impl MdAlert {
             .background(container)
             .radius(style.border_radius)
             .push({
-                let accent = accent;
                 move || {
                     let content = Stack::new(Axis::Horizontal)
                         .gap(DOT_BODY_GAP)
                         .align(Align::Start, Align::Center)
                         .push({
-                            let accent = accent;
                             move || {
                                 Box::new(
                                     Surface::new()

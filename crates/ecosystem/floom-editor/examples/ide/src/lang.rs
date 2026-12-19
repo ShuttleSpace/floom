@@ -399,16 +399,16 @@ fn toml(text: &str, base: TextStyle, out: &mut Vec<TextSpan>) {
         span(out, base, lead..text.len(), theme::COMMENT, base.weight);
         return;
     }
-    if trimmed.starts_with('[') {
-        if let Some(close) = trimmed.find(']') {
-            span(
-                out,
-                base,
-                lead..lead + close + 1,
-                theme::TYPE,
-                FontWeight::Medium,
-            );
-        }
+    if trimmed.starts_with('[')
+        && let Some(close) = trimmed.find(']')
+    {
+        span(
+            out,
+            base,
+            lead..lead + close + 1,
+            theme::TYPE,
+            FontWeight::Medium,
+        );
     }
     let Some(equals) = text.find('=') else {
         return;

@@ -167,7 +167,7 @@ fn three_accents_are_fixed_literals_and_one_is_the_themes_error() {
 /// asserted.
 #[test]
 fn the_strip_is_the_accent_at_26() {
-    let theme = theme();
+    let _theme = theme();
     let style = kit().resolved_style();
     assert_eq!(
         style.container_color,

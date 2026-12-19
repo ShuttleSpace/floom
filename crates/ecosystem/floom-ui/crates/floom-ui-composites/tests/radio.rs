@@ -264,7 +264,7 @@ fn hovering_and_pressing_a_radio_repaint_it() {
         ..RadioStyle::default()
     };
     let mut plain = Radio::new("x").style(flat);
-    let plain_id = allocate(&mut plain);
+    let plain_id = allocate(&plain);
     hover(&mut plain, plain_id);
     assert_eq!(
         paint_snapshot(&plain, plain_id, ROW),
@@ -357,7 +357,7 @@ fn a_disabled_unselected_radio_is_halved_in_alpha() {
     // Disabled outranks the interaction variants, so a disabled radio the pointer
     // is over still dims its base rather than its hover.
     let mut under_the_pointer = Radio::new("x").disabled(true);
-    let hovered_id = allocate(&mut under_the_pointer);
+    let hovered_id = allocate(&under_the_pointer);
     hover(&mut under_the_pointer, hovered_id);
     let hovered_dim = paint_snapshot(&under_the_pointer, hovered_id, ROW);
     assert!(
@@ -462,7 +462,7 @@ fn a_halo_draws_only_for_the_states_its_gates_open() {
 
     // Focus alone draws nothing: this halo's `on_focus` is false.
     let mut focused = Radio::new("x").style(style);
-    let focused_id = allocate(&mut focused);
+    let focused_id = allocate(&focused);
     focused.set_focused(true);
     assert!(
         !paint_snapshot(&focused, focused_id, ROW).contains("#1A73E8"),
@@ -472,7 +472,7 @@ fn a_halo_draws_only_for_the_states_its_gates_open() {
     // And `suppressed_when_disabled` takes the halo away even while hovering --
     // Cupertino's and Fluent's rule, which Material's does not follow.
     let mut disabled = Radio::new("x").style(style).disabled(true);
-    let disabled_id = allocate(&mut disabled);
+    let disabled_id = allocate(&disabled);
     hover(&mut disabled, disabled_id);
     assert!(
         !paint_snapshot(&disabled, disabled_id, ROW).contains("#1A73E8"),
@@ -496,7 +496,7 @@ fn the_halo_is_painted_before_the_ring() {
         ..RadioStyle::default()
     };
     let mut hovered = Radio::new("x").style(style);
-    let id = allocate(&mut hovered);
+    let id = allocate(&hovered);
     hover(&mut hovered, id);
     let painted = paint_snapshot(&hovered, id, ROW);
     let halo_at = painted.find("#1A73E8").expect("the halo was painted");

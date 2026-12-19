@@ -1,6 +1,5 @@
 #![cfg(feature = "icon_button")]
 //! The ported Cupertino icon button.
-//!
 
 use floom_core::Widget;
 use floom_core_theme::global_theme::DesignSystem;

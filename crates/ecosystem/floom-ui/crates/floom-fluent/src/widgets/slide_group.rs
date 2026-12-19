@@ -265,10 +265,7 @@ impl Default for FluentSlideGroup {
 }
 
 fn chosen_of(flags: &[SharedFlag]) -> usize {
-    flags
-        .iter()
-        .position(|flag| read_flag(flag))
-        .unwrap_or_default()
+    flags.iter().position(read_flag).unwrap_or_default()
 }
 
 fn choose(flags: &[SharedFlag], index: usize) {

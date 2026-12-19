@@ -1,5 +1,4 @@
 #![cfg(feature = "dialog")]
-//!
 
 use floom_core_theme::theme::Theme;
 

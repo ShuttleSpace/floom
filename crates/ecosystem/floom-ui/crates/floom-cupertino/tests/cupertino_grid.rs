@@ -1,6 +1,5 @@
 #![cfg(feature = "grid")]
 //! Cupertino grid: the columns, the gaps, and the padded last row.
-//!
 
 use floom_core::Widget;
 use floom_widgets::{Axis, Stack};

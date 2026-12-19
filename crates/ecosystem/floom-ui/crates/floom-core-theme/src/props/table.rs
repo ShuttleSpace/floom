@@ -1,3 +1,4 @@
+#[derive(Default)]
 pub struct TableProps {
     /// Column header labels (defines the number of columns).
     pub headers: Vec<String>,
@@ -28,16 +29,5 @@ impl std::fmt::Debug for TableProps {
             .field("dense", &self.dense)
             .field("striped", &self.striped)
             .finish()
-    }
-}
-
-impl Default for TableProps {
-    fn default() -> Self {
-        Self {
-            headers: Vec::new(),
-            rows: Vec::new(),
-            dense: false,
-            striped: false,
-        }
     }
 }

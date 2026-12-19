@@ -1,6 +1,5 @@
 #![cfg(feature = "validation_messages")]
 //! The ported Cupertino validation messages -- a column of error strings.
-//!
 
 use floom_core::{ElementId, Rect, Widget};
 use floom_types::Color;

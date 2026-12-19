@@ -1,6 +1,5 @@
 #![cfg(feature = "counter")]
 //! The ported Material counter.
-//!
 
 use std::sync::{Arc, Mutex};
 

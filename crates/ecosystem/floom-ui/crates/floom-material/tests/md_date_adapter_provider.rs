@@ -3,8 +3,6 @@ use std::sync::Arc;
 
 use floom_core::Widget;
 
-use floom_core_theme::props::date_adapter_provider::DateAdapterProviderProps;
-
 use floom_material::widgets::date_adapter_provider::MaterialDateAdapterProvider;
 
 /// The props report what the caller set.

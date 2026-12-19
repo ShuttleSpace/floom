@@ -669,7 +669,7 @@ impl Editor {
             } else {
                 break;
             }
-            if column % tab_width == 0 && column > 0 {
+            if column.is_multiple_of(tab_width) && column > 0 {
                 stops.push(index + ch.len_utf8());
             }
         }
@@ -855,10 +855,10 @@ impl Editor {
         let revision = doc.revision();
         {
             let cache = self.lines.lock().unwrap_or_else(|e| e.into_inner());
-            if cache.matches(&doc, revision, width) {
-                if let Some(height) = cache.total_height {
-                    return height;
-                }
+            if cache.matches(&doc, revision, width)
+                && let Some(height) = cache.total_height
+            {
+                return height;
             }
         }
         let text = doc.rope_text();

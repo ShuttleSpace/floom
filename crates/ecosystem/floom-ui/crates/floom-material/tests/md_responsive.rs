@@ -54,7 +54,7 @@ fn the_ratio_is_on_the_props() {
 #[test]
 fn the_box_is_filled_with_the_surface_variant() {
     let kit = MaterialResponsive::new(1.0).with_theme(theme());
-    let mut surface = kit.view();
+    let surface = kit.view();
     let mut create = AllocatingCreateContext::new();
     let id = surface.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);

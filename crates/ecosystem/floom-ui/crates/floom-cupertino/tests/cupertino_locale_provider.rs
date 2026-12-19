@@ -1,12 +1,9 @@
 #![cfg(feature = "locale_provider")]
 //! Cupertino locale_provider: the value it shares, and the subtree it wraps.
-//!
 
 use std::sync::Arc;
 
 use floom_core::Widget;
-
-use floom_core_theme::props::locale_provider::LocaleProviderProps;
 
 use floom_cupertino::widgets::locale_provider::CupertinoLocaleProvider;
 

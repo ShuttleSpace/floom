@@ -1,3 +1,4 @@
+#[derive(Default)]
 pub struct BottomNavigationProps {
     /// Labels for each navigation destination, in order.
     pub labels: Vec<String>,
@@ -24,15 +25,5 @@ impl std::fmt::Debug for BottomNavigationProps {
             .field("selected", &self.selected)
             .field("on_change", &self.on_change.as_ref().map(|_| "Fn(usize)"))
             .finish()
-    }
-}
-
-impl Default for BottomNavigationProps {
-    fn default() -> Self {
-        Self {
-            labels: Vec::new(),
-            selected: 0,
-            on_change: None,
-        }
     }
 }

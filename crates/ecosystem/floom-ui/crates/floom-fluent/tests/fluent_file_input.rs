@@ -296,7 +296,7 @@ fn the_trigger_reports_the_current_path_when_it_is_clicked() {
 fn the_trigger_reports_the_path_the_host_wrote() {
     let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     let s = seen.clone();
-    let mut kit = kit();
+    let kit = kit();
     kit.set_path("/tmp/report.pdf");
     let mut pressable = kit
         .on_change(move |path| s.lock().unwrap().push(path))

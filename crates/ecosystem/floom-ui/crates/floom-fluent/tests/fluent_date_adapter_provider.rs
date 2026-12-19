@@ -5,8 +5,6 @@ use std::sync::Arc;
 
 use floom_core::Widget;
 
-use floom_core_theme::props::date_adapter_provider::DateAdapterProviderProps;
-
 use floom_fluent::widgets::date_adapter_provider::FluentDateAdapterProvider;
 
 #[test]

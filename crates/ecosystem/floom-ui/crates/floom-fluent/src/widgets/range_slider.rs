@@ -68,11 +68,13 @@ pub struct FluentRangeSliderStyle {
     pub thumb_radius: f32,
 }
 
+type RangeChange = Arc<dyn Fn((f32, f32)) + Send + Sync + 'static>;
+
 pub struct FluentRangeSlider {
     props: RangeSliderProps,
     theme: RwSignal<MultiTheme>,
     range: SharedMap,
-    on_change: Option<Arc<dyn Fn((f32, f32)) + Send + Sync + 'static>>,
+    on_change: Option<RangeChange>,
 }
 
 impl FluentRangeSlider {

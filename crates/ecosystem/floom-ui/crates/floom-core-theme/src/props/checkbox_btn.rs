@@ -1,4 +1,5 @@
 /// Shared, design-system-agnostic props for the `CheckboxBtn` component.
+#[derive(Default)]
 pub struct CheckboxBtnProps {
     /// Initial checked state.
     pub checked: bool,
@@ -29,16 +30,5 @@ impl std::fmt::Debug for CheckboxBtnProps {
             .field("label", &self.label)
             .field("on_change", &self.on_change.as_ref().map(|_| "Fn(bool)"))
             .finish()
-    }
-}
-
-impl Default for CheckboxBtnProps {
-    fn default() -> Self {
-        Self {
-            checked: false,
-            disabled: false,
-            label: None,
-            on_change: None,
-        }
     }
 }

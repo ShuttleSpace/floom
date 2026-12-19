@@ -20,18 +20,12 @@ const INCREASE: &str = "+";
 const DONE: &str = "Done";
 
 /// A wall-clock time of day.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct TimeValue {
     /// The hour, 0..=23.
     pub hour: u8,
     /// The minute, 0..=59.
     pub minute: u8,
-}
-
-impl Default for TimeValue {
-    fn default() -> Self {
-        Self { hour: 0, minute: 0 }
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -219,6 +213,12 @@ impl TimePicker {
     pub fn placeholder(mut self, placeholder: impl Into<String>) -> Self {
         self.placeholder = placeholder.into();
         self
+    }
+}
+
+impl Default for TimePicker {
+    fn default() -> Self {
+        Self::new()
     }
 }
 

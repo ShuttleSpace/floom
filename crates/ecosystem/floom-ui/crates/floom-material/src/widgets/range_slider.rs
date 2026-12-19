@@ -80,12 +80,14 @@ pub struct MaterialRangeSliderStyle {
 }
 
 /// Material's range slider.
+type RangeChange = Arc<dyn Fn((f32, f32)) + Send + Sync + 'static>;
+
 pub struct MaterialRangeSlider {
     props: RangeSliderProps,
     theme: RwSignal<MultiTheme>,
     /// The two values, shared with whoever drives the slider.
     range: SharedMap,
-    on_change: Option<Arc<dyn Fn((f32, f32)) + Send + Sync + 'static>>,
+    on_change: Option<RangeChange>,
 }
 
 impl MaterialRangeSlider {

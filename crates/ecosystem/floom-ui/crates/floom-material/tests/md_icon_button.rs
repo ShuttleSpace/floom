@@ -247,7 +247,7 @@ fn the_props_report_the_click_callback() {
     );
 
     let view = button.view();
-    let mut ripple = view.children()[0].build();
+    let _ripple = view.children()[0].build();
     let mut ripple = view.children()[0].build();
     let mut inner = {
         let ripple = ripple.as_any_mut().downcast_mut::<Ripple>().unwrap();

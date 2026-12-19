@@ -1,5 +1,4 @@
 #![cfg(feature = "switch")]
-//!
 
 use floom_core::{ElementId, Widget};
 use floom_signal::SignalUpdate;
@@ -97,7 +96,7 @@ fn the_resting_colours_come_from_the_theme() {
 
 #[test]
 fn the_palette_reaches_the_painted_pixels() {
-    let theme = MultiTheme::new_for(DesignSystem::Fluent);
+    let _theme = MultiTheme::new_for(DesignSystem::Fluent);
     let style = fluent().resolved_style();
     let expected = format!(
         "#{:02X}{:02X}{:02X}{:02X}",
@@ -127,7 +126,7 @@ fn the_disabled_alphas_are_v1_s_own_two_values() {
 
 #[test]
 fn hover_and_press_do_not_change_anything() {
-    let mut resting = fluent().switch();
+    let resting = fluent().switch();
     let mut hovered = fluent().switch();
     hovered.state_mut().hovered = true;
 

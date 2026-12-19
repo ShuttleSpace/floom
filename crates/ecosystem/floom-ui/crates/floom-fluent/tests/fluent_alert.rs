@@ -23,15 +23,6 @@ fn alert() -> FluentAlert {
         .message("Try again in a moment")
 }
 
-fn to_paint(c: floom_core_theme::tokens::color::Color) -> floom_types::Color {
-    floom_types::Color {
-        r: c.r,
-        g: c.g,
-        b: c.b,
-        a: c.a,
-    }
-}
-
 #[test]
 fn the_tokens_reach_the_engine_surface() {
     let theme = theme();

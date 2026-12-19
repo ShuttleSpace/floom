@@ -160,6 +160,12 @@ impl ConfirmEdit {
     }
 }
 
+impl Default for ConfirmEdit {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl ConfirmEdit {
     /// Whether the field is in edit mode.
     pub fn is_editing(&self) -> bool {
@@ -323,11 +329,9 @@ fn build_display_row(
 
     // The edit affordance.
     row = row.push({
-        let style = style;
         let value = value.clone();
         let draft = draft.clone();
         let editing = editing.clone();
-        let glyphs = glyphs;
         move || {
             Box::new(
                 Pressable::new(Child::new(
@@ -341,7 +345,6 @@ fn build_display_row(
                                         .padding_horiz(f64::from(style.button_padding)),
                                 )
                                 .push({
-                                    let style = style;
                                     move || {
                                         Box::new(
                                             VectorIcon::from_path_data(
@@ -391,7 +394,6 @@ fn build_edit_row(
 
     // The field.
     row = row.push_layout(LayoutRequest::new().width(style.input_width), {
-        let style = style;
         let draft = draft.clone();
         move || {
             // The engine's `TextInput::new` leaves the caret at the start;
@@ -412,7 +414,6 @@ fn build_edit_row(
 
     // The tick: save.
     row = row.push({
-        let style = style;
         let value = value.clone();
         let draft = draft.clone();
         let editing = editing.clone();
@@ -430,7 +431,6 @@ fn build_edit_row(
                                         .padding_horiz(f64::from(style.button_padding)),
                                 )
                                 .push({
-                                    let style = style;
                                     move || {
                                         Box::new(
                                             VectorIcon::from_path_data(
@@ -469,7 +469,6 @@ fn build_edit_row(
 
     // The cross: cancel.
     row = row.push({
-        let style = style;
         let value = value.clone();
         let draft = draft.clone();
         let editing = editing.clone();
@@ -486,7 +485,6 @@ fn build_edit_row(
                                         .padding_horiz(f64::from(style.button_padding)),
                                 )
                                 .push({
-                                    let style = style;
                                     move || {
                                         Box::new(
                                             VectorIcon::from_path_data(

@@ -1,11 +1,12 @@
 #![cfg(feature = "autocomplete")]
+use floom_core_theme::theme::Theme;
+
 use std::sync::{Arc, Mutex};
 
 use floom_core::Widget;
 
 use floom_widgets::testkit::{AllocatingCreateContext, RecordingUpdateContext};
 
-use floom_core_theme::theme::Theme;
 use floom_material::widgets::autocomplete::MdAutocomplete;
 
 fn options() -> Vec<String> {
@@ -135,7 +136,7 @@ fn committing_matches_an_option_regardless_of_case() {
 /// that only reads the state gets.
 #[test]
 fn committing_without_a_callback_is_fine() {
-    let mut combo = MdAutocomplete::new().options(options());
+    let combo = MdAutocomplete::new().options(options());
     *combo.query().lock().unwrap() = "kiwi".to_string();
     assert!(
         combo.commit(),

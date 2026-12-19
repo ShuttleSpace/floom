@@ -1010,23 +1010,17 @@ impl MaterialComponentTokens {
             ComponentId::Code => ComponentTokens::Code(self.code.clone()),
             ComponentId::Radio => ComponentTokens::Radio(self.radio.clone()),
             ComponentId::Overlay => ComponentTokens::Overlay(self.overlay.clone()),
-            ComponentId::Parallax => ComponentTokens::Parallax(self.parallax.clone()),
+            ComponentId::Parallax => ComponentTokens::Parallax(self.parallax),
             ComponentId::InfiniteScroller => {
-                ComponentTokens::InfiniteScroller(self.infinite_scroller.clone())
+                ComponentTokens::InfiniteScroller(self.infinite_scroller)
             }
-            ComponentId::Hover => ComponentTokens::Hover(self.hover.clone()),
-            ComponentId::FadeTransition => {
-                ComponentTokens::FadeTransition(self.fade_transition.clone())
-            }
-            ComponentId::ScaleTransition => {
-                ComponentTokens::ScaleTransition(self.scale_transition.clone())
-            }
+            ComponentId::Hover => ComponentTokens::Hover(self.hover),
+            ComponentId::FadeTransition => ComponentTokens::FadeTransition(self.fade_transition),
+            ComponentId::ScaleTransition => ComponentTokens::ScaleTransition(self.scale_transition),
             ComponentId::ExpandTransition => {
-                ComponentTokens::ExpandTransition(self.expand_transition.clone())
+                ComponentTokens::ExpandTransition(self.expand_transition)
             }
-            ComponentId::SlideTransition => {
-                ComponentTokens::SlideTransition(self.slide_transition.clone())
-            }
+            ComponentId::SlideTransition => ComponentTokens::SlideTransition(self.slide_transition),
             ComponentId::IconButton => ComponentTokens::IconButton(self.icon_button.clone()),
             ComponentId::ExpansionPanels => {
                 ComponentTokens::ExpansionPanels(self.expansion_panels.clone())
@@ -1046,5 +1040,11 @@ impl MaterialComponentTokens {
             }
             ComponentId::ConfirmEdit => ComponentTokens::ConfirmEdit(self.confirm_edit.clone()),
         }
+    }
+}
+
+impl Default for MaterialComponentTokens {
+    fn default() -> Self {
+        Self::new()
     }
 }

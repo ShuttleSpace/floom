@@ -1,12 +1,9 @@
 #![cfg(feature = "theme_provider")]
 //! Cupertino theme_provider: the value it shares, and the subtree it wraps.
-//!
 
 use std::sync::Arc;
 
 use floom_core::Widget;
-
-use floom_core_theme::props::theme_provider::ThemeProviderProps;
 
 use floom_cupertino::widgets::theme_provider::CupertinoThemeProvider;
 
@@ -14,7 +11,7 @@ use floom_cupertino::widgets::theme_provider::CupertinoThemeProvider;
 #[test]
 fn the_props_report_the_value() {
     let provider = CupertinoThemeProvider::new().dark(true);
-    assert_eq!(provider.props().dark, true);
+    assert!(provider.props().dark);
 }
 
 /// The handle the descendants read holds the value.

@@ -194,7 +194,7 @@ impl Counter {
     }
 
     pub fn resolved_style(&self) -> CounterStyle {
-        self.style.clone()
+        self.style
     }
 
     /// Called with the new value after every press or write — **including a press

@@ -1,6 +1,5 @@
 #![cfg(feature = "dialog")]
 //! What this crate's API *is* now, replacing v1's neutral-contract test.
-//!
 
 use floom_core_theme::theme::Theme;
 

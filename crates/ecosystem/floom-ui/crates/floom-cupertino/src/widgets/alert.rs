@@ -201,14 +201,12 @@ impl CupertinoAlert {
             .background(container)
             .radius(style.border_radius)
             .push({
-                let accent = accent;
                 move || {
                     // The content: the dot and the two lines of text.
                     let content = Stack::new(Axis::Horizontal)
                         .gap(DOT_BODY_GAP)
                         .align(Align::Start, Align::Center)
                         .push({
-                            let accent = accent;
                             move || {
                                 Box::new(
                                     Surface::new()

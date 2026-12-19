@@ -260,8 +260,8 @@ mod tests {
 
     #[test]
     fn type_scale_monotonic_within_groups() {
-        assert!(TypeScale::DISPLAY_SMALL < TypeScale::DISPLAY_MEDIUM);
-        assert!(TypeScale::BODY_SMALL < TypeScale::BODY_LARGE);
+        const { assert!(TypeScale::DISPLAY_SMALL < TypeScale::DISPLAY_MEDIUM) };
+        const { assert!(TypeScale::BODY_SMALL < TypeScale::BODY_LARGE) };
     }
 
     #[test]

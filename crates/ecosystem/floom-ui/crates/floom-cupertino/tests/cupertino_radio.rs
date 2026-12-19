@@ -6,7 +6,7 @@ use std::rc::Rc;
 
 use floom_core::{Color, ElementId, Point, Rect, Widget};
 use floom_types::PointerEvent;
-use floom_ui_composites::state::{LayerShape, StateLayer};
+use floom_ui_composites::state::StateLayer;
 use floom_ui_composites::{Radio, RadioStyle};
 use floom_widgets::testkit::{dispatch, AllocatingCreateContext, PaintOp, SceneRecorder};
 use floom_widgets::text_width_at;
@@ -420,7 +420,7 @@ fn the_mounted_radio_paints_this_kits_three_layers() {
 fn hovering_opens_the_halo() {
     let style = style();
     let mut hovered = CupertinoRadio::new("A").with_theme(theme()).view();
-    let id = allocate(&mut hovered);
+    let id = allocate(&hovered);
     hover(&mut hovered, id);
     let (ops, snapshot) = paint(&hovered, ROW);
     assert_eq!(
@@ -439,7 +439,7 @@ fn hovering_opens_the_halo() {
 fn pressing_keeps_the_resting_halo_tint() {
     let style = style();
     let mut pressed = CupertinoRadio::new("A").with_theme(theme()).view();
-    let id = allocate(&mut pressed);
+    let id = allocate(&pressed);
     dispatch(
         &mut pressed,
         id,
@@ -660,8 +660,8 @@ fn the_focus_affordance_is_a_ring_around_the_whole_control() {
          corners are"
     );
 
-    assert_eq!(
-        style.halo.on_focus, false,
+    assert!(
+        !style.halo.on_focus,
         "and the halo does not also answer focus, or a focused radio would \
          carry two focus affordances at once"
     );

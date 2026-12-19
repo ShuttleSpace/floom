@@ -1,6 +1,5 @@
 #![cfg(feature = "footer")]
 //! The ported Cupertino footer.
-//!
 
 use floom_core::{Edges, Widget};
 use floom_types::{Insets, Rect};

@@ -6,6 +6,7 @@ members = ["floom-editor", "examples/editor", "examples/ide", "examples/syntax-e
 edition = "2024"
 license = "MIT"
 version = "0.1.0"
+repository = "https://github.com/ShuttleSpace/floom"
 
 [workspace.dependencies]
 # The public facade, for the examples' `run_desktop` entry point. The satellite

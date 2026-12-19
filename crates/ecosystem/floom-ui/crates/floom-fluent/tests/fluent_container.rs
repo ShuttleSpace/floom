@@ -1,21 +1,14 @@
 #![cfg(feature = "container")]
 //! Fluent container: the two boxes, and what each of them carries.
 
-use floom_core::{ElementId, Widget};
-use floom_types::{Color, Length, Rect};
-use floom_widgets::{Align, Stack, Surface};
+use floom_core::Widget;
+use floom_types::{Color, Length};
+use floom_widgets::{Align, Surface};
 
 use floom_core_theme::global_theme::DesignSystem;
 use floom_core_theme::theme::{MultiTheme, Theme};
 
 use floom_fluent::widgets::container::FluentContainer;
-
-const BOX: Rect = Rect {
-    x0: 0.0,
-    y0: 0.0,
-    x1: 400.0,
-    y1: 300.0,
-};
 
 fn theme() -> MultiTheme {
     floom_core_theme::global_theme::set_design_system(DesignSystem::Fluent);

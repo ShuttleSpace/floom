@@ -1,19 +1,15 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
-use floom_accessibility::SemanticsState;
 use floom_core::{
-    ElementId, Key, KeyPhase, LayoutRequest, NamedKey, OverlayHandle, OverlayKind, Point, Rect,
-    Widget, WidgetAny,
+    ElementId, Key, NamedKey, OverlayHandle, OverlayKind, Point, Rect, Widget, WidgetAny,
 };
-use floom_types::{KeyEvent, Modifiers, PointerEvent, PointerPhase};
+use floom_types::{KeyEvent, PointerEvent};
 use floom_ui_composites::{popup_height, Select, SelectPopup, SelectStyle};
-use floom_widgets::primitives::Text;
 use floom_widgets::testkit::{
-    dispatch, paint_snapshot, paint_snapshot_any, AllocatingCreateContext, OverlayCall,
-    RecordingUpdateContext, SceneRecorder, TestEventContext,
+    dispatch, paint_snapshot, AllocatingCreateContext, OverlayCall, RecordingUpdateContext,
+    TestEventContext,
 };
-use floom_widgets::Stack;
 
 /// The box the control is laid out in for every test here: wide enough that the
 /// widest option never wraps, tall enough that the header and the row height

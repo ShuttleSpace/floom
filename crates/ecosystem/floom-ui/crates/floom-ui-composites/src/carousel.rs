@@ -69,7 +69,7 @@ impl Default for CarouselStyle {
 }
 
 pub fn current_index(flags: &[SharedFlag]) -> usize {
-    flags.iter().position(|flag| read_flag(flag)).unwrap_or(0)
+    flags.iter().position(read_flag).unwrap_or(0)
 }
 
 /// Make one slide the showing one, and the others not.
@@ -418,5 +418,11 @@ impl Carousel {
                 LayoutRequest::new().fill(),
                 move || Box::new(area.clone()),
             ))
+    }
+}
+
+impl Default for Carousel {
+    fn default() -> Self {
+        Self::new()
     }
 }

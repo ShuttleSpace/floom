@@ -93,8 +93,8 @@ impl Default for SliderStyle {
     fn default() -> Self {
         SliderStyle {
             track_height: 4.0,
-            thumb_size: 16.0,
-            thumb_radius: 8.0,
+            thumb_size: SLIDER_THUMB,
+            thumb_radius: SLIDER_THUMB / 2.0,
             track_color: Color::rgb(0xE2, 0xE8, 0xF0),
             filled_color: Color::rgb(0x2B, 0x6C, 0xB0),
             thumb_color: Color::WHITE,

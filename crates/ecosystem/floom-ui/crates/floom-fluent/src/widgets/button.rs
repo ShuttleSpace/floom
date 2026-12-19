@@ -165,6 +165,7 @@ impl Default for FluentButton {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn build_button(
     label: &str,
     fill: PaintColor,

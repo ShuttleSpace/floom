@@ -201,6 +201,7 @@ impl Default for CupertinoButton {
 
 /// The engine button, assembled from plain values so the tree can rebuild one
 /// per mount.
+#[allow(clippy::too_many_arguments)]
 fn build_button(
     label: &str,
     fill: PaintColor,

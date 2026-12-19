@@ -48,7 +48,7 @@ fn to_engine(c: floom_core_theme::tokens::color::Color) -> Color {
 }
 
 fn painted(b: &FluentButton) -> (Option<Color>, Option<Color>) {
-    let mut b = b.resolve();
+    let b = b.resolve();
     let mut create = AllocatingCreateContext::new();
     let id: ElementId = b.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);
@@ -69,7 +69,7 @@ fn painted(b: &FluentButton) -> (Option<Color>, Option<Color>) {
 }
 
 fn painted_radius(b: &FluentButton) -> f32 {
-    let mut b = b.resolve();
+    let b = b.resolve();
     let mut create = AllocatingCreateContext::new();
     let id: ElementId = b.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);

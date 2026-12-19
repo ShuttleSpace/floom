@@ -52,7 +52,7 @@ impl FocusRing {
         };
         let radius = self
             .radius
-            .map_or_else(|| f64::from(corner_radius) + gap + width, |r| f64::from(r));
+            .map_or_else(|| f64::from(corner_radius) + gap + width, f64::from);
         stroke_rounded_outline(cx, outside, radius, width, self.color);
     }
 }

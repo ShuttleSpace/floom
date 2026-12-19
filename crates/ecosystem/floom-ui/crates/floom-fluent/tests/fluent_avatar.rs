@@ -38,7 +38,7 @@ fn painted(
     Option<Color>,
     Option<floom_types::FontWeight>,
 ) {
-    let mut surface = b.view();
+    let surface = b.view();
     let mut create = AllocatingCreateContext::new();
     let id = surface.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);
@@ -50,7 +50,7 @@ fn painted(
         _ => None,
     });
 
-    let mut text = surface.children()[0].build();
+    let text = surface.children()[0].build();
     let mut create = AllocatingCreateContext::new();
     let text_id = text.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);

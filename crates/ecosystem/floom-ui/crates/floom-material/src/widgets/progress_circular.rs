@@ -87,7 +87,7 @@ impl MaterialProgressCircular {
             },
             stroke_width: tokens.stroke_width,
             indeterminate_fraction: 0.3,
-            indeterminate_start_rad: -1.5707963267948966,
+            indeterminate_start_rad: -std::f64::consts::FRAC_PI_2,
         }
     }
 

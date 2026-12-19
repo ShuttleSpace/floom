@@ -3,8 +3,6 @@ use std::sync::Arc;
 
 use floom_core::Widget;
 
-use floom_core_theme::props::locale_provider::LocaleProviderProps;
-
 use floom_material::widgets::locale_provider::MaterialLocaleProvider;
 
 /// The props report what the caller set.

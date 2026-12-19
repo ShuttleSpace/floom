@@ -1,3 +1,4 @@
+#[derive(Default)]
 pub struct FadeTransitionProps {}
 
 impl Clone for FadeTransitionProps {
@@ -9,11 +10,5 @@ impl Clone for FadeTransitionProps {
 impl std::fmt::Debug for FadeTransitionProps {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("FadeTransitionProps").finish()
-    }
-}
-
-impl Default for FadeTransitionProps {
-    fn default() -> Self {
-        Self {}
     }
 }

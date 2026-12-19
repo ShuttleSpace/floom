@@ -15,9 +15,9 @@ their reader uses — do not translate them to match this file.
 
 ## Layout
 
-Seven layers, one job each: `core` (types, signals, layout, scene),
-`system` (animation, accuracy), `widgets`, `platform`, `render`, `native`,
-`devtools`, `frontend` (DSL/TSX), `app` (the `floom` façade and CLI).
+Ten layers, L0–L9, dependencies downward only: the layer table and
+`scripts/check-architecture-deps.sh` are the source of truth. Sources live under
+`crates/{core,system,frontend,widgets,platform,render,native,devtools,app}`.
 `crates/ecosystem` holds three **separate workspaces** (`floom-ui`,
 `floom-editor`, `plugins`) that the root workspace does not build.
 

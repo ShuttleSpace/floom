@@ -23,6 +23,7 @@ impl std::fmt::Debug for MenuItem {
             .finish()
     }
 }
+#[derive(Default)]
 pub struct MenuProps {
     pub items: Vec<MenuItem>,
     pub open: bool,
@@ -41,13 +42,5 @@ impl std::fmt::Debug for MenuProps {
             .field("items", &self.items)
             .field("open", &self.open)
             .finish()
-    }
-}
-impl Default for MenuProps {
-    fn default() -> Self {
-        Self {
-            items: vec![],
-            open: false,
-        }
     }
 }

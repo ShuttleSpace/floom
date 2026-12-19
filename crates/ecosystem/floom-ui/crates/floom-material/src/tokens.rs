@@ -11,7 +11,7 @@ use floom_types::Color;
 /// `#0078D4`/`#FFB900`. Keeping one copy of each here is what makes them
 /// comparable — the alternative was the same literal in `alert.rs` and
 /// `banner.rs`, which is how they drift apart.
-
+///
 /// Material's blue 500, the colour `Info` variants are drawn in.
 pub(crate) const INFO: ThemeColor = ThemeColor::rgb(33, 150, 243);
 

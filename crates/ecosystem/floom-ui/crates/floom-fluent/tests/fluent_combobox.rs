@@ -1,6 +1,8 @@
 #![cfg(feature = "combobox")]
 //! Fluent's combobox as a kit crate: the token translation, the props round trip,
 
+use floom_core_theme::theme::Theme;
+
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
@@ -11,7 +13,6 @@ use floom_ui_composites::ComboboxStyle;
 use floom_ui_composites::PopupPlacement;
 use floom_widgets::testkit::{AllocatingCreateContext, RecordingUpdateContext};
 
-use floom_core_theme::theme::Theme;
 use floom_fluent::widgets::combobox::FluentCombobox;
 
 const FIELD: Rect = Rect {
@@ -91,7 +92,7 @@ fn the_engine_icon_uses_the_same_path_the_table_holds() {
 
 #[test]
 fn the_theme_is_not_selected_by_naming_it() {
-    let named_fluent = style();
+    let _named_fluent = style();
     let named_fluent = FluentCombobox::new()
         .with_theme(floom_core_theme::theme::MultiTheme::new_for(
             floom_core_theme::global_theme::DesignSystem::Fluent,

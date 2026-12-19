@@ -194,6 +194,12 @@ impl Stepper {
     }
 }
 
+impl Default for Stepper {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Stepper {
     /// The selected step, as it stands.
     pub fn selected(&self) -> usize {
@@ -251,7 +257,7 @@ impl Widget for Stepper {
                 let editable = self.editable;
                 let non_linear = self.non_linear;
                 let on_change = self.on_change.clone();
-                let tick = self.tick.clone();
+                let tick = self.tick;
                 move || {
                     build_row(
                         style,
@@ -260,7 +266,7 @@ impl Widget for Stepper {
                         editable,
                         non_linear,
                         on_change.clone(),
-                        tick.clone(),
+                        tick,
                     )
                 }
             },
@@ -315,13 +321,9 @@ fn build_row(
 
     for (index, label) in items.iter().enumerate() {
         row = row.push({
-            let style = style;
             let label = label.clone();
             let selected = selected.clone();
-            let editable = editable;
-            let non_linear = non_linear;
             let on_change = on_change.clone();
-            let tick = tick.clone();
             move || {
                 build_step(
                     style,
@@ -331,16 +333,14 @@ fn build_row(
                     editable,
                     non_linear,
                     on_change.clone(),
-                    tick.clone(),
+                    tick,
                 )
             }
         });
 
         if index + 1 < count {
             row = row.push({
-                let style = style;
                 let selected = selected.clone();
-                let index = index;
                 move || build_connector(style, index, selected.clone())
             });
         }
@@ -350,6 +350,7 @@ fn build_row(
 }
 
 /// One step: its marker and its label, clickable when the rules allow it.
+#[allow(clippy::too_many_arguments)]
 fn build_step(
     style: StepperStyle,
     index: usize,
@@ -396,12 +397,6 @@ fn build_step(
         // v1's `.items_center()` on the step.
         .align(Align::Start, Align::Center)
         .push({
-            let style = style;
-            let completed = completed;
-            let index = index;
-            let foreground = foreground;
-            let background = background;
-            let border = border;
             move || {
                 Box::new(
                     Surface::new()
@@ -417,11 +412,6 @@ fn build_step(
                         .background(background)
                         .border(style.marker_border, border)
                         .push({
-                            let style = style;
-                            let completed = completed;
-                            let index = index;
-                            let foreground = foreground;
-                            let check_path = check_path;
                             move || -> Box<dyn WidgetAny> {
                                 if completed {
                                     // v1 drew a tick in `on_primary` for a step
@@ -445,10 +435,7 @@ fn build_step(
             }
         })
         .push({
-            let style = style;
             let label = label.clone();
-            let label_color = label_color;
-            let label_weight = label_weight;
             move || {
                 Box::new(
                     Text::new(label.clone())

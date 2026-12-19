@@ -296,7 +296,7 @@ impl Widget for SelectPopup {
 /// Choosing opens [`SelectPopup`] as an overlay, so the list escapes the
 /// control's own box instead of being painted inside it — see that type for
 /// why an inline list could not be clicked.
-
+///
 /// How a select (dropdown) looks.
 ///
 /// Every field here is read by [`Select`] or [`SelectPopup`], and the coverage
@@ -418,7 +418,7 @@ pub fn popup_height(style: &SelectStyle, rows: usize) -> f64 {
 }
 
 /// A single-choice selector.
-
+///
 /// Choosing opens [`SelectPopup`] as an overlay, so the list escapes the
 /// control's own box instead of being painted inside it — see that type for
 /// why an inline list could not be clicked.

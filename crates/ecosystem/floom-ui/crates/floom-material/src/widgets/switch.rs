@@ -44,11 +44,13 @@ pub struct MdSwitchStyle {
     pub inset: f32,
 }
 
+type SwitchChange = Rc<Option<Box<dyn Fn(bool)>>>;
+
 pub struct MdSwitch {
     props: SwitchProps,
     checked: RwSignal<bool>,
     theme: RwSignal<MultiTheme>,
-    on_change: Rc<Option<Box<dyn Fn(bool)>>>,
+    on_change: SwitchChange,
 }
 
 impl MdSwitch {

@@ -1,13 +1,14 @@
 #![cfg(feature = "autocomplete")]
 //! Fluent's autocomplete as a kit crate: the text-shaped callback, the commit point,
 
+use floom_core_theme::theme::Theme;
+
 use std::sync::{Arc, Mutex};
 
 use floom_core::Widget;
 
 use floom_widgets::testkit::{AllocatingCreateContext, RecordingUpdateContext};
 
-use floom_core_theme::theme::Theme;
 use floom_fluent::widgets::autocomplete::FluentAutocomplete;
 
 fn options() -> Vec<String> {
@@ -131,7 +132,7 @@ fn committing_matches_an_option_regardless_of_case() {
 
 #[test]
 fn committing_without_a_callback_is_fine() {
-    let mut combo = FluentAutocomplete::new().options(options());
+    let combo = FluentAutocomplete::new().options(options());
     *combo.query().lock().unwrap() = "kiwi".to_string();
     assert!(
         combo.commit(),
@@ -192,7 +193,7 @@ fn the_call_site_constants_match_the_comboboxs() {
 
 #[test]
 fn the_theme_is_not_selected_by_naming_it() {
-    let fluent = FluentAutocomplete::new().resolved_style();
+    let _fluent = FluentAutocomplete::new().resolved_style();
     let fluent = FluentAutocomplete::new()
         .with_theme(floom_core_theme::theme::MultiTheme::new_for(
             floom_core_theme::global_theme::DesignSystem::Fluent,

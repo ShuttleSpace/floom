@@ -1,6 +1,5 @@
 #![cfg(feature = "sparkline")]
 //! The ported Cupertino sparkline -- a compact bar chart of a series.
-//!
 
 use floom_core::{ElementId, LayoutRequest, Rect, Widget, WidgetAny};
 use floom_types::Color;

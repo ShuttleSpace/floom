@@ -163,7 +163,7 @@ impl MdSelect {
 
         let on_change = self.props.on_change;
         if let Some(on_change) = on_change {
-            select = select.on_change(move |index| on_change(index));
+            select = select.on_change(on_change);
         }
 
         select

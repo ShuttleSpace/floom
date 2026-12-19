@@ -1,6 +1,5 @@
 #![cfg(feature = "text_field")]
 //! The contract every Cupertino text field offers, rewritten for the 2.0 API.
-//!
 
 use floom_core_theme::global_theme::{set_design_system, DesignSystem};
 use floom_core_theme::theme::{MultiTheme, Theme};

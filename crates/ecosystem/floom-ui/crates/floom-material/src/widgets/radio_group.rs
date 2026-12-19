@@ -139,7 +139,6 @@ impl MaterialRadioGroup {
             });
 
         for label in self.props.options {
-            let style = style;
             let label = label.clone();
             group = group.row_with_state(label.clone(), move |chosen| {
                 let dot = Surface::new()

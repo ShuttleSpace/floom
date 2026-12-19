@@ -1,6 +1,5 @@
 #![cfg(feature = "text")]
 //! Cupertino text: the theme's type, and the text it draws.
-//!
 
 use floom_core::{ElementId, Widget};
 use floom_types::{Color, Rect};
@@ -39,7 +38,7 @@ fn text_widget(
     Option<floom_types::FontWeight>,
     Option<String>,
 ) {
-    let mut w = t.view();
+    let w = t.view();
     let mut create = AllocatingCreateContext::new();
     let id: ElementId = w.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);

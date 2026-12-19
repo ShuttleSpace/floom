@@ -1,6 +1,5 @@
 #![cfg(feature = "floating_action_button")]
 //! Cupertino floating action button: the circle, the elevation, and the click.
-//!
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -85,7 +84,7 @@ fn the_fill_is_the_accent_and_the_disabled_one_is_muted() {
     // The fill is the surface's: the pressable paints nothing, it is only the
     let pressable = button.view();
     let surface = pressable.children()[0].build();
-    let mut surface = surface
+    let surface = surface
         .as_any()
         .downcast_ref::<floom_widgets::Surface>()
         .unwrap()

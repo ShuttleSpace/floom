@@ -17,6 +17,7 @@ impl Default for CalendarDate {
 }
 
 /// Neutral, design-system-agnostic props for the calendar.
+#[derive(Default)]
 pub struct CalendarProps {
     /// Currently selected date.
     pub value: CalendarDate,
@@ -46,15 +47,5 @@ impl std::fmt::Debug for CalendarProps {
                 &self.on_change.as_ref().map(|_| "Fn(CalendarDate)"),
             )
             .finish()
-    }
-}
-
-impl Default for CalendarProps {
-    fn default() -> Self {
-        Self {
-            value: CalendarDate::default(),
-            on_change: None,
-            show_week_numbers: false,
-        }
     }
 }

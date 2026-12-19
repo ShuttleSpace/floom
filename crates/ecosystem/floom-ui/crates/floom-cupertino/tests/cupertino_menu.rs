@@ -1,6 +1,5 @@
 #![cfg(feature = "menu")]
 //! The ported Cupertino menu -- a panel of rows, up while a flag says so.
-//!
 
 use std::sync::{Arc, Mutex};
 

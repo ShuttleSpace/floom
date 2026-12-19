@@ -1,6 +1,5 @@
 #![cfg(feature = "card")]
 //! The ported Fluent card.
-//!
 
 use floom_core::{Widget, WidgetAny};
 use floom_types::Rect;

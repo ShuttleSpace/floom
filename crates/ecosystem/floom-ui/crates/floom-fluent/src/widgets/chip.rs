@@ -130,7 +130,7 @@ impl FluentChip {
             )
             .disabled(self.props.disabled);
         if let Some(on_click) = self.props.on_click {
-            chip = chip.on_click(move || on_click());
+            chip = chip.on_click(on_click);
         }
         chip
     }

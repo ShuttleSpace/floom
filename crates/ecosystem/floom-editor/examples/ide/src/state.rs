@@ -130,10 +130,10 @@ impl App {
             .find(|row| !row.dir && row.path.ends_with("src/main.rs"))
             .or_else(|| app.rows().iter().find(|row| !row.dir))
             .map(|row| row.path.clone());
-        if let Some(path) = first {
-            if let Err(message) = app.open_path(&path) {
-                app.message = Some(message);
-            }
+        if let Some(path) = first
+            && let Err(message) = app.open_path(&path)
+        {
+            app.message = Some(message);
         }
         app
     }

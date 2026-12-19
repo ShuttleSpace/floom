@@ -2,6 +2,7 @@
 name = "floom-ui-composites"
 license = "MIT"
 version = "0.1.0"
+repository.workspace = true
 edition = "2021"
 
 # Composite controls that are not the property of any one design system.

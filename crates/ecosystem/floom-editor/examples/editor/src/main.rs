@@ -44,7 +44,7 @@ fn main() {
     });
     let state = editor.state();
 
-    let result = floom::run_desktop("floom — editor", Size::new(720.0, 480.0), {
+    let result = floom::run("floom — editor", Size::new(720.0, 480.0), {
         let editor = editor.clone();
         let state = state.clone();
         move |host: &mut WidgetHost| {

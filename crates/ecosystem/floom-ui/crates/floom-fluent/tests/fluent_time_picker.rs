@@ -234,7 +234,7 @@ fn the_panel_is_asked_of_the_host_below_the_field() {
 
 #[test]
 fn the_panel_draws_the_hour_the_minute_and_done() {
-    let style = kit().resolved_style();
+    let _style = kit().resolved_style();
     let mut widget = kit().view();
     let mut create = AllocatingCreateContext::new();
     let id: ElementId = widget.create(&mut create);

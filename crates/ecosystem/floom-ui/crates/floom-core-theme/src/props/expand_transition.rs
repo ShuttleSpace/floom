@@ -1,3 +1,4 @@
+#[derive(Default)]
 pub struct ExpandTransitionProps {}
 
 impl Clone for ExpandTransitionProps {
@@ -9,11 +10,5 @@ impl Clone for ExpandTransitionProps {
 impl std::fmt::Debug for ExpandTransitionProps {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("ExpandTransitionProps").finish()
-    }
-}
-
-impl Default for ExpandTransitionProps {
-    fn default() -> Self {
-        Self {}
     }
 }

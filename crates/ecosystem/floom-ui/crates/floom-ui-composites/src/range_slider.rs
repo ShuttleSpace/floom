@@ -2,11 +2,11 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use floom_core::{
-    Child, Color, CreateContext, ElementId, Event, EventContext, LayoutRequest, PaintContext,
-    Point, Rect, SemanticsContext, UpdateContext, Widget, WidgetAny,
+    Color, CreateContext, ElementId, Event, EventContext, LayoutRequest, PaintContext, Rect,
+    UpdateContext, Widget, WidgetAny,
 };
 use floom_types::{CursorStyle, PointerButton, PointerPhase};
-use floom_widgets::primitives::{emit_semantics, Revision, SemanticsHint};
+use floom_widgets::primitives::Revision;
 use floom_widgets::{shared_map, SharedMap};
 
 /// The two values, in the shared map, under these keys.
@@ -132,6 +132,14 @@ impl RangeSlider {
     }
 }
 
+impl Default for RangeSlider {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+type RangeCallback = Arc<dyn Fn((f32, f32)) + Send + Sync + 'static>;
+
 pub struct RangeSlider {
     style: RangeSliderStyle,
     min: f32,
@@ -139,7 +147,7 @@ pub struct RangeSlider {
     step: f32,
     disabled: bool,
     range: SharedMap,
-    on_change: Option<Arc<dyn Fn((f32, f32)) + Send + Sync + 'static>>,
+    on_change: Option<RangeCallback>,
     /// Which thumb the pointer is holding: `0` is the low one, `1` the high one.
     dragging: Option<usize>,
     /// The pointer is down on the track.

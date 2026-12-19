@@ -1,12 +1,10 @@
 //! Every composite in this crate has to be mountable.
-//!
 //! A `Widget` is a description of a node; a `WidgetAny` is that description
 //! *type-erased*, and it is `WidgetAny` -- not `Widget` -- that the engine
 //! stores and that a caller boxes a component into. A composite that
 //! implements `Widget` but not `WidgetAny` can be built, returned from a
 //! public method, and then not mounted: `Box::new(Counter::new(1))` fails
 //! with "not a Floom 2.0 `Widget`".
-//!
 //! `Ripple` had exactly that gap, and it was found the first time somebody
 //! composed one. These tests hold the gap closed for the composites that had
 //! it, so a new composite cannot quietly reopen it.

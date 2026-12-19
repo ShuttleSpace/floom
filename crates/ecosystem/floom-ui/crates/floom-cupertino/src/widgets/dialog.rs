@@ -293,7 +293,7 @@ fn build_card(
     let mut action_row = Stack::new(Axis::Horizontal)
         .gap(style.action_gap)
         .align(floom_widgets::Align::End, floom_widgets::Align::Center);
-    for (label, callback) in actions.iter().cloned() {
+    for (label, callback) in actions {
         action_row = action_row.push({
             let callback = callback.clone();
             let open = open.clone();

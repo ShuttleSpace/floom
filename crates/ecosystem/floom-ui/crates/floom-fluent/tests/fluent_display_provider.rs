@@ -5,14 +5,12 @@ use std::sync::Arc;
 
 use floom_core::Widget;
 
-use floom_core_theme::props::display_provider::DisplayProviderProps;
-
 use floom_fluent::widgets::display_provider::FluentDisplayProvider;
 
 #[test]
 fn the_props_report_the_value() {
     let provider = FluentDisplayProvider::new().dense(true);
-    assert_eq!(provider.props().dense, true);
+    assert!(provider.props().dense);
 }
 
 #[test]

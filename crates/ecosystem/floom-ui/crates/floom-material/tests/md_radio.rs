@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use floom_core::{Color, ElementId, Point, Rect, Widget};
 use floom_types::PointerEvent;
-use floom_ui_composites::state::{LayerShape, StateLayer};
+use floom_ui_composites::state::StateLayer;
 use floom_ui_composites::{Radio, RadioStyle};
 use floom_widgets::testkit::{dispatch, AllocatingCreateContext, PaintOp, SceneRecorder};
 use floom_widgets::text_width_at;
@@ -514,8 +514,8 @@ fn material_answers_focus_with_the_halo_and_draws_no_ring() {
         "v1 drew no outline on this kit's radio; `None` is that answer, not an \
          absence of one"
     );
-    assert_eq!(
-        style.halo.on_focus, true,
+    assert!(
+        style.halo.on_focus,
         "the halo is what carries focus here, so its focus gate is open"
     );
 }

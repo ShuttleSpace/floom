@@ -335,7 +335,7 @@ fn clicking_the_pill_again_switches_it_off() {
 fn the_pill_s_appearance_follows_the_state() {
     let style = kit().resolved_style();
     let kit = kit().label("Notify");
-    let watcher = kit.clone();
+    let _watcher = kit.clone();
     let widget = kit.view();
 
     let (fill, _) = pill_painted(&widget);

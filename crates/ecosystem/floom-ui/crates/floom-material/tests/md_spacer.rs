@@ -1,6 +1,5 @@
 #![cfg(feature = "spacer")]
 use floom_core::Widget;
-use floom_types::Length;
 use floom_widgets::Spacer;
 
 use floom_material::widgets::spacer::MdSpacer;

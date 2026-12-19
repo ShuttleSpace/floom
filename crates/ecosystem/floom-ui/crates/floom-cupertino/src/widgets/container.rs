@@ -117,9 +117,8 @@ impl CupertinoContainer {
                     request = request.max_width(max_width);
                 }
                 let mut surface_box = Surface::new().request(request).background(surface);
-                match child.clone() {
-                    Some(build) => surface_box = surface_box.push(move || build()),
-                    None => {}
+                if let Some(build) = child.clone() {
+                    surface_box = surface_box.push(move || build())
                 }
                 Box::new(surface_box)
             })

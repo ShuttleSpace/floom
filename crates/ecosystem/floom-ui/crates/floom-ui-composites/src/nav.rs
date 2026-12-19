@@ -107,10 +107,12 @@ impl NavHandle {
 /// page painted last, on top). Children are keyed by the page's stable key: a
 /// push mounts exactly one new widget, a pop keeps the popped widget mounted
 /// until [`NavHandle::finish_exit`], and everything else is reused as-is.
+type PageBuilder = Arc<dyn Fn(&Page) -> Box<dyn WidgetAny> + Send + Sync>;
+
 #[derive(Clone)]
 pub struct NavHost {
     handle: NavHandle,
-    build_page: Arc<dyn Fn(&Page) -> Box<dyn WidgetAny> + Send + Sync>,
+    build_page: PageBuilder,
 }
 
 impl NavHost {

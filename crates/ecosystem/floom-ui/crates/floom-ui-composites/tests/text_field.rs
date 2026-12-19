@@ -336,7 +336,7 @@ fn hovering_repaints_the_field_because_the_hover_fill_is_load_bearing() {
         ..TextFieldStyle::default()
     };
     let mut plain = TextField::new().placeholder("name").style(flat);
-    let plain_id = allocate(&mut plain);
+    let plain_id = allocate(&plain);
     hover(&mut plain, plain_id);
     assert_eq!(
         paint_snapshot(&plain, plain_id, ROW),
@@ -359,12 +359,12 @@ fn pressing_a_hovered_field_is_not_the_same_as_hovering_it() {
     let idle = paint_snapshot(&TextField::new().placeholder("name"), id, ROW);
 
     let mut hovered = TextField::new().placeholder("name");
-    let hovered_id = allocate(&mut hovered);
+    let hovered_id = allocate(&hovered);
     hover(&mut hovered, hovered_id);
     let hover_paint = paint_snapshot(&hovered, hovered_id, ROW);
 
     let mut pressed = TextField::new().placeholder("name");
-    let pressed_id = allocate(&mut pressed);
+    let pressed_id = allocate(&pressed);
     hover(&mut pressed, pressed_id);
     press(&mut pressed, pressed_id);
     let press_paint = paint_snapshot(&pressed, pressed_id, ROW);
@@ -389,7 +389,7 @@ fn pressing_a_hovered_field_is_not_the_same_as_hovering_it() {
         ..TextFieldStyle::default()
     };
     let mut plain = TextField::new().placeholder("name").style(without);
-    let plain_id = allocate(&mut plain);
+    let plain_id = allocate(&plain);
     hover(&mut plain, plain_id);
     press(&mut plain, plain_id);
     assert_eq!(

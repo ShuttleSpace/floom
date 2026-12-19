@@ -160,6 +160,12 @@ impl BottomNavigationBar {
     }
 }
 
+impl Default for BottomNavigationBar {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 /// One destination's pressable: the destination's own box, and the click that
 /// chooses it.
 ///

@@ -185,10 +185,6 @@ impl CupertinoRating {
             // filled stars are a prefix.
             let all = self.stars.clone();
             let on_change = on_change.clone();
-            let active = active;
-            let inactive = inactive;
-            let star_size = star_size;
-            let path = path;
             let value = index as f32 + 1.0;
 
             row = row.push(move || {

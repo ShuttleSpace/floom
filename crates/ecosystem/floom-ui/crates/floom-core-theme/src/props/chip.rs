@@ -1,3 +1,4 @@
+#[derive(Default)]
 pub struct ChipProps {
     /// Display label.
     pub label: String,
@@ -28,16 +29,5 @@ impl std::fmt::Debug for ChipProps {
             .field("disabled", &self.disabled)
             .field("on_click", &self.on_click.as_ref().map(|_| "Fn()"))
             .finish()
-    }
-}
-
-impl Default for ChipProps {
-    fn default() -> Self {
-        Self {
-            label: String::new(),
-            selected: false,
-            disabled: false,
-            on_click: None,
-        }
     }
 }

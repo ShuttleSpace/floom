@@ -4,7 +4,7 @@ use floom_core::{Child, ChildKey, ElementId, LayoutRequest, Widget, WidgetAny};
 use floom_types::{OverlayKind, Rect};
 
 use floom_ui_composites::Dialog;
-use floom_widgets::testkit::{AllocatingCreateContext, RecordingUpdateContext};
+use floom_widgets::testkit::RecordingUpdateContext;
 use floom_widgets::{read_flag, shared_flag, write_flag, SharedFlag};
 
 /// A viewport, because a dialog covers the window rather than its own box.

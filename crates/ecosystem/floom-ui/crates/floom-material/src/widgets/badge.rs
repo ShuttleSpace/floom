@@ -79,7 +79,7 @@ impl MdBadge {
     /// Build a renderable Material 3 badge bubble.
     pub fn view(self) -> Badge {
         let style = self.resolved_style();
-        let mut badge = Badge::new()
+        Badge::new()
             .content(self.props.content)
             .dot(self.props.dot)
             .background(to_paint(style.bubble_color))
@@ -87,7 +87,12 @@ impl MdBadge {
             .font_size(style.font_size)
             .min_size(style.min_size)
             .padding(style.padding)
-            .dot_size(style.dot_size);
-        badge
+            .dot_size(style.dot_size)
+    }
+}
+
+impl Default for MdBadge {
+    fn default() -> Self {
+        Self::new()
     }
 }

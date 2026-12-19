@@ -117,7 +117,7 @@ FLOOM2_PACKAGES=(
   # The framework tail of the track. It was missing here while CI listed it, so
   # the gate could go green with `floom-app` and `floom-widgets` unclipped.
   --package=floom-accessibility
-  --package=floom-animation
+  --package=floom-animation --package=floom-persistence
   --package=floom-widgets --package=floom-app --package=floom-testkit
   # The rest of what `.github/workflows/ci-core.yml` lints. Sixteen packages used
   # to be listed there and not here, and the gap was not theoretical: CI caught
@@ -356,6 +356,7 @@ ecosystem  cargo test --workspace in every crates/ecosystem satellite
 doc        cargo test --doc
 gpu        the device probe's GPU readback, on a host with an adapter
 arch       scripts/check-architecture-deps.sh
+governance workspace metadata, package coverage and satellite CI rules
 probe      the device probe compiles with `--features real`
 plugins    the capability plugins compile on the host
 plugin-template  every plugin carries the documented template files
@@ -480,6 +481,15 @@ ecosystem_check() {
     else
       (cd "$ws" && cargo test --workspace --no-fail-fast) || status=1
     fi
+    # The plugins workspace has its own `plugins` gate; the other satellites
+    # had no lint coverage at all. Keep the feature flag scoped like tests.
+    if [ "$ws" != "crates/ecosystem/plugins" ]; then
+      if [ "$ws" = "crates/ecosystem/floom-ui" ]; then
+        (cd "$ws" && cargo clippy --workspace --all-targets --all-features -- --deny warnings) || status=1
+      else
+        (cd "$ws" && cargo clippy --workspace --all-targets -- --deny warnings) || status=1
+      fi
+    fi
   done
   return "$status"
 }
@@ -545,6 +555,7 @@ has_check gpu && run_check gpu "" gpu_check
 
 # --- architecture -----------------------------------------------------------
 has_check arch && run_check arch "" ./scripts/check-architecture-deps.sh
+has_check governance && run_check governance "" ./scripts/check-workspace-governance.py
 
 # --- the probe --------------------------------------------------------------
 #

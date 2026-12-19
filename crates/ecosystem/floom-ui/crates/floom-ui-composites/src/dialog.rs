@@ -1,7 +1,3 @@
-use std::any::Any;
-use std::sync::atomic::Ordering;
-use std::sync::Arc;
-
 use floom_accessibility::SemanticsRole;
 use floom_core::{
     Align, Axis, Child, ChildKey, CreateContext, ElementId, LayoutRequest, OverlayHandle,

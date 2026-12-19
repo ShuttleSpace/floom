@@ -149,7 +149,7 @@ impl CupertinoChip {
             .border(1.0, to_paint(style.border_color))
             .disabled(disabled);
         if let Some(on_click) = self.props.on_click {
-            chip = chip.on_click(move || on_click());
+            chip = chip.on_click(on_click);
         }
         chip
     }

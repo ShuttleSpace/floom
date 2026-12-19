@@ -1,3 +1,4 @@
+#[derive(Default)]
 pub struct SwitchProps {
     pub checked: bool,
     pub disabled: bool,
@@ -19,14 +20,5 @@ impl std::fmt::Debug for SwitchProps {
             .field("disabled", &self.disabled)
             .field("on_change", &self.on_change.as_ref().map(|_| "Fn(bool)"))
             .finish()
-    }
-}
-impl Default for SwitchProps {
-    fn default() -> Self {
-        Self {
-            checked: false,
-            disabled: false,
-            on_change: None,
-        }
     }
 }

@@ -3,6 +3,7 @@ name = "floom-editor"
 edition.workspace = true
 license.workspace = true
 version.workspace = true
+repository.workspace = true
 description = "Floom text and code editor views"
 
 [lib]

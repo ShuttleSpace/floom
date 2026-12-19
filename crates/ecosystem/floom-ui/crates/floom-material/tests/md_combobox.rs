@@ -1,4 +1,6 @@
 #![cfg(feature = "combobox")]
+use floom_core_theme::theme::Theme;
+
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
@@ -9,7 +11,6 @@ use floom_ui_composites::ComboboxStyle;
 use floom_ui_composites::PopupPlacement;
 use floom_widgets::testkit::{AllocatingCreateContext, RecordingUpdateContext};
 
-use floom_core_theme::theme::Theme;
 use floom_material::widgets::combobox::MdCombobox;
 
 /// The field's box, so the panel's placement can be asserted against a real anchor.

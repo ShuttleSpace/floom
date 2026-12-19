@@ -80,7 +80,7 @@ fn the_fill_is_the_accent_and_the_disabled_one_is_muted() {
     let style = button.resolved_style();
     let pressable = button.view();
     let surface = pressable.children()[0].build();
-    let mut surface = surface
+    let surface = surface
         .as_any()
         .downcast_ref::<floom_widgets::Surface>()
         .unwrap()

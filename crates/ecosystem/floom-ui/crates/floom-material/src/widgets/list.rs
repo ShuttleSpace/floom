@@ -161,3 +161,9 @@ impl MdList {
         }
     }
 }
+
+impl Default for MdList {
+    fn default() -> Self {
+        Self::new()
+    }
+}

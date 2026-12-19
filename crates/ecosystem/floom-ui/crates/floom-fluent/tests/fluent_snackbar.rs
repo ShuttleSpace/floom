@@ -56,7 +56,7 @@ fn bar(overlay: &Overlay) -> Option<Box<dyn WidgetAny>> {
     Some(surface)
 }
 
-fn bar_fill(surface: &Box<dyn WidgetAny>) -> Option<Color> {
+fn bar_fill(surface: &dyn WidgetAny) -> Option<Color> {
     let mut create = AllocatingCreateContext::new();
     let id: ElementId = surface.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);
@@ -69,7 +69,7 @@ fn bar_fill(surface: &Box<dyn WidgetAny>) -> Option<Color> {
     })
 }
 
-fn message_ink(surface: &Box<dyn WidgetAny>) -> Option<Color> {
+fn message_ink(surface: &dyn WidgetAny) -> Option<Color> {
     let row = surface.children().remove(0).build();
     let message = row.children().remove(0).build();
     let mut create = AllocatingCreateContext::new();
@@ -83,7 +83,7 @@ fn message_ink(surface: &Box<dyn WidgetAny>) -> Option<Color> {
     })
 }
 
-fn action_ink(surface: &Box<dyn WidgetAny>) -> Option<Color> {
+fn action_ink(surface: &dyn WidgetAny) -> Option<Color> {
     let row = surface.children().remove(0).build();
     let action = row.children().remove(1).build();
     let stack = action.children().remove(0).build();
@@ -99,7 +99,7 @@ fn action_ink(surface: &Box<dyn WidgetAny>) -> Option<Color> {
     })
 }
 
-fn press_action(surface: &Box<dyn WidgetAny>) {
+fn press_action(surface: &dyn WidgetAny) {
     let row = surface.children().remove(0).build();
     let mut action = row.children().remove(1).build();
     let mut create = AllocatingCreateContext::new();
@@ -159,12 +159,12 @@ fn the_bar_is_painted_in_v1_s_colours() {
         .view();
     let surface = bar(&overlay).expect("the bar is up");
     assert_eq!(
-        bar_fill(&surface),
+        bar_fill(surface.as_ref()),
         Some(paint(resolved.surface_color)),
         "the bar's fill"
     );
     assert_eq!(
-        message_ink(&surface),
+        message_ink(surface.as_ref()),
         Some(paint(resolved.text_color)),
         "the message's ink"
     );
@@ -180,7 +180,7 @@ fn the_action_is_painted_in_v1_s_ink() {
         .view();
     let surface = bar(&overlay).expect("the bar is up");
     assert_eq!(
-        action_ink(&surface),
+        action_ink(surface.as_ref()),
         Some(paint(resolved.action_color)),
         "the action's ink"
     );
@@ -214,7 +214,7 @@ fn the_action_closes_the_snackbar() {
     let overlay = kit.view();
     let surface = bar(&overlay).expect("the bar is up");
 
-    press_action(&surface);
+    press_action(surface.as_ref());
 
     assert!(*seen.lock().unwrap(), "v1 ran the action's callback");
     assert!(

@@ -3,7 +3,7 @@ use floom_core::Widget;
 use floom_types::{Insets, Rect};
 
 use floom_core_theme::global_theme::DesignSystem;
-use floom_core_theme::theme::{MultiTheme, Theme};
+use floom_core_theme::theme::MultiTheme;
 use floom_material::widgets::item_group::{MdItemGroup, MdItemGroupStyle};
 
 const AREA: Rect = Rect {

@@ -6,7 +6,7 @@ use floom_core::{ElementId, LayoutRequest, Widget};
 use floom_signal::SignalGet;
 use floom_types::{Color, Rect};
 use floom_widgets::testkit::{AllocatingCreateContext, PaintOp, SceneRecorder, TestEventContext};
-use floom_widgets::{Button, Ripple};
+use floom_widgets::Button;
 
 use floom_core_theme::props::button::ButtonVariant;
 use floom_core_theme::theme::Theme;
@@ -187,7 +187,7 @@ fn to_engine(c: floom_core_theme::tokens::color::Color) -> Color {
 
 /// The fill and the label the engine actually painted.
 fn painted(b: &MdButton) -> (Option<Color>, Option<Color>) {
-    let mut b = b.resolve();
+    let b = b.resolve();
     let mut create = AllocatingCreateContext::new();
     let id: ElementId = b.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);
@@ -209,7 +209,7 @@ fn painted(b: &MdButton) -> (Option<Color>, Option<Color>) {
 
 /// The radius the fill was painted with.
 fn painted_radius(b: &MdButton) -> f32 {
-    let mut b = b.resolve();
+    let b = b.resolve();
     let mut create = AllocatingCreateContext::new();
     let id: ElementId = b.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);

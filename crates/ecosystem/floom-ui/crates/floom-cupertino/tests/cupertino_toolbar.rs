@@ -1,6 +1,5 @@
 #![cfg(feature = "toolbar")]
 //! The ported Cupertino toolbar.
-//!
 
 use floom_core::Widget;
 use floom_types::{Insets, Rect, Size};

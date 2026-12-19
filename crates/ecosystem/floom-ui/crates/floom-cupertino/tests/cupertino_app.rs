@@ -1,6 +1,5 @@
 #![cfg(feature = "app")]
 //! Cupertino application root: the box, and the content in it.
-//!
 
 use floom_core::Widget;
 use floom_signal::SignalGet;
@@ -33,7 +32,7 @@ fn theme() -> MultiTheme {
 #[test]
 fn the_root_is_a_full_viewport_box_in_the_background_colour() {
     let app = CupertinoApp::new().with_theme(theme());
-    let mut surface = app.view();
+    let surface = app.view();
     let mut create = AllocatingCreateContext::new();
     let id = surface.create(&mut create);
     let mut recorder = SceneRecorder::new(BOX);

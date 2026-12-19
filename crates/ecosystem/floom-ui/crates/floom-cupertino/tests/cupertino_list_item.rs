@@ -1,12 +1,10 @@
 #![cfg(feature = "list_item")]
 //! The ported Cupertino list item.
-//!
 
 use floom_core::Widget;
 use floom_core_theme::component_tokens::{ComponentId, ComponentTokens};
 use floom_core_theme::global_theme::DesignSystem;
 use floom_core_theme::theme::{MultiTheme, Theme};
-use floom_types::FontWeight;
 use floom_widgets::{Pressable, Ripple, Surface};
 
 use floom_cupertino::widgets::list_item::{to_engine_weight, CupertinoListItem};
@@ -252,14 +250,4 @@ fn the_slots_default_to_absent() {
         1,
         "and still assembles"
     );
-}
-
-/// Design-system colour -> engine colour, the widening the crate does.
-fn to_paint(c: floom_core_theme::tokens::color::Color) -> floom_types::Color {
-    floom_types::Color {
-        r: c.r,
-        g: c.g,
-        b: c.b,
-        a: c.a,
-    }
 }

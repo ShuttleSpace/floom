@@ -1,6 +1,5 @@
 #![cfg(feature = "divider")]
 //! Cupertino divider: the rule is flush with the top of its box.
-//!
 
 use floom_signal::SignalUpdate;
 use floom_types::Rect;

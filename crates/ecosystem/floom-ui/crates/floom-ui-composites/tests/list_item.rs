@@ -218,7 +218,7 @@ fn the_text_column_is_the_only_part_that_grows() {
     let band = band_of(&row);
     let band = band.as_any().downcast_ref::<Surface>().unwrap().clone();
     let inner = band.children();
-    let row_layout = inner[0].layout.clone();
+    let row_layout = inner[0].layout;
     assert_eq!(
         row_layout.flex_grow,
         Some(1.0),
@@ -311,7 +311,7 @@ fn the_title_paints_and_a_bare_row_has_exactly_one_line() {
         "no subtitle, so the column is one line"
     );
 
-    let mut line = column.children()[0].build();
+    let line = column.children()[0].build();
     let id = line.create(&mut AllocatingCreateContext::new());
     let painted = paint_snapshot(&*line, id, BOX);
     assert!(!painted.is_empty(), "the title paints: {painted}");
