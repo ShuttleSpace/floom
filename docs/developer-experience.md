@@ -129,3 +129,14 @@ adb logcat -s floom
 | 冷启动首帧 | 记录并逐版对比（当前未测） |
 | `floom check` 全绿时间 | ≤ 60 s（中等工程） |
 | 从零到跑起来的命令数 | 1（`floom new x && cd x && floom run`） |
+
+### Component Gallery / Preview Host
+
+`floom-gallery` is a devtools-tier crate and binary. Start the local static
+gallery and API with `cargo run -p floom-gallery -- --port 8787` (or `--port 0`
+to print an ephemeral port). Open the printed loopback URL; use the UI or
+`/api/catalog` and `/api/render?id=<component>&renderer=software|web` to
+inspect PNG output. Properties, theme, design system, renderer, and scale can
+be changed through `PreviewHost` in tests or the UI. Deterministic goldens use
+the bundled Ahem fixture; pass `--system-fonts` to the binary for host fonts.
+The crate is intentionally absent from the facade's default dependency graph.

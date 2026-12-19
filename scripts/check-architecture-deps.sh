@@ -363,7 +363,7 @@ for _names, _level in [
     # is now the DSL/IR/codegen hub, and `floom-tsx` lowers into its `ui_ir`.
     # The Phase-25 agent protocol is folded into `floom-accuracy` as its `agent`
     # module, so `floom-accuracy` is the L8 entry (no separate `floom-agent`).
-    (["floom-testkit", "floom-snapshot", "floom-dsl", "floom-hot-reload", "floom-inspector", "floom-devtools", "floom-accuracy", "floom-tsx"], 8),
+    (["floom-testkit", "floom-snapshot", "floom-dsl", "floom-hot-reload", "floom-inspector", "floom-devtools", "floom-gallery", "floom-accuracy", "floom-tsx"], 8),
     # L9: the public facade (`floom::prelude`). It aggregates the whole stack —
     # including the L8 devtools bundle behind a feature — so it sits above
     # everything it re-exports. Unlike the L8 tooling tier it IS shipped as part

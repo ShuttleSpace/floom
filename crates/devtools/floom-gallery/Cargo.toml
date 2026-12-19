@@ -1,0 +1,32 @@
+[package]
+name = "floom-gallery"
+description = "Reusable component preview host and golden-fixture registry for Floom"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[features]
+default = []
+[dependencies]
+floom-core = { workspace = true }
+floom-types = { workspace = true }
+floom-widgets = { workspace = true }
+floom-app = { workspace = true }
+floom-platform = { workspace = true }
+floom-renderer = { workspace = true }
+floom-renderer-software = { workspace = true }
+floom-renderer-web = { workspace = true }
+floom-layout = { workspace = true }
+floom-snapshot = { workspace = true }
+floom-testkit = { workspace = true }
+floom-text = { workspace = true }
+floom-core-theme = { workspace = true }
+floom-material = { workspace = true, features = ["button", "card", "checkbox", "list", "text", "text_field"] }
+floom-cupertino = { workspace = true, features = ["button", "card", "checkbox", "list", "text", "text_field"] }
+floom-fluent = { workspace = true, features = ["button", "card", "checkbox", "list", "text", "text_field"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+

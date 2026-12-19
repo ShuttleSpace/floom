@@ -130,7 +130,7 @@ FLOOM2_PACKAGES=(
   --package=floom-platform-tui --package=floom-platform-embedded
   --package=floom-platform-harmony --package=floom-platform-ios
   --package=floom-ui-events-winit
-  --package=floom-devtools --package=floom-hot-reload --package=floom-inspector
+  --package=floom-devtools --package=floom-gallery --package=floom-hot-reload --package=floom-inspector
   --package=floom-snapshot
   --package=floom-cli --package=floom-mcp --package=floom
 )

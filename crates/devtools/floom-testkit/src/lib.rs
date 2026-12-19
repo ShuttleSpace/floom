@@ -146,9 +146,31 @@ impl TestApp {
         Self::boot_boxed(size, root, true)
     }
 
+    /// Like [`new_boxed`](Self::new_boxed), with the window's scale factor
+    /// and a hook that configures the host before the root mounts.
+    pub fn new_boxed_configured(
+        size: Size,
+        root: Box<dyn WidgetAny>,
+        scale_factor: f64,
+        configure: impl FnOnce(&mut WidgetHost),
+    ) -> Self {
+        Self::boot_boxed_with(size, root, true, scale_factor, configure)
+    }
+
     fn boot_boxed(size: Size, root: Box<dyn WidgetAny>, pinned: bool) -> Self {
-        let mut platform = FakePlatform::new();
+        Self::boot_boxed_with(size, root, pinned, 1.0, |_| {})
+    }
+
+    fn boot_boxed_with(
+        size: Size,
+        root: Box<dyn WidgetAny>,
+        pinned: bool,
+        scale_factor: f64,
+        configure: impl FnOnce(&mut WidgetHost),
+    ) -> Self {
+        let mut platform = FakePlatform::new().with_scale_factor(scale_factor);
         let mut host = WidgetHost::new();
+        configure(&mut host);
         let style = if pinned {
             LayoutStyle {
                 width: Some(Length::Px(size.width as f32)),

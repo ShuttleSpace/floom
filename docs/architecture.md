@@ -33,7 +33,7 @@ Companion pages: [`EXAMPLES.md`](EXAMPLES.md) (the golden examples) and
 | _(design systems)_ | — | `floom-theme`, `floom-design`, `floom-material`, `floom-cupertino`, `floom-fluent` live in the `floom-ui` workspace, which the root workspace `exclude`s. Each DS ships one crate with a per-component feature (`floom-harmony` was removed 2026-11-15). They emit `floom-style` property values rather than paint calls, and their own dependency graph is checked by that workspace's build, not by `scripts/check-architecture-deps.sh`. |
 | `floom-widgets`, `floom-widgets-data` | L6 | widgets: Tier-0 primitives, controls, composites, data widgets |
 | `floom-app` | L7 | the headless app shell: `WidgetHost`, `AppRunner`, input routing, semantics publication |
-| `floom-testkit`, `floom-snapshot`, `floom-dsl`, `floom-hot-reload`, `floom-inspector`, `floom-devtools`, `floom-accuracy`, `floom-tsx` | L8 | tooling and compilers — **not** shipped in an application binary. (`floom-codegen`, the native-glue compiler, and `floom-ui-ir`, the versioned UI IR, are folded into `floom-dsl` as its `codegen` and `ui_ir` modules; the Phase-25 agent protocol is folded into `floom-accuracy` as its `agent` module) |
+| `floom-testkit`, `floom-snapshot`, `floom-dsl`, `floom-hot-reload`, `floom-inspector`, `floom-devtools`, `floom-gallery`, `floom-accuracy`, `floom-tsx` | L8 | tooling and compilers — **not** shipped in an application binary. (`floom-codegen`, the native-glue compiler, and `floom-ui-ir`, the versioned UI IR, are folded into `floom-dsl` as its `codegen` and `ui_ir` modules; the Phase-25 agent protocol is folded into `floom-accuracy` as its `agent` module) |
 | `floom`, `floom-cli`, `floom-mcp` | L9 | the public facade, the scaffolder that targets it, and the MCP adapter that drives a running app: `floom::prelude`, feature bundles. It aggregates the tooling tier too, which is why it sits above L8 even though it *is* shipped. |
 
 The editor is a satellite rather than an L5 member: the single `floom-editor`
@@ -45,7 +45,7 @@ package at `crates/ecosystem/floom-editor/floom-editor` owns its model as
 ```text
 L9  facade/tools  floom, floom-cli, floom-mcp
 L8  tooling       floom-testkit, floom-snapshot, floom-dsl, floom-tsx,
-                  floom-hot-reload, floom-inspector, floom-devtools, floom-accuracy
+                  floom-hot-reload, floom-inspector, floom-devtools, floom-gallery, floom-accuracy
 L7  app shell     floom-app
 L6  widgets       floom-widgets, floom-widgets-data
 L5  services      floom-animation, floom-persistence; capability plugins
@@ -75,6 +75,18 @@ existing `serde_json` use. It stays behind the facade's optional `devtools`
 feature and never enters the default application graph. See
 [ADR 0003](adr/0003-standalone-devtools-transport.md) and
 [api/standalone-devtools.md](api/standalone-devtools.md).
+
+## Component gallery
+
+`floom-gallery` is an L8 devtools crate that mounts real Material, Cupertino and
+Fluent component fixtures through the same pinned layout, scene and software or
+web presenter paths as applications. `PreviewHost` is a reusable stateful
+preview seam (selection, editable controls, environment), `floom_snapshot`
+provides deterministic pixel goldens, and an optional loopback HTTP server plus
+embedded frontend expose the gallery for interactive preview and PNG export. It
+does not enter the facade default graph and does not depend on a business app.
+See [ADR 0004](adr/0004-component-gallery-preview-host.md) and
+[api/component-gallery.md](api/component-gallery.md).
 
 ## Outside the root workspace
 

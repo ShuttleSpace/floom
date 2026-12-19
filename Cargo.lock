@@ -1216,6 +1216,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "floom-gallery"
+version = "0.2.0"
+dependencies = [
+ "floom-app",
+ "floom-core",
+ "floom-core-theme",
+ "floom-cupertino",
+ "floom-fluent",
+ "floom-layout",
+ "floom-material",
+ "floom-platform",
+ "floom-renderer",
+ "floom-renderer-software",
+ "floom-renderer-web",
+ "floom-snapshot",
+ "floom-testkit",
+ "floom-text",
+ "floom-types",
+ "floom-widgets",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "floom-hot-reload"
 version = "0.2.0"
 dependencies = [

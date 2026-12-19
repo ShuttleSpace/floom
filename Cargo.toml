@@ -25,6 +25,7 @@ members = [
   "crates/app/floom-mcp",
   "crates/core/floom-core",
   "crates/devtools/floom-devtools",
+  "crates/devtools/floom-gallery",
   "crates/frontend/floom-dsl",
   "crates/devtools/floom-hot-reload",
   "crates/devtools/floom-inspector",
@@ -72,6 +73,7 @@ default-members = [
   "crates/app/floom-app",
   "crates/core/floom-core",
   "crates/devtools/floom-devtools",
+  "crates/devtools/floom-gallery",
   "crates/frontend/floom-dsl",
   "crates/devtools/floom-hot-reload",
   "crates/devtools/floom-inspector",
@@ -136,6 +138,7 @@ floom-core = { path = "crates/core/floom-core", version = "0.2.0" }
 floom-core-theme = { path = "crates/ecosystem/floom-ui/crates/floom-core-theme" }
 floom-cupertino = { path = "crates/ecosystem/floom-ui/crates/floom-cupertino", version = "0.2.0" }
 floom-devtools = { path = "crates/devtools/floom-devtools", version = "0.2.0" }
+floom-gallery = { path = "crates/devtools/floom-gallery", version = "0.2.0" }
 floom-dsl = { path = "crates/frontend/floom-dsl", version = "0.2.0" }
 floom-editor = { path = "crates/ecosystem/floom-editor/floom-editor", version = "0.1.0" }
 floom-fluent = { path = "crates/ecosystem/floom-ui/crates/floom-fluent", version = "0.2.0" }

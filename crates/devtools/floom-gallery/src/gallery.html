@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floom Component Gallery</title>
+<style>
+  :root { color-scheme: light dark; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #101214; color: #e8eaed; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 20px; border-bottom: 1px solid #2a2f36; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+  #status { margin: 0; color: #9aa4b2; font-size: 13px; overflow-wrap: anywhere; }
+  main { display: grid; grid-template-columns: 240px minmax(0, 1fr) 320px; height: calc(100vh - 55px); }
+  aside, section { min-width: 0; overflow: auto; }
+  aside { padding: 14px; border-right: 1px solid #2a2f36; }
+  aside input { width: 100%; margin-bottom: 10px; }
+  #list { display: flex; flex-direction: column; gap: 4px; }
+  .entry { text-align: left; border: 1px solid transparent; background: transparent; color: inherit; padding: 8px 10px; border-radius: 7px; cursor: pointer; }
+  .entry:hover { background: #1b1f24; }
+  .entry[aria-selected="true"] { background: #233041; border-color: #3d5875; }
+  .entry small { display: block; color: #8e99a8; margin-top: 2px; }
+  .stage { padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .toolbar label { display: flex; gap: 6px; align-items: center; font-size: 12px; color: #b6bfcc; }
+  select, input[type=text], input[type=number] { background: #171b20; color: inherit; border: 1px solid #343b45; border-radius: 6px; padding: 5px 7px; font: inherit; }
+  .canvas-wrap { flex: 1; min-height: 220px; display: grid; place-items: center; background-image: linear-gradient(45deg, #1a1e23 25%, transparent 25%), linear-gradient(-45deg, #1a1e23 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1a1e23 75%), linear-gradient(-45deg, transparent 75%, #1a1e23 75%); background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0; border: 1px solid #2a2f36; border-radius: 10px; padding: 14px; }
+  #preview { max-width: 100%; max-height: 100%; image-rendering: pixelated; box-shadow: 0 8px 28px #0009; background: #fff; }
+  .meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 12px; color: #9aa4b2; }
+  .meta a { color: #78b7ff; }
+  .controls { padding: 14px; border-left: 1px solid #2a2f36; }
+  .controls h2 { margin: 0 0 4px; font-size: 16px; }
+  #comp-desc { margin: 0 0 14px; color: #aab3c0; font-size: 13px; }
+  .control { display: grid; gap: 4px; margin-bottom: 10px; font-size: 12px; color: #b6bfcc; }
+  .control input[type=text] { width: 100%; }
+  .check { display: flex; align-items: center; gap: 6px; }
+  button.secondary { border: 1px solid #343b45; border-radius: 6px; background: #1a2027; color: inherit; padding: 6px 10px; cursor: pointer; }
+  button.secondary:hover { background: #222b35; }
+  pre { margin: 10px 0; padding: 10px; background: #0b0e11; border: 1px solid #252b33; border-radius: 7px; overflow: auto; font-size: 12px; line-height: 1.45; color: #c9d2de; }
+  .docs-link { display: inline-block; margin-top: 4px; color: #78b7ff; font-size: 12px; }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; color: #b6bfcc; font-size: 12px; }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; height: auto; }
+    aside { border-right: 0; border-bottom: 1px solid #2a2f36; }
+    #list { flex-direction: row; flex-wrap: wrap; }
+    .controls { border-left: 0; border-top: 1px solid #2a2f36; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Floom Component Gallery</h1>
+  <p id="status" role="status">Loading catalog...</p>
+</header>
+<main>
+  <aside>
+    <input id="search" type="search" placeholder="Filter components" aria-label="Filter components">
+    <div id="list" role="listbox" aria-label="Components"></div>
+  </aside>
+  <section class="stage">
+    <div class="toolbar">
+      <label>Theme <select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <label>Design system <select id="ds"></select></label>
+      <label>Renderer <select id="renderer"></select></label>
+      <label>Scale <input id="scale" type="number" value="1" min="0.25" max="4" step="0.5" style="width:70px"></label>
+      <label class="check"><input id="deterministic" type="checkbox" checked> Ahem deterministic font</label>
+    </div>
+    <div class="canvas-wrap"><img id="preview" alt="Component preview"></div>
+    <div class="meta">
+      <a id="download" download="preview.png">Download PNG</a>
+      <span id="dimensions"></span>
+      <span id="caps"></span>
+      <span id="pixel-hash"></span>
+    </div>
+  </section>
+  <section class="controls">
+    <h2 id="comp-name">Loading</h2>
+    <p id="comp-desc"></p>
+    <div id="controls"></div>
+    <button class="secondary" id="reset" type="button">Reset defaults</button>
+    <a class="docs-link" id="doc-link" target="_blank" rel="noopener">Component API docs</a>
+    <pre id="snippet"></pre>
+    <details open>
+      <summary>Scene &amp; renderer diagnostics</summary>
+      <pre id="diagnostics"></pre>
+    </details>
+  </section>
+</main>
+<script>
+const state = {
+  catalog: [],
+  selected: null,
+  props: {},
+  env: { theme: 'light', ds: 'material', renderer: 'software', scale: '1', deterministic: true },
+  sequence: 0,
+  objectUrl: null,
+};
+const $ = (id) => document.getElementById(id);
+
+function option(value, label) {
+  const item = document.createElement('option');
+  item.value = value;
+  item.textContent = label;
+  return item;
+}
+
+function renderList(filter = '') {
+  const list = $('list');
+  list.replaceChildren();
+  const needle = filter.trim().toLowerCase();
+  for (const entry of state.catalog) {
+    if (needle && !(entry.name + ' ' + entry.category + ' ' + entry.id).toLowerCase().includes(needle)) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'entry';
+    button.setAttribute('role', 'option');
+    button.setAttribute('aria-selected', entry.id === state.selected);
+    button.innerHTML = '<strong></strong><small></small>';
+    button.querySelector('strong').textContent = entry.name;
+    button.querySelector('small').textContent = entry.category + ' / ' + entry.id;
+    button.addEventListener('click', () => selectComponent(entry.id));
+    list.append(button);
+  }
+}
+
+function selectComponent(id) {
+  const entry = state.catalog.find((item) => item.id === id);
+  if (!entry) return;
+  state.selected = id;
+  state.props = {};
+  for (const control of entry.controls) state.props[control.key] = control.default;
+  renderList($('search').value);
+  $('comp-name').textContent = entry.name;
+  $('comp-desc').textContent = entry.description;
+  $('snippet').textContent = entry.source;
+  const doc = $('doc-link');
+  doc.href = 'https://github.com/ShuttleSpace/floom/blob/main/' + entry.api_docs;
+  doc.textContent = 'API docs: ' + entry.api_docs;
+  renderControls(entry);
+  render();
+}
+
+function renderControls(entry) {
+  const host = $('controls');
+  host.replaceChildren();
+  for (const control of entry.controls) {
+    const label = document.createElement('label');
+    label.className = 'control';
+    const caption = document.createElement('span');
+    caption.textContent = control.label;
+    label.append(caption);
+    if (control.kind === 'text') {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = state.props[control.key] ?? '';
+      input.addEventListener('input', () => { state.props[control.key] = input.value; render(); });
+      label.append(input);
+    } else if (control.kind === 'toggle') {
+      label.classList.add('check');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.checked = state.props[control.key] === 'true';
+      input.addEventListener('change', () => { state.props[control.key] = String(input.checked); render(); });
+      label.append(input);
+    } else if (control.kind === 'choice') {
+      const select = document.createElement('select');
+      for (const optionValue of control.options) select.append(option(optionValue, optionValue));
+      select.value = state.props[control.key] ?? '';
+      select.addEventListener('change', () => { state.props[control.key] = select.value; render(); });
+      label.append(select);
+    }
+    host.append(label);
+  }
+}
+
+function render() {
+  if (!state.selected) return;
+  const sequence = ++state.sequence;
+  $('status').textContent = 'Rendering ' + state.selected + '...';
+  const query = new URLSearchParams();
+  query.set('id', state.selected);
+  query.set('theme', state.env.theme);
+  query.set('design_system', state.env.ds);
+  query.set('renderer', state.env.renderer);
+  query.set('scale', state.env.scale);
+  query.set('deterministic', state.env.deterministic ? '1' : '0');
+  for (const [key, value] of Object.entries(state.props)) query.set(key, value);
+  fetch('/api/render?' + query.toString())
+    .then(async (response) => {
+      if (!response.ok) throw new Error(await response.text());
+      const blob = await response.blob();
+      return { blob, headers: response.headers };
+    })
+    .then(({ blob, headers }) => {
+      if (sequence !== state.sequence) return;
+      if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+      state.objectUrl = URL.createObjectURL(blob);
+      $('preview').src = state.objectUrl;
+      $('preview').alt = state.selected + ' rendered preview';
+      $('download').href = state.objectUrl;
+      $('download').download = state.selected + '.png';
+      $('dimensions').textContent = headers.get('X-Floom-Width') + ' x ' + headers.get('X-Floom-Height') + ' px';
+      $('caps').textContent = 'Capabilities: ' + headers.get('X-Floom-Capabilities');
+      $('pixel-hash').textContent = 'Pixel hash: ' + headers.get('X-Floom-Pixel-Hash');
+      let diagnostics = [];
+      try { diagnostics = JSON.parse(headers.get('X-Floom-Diagnostics') || '[]'); } catch (_) {}
+      const lines = diagnostics.concat([
+        'Scene hash: ' + headers.get('X-Floom-Scene-Hash'),
+        'Semantics hash: ' + headers.get('X-Floom-Semantics-Hash'),
+      ]);
+      $('diagnostics').textContent = lines.join('\n');
+      $('status').textContent = state.selected + ' rendered with ' + state.env.renderer + ' / ' + state.env.ds;
+    })
+    .catch((error) => {
+      if (sequence !== state.sequence) return;
+      $('status').textContent = 'Render failed: ' + error.message;
+      $('diagnostics').textContent = error.message;
+    });
+}
+
+function boot() {
+  fetch('/api/catalog')
+    .then((response) => {
+      if (!response.ok) throw new Error('catalog request failed');
+      return response.json();
+    })
+    .then((data) => {
+      state.catalog = data.components;
+      for (const ds of data.design_systems) $('ds').append(option(ds, ds.charAt(0).toUpperCase() + ds.slice(1)));
+      for (const renderer of data.renderers) $('renderer').append(option(renderer, renderer));
+      $('theme').addEventListener('change', () => { state.env.theme = $('theme').value; render(); });
+      $('ds').addEventListener('change', () => { state.env.ds = $('ds').value; render(); });
+      $('renderer').addEventListener('change', () => { state.env.renderer = $('renderer').value; render(); });
+      $('scale').addEventListener('change', () => { state.env.scale = $('scale').value; render(); });
+      $('deterministic').addEventListener('change', () => { state.env.deterministic = $('deterministic').checked; render(); });
+      $('search').addEventListener('input', () => renderList($('search').value));
+      $('reset').addEventListener('click', () => {
+        const entry = state.catalog.find((item) => item.id === state.selected);
+        if (!entry) return;
+        for (const control of entry.controls) state.props[control.key] = control.default;
+        renderControls(entry);
+        render();
+      });
+      renderList();
+      if (state.catalog.length) selectComponent(state.catalog[0].id);
+      else $('status').textContent = 'Catalog is empty';
+    })
+    .catch((error) => { $('status').textContent = 'Could not load catalog: ' + error.message; });
+}
+boot();
+</script>
+</body>
+</html>
