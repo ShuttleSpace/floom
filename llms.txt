@@ -75,6 +75,7 @@ native hosts already wired (`floom package --platform ios|android` builds them).
 - [Renderers](docs/renderer-backend-support.md) — per-backend coverage
 - [Examples](docs/examples.md) — golden examples (checked by `docs_parity.rs`)
 - [Per-target gates](docs/gates/) — 8 items per platform with line-level evidence
+- [Agent governance](docs/agent-governance.md) — pre-read order, production-path tests, Rustdoc examples and design-system boundary
 - [Workspace conventions](docs/workspace-conventions.md)
 
 ## Quick facts for an agent

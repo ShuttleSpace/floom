@@ -42,6 +42,9 @@ def main() -> int:
             repo = pkg.get("repository")
             if repo != REQUIRED_REPOSITORY:
                 errors.append(f"{manifest}: {pkg['name']} repository is {repo!r}, expected {REQUIRED_REPOSITORY!r}")
+            license = pkg.get("license")
+            if license != "MIT":
+                errors.append(f"{manifest}: {pkg['name']} license is {license!r}, expected 'MIT'")
         if manifest == "Cargo.toml":
             root_pkgs = {pkg["name"] for pkg in data["packages"]}
 
@@ -91,7 +94,7 @@ def main() -> int:
     print(
         f"ok: {all_count} packages across {len(WORKSPACES)} workspaces point at "
         f"{REQUIRED_REPOSITORY}; {len(expected)} root non-example packages are in both tracks; "
-        f"{len(satellites)} satellites have CI coverage"
+        f"{len(satellites)} satellites have MIT metadata and CI coverage"
     )
     return 0
 

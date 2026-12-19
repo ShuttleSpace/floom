@@ -31,6 +31,7 @@
 | [workspace-conventions.md](workspace-conventions.md) | 目录、命名、批次推进、暂存区纪律 |
 | [release-policy.md](release-policy.md) | 版本承诺、semver 面、支持目标表、发布六步（**权威源**） |
 | [examples.md](examples.md) | golden examples 表（被 `docs_parity.rs` 与 `run-golden-examples.sh` 读取，**不可改名**） |
+| [agent-governance.md](agent-governance.md) | Agent 前置读取、生产路径测试、Rustdoc Example 与设计系统边界的自动门禁 |
 | [api/](api/) | 稳定 API 面说明 |
 | [gates/](gates/) | 逐平台 8 项实测账本（`pass`/`fail`/`n/a`，带逐行证据）。tag 1.0 时不允许任何 `fail` |
 | [superpowers/](superpowers/) | 计划与性能基线 JSON（历史归档区） |

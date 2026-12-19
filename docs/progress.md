@@ -866,3 +866,9 @@ gate: 29 passed, 0 skipped, 0 failed
 ```
 
 G5/G6/G7 为 1.0.x 项，1.0 后继续；非 Metal GPU 时间与跨机阈值按 `docs/roadmap.md`/`docs/performance.md` 的记录范围不设硬门禁。
+
+## 46. 2026-12-19 Phase 3 — Agent Governance
+
+新增 `docs/agent-governance.md`（前置读取、真实生产路径测试、Rustdoc Examples、设计系统边界），并把验证预算 skill 的入口接到它。门禁新增 `dependencies`（facade 默认图为 `[]`，默认图禁止 devtools/hot-reload/snapshot/testkit/accuracy/mcp/cli 与具体后端；`floom-ui` 设计系统不得依赖后端或工具 crate；保留 `floom-inspector` 公开协议例外）、`platform-evidence`（六份平台账本 1..8 项、状态值、非空证据；修复 `ios.md` 第 7 项缺列与 `ohos.md` 第 8 项未转义 `|`）、`rustdoc-examples`（facade `--all-features` 文档测试）。`governance` 增加 MIT license 检查，补齐 `floom_testing` 的 `license.workspace = true`。
+
+验证：`scripts/gate.sh fmt governance dependencies rustdoc-examples platform-evidence gates links tests-assert release parity` → 10 passed；`cargo test -p floom --test docs_parity --offline --quiet` → 7 passed；三个新门禁分别做过可红变异验证后恢复。报告见 `docs/audits/2026-12-phase3-agent-governance.md`。Phase 4/5 未标记完成。

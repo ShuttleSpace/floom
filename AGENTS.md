@@ -5,7 +5,10 @@ surface, self-drawn on wgpu with no web view in the loop. The goal and the four
 criteria that decide whether a change helps are in
 [`docs/vision.md`](docs/vision.md); the current state of every ledger item is in
 [`docs/progress.md`](docs/progress.md). Read the ledger before starting work and
-update it when you finish.
+update it when you finish. The executable rules for agents — pre-read order,
+production-path tests, Rustdoc examples and the design-system boundary — are in
+[`docs/agent-governance.md`](docs/agent-governance.md); read it before touching
+tests, public docs or `crates/ecosystem/`.
 
 ## Language
 
@@ -48,7 +51,8 @@ New behaviour gets a test that fails without it; a new branch, loop, parser or
 FFI entry point is never "obviously fine". Prove a gate can go red before
 trusting it green — mutate the code it guards and watch it fail.
 
-`scripts/gate.sh` (or `just gate`) is the real gate. CI runs four workflows:
+`scripts/gate.sh` (or `just gate`) is the real gate; `dependencies`,
+`rustdoc-examples` and `platform-evidence` are its agent-governance checks. CI runs four workflows:
 `ci-core` (three-OS `cargo test`, clippy, MSRV, fmt, typos, deny, architecture,
 module paths), `ci-platform` (android/iOS/OHOS cross checks and the device
 probe), `ci-plugins`, and `docs`.

@@ -8,6 +8,10 @@ description: Time, value and shape rules for Floom tests and checks. Use before 
 A test earns its minutes only by answering a question nothing cheaper can answer.
 Verification is not the deliverable; the working product is.
 
+Before starting, read `AGENTS.md`, `docs/progress.md` and
+`docs/agent-governance.md` (pre-read order, production-path tests, Rustdoc
+examples and the design-system boundary).
+
 ## 1. Every check names its question
 
 Before running anything, be able to finish this sentence: *this tells me ___ that

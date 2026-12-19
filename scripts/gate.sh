@@ -354,9 +354,11 @@ clippy     cargo clippy on the 2.0 track, warnings denied
 test       cargo test --workspace
 ecosystem  cargo test --workspace in every crates/ecosystem satellite
 doc        cargo test --doc
+rustdoc-examples  facade Rustdoc examples compile with --all-features
 gpu        the device probe's GPU readback, on a host with an adapter
 arch       scripts/check-architecture-deps.sh
-governance workspace metadata, package coverage and satellite CI rules
+governance workspace metadata, license, package coverage and satellite CI rules
+dependencies default app graph excludes tooling; design systems stay on public layers
 probe      the device probe compiles with `--features real`
 plugins    the capability plugins compile on the host
 plugin-template  every plugin carries the documented template files
@@ -374,6 +376,7 @@ style      no colour literals in the design-system widget trees
 module-paths  every module is a src/name.rs, never a src/name/mod.rs
 parity     every gate above says where it runs (scripts/gate-ci-map.txt)
 gates      every path the platform ledgers cite exists
+platform-evidence  every platform ledger has items 1..8 with documented status and evidence
 release    the version, the release notes and the deprecations agree
 public-api the locked crates match the checked-in rustdoc API snapshot
 links      every path llms.txt names exists
@@ -499,6 +502,7 @@ doc_check() {
   cargo test --doc --no-fail-fast
 }
 has_check doc && run_check doc "" doc_check
+has_check rustdoc-examples && run_check rustdoc-examples "" ./scripts/check-rustdoc-examples.sh
 
 # --- the GPU path's pixels (B7) ---------------------------------------------
 #
@@ -556,6 +560,7 @@ has_check gpu && run_check gpu "" gpu_check
 # --- architecture -----------------------------------------------------------
 has_check arch && run_check arch "" ./scripts/check-architecture-deps.sh
 has_check governance && run_check governance "" ./scripts/check-workspace-governance.py
+has_check dependencies && run_check dependencies "" ./scripts/check-dependency-policy.py
 
 # --- the probe --------------------------------------------------------------
 #
@@ -710,6 +715,7 @@ has_check components && run_check components "" ./scripts/check-component-contra
 has_check style && run_check style "" ./scripts/check-design-tokens.sh
 has_check module-paths && run_check module-paths "" ./scripts/check-module-paths.sh
 has_check gates && run_check gates "" ./scripts/check-gate-paths.sh
+has_check platform-evidence && run_check platform-evidence "" ./scripts/check-platform-evidence.py
 # A test file that asserts nothing and does not say it is compile-only is a test
 # that passes forever, whatever the code does.
 has_check tests-assert && run_check tests-assert "" ./scripts/check-test-assertions.sh

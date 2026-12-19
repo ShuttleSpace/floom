@@ -13,8 +13,10 @@ clippy              CI core (Clippy on ubuntu/macos/windows)  warnings are denie
 test                CI core (Rust on ubuntu/macos/windows)    the hosted matrix
 ecosystem           CI plugins (satellite tests)              separate workspaces need their own run
 doc                 CI core (Documentation)                   doctests are documentation that has to compile
+rustdoc-examples    local                                    facade all-features doctests need the full feature graph
 arch                CI core (Architecture boundaries)         layering is a test, not a review comment
-governance          CI core (Architecture boundaries)         repository metadata and package coverage are structural invariants
+governance          CI core (Architecture boundaries)         repository metadata, license and package coverage are structural invariants
+dependencies        local                                    default graph and design-system edges are structural invariants
 probe               CI platform (macOS window job)            a probe that stopped compiling is not evidence
 plugins             CI plugins (satellite tests)              capability plugins on the host
 plugin-template     CI plugins (satellite tests)              the template is the contract new plugins copy
@@ -33,6 +35,7 @@ style               CI plugins (Check design tokens)          colour literals by
 module-paths        CI core (Check module paths)              src/name.rs, never src/name/mod.rs
 parity              CI core (Check gate parity)                this map and gate.sh cannot drift apart
 gates               local                                    the ledgers point at paths, not at nothing
+platform-evidence    local                                    the ledgers keep items 1..8, statuses and evidence cells
 tests-assert        local                                    every test file asserts, or says which compile-time question it asks
 release             local                                    the version, the notes and the deprecations are files in this tree
 public-api          local                                    rustdoc inventory of the locked crates; no public-API tool in CI
