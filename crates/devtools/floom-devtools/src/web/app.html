@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floom DevTools</title>
+<style>
+  :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #15171a; color: #e6e8eb; }
+  body[data-mode="docked"] { display: flex; justify-content: flex-end; background: #0b0d10; }
+  main { width: 100%; min-height: 100vh; display: flex; flex-direction: column; background: #15171a; }
+  body[data-mode="docked"] main { width: min(440px, 100vw); border-left: 1px solid #2d3238; }
+  header { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-bottom: 1px solid #2d3238; align-items: center; }
+  .brand { font-weight: 700; margin-right: auto; letter-spacing: .02em; }
+  button { background: #232830; color: #e6e8eb; border: 1px solid #3a414a; border-radius: 5px; padding: 5px 9px; cursor: pointer; }
+  button:hover { background: #303742; }
+  button.active { background: #2563eb; border-color: #2563eb; }
+  #content { padding: 12px; overflow: auto; flex: 1; font-size: 13px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #9ba3af; margin: 0 0 8px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #262b31; vertical-align: top; }
+  th { color: #9ba3af; font-weight: 500; }
+  code { color: #93c5fd; }
+  .tree-row { padding: 2px 0; white-space: nowrap; }
+  .tree-row .kind { color: #9ba3af; margin-left: 6px; }
+  .empty { color: #8b949e; }
+  .console-entry { padding: 5px 0; border-bottom: 1px solid #262b31; white-space: pre-wrap; }
+  .level-warn { color: #fbbf24; } .level-error { color: #f87171; } .level-info { color: #60a5fa; }
+  canvas { max-width: 100%; border: 1px solid #3a414a; background: #000; image-rendering: pixelated; }
+  .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .bar { height: 9px; background: #2563eb; border-radius: 2px; min-width: 1px; }
+  .stage { margin: 3px 0; }
+  .stage-name { display: inline-block; width: 72px; color: #9ba3af; }
+  .status { color: #9ba3af; font-size: 12px; }
+</style>
+</head>
+<body data-mode="docked">
+<main>
+  <header>
+    <span class="brand">Floom DevTools</span>
+    <button data-tab="elements">Elements</button>
+    <button data-tab="styles">Styles</button>
+    <button data-tab="layout">Layout</button>
+    <button data-tab="screenshot">Screenshot</button>
+    <button data-tab="console">Console</button>
+    <button data-tab="performance">Performance Timeline</button>
+  </header>
+  <div class="toolbar" style="padding: 8px 12px 0;">
+    <button id="refresh">Refresh</button>
+    <button id="dock">Dock</button>
+    <button id="undock">Undock</button>
+    <button id="window">Open Window</button>
+    <span id="status" class="status"></span>
+  </div>
+  <section id="content"></section>
+</main>
+<script>
+const content = document.getElementById('content');
+const statusEl = document.getElementById('status');
+let tab = 'elements';
+let snapshots = null;
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function empty(text) { return `<p class="empty">${esc(text)}</p>`; }
+function asArray(value) { return Array.isArray(value) ? value : []; }
+
+function renderElements(tree) {
+  if (!tree) return empty('No element tree snapshot.');
+  const byId = new Map(asArray(tree.nodes).map(n => [n.id, n]));
+  const childrenOf = id => asArray(byId.get(id)?.children);
+  const rows = [];
+  function walk(id, depth) {
+    const node = byId.get(id);
+    if (!node) return;
+    const key = node.key ? ` <code>${esc(node.key)}</code>` : '';
+    const source = node.source ? ` <span class="status">${esc(node.source.file)}:${node.source.line}:${node.source.column}</span>` : '';
+    rows.push(`<div class="tree-row" style="padding-left:${depth * 16}px">#${esc(node.id)}${key}<span class="kind">${esc(node.kind)}</span>${source}</div>`);
+    childrenOf(id).forEach(child => walk(child, depth + 1));
+  }
+  walk(tree.root, 0);
+  return `<h2>Elements</h2>${rows.join('') || empty('Empty tree.')}`;
+}
+
+function renderStyles(styles) {
+  if (!styles) return empty('No style snapshot.');
+  const rows = asArray(styles.entries).map(entry => {
+    const style = entry.style || {};
+    const props = Object.entries(style).filter(([, v]) => v !== null && v !== undefined)
+      .map(([k, v]) => `<code>${esc(k)}</code>: ${esc(typeof v === 'object' ? JSON.stringify(v) : v)}`).join('<br>');
+    return `<tr><td>#${esc(entry.id)}</td><td>${esc(entry.state)}</td><td>${props}</td></tr>`;
+  }).join('');
+  return `<h2>Styles</h2>${rows ? `<table><thead><tr><th>Node</th><th>State</th><th>Resolved properties</th></tr></thead><tbody>${rows}</tbody></table>` : empty('No resolved styles.')}`;
+}
+
+function renderLayout(layout) {
+  if (!layout) return empty('No layout snapshot.');
+  const rows = asArray(layout.entries).map(entry => {
+    const l = entry.layout || {};
+    const props = Object.entries(l).filter(([, v]) => v !== null && v !== undefined)
+      .map(([k, v]) => `<code>${esc(k)}</code>: ${esc(Array.isArray(v) ? JSON.stringify(v) : v)}`).join('<br>');
+    return `<tr><td>#${esc(entry.id)}</td><td>${props}</td></tr>`;
+  }).join('');
+  return `<h2>Layout</h2>${rows ? `<table><thead><tr><th>Node</th><th>Request</th></tr></thead><tbody>${rows}</tbody></table>` : empty('No layout requests.')}`;
+}
+
+function renderScreenshot(shot) {
+  if (!shot) return empty('No screenshot snapshot.');
+  setTimeout(() => {
+    const canvas = document.getElementById('screenshot-canvas');
+    if (!canvas) return;
+    const rgba = Uint8Array.from(shot.rgba || []);
+    if (rgba.length !== shot.width * shot.height * 4) return;
+    canvas.width = shot.width;
+    canvas.height = shot.height;
+    canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba), shot.width, shot.height), 0, 0);
+  });
+  return `<h2>Screenshot</h2><p class="status">${esc(shot.width)} × ${esc(shot.height)} RGBA</p><canvas id="screenshot-canvas"></canvas>`;
+}
+
+function renderConsole(consoleSnapshot) {
+  if (!consoleSnapshot) return empty('No console snapshot.');
+  const rows = asArray(consoleSnapshot.entries).map(entry => {
+    const source = entry.source ? ` <span class="status">${esc(entry.source.file)}:${esc(entry.source.line)}</span>` : '';
+    return `<div class="console-entry level-${esc(entry.level)}"><b>${esc(entry.level)}</b> ${esc(entry.message)}${source}</div>`;
+  }).join('');
+  return `<h2>Console</h2>${rows || empty('Console is empty.')}`;
+}
+
+function renderPerformance(perf) {
+  if (!perf) return empty('No performance snapshot.');
+  const frames = asArray(perf.frames).slice().reverse();
+  const timeline = frames.map(frame => {
+    const stages = asArray(frame.stages).map(stage => {
+      const ms = (Number(stage.duration_ns) / 1e6).toFixed(3);
+      return `<div class="stage"><span class="stage-name">${esc(stage.stage)}</span>${ms} ms <div class="bar" style="width:${Math.min(100, Math.max(1, Number(stage.duration_ns) / 1e6 * 10))}%"></div></div>`;
+    }).join('');
+    return `<tr><td>#${esc(frame.index)}${frame.budget_exceeded ? ' <b class="level-warn">over budget</b>' : ''}</td><td>${stages || empty('No stages recorded.')}</td></tr>`;
+  }).join('');
+  const caches = asArray(perf.caches).map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.entries)}</td><td>${esc(c.hits)}</td><td>${esc(c.misses)}</td><td>${esc(c.bytes)}</td></tr>`).join('');
+  const alloc = perf.allocations || {};
+  return `<h2>Performance Timeline</h2><p class="status">Allocations: ${esc(alloc.allocations)} / deallocations: ${esc(alloc.deallocations)} / bytes: ${esc(alloc.bytes_allocated)}</p>${frames.length ? `<table><thead><tr><th>Frame</th><th>Stages</th></tr></thead><tbody>${timeline}</tbody></table>` : empty('No frames recorded.')}${caches ? `<h2>Caches</h2><table><thead><tr><th>Name</th><th>Entries</th><th>Hits</th><th>Misses</th><th>Bytes</th></tr></thead><tbody>${caches}</tbody></table>` : ''}`;
+}
+
+function render() {
+  if (!snapshots) { content.innerHTML = empty('Connecting to host adapter…'); return; }
+  document.querySelectorAll('[data-tab]').forEach(button => button.classList.toggle('active', button.dataset.tab === tab));
+  if (tab === 'elements') content.innerHTML = renderElements(snapshots.tree);
+  else if (tab === 'styles') content.innerHTML = renderStyles(snapshots.styles);
+  else if (tab === 'layout') content.innerHTML = renderLayout(snapshots.layout);
+  else if (tab === 'screenshot') content.innerHTML = renderScreenshot(snapshots.screenshot);
+  else if (tab === 'console') content.innerHTML = renderConsole(snapshots.console);
+  else content.innerHTML = renderPerformance(snapshots.performance);
+}
+
+async function refresh() {
+  try {
+    const response = await fetch('/api/snapshots', { cache: 'no-store' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    snapshots = await response.json();
+    statusEl.textContent = `Updated ${new Date().toLocaleTimeString()}`;
+  } catch (error) {
+    statusEl.textContent = `Offline: ${error.message}`;
+  }
+  render();
+}
+
+document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => {
+  tab = button.dataset.tab;
+  render();
+}));
+document.getElementById('refresh').addEventListener('click', refresh);
+document.getElementById('dock').addEventListener('click', () => { document.body.dataset.mode = 'docked'; });
+document.getElementById('undock').addEventListener('click', () => { document.body.dataset.mode = 'undocked'; });
+document.getElementById('window').addEventListener('click', () => {
+  window.open(location.href, 'floom-devtools-window', 'width=1200,height=800,resizable=yes');
+});
+refresh();
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>

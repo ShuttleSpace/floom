@@ -872,3 +872,9 @@ G5/G6/G7 为 1.0.x 项，1.0 后继续；非 Metal GPU 时间与跨机阈值按 
 新增 `docs/agent-governance.md`（前置读取、真实生产路径测试、Rustdoc Examples、设计系统边界），并把验证预算 skill 的入口接到它。门禁新增 `dependencies`（facade 默认图为 `[]`，默认图禁止 devtools/hot-reload/snapshot/testkit/accuracy/mcp/cli 与具体后端；`floom-ui` 设计系统不得依赖后端或工具 crate；保留 `floom-inspector` 公开协议例外）、`platform-evidence`（六份平台账本 1..8 项、状态值、非空证据；修复 `ios.md` 第 7 项缺列与 `ohos.md` 第 8 项未转义 `|`）、`rustdoc-examples`（facade `--all-features` 文档测试）。`governance` 增加 MIT license 检查，补齐 `floom_testing` 的 `license.workspace = true`。
 
 验证：`scripts/gate.sh fmt governance dependencies rustdoc-examples platform-evidence gates links tests-assert release parity` → 10 passed；`cargo test -p floom --test docs_parity --offline --quiet` → 7 passed；三个新门禁分别做过可红变异验证后恢复。报告见 `docs/audits/2026-12-phase3-agent-governance.md`。Phase 4/5 未标记完成。
+
+## 47. 2026-12-19 Phase 4 — 独立 DevTools
+
+在保留既有 `floom-inspector` 1.0 协议和应用内 `DevtoolsPanel` 的前提下，新增 `HostAdapter`/`SnapshotHost`/`ConsoleLog`、回环 HTTP `TcpTransport`（独立 `HttpServer` 生命周期）与内嵌原生 HTML/CSS/JS 前端（Elements、Styles、Layout、Screenshot、Console、Performance Timeline；含 Dock/Undock 和 Open Window）。协议增加可序列化的 `ConsoleSnapshot`、`ScreenshotSnapshot`（原始 RGBA，画布由前端绘制）；`/api/snapshots` 与各字段端点返回 `null` 表示宿主未发布，不伪造快照。实现不新增 crate、不新增依赖，不进入 facade 默认依赖图；现有面板保留为默认可选路径。架构决定记录于 `docs/adr/0003-standalone-devtools-transport.md`，接口与限制见 `docs/api/standalone-devtools.md`。
+
+验证：`cargo test -p floom-inspector -p floom-devtools --offline`（floom-inspector 11 protocol；floom-devtools 109 tests，含 4 个真实 loopback HTTP/snapshot 生命周期测试）；`cargo clippy -p floom-inspector -p floom-devtools --all-targets --offline -- -D warnings`；`cargo test -p floom --test docs_parity --offline --quiet`（7 passed）；`cargo check -p floom --all-features --offline`；`bash scripts/check-size-budgets.sh`（budget 内）；`bash scripts/gate.sh fmt dependencies module-paths tests-assert links parity gates release public-api arch`（10 passed）。浏览器端点击/画布实际渲染与真实应用帧循环接线尚未验证，见 Phase 4 审计报告的未验证事项；Phase 5 尚未开始。

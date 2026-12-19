@@ -15,20 +15,24 @@
 
 #![forbid(unsafe_code)]
 
+mod console;
 mod error;
 mod json;
 mod layout;
 mod perf;
 mod scene;
+mod screenshot;
 mod style;
 mod tree;
 mod version;
 
+pub use console::{ConsoleEntry, ConsoleSnapshot};
 pub use error::ProtocolError;
 pub use json::JsonSnapshot;
 pub use layout::{LayoutDto, LayoutEntry, LayoutSnapshot};
 pub use perf::{AllocSummary, CacheStats, FrameSummary, PerformanceSnapshot, StageSpan};
 pub use scene::SceneLines;
+pub use screenshot::ScreenshotSnapshot;
 pub use style::{STYLE_STATES, StyleEntry, StylePropsDto, StyleSnapshot, is_known_style_state};
 pub use tree::{TreeNodeInfo, TreeSnapshot};
 pub use version::ProtocolVersion;

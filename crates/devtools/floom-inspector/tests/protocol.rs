@@ -241,3 +241,39 @@ fn a_tree_snapshot_refuses_a_foreign_version() {
     let err = tree.validate().expect_err("foreign version");
     assert!(matches!(err, ProtocolError::UnsupportedVersion { .. }));
 }
+
+#[test]
+fn console_and_screenshot_snapshots_round_trip_and_validate() {
+    let console = floom_inspector::ConsoleSnapshot {
+        version: ProtocolVersion::current(),
+        entries: vec![floom_inspector::ConsoleEntry {
+            level: "warn".into(),
+            message: "layout pass took longer than budget".into(),
+            source: Some(SourceLocation {
+                file: "src/main.rs".into(),
+                line: 42,
+                column: 9,
+            }),
+            time_ns: 123456,
+        }],
+    };
+    let json = console.to_json().expect("console serializes");
+    assert_eq!(
+        floom_inspector::ConsoleSnapshot::from_json(&json).unwrap(),
+        console
+    );
+
+    let shot = floom_inspector::ScreenshotSnapshot::from_rgba(2, 1, vec![1, 2, 3, 4, 5, 6, 7, 8]);
+    shot.validate().expect("2x1 RGBA validates");
+    let json = shot.to_json().expect("screenshot serializes");
+    let back = floom_inspector::ScreenshotSnapshot::from_json(&json).unwrap();
+    assert_eq!(back, shot);
+
+    let bad = floom_inspector::ScreenshotSnapshot::from_rgba(2, 2, vec![0; 4]);
+    assert!(matches!(
+        bad.validate(),
+        Err(ProtocolError::InvalidScreenshot { .. })
+    ));
+    let empty = floom_inspector::ScreenshotSnapshot::from_rgba(0, 1, Vec::new());
+    assert!(empty.validate().is_err());
+}

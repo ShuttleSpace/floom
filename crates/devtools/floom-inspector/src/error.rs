@@ -13,6 +13,8 @@ pub enum ProtocolError {
     InvalidTree { reason: String },
     /// The root id does not name a node in the tree.
     MissingRoot { root: u64 },
+    /// A screenshot snapshot is malformed.
+    InvalidScreenshot { reason: String },
 }
 
 impl std::fmt::Display for ProtocolError {
@@ -27,6 +29,9 @@ impl std::fmt::Display for ProtocolError {
             Self::InvalidTree { reason } => write!(f, "invalid tree snapshot: {reason}"),
             Self::MissingRoot { root } => {
                 write!(f, "root id {root} does not name a node in the tree")
+            }
+            Self::InvalidScreenshot { reason } => {
+                write!(f, "invalid screenshot snapshot: {reason}")
             }
         }
     }
