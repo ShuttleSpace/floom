@@ -70,9 +70,11 @@ path in the same `floom-devtools` crate is a separate boundary: a
 with optional data preserved as `null`), a loopback HTTP `TcpTransport` serves
 them and an embedded browser frontend, and the static frontend renders the
 Elements, Styles, Layout, Screenshot, Console, and Performance Timeline views.
-The transport owns no render state and no dependency beyond the workspace's
-existing `serde_json` use. It stays behind the facade's optional `devtools`
-feature and never enters the default application graph. See
+The transport owns no render state and uses the workspace's existing JSON and
+token-generation dependencies. A validated session publishes real desktop
+runtime snapshots when `FLOOM_DEVTOOLS` opts in; `floom devtools` opens or
+checks that authenticated loopback session. It stays behind the facade's
+optional `devtools` feature and never enters the default application graph. See
 [ADR 0003](adr/0003-standalone-devtools-transport.md) and
 [api/standalone-devtools.md](api/standalone-devtools.md).
 

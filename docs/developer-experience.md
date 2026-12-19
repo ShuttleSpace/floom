@@ -47,7 +47,7 @@
 - 仍缺：Elements 行自身的 hover 背景高亮（树的 hover 轮廓已有，行不画 hover 是因为平台没有 `PointerPhase::Leave`，见 `docs/api/devtools-tree-rows.md`）。
 - 真实窗口 trace 已接线（`floom run` 带 devtools），headless 仍可通过同一 `Profiler` API 使用。
 - 快捷键接线在事件循环里，不在树里——这是有意的（面板不能吃掉应用的按键）。
-- 独立 DevTools（2026-12-19，Phase 4）：`floom-devtools` 在原有面板之外提供 `HostAdapter`/`SnapshotHost`、回环 HTTP `TcpTransport` 与内嵌浏览器前端（Elements、Styles、Layout、Screenshot、Console、Performance Timeline，含 Dock/Undock 与独立窗口）。浏览器只读 `floom-inspector` 协议；宿主每帧用 `HostSnapshots` 发布，缺省数据以 `null` 表示。无新增依赖、默认应用依赖图仍不含 devtools。接口与限制见 [api/standalone-devtools.md](api/standalone-devtools.md)，架构决定见 [adr/0003-standalone-devtools-transport.md](../adr/0003-standalone-devtools-transport.md)。
+- 独立 DevTools（2026-12-19，Phase 4）：`floom-devtools` 在原有面板之外提供 `HostAdapter`/`SnapshotHost`、回环 HTTP `TcpTransport` 与内嵌浏览器前端（Elements、Styles、Layout、Screenshot、Console、Performance Timeline，含 Dock/Undock 与独立窗口）。浏览器只读 `floom-inspector` 协议；宿主每帧用 `HostSnapshots` 发布，缺省数据以 `null` 表示。会话用随机 bearer token 与 loopback `Origin` 校验保护，支持 `since=` 增量快照和有界并发 worker；真实桌面应用在 `FLOOM_DEVTOOLS=1`（或 `HOST:PORT`）时由 `run_desktop_with_devtools` 发布真实树、样式、布局、场景、性能、控制台与截图，普通应用不打开 socket；`floom devtools --at <会话 URL> [--open]` 用零依赖 CLI 校验或打开独立前端。未新增默认应用依赖，接口与安全边界见 [api/standalone-devtools.md](api/standalone-devtools.md)，架构决定见 [adr/0003-standalone-devtools-transport.md](../adr/0003-standalone-devtools-transport.md)。
 
 ## 模板与示例
 

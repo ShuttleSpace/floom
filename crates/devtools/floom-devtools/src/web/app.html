@@ -10,7 +10,7 @@
   body { margin: 0; background: #15171a; color: #e6e8eb; }
   body[data-mode="docked"] { display: flex; justify-content: flex-end; background: #0b0d10; }
   main { width: 100%; min-height: 100vh; display: flex; flex-direction: column; background: #15171a; }
-  body[data-mode="docked"] main { width: min(440px, 100vw); border-left: 1px solid #2d3238; }
+  body[data-mode="docked"] main { width: min(var(--dock-width, 440px), 100vw); border-left: 1px solid #2d3238; }
   header { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-bottom: 1px solid #2d3238; align-items: center; }
   .brand { font-weight: 700; margin-right: auto; letter-spacing: .02em; }
   button { background: #232830; color: #e6e8eb; border: 1px solid #3a414a; border-radius: 5px; padding: 5px 9px; cursor: pointer; }
@@ -22,8 +22,14 @@
   th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #262b31; vertical-align: top; }
   th { color: #9ba3af; font-weight: 500; }
   code { color: #93c5fd; }
-  .tree-row { padding: 2px 0; white-space: nowrap; }
+  .tree-row { padding: 3px 5px; white-space: nowrap; border-radius: 3px; cursor: pointer; }
+  .tree-row:hover { background: #232830; }
+  .tree-row.selected { background: #1d3a6e; }
   .tree-row .kind { color: #9ba3af; margin-left: 6px; }
+  .details { margin: 10px 0; padding: 8px; border: 1px solid #3a414a; border-radius: 5px; background: #191d22; }
+  .connection { font-weight: 600; }
+  .connection.connected { color: #6ee7b7; }
+  .connection.disconnected { color: #f87171; }
   .empty { color: #8b949e; }
   .console-entry { padding: 5px 0; border-bottom: 1px solid #262b31; white-space: pre-wrap; }
   .level-warn { color: #fbbf24; } .level-error { color: #f87171; } .level-info { color: #60a5fa; }
@@ -51,6 +57,7 @@
     <button id="dock">Dock</button>
     <button id="undock">Undock</button>
     <button id="window">Open Window</button>
+    <span id="connection" class="connection disconnected">Session disconnected</span>
     <span id="status" class="status"></span>
   </div>
   <section id="content"></section>
@@ -58,8 +65,14 @@
 <script>
 const content = document.getElementById('content');
 const statusEl = document.getElementById('status');
+const connectionEl = document.getElementById('connection');
+const PROTOCOL = { major: 1, minor: 0 };
+const token = new URLSearchParams(location.search).get('token') || '';
 let tab = 'elements';
 let snapshots = null;
+let sessionId = '';
+let frameId = 0;
+let selectedNode = null;
 
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -67,43 +80,66 @@ function esc(value) {
 function empty(text) { return `<p class="empty">${esc(text)}</p>`; }
 function asArray(value) { return Array.isArray(value) ? value : []; }
 
+function styleRows(styles, onlyId) {
+  return asArray(styles?.entries).filter(entry => onlyId === null || entry.id === onlyId).map(entry => {
+    const style = entry.style || {};
+    const props = Object.entries(style).filter(([, v]) => v !== null && v !== undefined)
+      .map(([k, v]) => `<code>${esc(k)}</code>: ${esc(typeof v === 'object' ? JSON.stringify(v) : v)}`).join('<br>');
+    return `<tr><td>#${esc(entry.id)}</td><td>${esc(entry.state)}</td><td>${props || '<span class="empty">none</span>'}</td></tr>`;
+  }).join('');
+}
+
+function layoutRows(layout, onlyId) {
+  return asArray(layout?.entries).filter(entry => onlyId === null || entry.id === onlyId).map(entry => {
+    const l = entry.layout || {};
+    const props = Object.entries(l).filter(([, v]) => v !== null && v !== undefined)
+      .map(([k, v]) => `<code>${esc(k)}</code>: ${esc(Array.isArray(v) ? JSON.stringify(v) : v)}`).join('<br>');
+    return `<tr><td>#${esc(entry.id)}</td><td>${props || '<span class="empty">none</span>'}</td></tr>`;
+  }).join('');
+}
+
+function nodeDetails(id) {
+  const node = asArray(snapshots?.tree?.nodes).find(n => n.id === id);
+  if (!node) return '';
+  const source = node.source
+    ? `${esc(node.source.file)}:${esc(node.source.line)}:${esc(node.source.column ?? 0)}`
+    : 'not reported';
+  const styles = styleRows(snapshots?.styles, id);
+  const layout = layoutRows(snapshots?.layout, id);
+  return `<div class="details"><h2>Selected #${esc(id)} · ${esc(node.kind)}${node.key ? ` · <code>${esc(node.key)}</code>` : ''}</h2>
+    <p><b>Source</b> ${source}</p>
+    <h2>Computed styles</h2>${styles ? `<table><thead><tr><th>State</th><th></th><th>Properties</th></tr></thead><tbody>${styles}</tbody></table>` : empty('No style snapshot for this node.')}
+    <h2>Layout</h2>${layout ? `<table><thead><tr><th>Node</th><th>Request</th></tr></thead><tbody>${layout}</tbody></table>` : empty('No layout snapshot for this node.')}
+  </div>`;
+}
+
 function renderElements(tree) {
   if (!tree) return empty('No element tree snapshot.');
   const byId = new Map(asArray(tree.nodes).map(n => [n.id, n]));
-  const childrenOf = id => asArray(byId.get(id)?.children);
   const rows = [];
   function walk(id, depth) {
     const node = byId.get(id);
     if (!node) return;
     const key = node.key ? ` <code>${esc(node.key)}</code>` : '';
-    const source = node.source ? ` <span class="status">${esc(node.source.file)}:${node.source.line}:${node.source.column}</span>` : '';
-    rows.push(`<div class="tree-row" style="padding-left:${depth * 16}px">#${esc(node.id)}${key}<span class="kind">${esc(node.kind)}</span>${source}</div>`);
-    childrenOf(id).forEach(child => walk(child, depth + 1));
+    const source = node.source ? ` <span class="status">${esc(node.source.file)}:${esc(node.source.line)}:${esc(node.source.column)}</span>` : '';
+    const selected = selectedNode === id ? ' selected' : '';
+    rows.push(`<div class="tree-row${selected}" data-node-id="${esc(node.id)}" style="padding-left:${depth * 16 + 5}px">#${esc(node.id)}${key}<span class="kind">${esc(node.kind)}</span>${source}</div>`);
+    asArray(node.children).forEach(child => walk(child, depth + 1));
   }
   walk(tree.root, 0);
-  return `<h2>Elements</h2>${rows.join('') || empty('Empty tree.')}`;
+  return `<h2>Elements</h2>${rows.join('') || empty('Empty tree.')}${selectedNode === null ? '' : nodeDetails(selectedNode)}`;
 }
 
 function renderStyles(styles) {
   if (!styles) return empty('No style snapshot.');
-  const rows = asArray(styles.entries).map(entry => {
-    const style = entry.style || {};
-    const props = Object.entries(style).filter(([, v]) => v !== null && v !== undefined)
-      .map(([k, v]) => `<code>${esc(k)}</code>: ${esc(typeof v === 'object' ? JSON.stringify(v) : v)}`).join('<br>');
-    return `<tr><td>#${esc(entry.id)}</td><td>${esc(entry.state)}</td><td>${props}</td></tr>`;
-  }).join('');
-  return `<h2>Styles</h2>${rows ? `<table><thead><tr><th>Node</th><th>State</th><th>Resolved properties</th></tr></thead><tbody>${rows}</tbody></table>` : empty('No resolved styles.')}`;
+  const rows = styleRows(styles, selectedNode);
+  return `<h2>Styles${selectedNode === null ? '' : ` · selected #${esc(selectedNode)}`}</h2>${rows ? `<table><thead><tr><th>Node</th><th>State</th><th>Resolved properties</th></tr></thead><tbody>${rows}</tbody></table>` : empty('No resolved styles.')}`;
 }
 
 function renderLayout(layout) {
   if (!layout) return empty('No layout snapshot.');
-  const rows = asArray(layout.entries).map(entry => {
-    const l = entry.layout || {};
-    const props = Object.entries(l).filter(([, v]) => v !== null && v !== undefined)
-      .map(([k, v]) => `<code>${esc(k)}</code>: ${esc(Array.isArray(v) ? JSON.stringify(v) : v)}`).join('<br>');
-    return `<tr><td>#${esc(entry.id)}</td><td>${props}</td></tr>`;
-  }).join('');
-  return `<h2>Layout</h2>${rows ? `<table><thead><tr><th>Node</th><th>Request</th></tr></thead><tbody>${rows}</tbody></table>` : empty('No layout requests.')}`;
+  const rows = layoutRows(layout, selectedNode);
+  return `<h2>Layout${selectedNode === null ? '' : ` · selected #${esc(selectedNode)}`}</h2>${rows ? `<table><thead><tr><th>Node</th><th>Request</th></tr></thead><tbody>${rows}</tbody></table>` : empty('No layout requests.')}`;
 }
 
 function renderScreenshot(shot) {
@@ -145,8 +181,10 @@ function renderPerformance(perf) {
 }
 
 function render() {
-  if (!snapshots) { content.innerHTML = empty('Connecting to host adapter…'); return; }
   document.querySelectorAll('[data-tab]').forEach(button => button.classList.toggle('active', button.dataset.tab === tab));
+  if (!snapshots) { content.innerHTML = empty('Waiting for the connected host…'); return; }
+  const nodes = asArray(snapshots.tree?.nodes);
+  if (selectedNode !== null && !nodes.some(n => n.id === selectedNode)) selectedNode = null;
   if (tab === 'elements') content.innerHTML = renderElements(snapshots.tree);
   else if (tab === 'styles') content.innerHTML = renderStyles(snapshots.styles);
   else if (tab === 'layout') content.innerHTML = renderLayout(snapshots.layout);
@@ -155,18 +193,56 @@ function render() {
   else content.innerHTML = renderPerformance(snapshots.performance);
 }
 
+function setConnection(connected, text) {
+  connectionEl.classList.toggle('connected', connected);
+  connectionEl.classList.toggle('disconnected', !connected);
+  connectionEl.textContent = connected ? `Connected · session ${sessionId}` : 'Session disconnected';
+  if (text) statusEl.textContent = text;
+}
+
 async function refresh() {
   try {
-    const response = await fetch('/api/snapshots', { cache: 'no-store' });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    snapshots = await response.json();
-    statusEl.textContent = `Updated ${new Date().toLocaleTimeString()}`;
+    const query = frameId ? `?since=${frameId}` : '';
+    const headers = { 'X-Floom-Protocol': `${PROTOCOL.major}.${PROTOCOL.minor}` };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const response = await fetch(`/api/snapshots${query}`, { cache: 'no-store', headers });
+    if (!response.ok) {
+      let detail = '';
+      try { detail = (await response.json()).error || ''; } catch (_) {}
+      if (response.status === 426) throw new Error(`Protocol mismatch: ${detail}`);
+      if (response.status === 401) throw new Error('Unauthorized — open the authenticated session URL');
+      throw new Error(`HTTP ${response.status}${detail ? `: ${detail}` : ''}`);
+    }
+    const data = await response.json();
+    if (!data.protocol || data.protocol.major !== PROTOCOL.major) {
+      throw new Error(`Protocol mismatch: host speaks ${JSON.stringify(data.protocol)}`);
+    }
+    if (sessionId && data.session_id && data.session_id !== sessionId) {
+      snapshots = null;
+      selectedNode = null;
+      frameId = 0;
+    }
+    sessionId = data.session_id || sessionId;
+    if (data.incremental === true) {
+      snapshots = snapshots || {};
+      asArray(data.changed).forEach(field => { snapshots[field] = data[field]; });
+    } else {
+      snapshots = data;
+    }
+    frameId = Number(data.frame_id) || 0;
+    setConnection(true, `Updated ${new Date().toLocaleTimeString()} · frame ${frameId}`);
   } catch (error) {
-    statusEl.textContent = `Offline: ${error.message}`;
+    setConnection(false, `Offline: ${error.message}`);
   }
   render();
 }
 
+content.addEventListener('click', event => {
+  const row = event.target.closest('[data-node-id]');
+  if (!row) return;
+  selectedNode = Number(row.dataset.nodeId);
+  render();
+});
 document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => {
   tab = button.dataset.tab;
   render();

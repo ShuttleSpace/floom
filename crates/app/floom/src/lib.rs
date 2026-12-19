@@ -500,9 +500,71 @@ where
     R: Fn(&devtools::DevtoolsState) -> Vec<devtools::ReadoutRow> + Send + Sync + 'static,
 {
     use floom_app::{AppRunner, WidgetHost};
+    use floom_devtools::{
+        ConsoleLog, HostSnapshots, HttpServer, SnapshotHost, TcpTransport, TransportStats,
+    };
     use floom_platform::Platform as _;
     use floom_platform_desktop::winit_backend::{WinitApp, WinitPlatform, run};
+    use floom_renderer::Presenter as _;
     use floom_renderer_vello::VelloGpuPresenter;
+
+    struct Standalone {
+        host: std::sync::Arc<SnapshotHost>,
+        server: HttpServer,
+        console: ConsoleLog,
+        state: std::sync::Arc<std::sync::Mutex<devtools::DevtoolsState>>,
+        last_frame: Option<u64>,
+        last_stats: TransportStats,
+    }
+
+    fn unix_ns() -> u64 {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()
+            .and_then(|elapsed| u64::try_from(elapsed.as_nanos()).ok())
+            .unwrap_or(0)
+    }
+
+    fn scene_lines(scene: &floom_scene::Scene) -> floom_inspector::SceneLines {
+        let lines = scene
+            .iter()
+            .map(|(id, node)| {
+                let kind = match node {
+                    floom_scene::SceneNode::GroupPush { .. } => "group_push",
+                    floom_scene::SceneNode::GroupPop => "group_pop",
+                    floom_scene::SceneNode::Rect { .. } => "rect",
+                    floom_scene::SceneNode::Path { .. } => "path",
+                    floom_scene::SceneNode::ClipPush { .. } => "clip_push",
+                    floom_scene::SceneNode::ClipPop => "clip_pop",
+                    floom_scene::SceneNode::FilterPush { .. } => "filter_push",
+                    floom_scene::SceneNode::FilterPop => "filter_pop",
+                    floom_scene::SceneNode::BackdropFilter { .. } => "backdrop_filter",
+                    floom_scene::SceneNode::Shader { .. } => "shader",
+                    floom_scene::SceneNode::Image { .. } => "image",
+                    floom_scene::SceneNode::Text { .. } => "text",
+                };
+                format!(
+                    "scene {} {} bounds={:?}",
+                    id.index(),
+                    kind,
+                    node.bounds_hint()
+                )
+            })
+            .collect();
+        floom_inspector::SceneLines {
+            version: floom_inspector::ProtocolVersion::current(),
+            lines,
+        }
+    }
+
+    fn standalone_bind_address() -> Option<String> {
+        let value = std::env::var("FLOOM_DEVTOOLS").ok()?;
+        match value.trim() {
+            "" | "0" | "false" | "off" => None,
+            "1" | "true" | "on" => Some("127.0.0.1:0".to_string()),
+            address => Some(address.to_string()),
+        }
+    }
 
     struct DevtoolsApp<F, R> {
         build: Option<F>,
@@ -523,6 +585,9 @@ where
         /// because retargeting the highlight goes through `widget_mut`, which
         /// marks the host dirty.
         outside_was: Option<OutsideState>,
+        /// The optional standalone browser session. `None` unless
+        /// `FLOOM_DEVTOOLS` asked for one: a normal app opens no socket.
+        standalone: Option<Standalone>,
     }
 
     /// The part of the devtools state a frame has to be requested for.
@@ -549,6 +614,123 @@ where
                 floom_app::drive::server::answer(&mut server, runner, platform, window);
             }
             self.drive = Some(server);
+        }
+
+        /// Publishes the latest presented frame to the standalone browser
+        /// session, when one is running.
+        ///
+        /// Done after `pump` rather than before it, so tree, screenshot and
+        /// frame id describe the same presented frame. Publishing once per
+        /// presented frame keeps `since=` deltas meaningful; a frame that did
+        /// not repaint has nothing new to show.
+        fn publish_standalone(&mut self) {
+            let Self {
+                runner, standalone, ..
+            } = self;
+            let (Some(runner), Some(standalone)) = (runner.as_mut(), standalone.as_mut()) else {
+                return;
+            };
+            let frame = runner.stats().frames;
+            if standalone.last_frame == Some(frame) {
+                return;
+            }
+            let now = unix_ns();
+            let nodes = runner.host().tree_nodes();
+            let live = devtools::describe(&nodes);
+            let inspector = devtools::Inspector::new(&live);
+            let tree = inspector.tree_snapshot();
+            let styles = inspector.style_snapshot();
+            let layout = inspector.layout_snapshot();
+            let scene = scene_lines(runner.host().scene());
+            let screenshot = runner
+                .presenter_mut()
+                .capture()
+                .map(|(width, height, rgba)| {
+                    floom_inspector::ScreenshotSnapshot::from_rgba(width, height, rgba.to_vec())
+                });
+            let performance = standalone
+                .state
+                .lock()
+                .ok()
+                .map(|state| state.performance().clone());
+
+            let stats = standalone.server.stats();
+            let previous = standalone.last_stats;
+            if stats.connections > previous.connections {
+                standalone.console.push(
+                    "info",
+                    format!("devtools client connected ({} total)", stats.connections),
+                    None,
+                    now,
+                );
+            }
+            if stats.unauthorized > previous.unauthorized {
+                standalone.console.push(
+                    "warn",
+                    format!(
+                        "devtools rejected an unauthorized request ({} total)",
+                        stats.unauthorized
+                    ),
+                    None,
+                    now,
+                );
+            }
+            if stats.forbidden_origins > previous.forbidden_origins {
+                standalone.console.push(
+                    "warn",
+                    format!(
+                        "devtools rejected a foreign browser origin ({} total)",
+                        stats.forbidden_origins
+                    ),
+                    None,
+                    now,
+                );
+            }
+            if stats.rejected > previous.rejected {
+                standalone.console.push(
+                    "warn",
+                    format!(
+                        "devtools refused a client at the connection limit ({} total)",
+                        stats.rejected
+                    ),
+                    None,
+                    now,
+                );
+            }
+            if stats.protocol_errors > previous.protocol_errors {
+                standalone.console.push(
+                    "warn",
+                    format!(
+                        "devtools saw a malformed request or protocol mismatch ({} total)",
+                        stats.protocol_errors
+                    ),
+                    None,
+                    now,
+                );
+            }
+            if stats.io_errors > previous.io_errors {
+                standalone.console.push(
+                    "error",
+                    format!(
+                        "devtools client connection failed ({} total)",
+                        stats.io_errors
+                    ),
+                    None,
+                    now,
+                );
+            }
+            standalone.last_stats = stats;
+            standalone.last_frame = Some(frame);
+            let snapshots = HostSnapshots {
+                tree: Some(tree),
+                styles: Some(styles),
+                layout: Some(layout),
+                scene: Some(scene),
+                performance,
+                console: Some(standalone.console.snapshot()),
+                screenshot,
+            };
+            standalone.host.publish_frame(frame, now, snapshots);
         }
 
         /// Everything the devtools controls from outside the tree, as one
@@ -636,6 +818,7 @@ where
             let mut runner = AppRunner::new(host, presenter);
             let profiler = devtools::profiler::Profiler::new(16_666_667);
             let observer = profiler.clone();
+            let observer_state = state.clone();
             runner.set_frame_observer(move |timing| {
                 let total = u64::try_from(timing.frame.as_nanos()).unwrap_or(u64::MAX);
                 let paint = u64::try_from(timing.paint.as_nanos()).unwrap_or(u64::MAX);
@@ -647,12 +830,59 @@ where
                         (devtools::profiler::Stage::Present, present),
                     ],
                 );
-                if let Ok(mut state) = state.lock() {
+                if let Ok(mut state) = observer_state.lock() {
                     state.set_performance(observer.snapshot());
                 }
             });
             self.runner = Some(runner);
             self.drive = crate::platform::bind_drive_desktop();
+            self.standalone =
+                standalone_bind_address().and_then(|address| {
+                    match TcpTransport::bind(address.as_str()) {
+                        Ok(transport) => {
+                            let host = std::sync::Arc::new(SnapshotHost::new());
+                            match transport.serve(host.clone()) {
+                                Ok(server) => {
+                                    let console = ConsoleLog::new(128);
+                                    let opened = format!(
+                                        "floom: devtools on {} (session {})",
+                                        server.authenticated_url(),
+                                        server.session_id()
+                                    );
+                                    println!("{opened}");
+                                    console.push(
+                                        "info",
+                                        format!(
+                                            "standalone devtools listening on {} (session {})",
+                                            server.url(),
+                                            server.session_id()
+                                        ),
+                                        None,
+                                        unix_ns(),
+                                    );
+                                    Some(Standalone {
+                                        host,
+                                        server,
+                                        console,
+                                        state,
+                                        last_frame: None,
+                                        last_stats: TransportStats::default(),
+                                    })
+                                }
+                                Err(error) => {
+                                    eprintln!("floom: devtools transport failed to start: {error}");
+                                    None
+                                }
+                            }
+                        }
+                        Err(error) => {
+                            eprintln!(
+                                "floom: devtools transport could not bind {address}: {error}"
+                            );
+                            None
+                        }
+                    }
+                });
         }
 
         fn events(&mut self, platform: &mut WinitPlatform) {
@@ -667,6 +897,7 @@ where
                 runner,
                 outside_was,
                 drive: _,
+                standalone: _,
             } = self;
             let Some(runner) = runner.as_mut() else {
                 return;
@@ -704,6 +935,7 @@ where
                 runner.request_frame(platform);
             }
             runner.pump(platform);
+            self.publish_standalone();
         }
 
         // The shortcut, before the tree: a keystroke that opens the panel should
@@ -756,6 +988,7 @@ where
             {
                 platform.request_frame(window);
             }
+            self.publish_standalone();
         }
     }
 
@@ -773,6 +1006,7 @@ where
             picker: None,
             outside_was: None,
             drive: None,
+            standalone: None,
         },
         windows,
     )

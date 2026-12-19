@@ -24,7 +24,7 @@ pub mod tree;
 pub mod web;
 
 pub use host::{ConsoleLog, HostAdapter, HostSnapshots, SnapshotHost};
-pub use transport::{HttpServer, TcpTransport};
+pub use transport::{HttpServer, TcpTransport, TransportStats};
 pub use web::WEB_APP_HTML;
 
 use std::collections::HashMap;

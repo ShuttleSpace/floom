@@ -5,6 +5,7 @@
 //! Rust core under `src/` plus one directory per target platform.
 
 mod artifacts;
+mod devtools;
 mod doctor;
 mod drive;
 mod host_verify;
@@ -43,6 +44,7 @@ COMMANDS:
     verify <DIR> --host HOST
                      ...then launch it on HOST, drive it, write verify-report.json
     snapshot <DIR>   Run the snapshot tests; --update rewrites the goldens
+    devtools         Connect to a running standalone DevTools session (or open it)
     doctor <DIR>     Report which platforms this machine can build, and why not
     package <DIR>    Build a release binary (add --platform <P> for a platform artifact)
     skill            Print the bundled agent skill
@@ -143,6 +145,7 @@ fn run(args: &[String]) -> Result<(), String> {
         "skill" => print_resource(SKILL, "skill", &args[1..]),
         "errors" => print_resource(ERRORS, "errors", &args[1..]),
         "drive" => drive::run(&args[1..]),
+        "devtools" => devtools::run(&args[1..]),
         "help" | "-h" | "--help" => {
             print!("{USAGE}");
             Ok(())
