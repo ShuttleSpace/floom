@@ -18,7 +18,7 @@ use std::sync::Mutex;
 
 use floom_accessibility::{
     AccessibilityAdapter, AccessibilityCapabilities, AccessibilityFrame, SemanticsAction,
-    SemanticsDiff, SemanticsNode, SemanticsRole, SemanticsState,
+    SemanticsDiff, SemanticsRole, SemanticsState,
 };
 use floom_types::{ElementId, Rect};
 
@@ -171,22 +171,9 @@ impl AndroidAccessibility {
     }
 
     fn publish(&mut self) {
-        // Reading order is top to bottom, then left to right. A map iteration
-        // order is arbitrary, and TalkBack would read a form sideways.
-        let mut listed: Vec<(&ElementId, &SemanticsNode)> = self
-            .frame
-            .nodes
-            .iter()
-            .filter(|(_, node)| node.role != SemanticsRole::None)
-            .filter(|(_, node)| !node.state.contains(SemanticsState::HIDDEN))
-            .collect();
-        listed.sort_by(|a, b| {
-            a.1.bounds
-                .y0
-                .total_cmp(&b.1.bounds.y0)
-                .then(a.1.bounds.x0.total_cmp(&b.1.bounds.x0))
-        });
-
+        // Reading order and hidden/anonymous filtering live on the shared
+        // frame so Android and iOS cannot drift apart.
+        let listed = self.frame.reading_order();
         let mut order = Vec::with_capacity(listed.len());
         let mut nodes = Vec::with_capacity(listed.len());
         for (id, node) in listed {
@@ -196,7 +183,7 @@ impl AndroidAccessibility {
                 label: node.label.clone(),
                 role: role_name(node.role),
                 bounds: node.bounds,
-                enabled: !node.state.contains(SemanticsState::DISABLED),
+                enabled: node.is_enabled(),
                 selected: node.state.contains(SemanticsState::SELECTED),
                 focused: node.state.contains(SemanticsState::FOCUSED),
             });
@@ -219,12 +206,7 @@ impl Default for AndroidAccessibility {
 
 impl AccessibilityAdapter for AndroidAccessibility {
     fn update(&mut self, diff: &SemanticsDiff) {
-        for (id, node) in diff.added.iter().chain(diff.updated.iter()) {
-            self.frame.nodes.insert(*id, node.clone());
-        }
-        for id in &diff.removed {
-            self.frame.nodes.remove(id);
-        }
+        self.frame.apply_diff(diff);
         self.publish();
     }
 
@@ -339,6 +321,7 @@ mod jvm {
 
 #[cfg(test)]
 mod tests {
+    use floom_accessibility::SemanticsNode;
     use std::cell::RefCell;
     use std::rc::Rc;
     use std::sync::{Arc, Mutex};
@@ -417,6 +400,7 @@ mod tests {
         );
         assert_eq!(published[0].bounds.y0, 10.0, "the frame comes from layout");
         assert_eq!(published[0].role, "button");
+        assert!(published[0].enabled, "default state must be enabled");
         assert!(
             adapter
                 .capabilities()

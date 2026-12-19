@@ -225,7 +225,7 @@ impl DesktopAccessibilityAdapter {
                 x1: published.bounds.x1,
                 y1: published.bounds.y1,
             });
-            if published.state.contains(SemanticsState::DISABLED) {
+            if !published.is_enabled() {
                 node.set_disabled();
             }
             if published
@@ -332,17 +332,10 @@ impl AccessibilityAdapter for DesktopAccessibilityAdapter {
         if !diff.is_empty() {
             self.version += 1;
         }
-        for (id, node) in &diff.added {
-            self.frame.nodes.insert(*id, node.clone());
-        }
-        for (id, node) in &diff.updated {
-            self.frame.nodes.insert(*id, node.clone());
-        }
         for id in &diff.removed {
-            self.frame.nodes.remove(id);
             self.handlers.remove(id);
         }
-        self.frame.root = diff.root;
+        self.frame.apply_diff(diff);
     }
 
     fn capabilities(&self) -> AccessibilityCapabilities {

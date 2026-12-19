@@ -137,6 +137,14 @@ impl SemanticsNode {
         self
     }
 
+    /// Whether assistive technology should treat this node as enabled.
+    ///
+    /// Disabled is the only opt-out: an unset state must not silently turn
+    /// every static label and default button off.
+    pub fn is_enabled(&self) -> bool {
+        !self.state.contains(SemanticsState::DISABLED)
+    }
+
     /// A node whose role is [`SemanticsRole::None`] and which carries no
     /// information is not worth publishing to an adapter.
     pub fn is_empty(&self) -> bool {

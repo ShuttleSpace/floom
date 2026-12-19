@@ -142,26 +142,7 @@ impl IosAccessibility {
             return;
         };
 
-        let mut nodes: Vec<_> = self
-            .frame
-            .nodes
-            .iter()
-            .filter(|(_, node)| {
-                node.role != SemanticsRole::None && !node.state.contains(SemanticsState::HIDDEN)
-            })
-            .collect();
-        nodes.sort_by(|(_, a), (_, b)| {
-            a.bounds
-                .y0
-                .partial_cmp(&b.bounds.y0)
-                .unwrap_or(std::cmp::Ordering::Equal)
-                .then(
-                    a.bounds
-                        .x0
-                        .partial_cmp(&b.bounds.x0)
-                        .unwrap_or(std::cmp::Ordering::Equal),
-                )
-        });
+        let nodes = self.frame.reading_order();
 
         // The labels outlive the records below by exactly this scope.
         let labels: Vec<CString> = nodes
@@ -182,7 +163,7 @@ impl IosAccessibility {
                 y: node.bounds.y0 as f32,
                 width: node.bounds.width() as f32,
                 height: node.bounds.height() as f32,
-                enabled: node.state.contains(SemanticsState::ENABLED),
+                enabled: node.is_enabled(),
                 selected: node.state.contains(SemanticsState::SELECTED),
                 focused: node.state.contains(SemanticsState::FOCUSED),
             })
@@ -196,12 +177,7 @@ impl IosAccessibility {
 
 impl AccessibilityAdapter for IosAccessibility {
     fn update(&mut self, diff: &SemanticsDiff) {
-        for (id, node) in diff.added.iter().chain(&diff.updated) {
-            self.frame.nodes.insert(*id, node.clone());
-        }
-        for id in &diff.removed {
-            self.frame.nodes.remove(id);
-        }
+        self.frame.apply_diff(diff);
         self.publish();
     }
 
@@ -238,7 +214,8 @@ mod tests {
     use floom_accessibility::SemanticsNode;
     use floom_types::Rect;
 
-    static SEEN: StdMutex<Vec<(String, u32, f32, f32)>> = StdMutex::new(Vec::new());
+    type SeenNode = (String, u32, f32, f32, bool);
+    static SEEN: StdMutex<Vec<SeenNode>> = StdMutex::new(Vec::new());
 
     /// The sink is one process-wide slot; tests that install it must not
     /// interleave, or one clears what the other just recorded.
@@ -257,7 +234,7 @@ mod tests {
             let label = unsafe { std::ffi::CStr::from_ptr(node.label) }
                 .to_string_lossy()
                 .into_owned();
-            seen.push((label, node.role, node.x, node.y));
+            seen.push((label, node.role, node.x, node.y, node.enabled));
         }
     }
 
@@ -317,7 +294,36 @@ mod tests {
             (0.0, 80.0),
             "frames travel as points"
         );
+        assert!(
+            seen.iter().all(|node| node.4),
+            "an empty state is enabled: {seen:?}"
+        );
         // SAFETY: clearing the sink is always valid.
+        unsafe { floom_ios_set_a11y_sink(None) };
+    }
+
+    #[test]
+    fn disabled_state_is_forwarded_as_not_enabled() {
+        let _guard = slot();
+        // SAFETY: `record` is a plain function with a `'static` address.
+        unsafe { floom_ios_set_a11y_sink(Some(record)) };
+        let mut adapter = IosAccessibility::new();
+        adapter.update(&diff(vec![
+            (
+                ElementId::new(1, 1),
+                node(SemanticsRole::Button, "normal", 0.0, 0.0, 10.0, 10.0),
+            ),
+            (
+                ElementId::new(2, 1),
+                node(SemanticsRole::Button, "disabled", 0.0, 20.0, 10.0, 10.0)
+                    .with_state(SemanticsState::DISABLED),
+            ),
+        ]));
+        let seen = SEEN.lock().unwrap_or_else(|e| e.into_inner()).clone();
+        assert_eq!(seen.len(), 2, "{seen:?}");
+        assert!(seen[0].4, "default state must be enabled");
+        assert!(!seen[1].4, "DISABLED must report not enabled");
+        // SAFETY: as above.
         unsafe { floom_ios_set_a11y_sink(None) };
     }
 
