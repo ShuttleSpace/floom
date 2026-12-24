@@ -64,11 +64,8 @@ impl Scope {
         Scope(child, PhantomData)
     }
 
-    /// Re-parent this scope to be a child of another scope.
-    ///
-    /// If this scope already has a parent, it will be removed from that parent first.
-    /// This is useful when the scope hierarchy needs to be adjusted after construction
-    /// to match the view hierarchy.
+    /// Re-parent this scope, detaching it from its old parent first, so the
+    /// scope hierarchy can be adjusted after construction to match the view.
     ///
     /// # Example
     /// ```rust
@@ -206,14 +203,9 @@ impl Scope {
         self.enter(|| create_updater(compute, on_change))
     }
 
-    /// Store a context value in this scope.
-    ///
-    /// The stored context value can be retrieved by this scope and any of its
-    /// descendants using [`Scope::get_context`] or [`Context::get`](crate::Context::get).
-    /// Child scopes can provide their own values of the same type, which will
-    /// shadow the parent's value for that subtree.
-    ///
-    /// Context values are automatically cleaned up when the scope is disposed.
+    /// Store a context value for this scope and its descendants
+    /// ([`Scope::get_context`], [`Context::get`](crate::Context::get)); a child
+    /// providing the same type shadows it. Cleaned up when the scope is disposed.
     ///
     /// # Example
     /// ```rust
@@ -231,13 +223,8 @@ impl Scope {
         self.enter(|| crate::context::Context::provide(value))
     }
 
-    /// Try to retrieve a stored context value from this scope or its ancestors.
-    ///
-    /// Context lookup walks up the scope tree from this scope to find the
-    /// nearest ancestor that provides a value of the requested type.
-    ///
-    /// Note: This method must be called while the scope is entered (i.e., inside
-    /// [`Scope::enter`]) for the lookup to work correctly.
+    /// Retrieve a context value from this scope or its nearest ancestor that
+    /// provides the requested type. Must be called inside [`Scope::enter`].
     ///
     /// # Example
     /// ```rust
@@ -379,13 +366,10 @@ where
     }
 }
 
-/// Returns the stable root [`Scope`] of the current runtime.
+/// The stable root [`Scope`] of the current runtime ([`Runtime::root_scope`]).
 ///
-/// This is a convenience accessor that forwards to [`Runtime::root_scope`]. The
-/// root scope is created when the runtime is constructed and is the scope that
-/// signals/effects created outside of any explicitly entered scope are attached
-/// to. Use it to create global, application-lifetime reactive state via the
-/// `create_global_*` helpers, or to enter a scope that lives for the whole app.
+/// Signals/effects created outside an entered scope attach here. Use it with
+/// `create_global_*` helpers for application-lifetime reactive state.
 ///
 /// # Example
 /// ```rust
@@ -399,12 +383,8 @@ pub fn root_scope() -> Scope {
     Runtime::root_scope()
 }
 
-/// Create a global [`RwSignal`] attached to the runtime's root scope.
-///
-/// The signal lives for the lifetime of the application (it is not disposed when
-/// a view subtree is torn down) and can be accessed from anywhere without first
-/// obtaining a scope. Its lifetime can still be explicitly managed by disposing
-/// [`root_scope`].
+/// Create a global [`RwSignal`] attached to [`root_scope`], so it outlives any
+/// view subtree and needs no scope to access. Disposing [`root_scope`] ends it.
 ///
 /// # Example
 /// ```rust

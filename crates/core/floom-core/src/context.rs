@@ -28,40 +28,21 @@ pub trait UpdateContext {
     fn mark_children_dirty(&mut self, id: ElementId);
     /// The *layout* `id` asked for changed; re-run layout before painting.
     ///
-    /// A third request, distinct from the other two, and the one that is easiest
-    /// to leave out. A widget whose `layout_request` moves — a padding, an inset,
-    /// an intrinsic size — and that only calls [`Self::mark_dirty`] produces a
-    /// repaint of a box that is still the old size: the ink is redrawn into the
-    /// geometry the *previous* frame computed, because
-    /// `WidgetHost::frame` runs layout only when layout is dirty and a repaint
-    /// request does not make it dirty.
-    ///
-    /// Not defaulted, unlike the overlay and native doors below, because there is
-    /// no honest fallback: a host that ignored this would silently mis-lay-out
-    /// every widget that used it. Every `UpdateContext` has to answer it.
+    /// A widget whose `layout_request` moves (padding, inset, intrinsic size)
+    /// must call this, not just [`Self::mark_dirty`]: `WidgetHost::frame` runs
+    /// layout only when layout is dirty, so a repaint alone redraws into the
+    /// previous frame's geometry. Not defaulted — no honest fallback exists.
     fn mark_layout_dirty(&mut self, id: ElementId);
 
     /// The union of `id`'s mounted descendants' boxes, relative to `id`'s own
     /// box, or `None` if the host cannot say.
     ///
-    /// This exists because a widget cannot otherwise know how big its own
-    /// content is. Its `layout_request` states what it *wants*; the size of what
-    /// it ends up containing is computed by the layout engine and lives in the
-    /// host, which is borrowed while the widget's `update` runs. A scrolling
-    /// container is the case that hurts: it must clamp its offset to
-    /// `content - viewport`, and both halves are host-side numbers.
-    ///
-    /// Measured on the *unscrolled* layout, so the answer does not change when
-    /// the container scrolls. A size that moved with the offset would be
-    /// self-referential — scrolling would shrink the content, which would clamp
-    /// the offset, which would shrink it further.
-    ///
-    /// Relative rather than absolute so a caller does not have to know where its
-    /// own box sits on screen to compare it with its own bounds.
-    ///
-    /// Defaults to `None`, because a host that does not lay out (a headless
-    /// recorder, a testkit that mounts without framing) has no honest answer,
-    /// and a zero would be indistinguishable from "genuinely empty".
+    /// A widget's `layout_request` says what it *wants*; the size of what it
+    /// contains lives in the host. A scrolling container needs it to clamp its
+    /// offset to `content - viewport`. Measured on the *unscrolled* layout
+    /// (a size moving with the offset would be self-referential), relative to
+    /// `id`'s own box. Defaults to `None` for hosts that do not lay out; zero
+    /// would be indistinguishable from genuinely empty.
     fn content_size(&mut self, id: ElementId) -> Option<Size> {
         let _ = id;
         None
@@ -88,13 +69,9 @@ pub trait UpdateContext {
 
     /// Asks the host to move keyboard focus to `id`.
     ///
-    /// The state-driven twin of [`EventContext::request_focus`]: focus is
-    /// sometimes a consequence of *what mounted*, not of a click — a page whose
-    /// editor is its content wants the keyboard there without the user having
-    /// to find the box first. The request is applied after the update pass,
-    /// because a widget is borrowed out of the host while `update` runs.
-    ///
-    /// Defaults to a no-op for hosts without a focus manager.
+    /// State-driven twin of [`EventContext::request_focus`], for focus as a
+    /// consequence of what mounted rather than a click. Applied after the
+    /// update pass; no-op for hosts without a focus manager.
     fn request_focus(&mut self, id: ElementId) {
         let _ = id;
     }
@@ -133,21 +110,13 @@ pub trait UpdateContext {
 
     /// Asks the host to put a native view in this node's box.
     ///
-    /// The state-driven twin of the overlay door: a widget states what it wants
-    /// every `update()` and the host decides, because the host is what owns the
-    /// participant's lifetime. A native view has to outlive the frame that
-    /// created it, be re-bound when its slot is recycled for another row, and
-    /// be destroyed exactly once — none of which a widget can arrange from
-    /// inside its own `update`.
-    ///
-    /// Re-stating the same request is free; a host that has already granted it
-    /// returns the same grant. Changing [`NativeRequest::key`](crate::NativeRequest::key) is how a
-    /// virtualized row asks for a different slot.
-    ///
-    /// [`NativeGrant::Refused`](crate::NativeGrant::Refused) means the host has no provider, or the provider
-    /// offers no mode this participant accepts. A caller must decide what to
-    /// draw instead: silently showing nothing is how a "supported" feature
-    /// becomes an empty rectangle on one platform.
+    /// State-driven twin of the overlay door: the host owns the participant's
+    /// lifetime (outliving its creation frame, slot rebinding, single destroy),
+    /// so a widget states the request each `update()`. Re-stating is free;
+    /// changing [`NativeRequest::key`](crate::NativeRequest::key) asks for a
+    /// different slot in a virtualized list. On
+    /// [`NativeGrant::Refused`](crate::NativeGrant::Refused), decide what to draw
+    /// instead — showing nothing turns "supported" into an empty rectangle.
     fn request_native(&mut self, request: &crate::NativeRequest) -> crate::NativeGrant {
         let _ = request;
         crate::NativeGrant::Refused
@@ -169,19 +138,12 @@ pub trait UpdateContext {
 
     /// The texture this node's participant has been frozen into, if any.
     ///
-    /// A participant cannot be *animated* by the OS that owns it: there is no
-    /// "move this `NSView` along a curve" in any windowing API, and the ones
-    /// that come closest (re-placing it every frame) still leave it unable to
-    /// fade, scale or rotate. So a transition freezes the live view into a
-    /// texture and the framework paints the texture instead — which is exactly
-    /// what makes a participant follow a page transition at all.
-    ///
-    /// `Some` means "stop expecting the live view: it is hidden, and this image
-    /// is what belongs in your box right now". A widget draws it like any other
-    /// image; a widget that ignores this shows a hole where the participant was
-    /// for the length of the transition, which is failure mode D11 names.
-    ///
-    /// Defaults to `None`, so every existing caller keeps drawing nothing.
+    /// No windowing API can animate a live native view along a curve (let alone
+    /// fade or scale it), so a transition freezes it into this texture and the
+    /// framework paints that — the only way a participant follows a page
+    /// transition. `Some` means the live view is hidden and this image belongs
+    /// in the box; ignoring it leaves a hole for the transition (failure mode
+    /// D11). Defaults to `None`.
     fn native_snapshot(&self) -> Option<crate::NativeSnapshot> {
         None
     }
@@ -199,14 +161,11 @@ pub trait EventContext {
     /// The rectangle the host's content is visible in — the window, for a
     /// desktop host.
     ///
-    /// Widgets that place something *outside* themselves need it. A context
-    /// menu opened near the right edge has to be nudged left, and it cannot
-    /// know where the edge is from [`Self::bounds`] alone: its own box is a
-    /// row deep inside a panel, not the window.
+    /// Needed to place something *outside* the widget (a context menu near the
+    /// right edge cannot learn the window edge from [`Self::bounds`]).
     ///
-    /// Defaults to [`Rect::ZERO`], which means "this host cannot say". A
-    /// caller must therefore treat an empty rect as unknown rather than as a
-    /// zero-sized window, and fall back to placing at the cursor.
+    /// Defaults to [`Rect::ZERO`] = "host cannot say"; treat empty as unknown
+    /// and fall back to placing at the cursor.
     fn viewport(&self) -> Rect {
         Rect::ZERO
     }
@@ -225,14 +184,9 @@ pub trait EventContext {
     /// Asks the host to capture the pointer for `id` until the next button
     /// release.
     ///
-    /// While captured, every pointer event — including moves and the final
-    /// `Up` — routes to `id` regardless of where the cursor actually is. That is
-    /// what lets a drag continue past the widget's edge and end cleanly even when
-    /// the button is released over empty space: without it, an off-widget release
-    /// is delivered to whatever sits under the cursor, so the dragging widget
-    /// never sees `Up` and stays stuck in its pressed state (the whole reason a
-    /// slider would then track the cursor on a bare hover).
-    ///
+    /// While captured, all pointer events including moves and `Up` route to
+    /// `id`, so a drag past the widget's edge still ends cleanly — without it,
+    /// an off-widget release leaves the widget stuck in its pressed state.
     /// Defaults to a no-op for hosts without capture.
     fn request_pointer_capture(&mut self, id: ElementId) {
         let _ = id;
@@ -240,14 +194,9 @@ pub trait EventContext {
 
     /// Asks the host to scroll this widget's subtree by `offset`.
     ///
-    /// The request is recorded and applied once `event` returns, because the
-    /// widget is borrowed out of the host while its `event` runs and the host is
-    /// what owns the tree. Defaults to a no-op for hosts without scrolling.
-    ///
-    /// A widget requests rather than writes, and the offset applies to `target`
-    /// — the widget being dispatched — and its descendants. A scroll container
-    /// never scrolls its ancestors or its siblings, which is what keeps two
-    /// containers independent.
+    /// Recorded and applied once `event` returns (the widget is borrowed out
+    /// of the host). Applies to `target` and its descendants only, keeping
+    /// scroll containers independent; no-op for hosts without scrolling.
     fn request_scroll(&mut self, offset: crate::ScrollOffset) {
         let _ = offset;
     }
@@ -255,15 +204,9 @@ pub trait EventContext {
     /// The same answer [`UpdateContext::content_size`] gives, on the path a
     /// wheel arrives by.
     ///
-    /// A scrolling container needs the content's extent to clamp against, and a
-    /// wheel event arrives here rather than in `update`. The host has already
-    /// measured it for [`Widget::needs_content_size`](crate::Widget::needs_content_size) widgets, so the answer is
-    /// the same number — this is the same measurement, read at the moment it is
-    /// needed rather than cached and re-read.
-    ///
-    /// Defaults to `None`, for the same reason [`UpdateContext::content_size`]
-    /// does: a host that does not lay out has no figure, and zero would be
-    /// indistinguishable from empty.
+    /// [`UpdateContext::content_size`] on the wheel path: a scrolling container
+    /// clamps against this extent. Defaults to `None` for hosts that do not lay
+    /// out (zero would be indistinguishable from empty).
     fn content_size(&mut self, id: ElementId) -> Option<Size> {
         let _ = id;
         None
@@ -271,15 +214,10 @@ pub trait EventContext {
 
     /// Asks the host to place `request.content` above the whole tree.
     ///
-    /// Returns whether a host accepted it. A widget must check: hosts without
-    /// overlay support (a unit-test context, a headless embedder that only
-    /// wants the main tree) return `false`, and a control that ignored that
-    /// would report a popup as open that nothing is going to paint.
-    ///
-    /// The overlay opens *after* the current event finishes dispatching, so the
-    /// content is not mounted — and its handle is not yet valid for anything
-    /// except passing back to [`EventContext::close_overlay`] — until the host
-    /// has drained its command queue.
+    /// Returns whether a host accepted it; a widget must check, or it will
+    /// report a popup as open that nothing paints. The overlay opens *after*
+    /// this event finishes dispatching, so its handle is valid only for
+    /// [`EventContext::close_overlay`] until the command queue drains.
     fn open_overlay(&mut self, request: crate::OverlayRequest) -> bool {
         let _ = request;
         false
@@ -318,18 +256,11 @@ pub trait PaintContext {
     /// A rectangle filled with a [`Brush`] — a gradient where the design asks
     /// for one, [`Brush::Solid`] in the common case.
     ///
-    /// This is the widget-facing half of the gradient gap (A3): without it a
-    /// control can draw nothing but flat colours no matter what the scene IR
-    /// supports, exactly the state Compose was in before it added a `brush:`
-    /// overload beside every `color:` one. The brush's own coordinates are
-    /// absolute logical px, so a gradient does *not* rescale with whatever
-    /// rect receives it — a progress bar's ramp stays anchored to its track
-    /// while the fill grows along it.
+    /// Widget-facing half of the gradient gap (A3); brush coordinates are
+    /// absolute logical px, so a gradient does not rescale with its rect.
     ///
-    /// The default is honest rather than silent: a backend with no per-pixel
-    /// brush paints the rect in one representative colour (the brush sampled
-    /// at the rect's centre) instead of dropping the shape. That is a visible
-    /// approximation, and a backend that can do better overrides it.
+    /// Default: a backend without per-pixel brush support samples the centre
+    /// colour instead of dropping the shape.
     fn fill_rect_brush(&mut self, rect: Rect, brush: &Brush) {
         self.fill_rect(rect, brush.sample(rect.center()));
     }
@@ -353,15 +284,9 @@ pub trait PaintContext {
     /// Draws `shadow` behind `rect`: the rect's own silhouette, blurred and
     /// offset, composited *before* the caller draws anything on top of it.
     ///
-    /// A separate op from the fill because a shadow belongs to a shape rather
-    /// than being a shape: the caller decides the order (shadow first, then
-    /// the shape it sits behind) and the backend decides how much of the blur
-    /// it can actually do. A backend that cannot blur draws nothing here and
-    /// is expected to say so in its own frame stats rather than stay quiet —
-    /// the software backend counts what it drew, vello counts what it skipped.
-    ///
-    /// Defaults to nothing: a shadow is decoration, and a backend inventing one
-    /// (a hard black rectangle, say) would be worse than the absence of it.
+    /// Separate from fill so the caller orders shadow before the shape and the
+    /// backend reports how much blur it can do. Defaults to nothing — inventing
+    /// a hard rectangle would be worse than no shadow.
     fn draw_shadow(&mut self, rect: Rect, radius: f32, shadow: &Shadow) {
         let _ = (rect, radius, shadow);
     }
@@ -369,16 +294,9 @@ pub trait PaintContext {
     /// Filters the pixels **already drawn** inside `rect` — the backdrop half
     /// of the filter vocabulary, and the frosted-glass case.
     ///
-    /// The other half — filtering a *subtree* — is the host's job rather than
-    /// an op: only the host knows where a subtree starts and ends in the draw
-    /// order, so a widget asks for that with [`crate::Widget::filter`] and the
-    /// host brackets it. This op is for the case where the input is whatever
-    /// happens to be behind, which no bracket can express.
-    ///
-    /// Defaults to nothing. A backend that cannot reach the pixels it has
-    /// already drawn must not paint a translucent panel and call it frost —
-    /// the same reason [`Self::draw_shadow`] defaults to nothing rather than
-    /// to a hard rectangle.
+    /// Filtering a *subtree* is [`crate::Widget::filter`], bracketed by the
+    /// host; this op is for pixels already behind, which no bracket expresses.
+    /// Defaults to nothing — do not paint a translucent panel and call it frost.
     fn backdrop_filter(&mut self, rect: Rect, filter: &Filter) {
         let _ = (rect, filter);
     }
@@ -386,32 +304,18 @@ pub trait PaintContext {
     /// Runs a caller-supplied WGSL fragment shader over this element's box —
     /// the widget-facing half of the custom-shader gap (A5).
     ///
-    /// The shader replaces this element's ink rather than decorating it: the
-    /// box is the shader's whole output, so a caller does not also fill a rect
-    /// behind it. What the shader sees is one normalised coordinate space over
-    /// that box plus the caller's own scalars, which is why the request is a
-    /// program and not a colour — see [`floom_types::Shader`] for the uniform
-    /// contract it is compiled against.
-    ///
-    /// Defaults to nothing, and for the same reason [`Self::backdrop_filter`]
-    /// does: a backend with no GPU program pipeline has no honest way to
-    /// approximate an arbitrary fragment — drawing a flat grey would *look*
-    /// like a shader that produced grey, which is worse than the absence.
-    /// Backends that skip are expected to say so in their own frame stats
-    /// (the software renderer counts `shaders_skipped`) rather than stay quiet.
+    /// The shader replaces this element's ink over one normalised coordinate
+    /// space plus caller scalars; see [`floom_types::Shader`] for uniforms.
+    /// Defaults to nothing: a backend with no GPU pipeline cannot honestly
+    /// approximate an arbitrary fragment (software counts `shaders_skipped`).
     fn draw_shader(&mut self, shader: &floom_types::Shader) {
         let _ = shader;
     }
 
     /// A single run of text. `size` is the font size in logical pixels.
-    ///
-    /// Multi-paragraph / shaped text goes through `floom-text`; this op carries
-    /// the unshaped string so renderer backends can intern a glyph run.
-    ///
-    /// `weight` is part of this signature rather than a separate op because a
-    /// backend that keys its glyph cache on `(text, size)` will otherwise hand
-    /// back the regular runs for a `Medium` request — same string, same size,
-    /// silently the wrong weight, and nothing downstream can tell.
+    /// Multi-paragraph shaped text goes through `floom-text`.
+    /// `weight` is part of this signature so a glyph cache keyed on
+    /// `(text, size)` cannot silently return regular ink for `Medium`.
     fn fill_text(
         &mut self,
         origin: Point,
@@ -446,40 +350,18 @@ pub trait PaintContext {
 
     /// Text described in *ranges* rather than as one string.
     ///
-    /// The plain [`Self::fill_text`] op carries one string in one ink. An
-    /// editor needs more than that: a line can be a keyword in one colour, a
-    /// string literal in another, and the rest in a third, and the geometry
-    /// the caret uses has to be the geometry of *that* text.
-    ///
-    /// So this op carries a [`StyledText`] — the text, the style it starts
-    /// with, and the ranges that differ — and the host shapes it. The
-    /// description is *data*, not a shaped result, so it crosses the layer
-    /// boundary without the lower layer naming the higher layer's types; and
-    /// because the editor lays out with the *same* description it paints
-    /// with, the caret lands on the pixels.
-    ///
-    /// The host shapes the description exactly as given. It does not re-wrap
-    /// the text to the element's box the way [`Self::fill_text`] does,
-    /// because a caller that laid out against a width and a host that wrapped
-    /// against a different one would put the caret and the pixels in
-    /// different places.
-    ///
-    /// Defaults to a no-op, like [`Self::fill_text`]: a host that cannot shape
-    /// styled text draws nothing rather than drawing the text in one colour
-    /// and calling it highlighted.
+    /// [`StyledText`] — text, base style and differing ranges — shaped by the
+    /// host so the editor lays out with the same description it paints with
+    /// and the caret lands on the pixels. Unlike [`Self::fill_text`], the host
+    /// does not re-wrap it. Defaults to a no-op.
     fn fill_styled_text(&mut self, origin: Point, styled: &StyledText) {
         let _ = (origin, styled);
     }
 
     /// Fills an arbitrary vector path.
     ///
-    /// Paths are in absolute logical coordinates, unlike the rect ops, which
-    /// are also absolute — the difference is only that a path is not tied to
-    /// the element's box, because the interesting ones (a chart line, a ring,
-    /// a chevron) are not rectangles at all.
-    ///
-    /// Defaults to a no-op, matching [`PaintContext::fill_text`]: a host with no
-    /// path support draws nothing rather than guessing at a bounding box.
+    /// Paths are in absolute logical coordinates, not tied to the element's
+    /// box. Defaults to a no-op rather than guessing a bounding box.
     fn fill_path(&mut self, path: &floom_types::Path, color: Color) {
         let _ = (path, color);
     }
@@ -511,16 +393,9 @@ pub trait PaintContext {
 
     /// This frame's value from the animation running on this element.
     ///
-    /// The other half of [`crate::Widget::animation`]: a widget whose animation
-    /// drives no compositor channel is handed the sampled scalar here and draws
-    /// its own motion with it. That is what a control animating *part* of itself
-    /// needs — a progress bar's sweep, a caret's blink — where the alternative
-    /// (translating the whole element) would move the thing the motion is
-    /// supposed to happen inside.
-    ///
-    /// `None` covers both "nothing is animating this element" and "a host that
-    /// has no animation at all", which a drawing routine should treat the same
-    /// way: as the settled state, not as a reason to draw nothing.
+    /// The other half of [`crate::Widget::animation`]: the sampled scalar for
+    /// widgets animating *part* of themselves (a progress sweep, a caret blink)
+    /// rather than translating the whole element. `None` means settled state.
     fn animation_value(&self) -> Option<f64> {
         None
     }
@@ -535,14 +410,10 @@ pub trait SemanticsContext {
     fn size_hint(&self) -> Size;
     /// Declares what kind of thing this element is.
     ///
-    /// Without this a drawn element can only say *what it is called*, which
-    /// leaves a self-drawn canvas indistinguishable from decorative noise: the
-    /// role is what tells a screen reader that there is an image here to
-    /// describe at all. Compose's canvas and Flutter's `CustomPaint` both
-    /// defaulted to invisible for exactly this reason, and both now require the
-    /// author to attach semantics explicitly — so the default here is
-    /// [`SemanticsRole::None`](crate::SemanticsRole::None), i.e. publish nothing, and a widget that draws
-    /// something worth describing says so.
+    /// A name alone leaves a self-drawn canvas indistinguishable from decorative
+    /// noise to a screen reader. Default is
+    /// [`SemanticsRole::None`](crate::SemanticsRole::None) (publish nothing); a
+    /// widget drawing something worth describing declares its role.
     fn set_role(&mut self, role: crate::SemanticsRole) {
         let _ = role;
     }

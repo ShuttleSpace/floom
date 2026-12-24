@@ -3,10 +3,7 @@ use std::any::{Any, TypeId};
 
 use crate::runtime::RUNTIME;
 
-/// A marker type for context operations.
-///
-/// Provides static methods for storing and retrieving context values
-/// in the reactive scope hierarchy.
+/// Static methods for storing and retrieving context values in the scope hierarchy.
 ///
 /// # Example
 /// ```rust
@@ -23,13 +20,9 @@ use crate::runtime::RUNTIME;
 pub struct Context;
 
 impl Context {
-    /// Store a context value in the current scope.
-    ///
-    /// The stored context value can be retrieved by the current scope and any of its
-    /// descendants using [`Context::get`]. Child scopes can provide their own values
-    /// of the same type, which will shadow the parent's value for that subtree.
-    ///
-    /// Context values are automatically cleaned up when the scope is disposed.
+    /// Store a context value in the current scope for it and its descendants
+    /// ([`Context::get`]); a child providing the same type shadows it.
+    /// Cleaned up when the scope is disposed.
     ///
     /// # Example
     /// ```rust
@@ -57,11 +50,8 @@ impl Context {
         });
     }
 
-    /// Try to retrieve a stored context value from the current scope or its ancestors.
-    ///
-    /// Context lookup walks up the scope tree from the current scope to find the
-    /// nearest ancestor that provides a value of the requested type. This enables
-    /// nested components to override context values for their subtrees.
+    /// Retrieve a context value from the current scope or its nearest ancestor
+    /// that provides the requested type, so nested scopes can override it.
     ///
     /// # Example
     /// ```rust
@@ -103,21 +93,14 @@ impl Context {
     }
 }
 
-/// Try to retrieve a stored Context value in the reactive system.
-///
-/// Context lookup walks up the scope tree from the current scope to find the
-/// nearest ancestor that provides a value of the requested type. This enables
-/// nested components to override context values for their subtrees.
+/// Retrieve a context value from the current scope or its nearest ancestor.
 ///
 /// # Example
-/// In a parent component:
 /// ```rust
 /// # use floom_signal::provide_context;
 /// provide_context(42);
 /// provide_context(String::from("Hello world"));
 /// ```
-///
-/// And so in a child component you can retrieve each context data by specifying the type:
 /// ```rust
 /// # use floom_signal::use_context;
 /// let foo: Option<i32> = use_context();
@@ -152,24 +135,16 @@ where
     })
 }
 
-/// Sets a context value to be stored in the current scope.
-///
-/// The stored context value can be retrieved by the current scope and any of its
-/// descendants using [use_context](use_context). Child scopes can provide their
-/// own values of the same type, which will shadow the parent's value for that
-/// subtree.
-///
-/// Context values are automatically cleaned up when the scope is disposed.
+/// Store a context value in the current scope for it and its descendants
+/// ([use_context](use_context)); a child providing the same type shadows it.
+/// Cleaned up when the scope is disposed.
 ///
 /// # Example
-/// In a parent component:
 /// ```rust
 /// # use floom_signal::provide_context;
 /// provide_context(42);
 /// provide_context(String::from("Hello world"));
 /// ```
-///
-/// And so in a child component you can retrieve each context data by specifying the type:
 /// ```rust
 /// # use floom_signal::use_context;
 /// let foo: Option<i32> = use_context();
