@@ -31,15 +31,10 @@ static JAVA_VM: OnceLock<JavaVM> = OnceLock::new();
 /// is the semantics the setter documents.
 static ACTIVITY: AtomicPtr<c_void> = AtomicPtr::new(std::ptr::null_mut());
 
-/// Hand over the `JavaVM` pointer obtained at Android startup.
-///
-/// Takes a bare `*mut c_void` because that is what
-/// `android_activity::AndroidApp::vm_as_ptr` hands out: the platform backend
-/// should not need a `jni` dependency (and the matching) just to forward it.
-/// The cast is to `jni::sys::JavaVM`, i.e. the JNI `JavaVM*`, which is what the
-/// pointer already is.
-///
-/// Safe to call more than once; the first call wins. A null pointer is ignored.
+/// Hand over the `JavaVM` pointer from Android startup
+/// (`android_activity::AndroidApp::vm_as_ptr`), as a bare `*mut c_void` so the
+/// platform backend needs no `jni` dependency. It is already the JNI `JavaVM*`.
+/// Safe to call more than once; first call wins; null is ignored.
 pub fn set_java_vm(vm: *mut c_void) {
     if vm.is_null() {
         return;
@@ -91,20 +86,12 @@ pub fn with_env<T>(f: impl FnOnce(&mut jni::Env) -> Result<T, String>) -> Result
     result.unwrap()
 }
 
-/// Get the Activity as a [`JObject`] bound to the given env's local frame.
+/// Get the Activity as a [`JObject`] bound to this env's local frame.
 ///
-/// # Why this is not just a cast
-///
-/// The stored handle is a JNI **global** reference owned by the Android
-/// framework. `JObject` is an *owning* wrapper: dropping one calls
-/// `DeleteLocalRef`, and deleting a global reference that way is undefined
-/// behaviour. So the raw handle is wrapped only to borrow it, and the wrapper
-/// is deliberately leaked (never dropped) while a genuine **local** reference —
-/// which this function's caller owns and which is released with the frame — is
-/// minted from it.
-///
-/// This mirrors what `android-activity` itself does when it needs a class
-/// reference out of its `GlobalRef`.
+/// The stored handle is a JNI **global** ref; `JObject` is an *owning* wrapper
+/// whose drop calls `DeleteLocalRef`, which on a global ref is UB. So wrap it
+/// only to borrow (leaking the wrapper) and mint a genuine **local** ref for
+/// the caller. Mirrors what `android-activity` does for class references.
 pub fn activity<'local>(env: &mut jni::Env<'local>) -> Result<JObject<'local>, String> {
     let raw = ACTIVITY.load(Ordering::Acquire);
     if raw.is_null() {
@@ -119,18 +106,11 @@ pub fn activity<'local>(env: &mut jni::Env<'local>) -> Result<JObject<'local>, S
     Ok(local)
 }
 
-/// Resolve a class from the app's own dex by its JNI name
-/// (`dev/floom/plugin/battery/BatteryPlugin`).
+/// Resolve a class from the app's dex by JNI name (`dev/floom/plugin/battery/BatteryPlugin`).
 ///
-/// # Why not `FindClass`
-///
-/// `FindClass` resolves against the class loader of the current JNI frame. A
-/// thread that reached the JVM through `AttachCurrentThread` has no Java frame,
-/// so it falls back to the system loader, which cannot see the application's
-/// classes. A capability called from a worker thread would then fail to find a
-/// class that is in the APK. The activity is already in hand, and the loader
-/// that loaded it is the one that can see every plugin class, so the lookup
-/// goes through that.
+/// `FindClass` uses the current JNI frame's class loader; a thread attached via
+/// `AttachCurrentThread` has no Java frame and falls back to the system loader,
+/// which cannot see app classes. Go through the Activity's loader instead.
 pub fn app_class<'local>(
     env: &mut jni::Env<'local>,
     name: &str,

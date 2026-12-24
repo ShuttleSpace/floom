@@ -116,14 +116,10 @@ pub fn capabilities() -> PlatformCapabilities {
 
 /// The canonical key a UIKit `UIKeyboardHIDUsage` names.
 ///
-/// UIKit tells the host a USB HID keyboard usage number (the `rawValue` of
-/// `UIKey.keyCode`); the canonical space lives in [`floom_platform::KeyCode`],
-/// and a backend's job is to do exactly one match into it rather than let an OS
-/// enumeration reach the app layer. Printable usages are the **US layout**,
-/// which is what a simulator hardware keyboard sends; a layout-aware mapping
-/// would need the host to send `UIKey.characters` instead.
-///
-/// Unmapped usages (media keys, keypad, non-US punctuation) return
+/// UIKit gives a USB HID usage (`UIKey.keyCode.rawValue`); map it once into
+/// [`floom_platform::KeyCode`] so no OS enumeration reaches the app layer.
+/// Printable usages are US layout (simulator hardware keyboard); layout-aware
+/// mapping would need `UIKey.characters`. Unmapped usages return
 /// [`floom_platform::KeyCode::NONE`], which the runner drops.
 pub fn key_code_from_hid(usage: u32) -> floom_platform::KeyCode {
     use floom_platform::KeyCode;

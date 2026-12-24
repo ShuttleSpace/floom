@@ -280,16 +280,12 @@ pub struct WinitPlatform {
     clipboard: String,
     started: Instant,
     ime_enabled: HashMap<u32, bool>,
-    /// The platform capabilities to report once a native-view provider has been
-    /// handed out, and `None` until then.
-    ///
-    /// Stored rather than recomputed from a bool, so that the flag has exactly
-    /// one source: the bridge's own
+    /// Platform capabilities once a native-view provider has been handed out,
+    /// `None` until then. Stored so the flag has one source: the bridge's own
     /// [`DesktopNativeBridge::platform_capabilities`](crate::DesktopNativeBridge::platform_capabilities).
-    /// The distinction matters because advertising
-    /// [`Capability::NATIVE_VIEW`](floom_platform::Capability::NATIVE_VIEW)(floom_platform::Capability::NATIVE_VIEW) makes
-    /// every `NativeSurface` mount try to composite, so a session that never
-    /// built a bridge must not advertise it.
+    /// Advertising [`Capability::NATIVE_VIEW`](floom_platform::Capability::NATIVE_VIEW)(floom_platform::Capability::NATIVE_VIEW)
+    /// makes every `NativeSurface` mount try to composite, so a session with no
+    /// bridge must not advertise it.
     native_caps: Option<PlatformCapabilities>,
     /// The retained semantics frame. Kept here rather than only in the app
     /// layer, because the platform is what an OS bridge attaches to.
@@ -349,18 +345,12 @@ impl WinitPlatform {
 
     /// Build the native-view provider over `window`'s content view.
     ///
-    /// The caller installs it — `WidgetHost::register_native_provider` with
-    /// the kinds this bridge can really draw — because the provider is the
-    /// app's to own: this crate knows how to make an AppKit one and nothing
-    /// above it needs to know that AppKit was involved. Handing one out is what
-    /// flips [`Platform::capabilities`](floom_platform::Platform::capabilities)
-    /// to advertising [`Capability::NATIVE_VIEW`](floom_platform::Capability::NATIVE_VIEW), which is why the flag is set
-    /// here and not at construction.
-    ///
-    /// Calling this twice for one window builds a second set of views over the
-    /// same parent rather than returning the first; a caller that installs both
-    /// has asked for two providers, and refusing the second would be the
-    /// surprising behaviour.
+    /// The caller installs it via `WidgetHost::register_native_provider`, since
+    /// the provider belongs to the app: this crate knows how to make an AppKit
+    /// one and nothing above needs to know AppKit was involved. Handing one out
+    /// is what flips [`Platform::capabilities`](floom_platform::Platform::capabilities)
+    /// to advertise [`Capability::NATIVE_VIEW`](floom_platform::Capability::NATIVE_VIEW), so the flag is set here
+    /// rather than at construction. Calling twice builds two sets of views.
     #[cfg(target_os = "macos")]
     pub fn native_view_provider(
         &mut self,
@@ -751,15 +741,11 @@ fn logical_point(position: winit::dpi::PhysicalPosition<f64>, scale: f64) -> Poi
     Point::new(position.x / scale, position.y / scale)
 }
 
-/// The [`floom_types::PointerEvent`] a queued platform event stands for, if it
-/// is one.
+/// The [`floom_types::PointerEvent`] a queued platform event stands for, if one.
 ///
-/// The same mapping `floom-app`'s runner does, because the app-side hook has to
-/// answer about the event the tree would receive — not about the winit event,
-/// which carries a physical position and a backend button id.
-/// `crates/app/floom-app/src/runner.rs::map_button` is the other half and must keep
-/// the same folding of `Auxiliary`/`Other` onto `Middle`; a hook that saw
-/// `Other(7)` would answer about a button the tree never sees.
+/// Same mapping as `crates/app/floom-app/src/runner.rs::map_button`, which must
+/// keep folding `Auxiliary`/`Other` onto `Middle`: a hook that saw `Other(7)`
+/// would answer about a button the tree never sees.
 fn pointer_event(event: &PlatformEvent) -> Option<floom_types::PointerEvent> {
     use floom_types::{PointerEvent, PointerKind, PointerPhase};
     match event {
@@ -973,31 +959,22 @@ pub trait WinitApp {
         let _ = platform;
     }
 
-    /// A key event, before the tree sees it.
+    /// A key event, before the tree sees it; returns whether it was consumed.
     ///
-    /// The counterpart of [`Self::events`] for one key: the platform has already
-    /// mapped the OS key into the canonical [`KeyCode`], and this is the last
-    /// moment the app can consume it without the tree also receiving it.
-    ///
-    /// Returns whether the event was consumed. A consumed event is *not* pushed
-    /// as a [`PlatformEvent::Key`], so a global shortcut — a devtools panel, a
-    /// command palette — can answer a keystroke without the focused control
-    /// also typing it. Returning `false` (the default) forwards the key, which
-    /// is what every app that has no global shortcut wants.
+    /// Counterpart of [`Self::events`] for one canonical [`KeyCode`]. A consumed
+    /// event is *not* pushed as [`PlatformEvent::Key`], so a global shortcut
+    /// (devtools, command palette) can answer a keystroke without the focused
+    /// control also typing it. `false` (default) forwards it.
     fn key(&mut self, _event: &floom_types::KeyEvent) -> bool {
         false
     }
 
-    /// A pointer event, before the tree sees it.
+    /// A pointer event in viewport coordinates, before the tree sees it;
+    /// returns whether it was consumed.
     ///
-    /// The counterpart of [`Self::key`] for the pointer: the event has already
-    /// been mapped into viewport coordinates, and this is the last moment the
-    /// app can consume it without the tree also receiving it.
-    ///
-    /// Returns whether the event was consumed. A consumed event is *not* pushed
-    /// as a [`PlatformEvent::PointerMoved`] / [`PlatformEvent::PointerButton`],
-    /// so an inspector's pick can answer a click without the control underneath
-    /// also being pressed. Returning `false` (the default) forwards it.
+    /// Counterpart of [`Self::key`]. A consumed event is *not* pushed as
+    /// [`PlatformEvent::PointerMoved`] / [`PlatformEvent::PointerButton`], so an
+    /// inspector's pick does not also press the control underneath.
     fn pointer(&mut self, _event: &floom_types::PointerEvent) -> bool {
         false
     }
@@ -1136,18 +1113,12 @@ impl<A: WinitApp> ApplicationHandler for WinitDriver<A> {
     }
 }
 
-/// Offers the pointer event at the tail of `events` to the app, popping it if
-/// the app consumed it.
+/// Offers the tail pointer event of `events` to the app, popping it if consumed.
 ///
-/// Extracted from `window_event` so the consume-or-forward decision is testable
-/// without a window: it is the whole contract of [`WinitApp::pointer`], and the
-/// bug it prevents — a pick that selects *and* presses — is invisible in a
-/// headless test of the picker alone.
-///
-/// `translate` pushes at most one pointer event per call and pushes it last, so
-/// the hook sees exactly the event the tree would have. A non-pointer tail (a
-/// resize, a focus change) is left alone: the hook is about the pointer, and
-/// offering it something else would let an app consume an unrelated event.
+/// Extracted from `window_event` so [`WinitApp::pointer`]'s consume-or-forward
+/// contract is testable without a window (the prevented bug — a pick that
+/// selects *and* presses — is invisible in a headless picker test). `translate`
+/// pushes at most one pointer event last; non-pointer tails are left alone.
 fn offer_pointer<A: WinitApp + ?Sized>(app: &mut A, events: &mut Vec<PlatformEvent>) {
     let Some(pointer) = events.last().and_then(pointer_event) else {
         return;

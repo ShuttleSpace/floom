@@ -81,15 +81,9 @@ impl std::error::Error for PluginError {}
 
 /// A plugin's enable function.
 ///
-/// `FnOnce` rather than `Fn`, because a plugin may move state into its native
-/// side the first time it is enabled and has nothing left to call afterwards —
-/// forcing `Fn` would push every plugin into an `Option` or a `Mutex` purely to
-/// satisfy the signature.
-///
-/// `Send` so the table can live in a `static`. Without it the registry would
-/// have to be thread-local, which is the wrong shape: a plugin is enabled by
-/// whichever thread got to startup first, and a widget tree on another thread
-/// has to be able to ask whether it is enabled.
+/// `FnOnce`: a plugin may move state into its native side on first enable.
+/// `Send` so the registry can be `static` — plugins are enabled by whichever
+/// thread reaches startup first, and widget trees on other threads query them.
 type EnableFn = Box<dyn FnOnce() -> Result<(), String> + Send>;
 
 struct Entry {
@@ -143,19 +137,13 @@ fn locked() -> MutexGuard<'static, BTreeMap<String, Entry>> {
     }
 }
 
-/// Registers `enable` under `name`.
-///
-/// The `name` is the plugin's identity in this process and is what
-/// [`plugin`] takes. It is conventionally the same as the crate name without
-/// the `floom-plugin-` prefix.
+/// Registers `enable` under `name` (conventionally the crate name without
+/// `floom-plugin-`), the identity [`plugin`] takes.
 ///
 /// # Panics
 ///
-/// If `name` is already registered. Two plugins claiming one name is a
-/// programming error that a silent last-writer-wins would turn into a bug that
-/// only shows up as the wrong camera, so it is caught at startup instead. A
-/// [`OnceLock`] could make it a lock and a `Result`, and would also make every
-/// call site handle a case that never happens in a working program.
+/// If `name` is already registered: two plugins claiming one name is a startup
+/// programming error, better caught here than as "the wrong camera" later.
 pub fn register_plugin(name: &str, enable: impl FnOnce() -> Result<(), String> + Send + 'static) {
     let mut map = locked();
     assert!(

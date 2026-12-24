@@ -306,16 +306,13 @@ impl AndroidPlatform {
         self.native_ids.get(&native).copied()
     }
 
-    /// Move text the IME produced into the event queue.
+    /// Move IME-produced text from the platform's anchor view into the event
+    /// queue — the app never sees the anchor, so this mapping lives here.
     ///
-    /// The anchor view belongs to the platform layer and the app never sees it,
-    /// so the mapping from "what the IME wrote into the anchor" to "an event
-    /// the app can act on" has to happen here.
-    ///
-    /// Only windows that asked for the IME are read: the anchor is one per
-    /// process, so with no field focused there is nothing to route text to, and
-    /// with several the first enabled one owns it — the same window the
-    /// keyboard was shown *for*, which is what a single anchor can honour.
+    /// Only windows that asked for the IME are read: one anchor per process,
+    /// so with no field focused there is nowhere to route text, and with
+    /// several the first enabled window (the one the keyboard was shown for)
+    /// owns it.
     fn pump_ime_text(&mut self) {
         let Some(window) = self
             .ime_enabled
@@ -532,15 +529,10 @@ impl Platform for AndroidPlatform {
     }
 }
 
-/// Clipboard on Android goes through the system `ClipboardManager`. There is no
-/// NDK clipboard API, so the call itself is JNI — it lives in
-/// [`crate::packages::clipboard`], next to the `jni` crate and
-/// the `JavaVM`/activity handover it needs (see [`hand_over_jni_bridge`]).
-///
-/// The trait's shape (`Option<String>` / `bool`) predates the richer
-/// `Result<_, String>` the package uses, so failures are folded here: "empty
-/// clipboard" and "bridge unavailable" both read as `None`/`false` to a caller
-/// that cannot act differently on them anyway.
+/// Clipboard uses the system `ClipboardManager` via JNI (no NDK clipboard API),
+/// implemented in [`crate::packages::clipboard`] next to the `JavaVM`/activity
+/// handover it needs (see [`hand_over_jni_bridge`]). The trait's `Option<String>`
+/// / `bool` shape predates the package's `Result`, so failures fold to `None`/`false`.
 impl Clipboard for AndroidPlatform {
     fn get_text(&mut self) -> Option<String> {
         match crate::packages::clipboard::get_text() {
@@ -565,23 +557,11 @@ impl Clipboard for AndroidPlatform {
 
 /// IME on Android is the system soft keyboard, driven through the framework.
 ///
-/// # Why this does not go through winit
-///
-/// The obvious route — winit's `request_ime_update`, which calls the NDK's
-/// `ANativeActivity_showSoftInput` — **cannot work for a `NativeActivity`**.
-/// The request travels the whole chain and is then refused by the framework:
-///
-/// ```text
-/// ImeTracker: com.example.floom2:… onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT
-/// InputMethodManager: Ignoring showSoftInput() as view=…NativeContentView is not served.
-/// ImeTracker: com.example.floom2:… onFailed at PHASE_CLIENT_VIEW_SERVED
-/// ```
-///
-/// `showSoftInput` needs a view the IME can serve, and a `NativeActivity` has
-/// none. So the keyboard is driven the way Java apps do it — through a hidden
-/// anchor view that this crate's soft-input package owns and
-/// attaches to the activity. That package is also where the live keyboard
-/// height/visibility are read back from.
+/// Not through winit: its `request_ime_update` calls `ANativeActivity_showSoftInput`,
+/// which `InputMethodManager` refuses for a `NativeActivity` ("view is not
+/// served"). So the keyboard uses a hidden anchor view owned by this crate's
+/// soft-input package and attached to the activity, which also reports live
+/// keyboard height/visibility.
 impl Ime for AndroidPlatform {
     fn set_enabled(&mut self, window: WindowId, enabled: bool) {
         self.ime_enabled.insert(window.index(), enabled);
@@ -599,18 +579,12 @@ impl Ime for AndroidPlatform {
         }
     }
 
-    /// Records the caret rect, and forwards it to winit.
-    ///
-    /// Be clear about what this does here: nothing observable. The Android
-    /// backend ignores the area (`set_ime_cursor_area` is a no-op), and winit
-    /// only accepts an `Update` while *its* IME state is enabled — which it
-    /// never is now, because `set_enabled` deliberately bypasses winit. So the
-    /// forwarding below is kept for shape parity with desktop and for the day
-    /// the caret anchor is wired to the anchor view; today it is inert.
-    ///
-    /// Wiring it properly means `InputMethodManager.updateCursorAnchorInfo`, or
-    /// moving the EditText anchor to the caret — which only matters once the
-    /// `InputConnection` (text delivery) exists.
+    /// Records the caret rect and forwards it to winit, but does nothing
+    /// observable today: Android treats `set_ime_cursor_area` as a no-op, and
+    /// winit accepts `Update` only while *its* IME is enabled, which it never
+    /// is since `set_enabled` bypasses winit. Kept for shape parity until the
+    /// caret anchor is wired to the EditText anchor (via
+    /// `InputMethodManager.updateCursorAnchorInfo`).
     fn set_cursor_area(&mut self, window: WindowId, origin: Point, size: Size) {
         let Some(w) = self.windows.get(&window.index()) else {
             return;
@@ -771,17 +745,12 @@ fn get_android_app() -> AndroidApp {
 
 /// Hand the `JavaVM` and activity over to [`crate::jni`].
 ///
-/// Android exposes the clipboard, `InputMethodManager`, vibration, location …
-/// only as Java APIs, so every one of those capabilities needs a JVM. The
-/// mobile capability crate owns that bridge but cannot obtain the handles
-/// itself — `android-activity` is a dependency of *this* crate — so the
-/// handover has to happen here, once, before any capability is used.
-///
-/// Getting this wrong is silent: `with_env` would keep returning its
-/// "JavaVM not initialised" error and every capability would look merely
-/// "unsupported" rather than misconfigured. That is why it is a single named
-/// function called from [`run`] rather than an inline pair of calls a later
-/// refactor could drop.
+/// Android exposes clipboard, `InputMethodManager`, vibration, location … only
+/// as Java APIs, so each needs a JVM. The capability crate owns that bridge but
+/// cannot obtain the handles itself (`android-activity` is this crate's
+/// dependency), so this runs once before any capability is used. Getting it
+/// wrong is silent: `with_env` reports "JavaVM not initialised" and every
+/// capability looks merely unsupported.
 fn hand_over_jni_bridge(app: &AndroidApp) {
     crate::jni::set_java_vm(app.vm_as_ptr());
     crate::jni::set_activity(app.activity_as_ptr());

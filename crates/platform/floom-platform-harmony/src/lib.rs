@@ -110,21 +110,13 @@ pub fn stride_bytes(reported: i32, width: usize) -> usize {
 
 // --- The native-window handle published by the ArkTS side -------------------
 
-/// The bound surface, as one value.
+/// The bound surface, pointer and extent as one value under one lock, held
+/// across the blit so `release_surface` cannot free the window mid-frame (same
+/// trade as Android/Flutter); three atomics could mix a pointer with the next
+/// bind's extent. Stored as an address because raw pointers are not `Send`.
 ///
-/// Three independent atomics would let `present_frame` read the pointer from one
-/// bind and the extent from the next, or read a window id that
-/// `release_surface` already dropped. One lock covers both the pointer and its
-/// extent, and it is held across the blit so `release_surface` cannot free the
-/// window mid-frame — the same trade the Android and Flutter backends make.
-///
-/// The window is stored as an address because a raw pointer is not `Send`, and
-/// a `static Mutex` needs `Sync`.
-/// Pixels per logical point of the display, set by the ArkTS shell.
-///
-/// 1.0 means "logical points are pixels", which is what a desktop means and
-/// wrong on every phone: presenting a logical-sized frame into a 3x surface
-/// shows one corner.
+/// Pixels per logical point, set by the ArkTS shell; 1.0 means logical points
+/// are pixels, which is wrong on a 3x phone (only one corner would show).
 static DISPLAY_SCALE: std::sync::atomic::AtomicU32 =
     std::sync::atomic::AtomicU32::new(1.0f32.to_bits());
 
@@ -263,18 +255,13 @@ pub unsafe extern "C" fn floom_harmony_text_input(ptr: *const u8, len: usize) {
 #[cfg(target_env = "ohos")]
 static BACK_REQUESTS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 
-/// Records one "go back" and returns. Called from the shell's back handler.
+/// Records one "go back" and returns, called from the shell's back handler.
 ///
 /// # Safety
+/// Touches only an atomic; `unsafe` only because the shell's FFI declaration is.
 ///
-/// Touches only an atomic, so it is safe to call from any thread; `unsafe` only
-/// because the shell's foreign-function declaration makes it so.
-/// The address ArkTS handed over for the drive channel.
-///
-/// An OpenHarmony ability cannot be given an environment variable and a system
-/// property is not writable from a shell here, so the launch parameters are the
-/// honest channel: `aa start ... --ps floom_drive 127.0.0.1:7912` reaches
-/// `want.parameters`, ArkTS forwards it once, and this is where it waits.
+/// Drive channel: an ability cannot take an env var, so ArkTS launch parameters
+/// carry it — `aa start ... --ps floom_drive 127.0.0.1:7912` → `want.parameters`.
 #[cfg(target_env = "ohos")]
 static DRIVE_ADDRESS: Mutex<Option<String>> = Mutex::new(None);
 
@@ -346,13 +333,11 @@ struct Bound {
 
 /// Bind the `OHNativeWindow*` from `OH_NativeXComponent_GetNativeWindow`.
 ///
-/// Returns false for a null handle or a non-positive extent. The pointer is
-/// borrowed, not owned: the XComponent keeps it alive until
-/// [`floom_harmony_release_surface`].
+/// Returns false for a null handle or non-positive extent. Borrowed, not owned:
+/// the XComponent keeps it alive until [`floom_harmony_release_surface`].
 ///
 /// # Safety
-/// `window` must be a live `OHNativeWindow*` kept alive until
-/// [`floom_harmony_release_surface`].
+/// `window` must be live until [`floom_harmony_release_surface`].
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn floom_harmony_bind_surface(
     window: *mut c_void,
@@ -380,12 +365,11 @@ pub unsafe extern "C" fn floom_harmony_bind_surface(
 /// Present one RGBA8 frame into the bound native window.
 ///
 /// `len` must be at least `width * height * 4`. On the OHOS target the frame is
-/// blitted into a buffer requested from the window and flushed to the
-/// compositor; off-target it is inert, so host tests can call it safely.
+/// blitted into a buffer from the window and flushed; off-target it is inert.
 ///
 /// # Safety
-/// `rgba` must point to at least `len` readable bytes; the bound native window
-/// must still be alive (see [`floom_harmony_bind_surface`]).
+/// `rgba` must hold `len` readable bytes; the bound window must be alive
+/// (see [`floom_harmony_bind_surface`]).
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn floom_harmony_present_frame(
     rgba: *const u8,
@@ -443,17 +427,14 @@ pub fn present(frame: &[u8], width: u32, height: u32) -> bool {
     }
 }
 
-/// Present one RGBA8 frame into a native window the caller holds.
+/// Present one RGBA8 frame into a caller-held native window.
 ///
-/// The same blit as [`present`], without the bound-surface statics: the winit
-/// driver owns the window (`WindowExtOhos::native_window_ptr`) and presents
-/// through this, so a frame never depends on a global that a different thread
-/// may have released. Off-target this is inert and returns false, like
-/// [`present`].
+/// Same blit as [`present`], without bound-surface statics: the winit driver
+/// owns the window (`WindowExtOhos::native_window_ptr`), so no frame depends on
+/// a global another thread could release. Off-target returns false.
 ///
 /// # Safety
-/// `window` must be a live `OHNativeWindow*`, and `frame` must hold
-/// `width * height * 4` bytes.
+/// `window` must be a live `OHNativeWindow*`; `frame` holds `width * height * 4` bytes.
 pub unsafe fn present_to(
     window: *mut std::ffi::c_void,
     frame: &[u8],
@@ -481,18 +462,14 @@ pub unsafe fn present_to(
     }
 }
 
-/// Present one RGBA8 frame into a window the caller holds, safely.
+/// Present one RGBA8 frame into a caller-held window, safely.
 ///
-/// The caller's contract, and the reason this is not `unsafe`: `window` must come
-/// from a live ArkUI surface (the winit driver takes it from
-/// `WindowExtOhos::native_window_ptr`) and must not have been released. A driver
-/// that follows that rule — it clears its handle in `destroy_surfaces` — cannot
-/// pass a dangling one.
-// The lint is right in general — a raw pointer argument can be anything — and
-// wrong here: the caller cannot construct one, it arrives from
-// `WindowExtOhos::native_window_ptr()` on a window this driver owns and clears
-// on `destroy_surfaces`. Making the function `unsafe` instead would push the
-// obligation into the facade, which forbids unsafe code entirely.
+/// `window` must come from a live ArkUI surface
+/// (`WindowExtOhos::native_window_ptr`) and not have been released; the driver
+/// clears its handle in `destroy_surfaces`, so it cannot pass a dangling one.
+// The lint is right that raw pointers can be anything, but wrong here: callers
+// cannot construct one outside the driver-owned window. Making this `unsafe`
+// would push the obligation into the facade, which forbids unsafe code.
 #[allow(clippy::not_unsafe_ptr_arg_deref)]
 pub fn present_into_window(
     window: *mut std::ffi::c_void,
@@ -592,15 +569,14 @@ mod native {
         fn munmap(addr: *mut c_void, len: usize) -> c_int;
     }
 
-    /// Request a buffer, blit the frame honouring the buffer's stride, flush.
+    /// Request a buffer, blit honouring its stride, flush.
     ///
-    /// Every path that returns after `RequestBuffer` either flushes or aborts
-    /// the buffer: the queue owns it from that moment, and leaving without
-    /// returning it stalls the queue after a few frames (which on a device looks
-    /// like a freeze, not an error).
+    /// Every path after `RequestBuffer` either flushes or aborts the buffer:
+    /// the queue owns it, and returning it stalls the queue after a few frames
+    /// (a device freeze, not an error).
     ///
-    /// SAFETY: `window` is a live `OHNativeWindow*` borrowed from the
-    /// XComponent; `frame` is `w * h * 4` RGBA8 bytes.
+    /// SAFETY: `window` is a live `OHNativeWindow*` from the XComponent;
+    /// `frame` is `w * h * 4` RGBA8 bytes.
     pub(super) unsafe fn present(window: *mut c_void, frame: &[u8], w: usize, h: usize) -> bool {
         // Configure the buffer queue before RequestBuffer: geometry is required
         // by the SDK, and asking for RGBA8888 + CPU-readable/writable DMA makes

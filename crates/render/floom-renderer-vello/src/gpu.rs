@@ -1,52 +1,20 @@
 // SPDX-License-Identifier: MIT
-//! A real GPU presenter: wgpu swap-chain + vello rasterisation.
+//! Real GPU presenter: wgpu swap-chain + vello rasterisation.
 //!
-//! This is what turns a [`Scene`] into pixels in an actual window. The pipeline
-//! is the one vello recommends, and it has three stages:
-//!
-//! ```text
-//!   floom Scene ──▶ vello Scene ──▶ Rgba8Unorm texture ──▶ swap-chain ──▶ screen
-//!                  (translation)     (vello computes)      (blit)         (present)
-//! ```
-//!
-//! Vello renders into a fixed-format storage texture rather than directly into
-//! the swap-chain, because swap-chain formats differ per platform and vello's
-//! compute pipelines need `Rgba8Unorm` storage support. A `TextureBlitter`
-//! copies the result across, which is what makes one code path work on Metal,
-//! Vulkan and D3D12 alike.
-//!
-//! ## Why `unsafe` appears here
-//!
-//! wgpu wants to own the window while a surface exists (`create_surface` takes
-//! an owned handle). We do not have one: the ABI hands over borrowed raw handles
-//! so the render layer never depends on a windowing library. The bridge is
-//! `create_surface_unsafe`, whose safety contract is exactly the one
-//! [`AttachedSurface`] documents — the handles outlive the surface. There is one
-//! `unsafe` block in this file, it is the only place the borrowed handles are
-//! turned into a live resource, and the invariant is enforced by
-//! [`VelloGpuPresenter::detach`] plus the app layer's drop order.
-//!
-//! ## Image texture caching
-//!
-//! Vello keeps its own GPU-side image atlas keyed by `ImageData`'s blob id —
-//! and `Blob::new` mints a *fresh* id on every call. Building the
-//! [`ImageBrush`] per frame (as this used to do) therefore defeats vello's
-//! atlas: every frame looked like a brand-new image and re-uploaded the full
-//! bitmap. The presenter now caches one `ImageBrush` per image resource
-//! (keyed by the resource's generational id) and reuses it across frames, so
-//! pixels upload once per registration, not once per frame. Cached entries not
-//! referenced by the current frame are pruned, so evicted/replaced resources
-//! never leak.
+//! `Scene` → vello `Scene` → `Rgba8Unorm` texture → swap-chain → screen.
+//! Vello needs `Rgba8Unorm` storage rather than the platform swap-chain format,
+//! so [`TextureBlitter`] copies across; one path for Metal, Vulkan and D3D12.
+//! `create_surface_unsafe` bridges borrowed ABI handles ([`AttachedSurface`]);
+//! [`VelloGpuPresenter::detach`] plus drop order uphold its contract.
+//! `ImageBrush`es are cached per image resource id — `Blob::new` mints a fresh
+//! id per call, so rebuilding per frame defeated vello's atlas; unused entries
+//! are pruned.
 
 //! ## Incremental encode
 //!
-//! Vello's `Scene` is a command list, so there is no retained tree to diff —
-//! but there is something better to cache. Each scene node's commands are
-//! encoded into its own fragment keyed by the node's (stable) id, and reused
-//! wholesale while the node's payload hash is unchanged: a frame where one
-//! widget moved re-encodes that one widget and appends the rest. Fragments
-//! also pin the image brushes their commands were built from, so a reused
-//! fragment never has its texture evicted from under it.
+//! Commands are encoded into fragments keyed by stable node id and payload
+//! hash, so a frame that moves one widget re-encodes only that fragment.
+//! Fragments pin the image brushes they used so reused ones keep their textures.
 
 use floom_renderer::{
     AttachedSurface, DegradationReport, ExternalFrame, ExternalTextureCache, ExternalTextureStats,
@@ -102,41 +70,20 @@ pub struct ShadowBlurRect {
     pub color: PenikoColor,
 }
 
-/// CSS's `box-shadow` blur length, expressed as a Gaussian σ.
+/// CSS `box-shadow` blur length as a Gaussian σ.
 ///
-/// CSS defines the blur radius as the point where the kernel's response has
-/// fallen to half, and a Gaussian's σ is where it has fallen to `e^-1/2` —
-/// the two are not the same number, and using one for the other makes every
-/// shadow the wrong softness. `sqrt(ln 2 / 2)` is the ratio between them.
-///
-/// This is the one conversion the software backend does *not* make: its
-/// three-pass box filter is a different approximation, and matching σ to σ
-/// would not match pixel to pixel. What matches is the *visible* softness,
-/// and each backend's own approximation is what produces it.
+/// CSS's half-response radius and σ (`e^-1/2`) differ by `sqrt(ln 2 / 2)`.
+/// Software's three-pass box filter matches visible softness, not σ, so it does
+/// not make this conversion.
 pub const CSS_BLUR_TO_SIGMA: f64 = 0.832_554_611_157_697_8; // sqrt(ln 2 / 2)
 
 /// Folds a [`Shadow`] into vello's blur primitive.
 ///
-/// # Where each shadow parameter goes
-///
-/// * `offset_x` / `offset_y` — translate the rect. The primitive blurs
-///   whatever rect it is handed, at that rect's position, so moving the rect
-///   is the only way to move the shadow.
-/// * `spread` — grows the rect and the corner radius, keeping the centre
-///   fixed. This is the CSS reading (dilate the silhouette, *then* blur), and
-///   it is the one `shadow_spread.rs` pins on the software side: folding
-///   spread into the blur instead produces a fatter, softer shadow, which is
-///   a different effect rather than a more or less visible one.
-/// * `blur` — becomes the σ, via [`CSS_BLUR_TO_SIGMA`].
-/// * `color` — the blurred fill.
-///
-/// # What it does not do
-///
-/// The spread grows the rect on all four sides *including the corners*, which
-/// is what CSS specifies for a box-shadow. It cannot do more than that: vello
-/// blurs a rounded rectangle, so any silhouette that is not one — a path, a
-/// glyph run — has no representation here, and the caller counts a skip
-/// rather than drawing an approximation nobody asked for.
+/// `offset_x`/`offset_y` translate the rect (vello blurs the rect it is given);
+/// `spread` grows rect and corner radius (CSS dilate-then-blur, pinned by
+/// `shadow_spread.rs`); `blur` becomes σ via [`CSS_BLUR_TO_SIGMA`]; `color`
+/// fills. Only rounded rects have a representation — paths and glyph runs are
+/// counted as skips rather than approximated.
 pub fn shadow_blur_rect(bounds: Rect, radius: f64, shadow: &floom_types::Shadow) -> ShadowBlurRect {
     // A negative spread erodes, and an erosion that closes on the centre
     // would leave a negative width. Clamping at zero keeps the primitive's
@@ -165,14 +112,8 @@ pub fn shadow_blur_rect(bounds: Rect, radius: f64, shadow: &floom_types::Shadow)
 
 /// Draws `brush` inside `transform`, dimmed to `alpha`.
 ///
-/// vello 0.7 has no per-draw alpha: `fill` stops at the brush and
-/// `draw_image` takes nothing but a brush and a transform. So a faded image is
-/// a one-draw layer with the alpha on the layer instead, clipped to the image's
-/// own rectangle *in its own transform* — the layer then covers exactly the
-/// pixels the image would have covered, and nothing else picks up the alpha.
-///
-/// The opaque case skips the layer entirely: pushing one costs an offscreen
-/// pass, and almost every image on screen is fully opaque.
+/// vello 0.7 has no per-draw alpha, so a faded image uses a one-draw layer
+/// clipped to the image's transformed rect. Opaque images skip the layer.
 fn draw_image_at(
     target: &mut VelloScene,
     brush: &ImageBrush,
@@ -333,17 +274,11 @@ struct ScratchTarget {
     height: u32,
 }
 
-/// A filter scope whose content has to be rendered as its own pass.
+/// A filter scope whose content must render as its own pass.
 ///
-/// vello rasterises once, at the end of the whole scene, so "the content of
-/// this scope, as pixels" does not exist while the walk is running. The scope's
-/// stream span is recorded instead, and rendered on its own afterwards, then
-/// blurred and composited back where the scope was.
-///
-/// A span rather than a copy of the nodes: the walk already knows how to turn
-/// any node into commands, so the cheap thing is to remember *which* nodes and
-/// re-walk them — and that keeps one encoder rather than two that could
-/// disagree.
+/// Vello rasterises once at the end of the scene, so scope pixels do not exist
+/// during the walk. Record the node span and re-walk it afterwards with the
+/// same encoder, then blur and composite back.
 #[derive(Debug)]
 struct PendingFilterScope {
     filter: floom_types::Filter,
@@ -823,20 +758,10 @@ fn kurbo_join(join: floom_types::LineJoin) -> KurboLineJoin {
 
 /// Opens a clip layer for `region`.
 ///
-/// Vello has no scissor: a clip is a layer, which is why the renderer pushes
-/// one per region rather than intersecting rectangles. The region arrives in
-/// absolute logical coordinates, so a path region also carries the translate
-/// that places its own coordinates — `push_clip_layer` applies its `transform`
-/// to the clip shape alone and leaves the rest of the stream alone.
-///
-/// `transform` is the affine the clipped content is drawn under — the same
-/// `shift * group_affine` every fragment around the clip is appended with. The
-/// clip is a window into that same space, so it must be mapped through it too;
-/// pushing it at identity instead made the window sit where content only lands
-/// when the scale factor is 1 and the frame is full, which meant every clipped
-/// subtree (the devtools panel's scroll viewport was the first one in a real
-/// window) vanished on any HiDPI display: the content was scaled to device
-/// pixels while the clip stayed in logical ones.
+/// Vello has no scissor: each region is a layer. `transform` is the affine the
+/// clipped content is drawn under (`shift * group_affine`), so the clip must be
+/// mapped through it too — pushing at identity made clipped subtrees vanish on
+/// HiDPI displays (devtools scroll viewport was the first case).
 fn push_clip_region(scene: &mut VelloScene, region: &ClipRegion, transform: Affine) {
     match region {
         ClipRegion::Rect(bounds) => {
@@ -984,34 +909,22 @@ impl std::fmt::Debug for VelloGpuPresenter {
     }
 }
 
-/// The one transform between the scene and the target.
+/// One transform between scene (logical units) and target (device pixels).
 ///
-/// The scene is authored in logical units; the target is in device pixels. A
-/// point is therefore scaled by the display density first and then shifted by
-/// the damaged region's *device-space* origin (see [`VelloGpuPresenter::damage_region`],
-/// which converts the scene's logical damage into device pixels). Both halves
-/// matter. Without the scale the app paints 1:1 into a `scale`-times-larger
-/// target — half size in the corner of a 2× display — while hit-testing still
-/// converts the pointer *into* logical units, so every tap lands at `1/scale`
-/// of where the widget is drawn. With the translate composed on the other side
-/// the offset would itself be scaled, and a partially rasterised frame would
-/// land displaced.
+/// Scale by display density, then shift by the damaged region's *device-space*
+/// origin ([`VelloGpuPresenter::damage_region`]). Composing the shift on the
+/// other side would scale the offset and displace partial frames.
 fn scene_transform(offset: (f64, f64), scale: f64) -> Affine {
     // kurbo composes `a * b` as "apply `b` first", so this scales and then
     // translates — the order the two halves need.
     Affine::translate((-offset.0, -offset.1)) * Affine::scale(scale)
 }
 
-/// The size a glyph run must be rasterised at, and the transform that cancels
-/// the extra factor again.
+/// Glyph rasterisation size and the transform cancelling the extra factor.
 ///
-/// Vello flattens a glyph's outline at `font_size` and then applies the run's
-/// transform — which, for us, is the one carrying the display scale. Handing it
-/// the logical size therefore flattens a 20px glyph and magnifies the resulting
-/// polygon by the display density: on a 2.75× phone every curve comes out as
-/// visible straight segments. Rasterising at `font_size * scale` and undoing
-/// that factor with `glyph_transform` keeps the on-screen size identical and
-/// puts the outline's resolution at the pixels it lands on.
+/// Vello flattens outlines at the size handed then applies the run transform
+/// (display scale). Rasterise at `font_size * scale` and undo it via
+/// `glyph_transform`, or curves turn into visible straight segments on phones.
 fn device_glyph_scale(font_size: f32, scale: f64) -> (f32, Option<Affine>) {
     if !scale.is_finite() || scale <= 0.0 || (scale - 1.0).abs() <= f64::EPSILON {
         return (font_size, None);
@@ -1277,20 +1190,12 @@ impl VelloGpuPresenter {
         self.stats
     }
 
-    /// Hands the presenter a frame of a texture the framework does not own —
-    /// a `Texture`-mode participant's contents.
+    /// Hands the presenter one frame of a framework-unowned texture.
     ///
-    /// Call it once per produced frame, before the frame that draws it. The
-    /// answer is the whole point: content slower than the display refresh (a
-    /// 30 fps stream in a 60 fps app, a map that is not moving, a paused video)
-    /// answers [`ImportDecision::Unchanged`] and costs nothing at all.
-    ///
-    /// The resource id is the identity, not the frame, so a refresh keeps
-    /// everything keyed on it and costs one upload rather than a second
-    /// texture. Cached fragments that drew this resource are dropped, because
-    /// vello commands embed the brush they were built from: a reused fragment
-    /// would otherwise keep drawing the pixels it was built with, which is
-    /// exactly the "frozen video" bug of device case D8.
+    /// Call before the frame that draws it. Resource id is the identity, so a
+    /// refresh costs one upload rather than a second texture. Cached fragments
+    /// embedding the brush are dropped, or they would keep drawing stale pixels
+    /// (device case D8). [`ImportDecision::Unchanged`] costs nothing.
     pub fn import_texture(&mut self, frame: ExternalFrame) -> ImportDecision {
         let key = frame.resource.raw();
         let (width, height) = (frame.width, frame.height);
@@ -1326,15 +1231,11 @@ impl VelloGpuPresenter {
         self.external.contains(resource)
     }
 
-    /// Drops external textures that are neither still being produced nor still
-    /// drawn by a cached node.
+    /// Drops external textures neither produced nor drawn by a cached node.
     ///
-    /// Driven from the fragment table rather than from the encode loop, because
-    /// it has to run on *skipped* frames too: a producer going quiet is not
-    /// scene damage, so a frame the presenter has nothing to draw is precisely
-    /// when a texture most needs dropping. On a skipped frame the fragments are
-    /// the last encoded frame's, which is the current scene by definition —
-    /// nothing changed, or the frame would not have been skipped.
+    /// Driven from the fragment table so it also runs on skipped frames: a quiet
+    /// producer is not scene damage, so a skipped frame is exactly when a texture
+    /// most needs dropping.
     fn prune_external(&mut self) {
         let referenced: HashSet<u64> = self
             .fragments
@@ -1375,15 +1276,10 @@ impl VelloGpuPresenter {
         format!("{} ({:?})", info.name, info.backend)
     }
 
-    /// Bytes the driver says this device has allocated, where the backend keeps
-    /// a counter for it.
+    /// Driver-reported allocated bytes, where the backend keeps a counter.
     ///
-    /// This is the only VRAM number a portable renderer can hand out: wgpu has
-    /// no `get_vram`, so the Metal device's own `currentAllocatedSize` is read
-    /// through the HAL. Everything else — how the driver counts live buffers,
-    /// what it keeps after a free — is Apple's definition, not ours, so the
-    /// figure answers "did this grow while frames went by", not "how much VRAM
-    /// does Floom need".
+    /// wgpu has no `get_vram`; Metal's `currentAllocatedSize` comes through the
+    /// HAL. Use it to see growth over frames, not as Floom's VRAM requirement.
     #[cfg(target_os = "macos")]
     pub fn allocated_bytes(&self) -> Option<u64> {
         // SAFETY: `as_hal` only hands out a guard; nothing here destroys the
@@ -1394,25 +1290,14 @@ impl VelloGpuPresenter {
         Some(raw.current_allocated_size())
     }
 
-    /// Rasterise `scene` into an offscreen `width × height` RGBA texture and
-    /// read the pixels back to the CPU.
+    /// Rasterise `scene` into an offscreen `width × height` RGBA texture and read
+    /// the pixels back to the CPU — the GPU path's pixel evidence without a window.
     ///
-    /// This is the GPU path's *pixel* evidence, and the only route to it that
-    /// does not need a window: everything else here paints into a swap-chain
-    /// image whose pixels nobody can inspect. The point is a regression net
-    /// over the rasteriser itself — a pixel-level golden catches "the shadow
-    /// stopped being drawn" or "the clip moved by the display scale", neither
-    /// of which any counter in [`GpuFrameStats`] can see.
-    ///
-    /// Deliberately not a `Presenter` method: a `Presenter` is driven by a
-    /// window and a damage region, and the honest answer to "draw this once,
-    /// now, into a buffer I own" is a separate entry point rather than a
-    /// half-attached surface.
-    ///
-    /// Returns pixels top-to-bottom, four bytes each, in `Rgba8Unorm` — the
-    /// format [`floom_renderer::PixelSnapshot::of_buffer`] takes. `None` when
-    /// the extent is empty or the readback could not be mapped; the caller is
-    /// expected to treat that as "no evidence", not as a pass.
+    /// A regression net for the rasteriser itself (shadow stopped drawing, clip
+    /// moved by display scale), which no [`GpuFrameStats`] counter can see.
+    /// Separate entry point rather than a `Presenter` method, which is driven by a
+    /// window and damage region. Returns `Rgba8Unorm` bytes top-to-bottom, or
+    /// `None` on empty extent / unmappable readback (no evidence, not a pass).
     pub fn render_offscreen(
         &mut self,
         scene: &Scene,
@@ -1487,15 +1372,9 @@ impl VelloGpuPresenter {
         self.size = floom_types::Size::new(f64::from(width) / scale, f64::from(height) / scale);
         self.scale = scale;
         self.needs_present = true;
-        // The encoding pass is the thing under test: it is where clips,
-        // shadows and the display scale are applied. Reusing it verbatim is
-        // what makes this a regression net for the real path rather than for a
-        // second implementation that could drift.
-        //
-        // The stats it returns are kept, because the offscreen path is a
-        // *rendering* path like any other: a caller that renders a snapshot
-        // asks the presenter what it drew, and the answer has to be the one
-        // this frame produced rather than the last window frame's.
+        // Reuse the encoding pass verbatim: it is where clips, shadows and
+        // display scale are applied, making this a net for the real path.
+        // Keep its stats too — this is a rendering path like any other.
         let encoded = self.encode(scene, resources, (0.0, 0.0));
         self.stats.rects = encoded.rects;
         self.stats.glyph_runs = encoded.glyph_runs;
@@ -1518,24 +1397,11 @@ impl VelloGpuPresenter {
         self.rasterize_offscreen_inner(width, height, measure)
     }
 
-    /// Rasterises the encoded `vello_scene` into a fresh offscreen texture and
-    /// reads the RGBA back.
-    ///
-    /// The GPU half of [`Self::render_offscreen`], split out so the filter path
-    /// can render several scene segments through it. A second pass into the
-    /// *same* texture would not compose — vello clears the target per call, a
-    /// fact worth stating because the obvious "just render the next segment
-    /// again" is exactly what does not work.
-    ///
-    /// The base is **transparent**, and that is the opposite of the window's.
-    /// A window is opaque, so the area the scene does not cover has to be
-    /// white or black text on it is invisible — that is why the present path
-    /// below clears white. This path is a *readback*: the pixels it returns
-    /// are read back and compared against what a scene should have drawn, and
-    /// "nothing was drawn" has to read as alpha 0 rather than as opaque
-    /// white. Clearing white here made every pixel-absence assertion
-    /// vacuous — an empty scene read back as a sheet of white paper, and the
-    /// clip, shadow and filter-scope tests failed on it.
+    /// Rasterises encoded `vello_scene` offscreen and reads RGBA back (GPU half of
+    /// [`Self::render_offscreen`], split out for the multi-segment filter path).
+    /// Vello clears its target per call, so a second pass into the same texture
+    /// would not compose. Base is **transparent**, unlike the opaque window path:
+    /// readback needs "nothing drawn" to read as alpha 0, not white paper.
     fn rasterize_offscreen(&mut self, width: u32, height: u32) -> Option<Vec<u8>> {
         self.rasterize_offscreen_inner(width, height, false)
             .map(|(pixels, _)| pixels)
@@ -1704,30 +1570,13 @@ impl VelloGpuPresenter {
         Some(())
     }
 
-    /// Renders each filter scope found by the last `encode`, blurs it, and
-    /// draws the result over the main scene.
+    /// Renders each filter scope from the last `encode`, blurs it, and composites
+    /// over the main scene; returns how many scopes blurred.
     ///
-    /// The mechanism is the one `run_shader_to_image` already uses — render
-    /// offscreen, read back, hand the pixels to vello as an image — applied to
-    /// scene *content* instead of a shader program. Three things make it work:
-    ///
-    /// 1. **The span, not the stream.** Each scope re-walks only its own nodes
-    ///    into a fresh scene, so the blur sees the scope's content and nothing
-    ///    else. Blurring the whole frame and masking it would smear across the
-    ///    scope's boundary, which is the bug a naive layer-based approach has.
-    /// 2. **The shared kernel.** `floom_renderer::blur::blur_rgba` is the same
-    ///    function the software rasteriser uses, so a `Filter::blur(8.0)` looks
-    ///    the same on both backends. A second implementation here would drift.
-    /// 3. **Cover, not blend.** The unblurred content is already in the main
-    ///    scene underneath; the blurred image is drawn opaque over the same
-    ///    rect, so it hides its own source rather than compositing with it
-    ///    (which would double every edge).
-    ///
-    /// Bounds come from the scope's contents grown by the filter's reach — a
-    /// blur reads pixels outside what it writes, so a tight box would clip the
-    /// halo. Returns how many scopes were actually blurred; a scope that failed
-    /// to render is counted as skipped rather than silently leaving sharp
-    /// content described as filtered.
+    /// Re-walk only the scope's span (blur cannot smear across its boundary), reuse
+    /// `floom_renderer::blur::blur_rgba` so both backends agree, and draw blurred
+    /// opaque over the unblurred copy. Bounds grow by the filter's reach so the
+    /// halo is not clipped; failed renders count as skipped.
     fn render_filter_scopes(
         &mut self,
         scene: &Scene,
@@ -2045,15 +1894,10 @@ impl VelloGpuPresenter {
                     }
                     continue;
                 }
-                // A filter scope needs pixels vello cannot produce inline: its
-                // rasterisation happens once, at the end of the whole scene, so
-                // there is no point inside the walk where "the content so far"
-                // exists as pixels. So the walk records the scope's *span* and
-                // carries on drawing its contents into the main scene exactly
-                // as before; `render_filter_scopes` then renders that span on
-                // its own, blurs the readback, and composites the result over
-                // the top. The unblurred copy underneath is invisible because
-                // the blurred one covers it.
+                // Vello rasterises once at the end, so scope pixels do not exist
+                // mid-walk. Record the span, keep drawing into the main scene,
+                // then render/blur/composite the span over the top (the blurred
+                // copy covers the unblurred one beneath).
                 SceneNode::FilterPush { filter } => {
                     if open_scope.is_none() && !filter.is_identity() {
                         open_scope = Some((here + 1, *filter));
@@ -2281,24 +2125,13 @@ impl VelloGpuPresenter {
                     if run.font.data.as_ref().is_empty() {
                         continue;
                     }
-                    // Parley positions glyphs relative to the run origin;
-                    // the scene node carries the text block origin. Vello
-                    // wants pixel-space glyph coordinates, so fold both
-                    // offsets into the transform and pass glyph positions
-                    // through untouched.
-                    //
-                    // The display scale does *not* belong in this transform:
-                    // the fragment is appended under `shift * group_affine`,
-                    // and `Encoding::append` left-multiplies that same affine
-                    // into every glyph run's transform
-                    // (`run.transform = transform * run.transform`). It does
-                    // belong in the rasterisation size, though: vello flattens
-                    // the outline at the size it is handed and then scales the
-                    // polygon, so passing the logical size would flatten 20px
-                    // text and blow it up by the density — blocky on a phone.
-                    // `device_glyph_scale` hands over the device size and
-                    // cancels the extra factor, so the ink lands at the same
-                    // place at the device's resolution.
+                    // Parley positions glyphs relative to the run origin, the
+                    // scene node carries the block origin, and vello wants
+                    // pixel-space coordinates: fold both into the transform.
+                    // Display scale belongs in rasterisation size via
+                    // `device_glyph_scale`, not here — `Encoding::append`
+                    // already left-multiplies the fragment's affine into each
+                    // glyph run, so adding it again would double the scale.
                     let transform =
                         Affine::translate((origin.x + run.origin.x, origin.y + run.origin.y));
                     let (font_size, glyph_transform) =
@@ -2518,48 +2351,15 @@ impl VelloGpuPresenter {
                 }
             }
             SceneNode::BackdropFilter { .. } => {
-                // Nothing to draw: what this node asks for is a filter over
-                // pixels that have already been rasterised, which vello cannot
-                // reach into. The skip is the record — a silent no-op would
-                // leave a frosted panel reading as plain transparency.
+                // Nothing to draw: a backdrop filter needs already-rasterised
+                // pixels, which vello cannot reach. Record the skip so a
+                // frosted panel never reads silently as transparency.
                 //
-                // # Why this one is not implementable, and was checked
-                //
-                // The shadow next door *was* implementable and only looked
-                // blocked, so this arm says what was actually verified rather
-                // than repeating a doc claim:
-                //
-                // 1. **No command reads back rasterised pixels.** Vello's
-                //    whole vocabulary is 13 commands (`CMD_FILL` … `CMD_BLUR_RECT`,
-                //    `shader/shared/ptcl.wgsl`). Not one takes the frame buffer
-                //    as an input. `draw_blurred_rounded_rect` blurs a shape it
-                //    is *given*; it never looks at what is already there.
-                // 2. **The layer mechanism composites, it does not process.**
-                //    `push_layer` / `pop_layer` carry a blend mode and an
-                //    alpha; the fine shader's `CMD_END_CLIP` does
-                //    `blend_mix_compose(bg, fg, blend)` and nothing else. There
-                //    is no hook between "the layer finished drawing" and "the
-                //    layer lands on the frame".
-                // 3. **The raster happens once, at the end.** A `BackdropFilter`
-                //    node sits *mid-stream*: everything before it is encoded
-                //    into `self.vello_scene` and nothing has been rasterised
-                //    yet, because `render_to_texture` runs after the whole
-                //    walk. Honouring the node would mean rasterising the
-                //    prefix, reading it back, blurring it, drawing the result
-                //    as an image, then rasterising the suffix into the same
-                //    target — and the API renders one scene per call, so the
-                //    two halves cannot be composed into one frame without a
-                //    full intermediate target and a second blit.
-                //
-                // That third point is the structural one: it is not a missing
-                // blur, it is a missing *place to stand*. The software backend
-                // can do it only because it owns the pixel buffer and can read
-                // and write it mid-walk.
-                //
-                // The readback path this crate *does* have — `run_shader_to_image`
-                // — cannot be reused here: a shader generates its pixels from a
-                // program, while a backdrop filter needs pixels that already
-                // exist, and those are not available until the frame ends.
+                // Verified: vello 0.7's 13 commands take no framebuffer input;
+                // layers blend but cannot process their own pixels; and
+                // rasterisation happens once after the whole walk, so a
+                // mid-stream node has nothing to read. `run_shader_to_image`
+                // generates pixels, it cannot consume existing ones.
                 stats.filter_skips += 1;
             }
             // Markers are consumed by the walk in `encode`, before it reaches
@@ -2572,16 +2372,13 @@ impl VelloGpuPresenter {
         stats
     }
 
-    /// Renders a custom-shader program into an offscreen `pw x ph` texture,
-    /// reads the pixels back to the CPU, turns them into an [`ImageBrush`] that
-    /// vello can composite, and draws that image into `target` at `bounds`.
+    /// Runs a custom-shader program offscreen, reads the pixels back into an
+    /// [`ImageBrush`], and draws it at `bounds`.
     ///
-    /// vello 0.7 has no way to import a GPU texture as a scene input, so the
-    /// readback is the only route that keeps the shader's z-order, clip,
-    /// transform and damage behaviour identical to a rect's — the pixels are
-    /// an ordinary image node in the live scene. Returns the brush's cache key
-    /// on success, `None` when the readback could not be mapped (never silently
-    ///: the caller counts a skip so the degradation is visible).
+    /// vello 0.7 cannot import a GPU texture as scene input, so readback is the
+    /// only route that keeps a shader's z-order, clip, transform and damage
+    /// identical to a rect's. Returns the brush's cache key, or `None` if the
+    /// readback could not be mapped (caller counts a visible skip).
     fn run_shader_to_image(
         &mut self,
         target: &mut VelloScene,
@@ -3292,35 +3089,14 @@ impl Presenter for VelloGpuPresenter {
         self.stats.frames
     }
 
-    /// Shadows on rects are drawn; filters and backdrop filters are not;
-    /// shaders are.
+    /// Rects get shadows; filters and backdrop filters do not; shaders do.
     ///
-    /// vello 0.7 grew a blur primitive (`draw_blurred_rounded_rect`), so a
-    /// rect's drop shadow is drawn rather than skipped. The bit is `true`
-    /// because the *shadow* is honoured, not because every shadow is: the
-    /// primitive blurs a rounded rectangle, so a path or a glyph run carrying
-    /// a shadow still has no representation and still lands in
-    /// `shadows_skipped`. A caller that needs to know which shapes get
-    /// shadows reads that counter, not this bit — a bit cannot carry a
-    /// per-shape answer, and one that claimed to would be lying.
-    ///
-    /// The two filter bits are `false` for a reason that is *not* the shadow's
-    /// reason, and the difference is worth stating because the two read alike
-    /// in a matrix:
-    ///
-    /// * `filters` — a filter scope is content drawn into an empty layer and
-    ///   then blurred. Vello's layers composite (a blend mode and an alpha)
-    ///   but never process, so there is no moment at which the layer's own
-    ///   pixels could be blurred before they land.
-    /// * `backdrop_filters` — a filter over pixels that are *already* on the
-    ///   frame. This is the harder one, and it is structural rather than a
-    ///   missing primitive: the raster happens once, after the whole scene has
-    ///   been encoded, so a mid-stream `BackdropFilter` node has nothing to
-    ///   read. See the `BackdropFilter` arm for the full account.
-    ///
-    /// Both are counted (`filters_skipped`), so the degradation is a number
-    /// rather than an absence. A custom shader it *can* run: the WGSL program
-    /// is compiled into a pipeline and rendered.
+    /// vello 0.7's `draw_blurred_rounded_rect` honours rect shadows; read
+    /// `shadows_skipped` for paths and glyph runs. Both filter bits are `false`
+    /// for different reasons: `filters` — layers composite but do not process
+    /// their own pixels; `backdrop_filters` — rasterisation happens after the
+    /// whole walk, so a mid-stream node has nothing to read (see its arm).
+    /// Both count in `filters_skipped`; WGSL shaders are compiled and rendered.
     fn capabilities(&self) -> RendererCapabilities {
         RendererCapabilities {
             shadows: true,
@@ -3340,15 +3116,11 @@ impl Presenter for VelloGpuPresenter {
 mod tests {
     use super::*;
 
-    /// The raw draw-tag word for vello's blurred-rounded-rect command.
+    /// Raw draw-tag word for vello's blurred-rounded-rect command.
     ///
-    /// `vello_encoding::DrawTag::BLUR_RECT` is not re-exported by `vello` —
-    /// only `Glyph` and `NormalizedCoord` are — so a test that wants to
-    /// *name* the command has to either add a dependency on a transitive
-    /// crate or spell the value. Spelling it is the smaller coupling: this is
-    /// a wire-format constant that changes only when the encoding changes,
-    /// and if it ever does, these tests are exactly where the breakage
-    /// should surface.
+    /// `vello_encoding::DrawTag::BLUR_RECT` is not re-exported by `vello`;
+    /// spelling the wire-format constant avoids a transitive dependency and
+    /// surfaces the breakage in these tests if the encoding ever changes.
     const BLUR_RECT_TAG: u32 = 0x2d4;
     /// `vello_encoding::DrawTag::COLOR` — a plain solid fill, spelled for the
     /// same reason as the blur tag above.
@@ -3488,14 +3260,9 @@ mod tests {
 
     /// A shadow must reach vello's command stream, not just the counters.
     ///
-    /// `shadows_drawn` going up is the *claim*; this is the *evidence*. The
-    /// encoding is public (`Scene::encoding`), so the test drives the same
-    /// call the encoder makes and then walks the draw tags looking for
-    /// `BLUR_RECT`. A backend that counted a shadow and encoded nothing would
-    /// pass every counter test and fail here.
-    ///
-    /// No GPU needed, which is what makes it worth having: the GPU path is
-    /// otherwise unverified on every machine without an adapter.
+    /// `shadows_drawn` is the claim; walking the public `Scene::encoding` draw
+    /// tags for `BLUR_RECT` is the evidence. No GPU needed, so this runs on
+    /// machines without an adapter.
     #[test]
     fn a_rects_shadow_reaches_the_command_stream() {
         let bounds = Rect {
@@ -3554,17 +3321,10 @@ mod tests {
 
     /// A backdrop filter draws nothing, and the command stream says so.
     ///
-    /// The claim in the arm's comment is that vello has nowhere to stand for
-    /// this request. The evidence is that the node produces **no draw tags at
-    /// all** — not a blurred rect, not a layer, nothing. A backend that
-    /// emitted an approximation would show up here as a tag, and one that
-    /// silently drew the content *sharp* would show up as a fill.
-    ///
-    /// No GPU needed, which is the point: this is the check that keeps the
-    /// `backdrop_filters: false` capability honest on machines that have no
-    /// adapter to run the raster on. `encode_node` only touches `self` for
-    /// texture caches a backdrop filter never reaches, so a presenter is built
-    /// opportunistically and the test skips where there is no adapter.
+    /// The node produces **no draw tags at all** — an approximation would show
+    /// as a blur tag, drawing content sharp as a fill. Keeps the
+    /// `backdrop_filters: false` capability honest without a GPU; the presenter
+    /// is built opportunistically where an adapter exists.
     #[test]
     fn a_backdrop_filter_emits_no_draw_command() {
         let Some(mut presenter) = presenter() else {
@@ -3677,16 +3437,9 @@ mod tests {
 
     /// Two image nodes differing only in alpha must not share a fragment.
     ///
-    /// The fragment cache keys on this fingerprint and bakes the brush into the
-    /// encoded commands, so an alpha left out of the key would keep serving the
-    /// fragment built at the old alpha — a picture frozen mid-fade, arriving
-    /// through the cache rather than through the clock. No GPU needed: the
-    /// fingerprint is pure.
-    /// A filter's radii are part of a node's fingerprint.
-    ///
-    /// The fragment cache keys on this hash, so radii left out of it would keep
-    /// serving the fragment encoded at the old blur — a frost that never
-    /// deepens, arriving through the cache rather than through the value.
+    /// The fragment cache keys on this fingerprint and bakes the brush into its
+    /// commands; omitting alpha would serve a picture frozen mid-fade. Pure CPU.
+    /// A filter's radii are part of the same fingerprint, for the same reason.
     #[test]
     fn a_filters_radii_are_part_of_its_fingerprint() {
         let push = |filter| node_fingerprint(&SceneNode::FilterPush { filter });
@@ -4563,18 +4316,11 @@ mod tests {
 
     /// A clip layer must carry the affine its content is drawn under.
     ///
-    /// The bug this is named after: the clip was pushed at identity while every
-    /// fragment around it was appended under `shift * group_affine`. The two
-    /// coincide only at scale 1 on a full frame, so nothing showed until a
-    /// clipped subtree reached a HiDPI display — where the content was scaled
-    /// to device pixels while the clip stayed in logical ones, and everything
-    /// inside it was clipped away. The devtools panel drew as a dark card with
-    /// no text in it: the card paints before the clip, so it survived, and
-    /// everything after it did not.
-    ///
-    /// Vello encodes the clip shape untransformed and records the affine in
-    /// the encoding's transform stream, which is what these assertions read.
-    /// Pure CPU work — no adapter needed, so this runs everywhere.
+    /// Regression: clip pushed at identity while every fragment was appended
+    /// under `shift * group_affine`, so HiDPI displays clipped away entire
+    /// subtrees (devtools panel showed a dark card with no text). Vello encodes
+    /// the clip shape untransformed and stores the affine in the transform
+    /// stream, which these assertions read. Pure CPU; no adapter needed.
     #[test]
     fn a_clip_layer_carries_the_affine_its_content_is_drawn_under() {
         let region = ClipRegion::Rect(Rect {

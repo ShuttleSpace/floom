@@ -107,13 +107,8 @@ impl PlatformCapabilities {
 
     /// What a platform that cannot compose native views can do.
     ///
-    /// A stand-in for a backend that does not exist yet, so it claims only
-    /// what a stand-in can honestly claim: a window, and — on the platforms
-    /// whose pointers are touches — a touch.
-    ///
-    /// Notably **not** a soft keyboard: the stand-in's IME is an in-memory
-    /// map, and a real backend adds [`Capability::IME`] when its keyboard
-    /// actually delivers text.
+    /// A stand-in claims only a window, plus a touch on touch platforms —
+    /// notably **not** [`Capability::IME`], since its IME is an in-memory map.
     pub fn unsupported_a11y_stub() -> Self {
         Self {
             caps: Capability::WINDOWING | Capability::TOUCH | Capability::SOFTWARE_RENDER,
@@ -186,18 +181,12 @@ impl PlatformCapabilities {
 
     /// What a HarmonyOS backend can do.
     ///
-    /// HarmonyOS is a unified OS — phone, tablet, PC — not an embedded board.
-    /// ArkUI owns the window, touch, IME and clipboard; the Rust half is a
-    /// `cdylib` N-API module that an ArkTS/HAP app loads, and an `XComponent`
-    /// hands it an `OHNativeWindow*` to present into (see `ohos-rs`). That makes
-    /// this a *windowed, native-view* platform, explicitly **not**
-    /// [`embedded_default`]: the software renderer is a choice forced by there
-    /// being no wgpu/OHOS GPU backend yet, not a statement about the OS.
-    ///
-    /// Only the bits with a wired path are claimed. `IME`, `CLIPBOARD` and
-    /// `ACCESSIBILITY` are real OS services here but reach the framework over
-    /// the ArkTS bridge, so they are added back by that bridge when it lands —
-    /// the same honesty rule [`android_default`] follows for the clipboard.
+    /// Unified OS (phone/tablet/PC), not embedded: ArkUI owns window, touch,
+    /// IME and clipboard while Rust runs as an `cdylib` N-API module presented
+    /// into an `XComponent`'s `OHNativeWindow*` (see `ohos-rs`). Software
+    /// rendering is forced by no wgpu/OHOS GPU backend, not by the OS. Only
+    /// wired bits are claimed; `IME`, `CLIPBOARD` and `ACCESSIBILITY` are added
+    /// by the ArkTS bridge when it lands, as [`android_default`] does.
     pub fn harmony_default() -> Self {
         Self {
             caps: Capability::WINDOWING
