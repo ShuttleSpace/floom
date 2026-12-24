@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: MIT
 //! Headless app shell for Floom 2.0.
 //!
-//! This is the missing piece that makes the 2.0 crates *runnable*: it owns a
-//! widget tree, drives layout, records paint output into a retained
-//! [`Scene`], routes input through the runtime's capture/bubble router, manages
-//! focus, and publishes a semantics tree. Nothing here touches a window system
-//! or a GPU — a real backend supplies a surface and pumps [`WidgetHost::frame`].
+//! Owns a widget tree, drives layout, records paint into a retained [`Scene`],
+//! routes input, manages focus and publishes a semantics tree. No window system
+//! or GPU — a backend supplies a surface and pumps [`WidgetHost::frame`].
 //!
 //! ```text
 //! mount(widget)  →  ElementId from runtime-core IdAllocator
@@ -189,18 +187,12 @@ struct Node {
     /// positionally via `Scene::upsert` (so unchanged payloads produce no
     /// damage), and leftovers are retired.
     scene_nodes: Vec<SceneNodeId>,
-    /// The `ClipPush`/`ClipPop` pair bracketing this node's subtree in the
-    /// scene's draw order, when the node's widget declares
-    /// [`Widget::clip`]. Both are `None` for every unclipped node.
+    /// `ClipPush`/`ClipPop` ids bracketing this node's subtree when its widget
+    /// declares [`Widget::clip`]; `None` for unclipped nodes.
     ///
-    /// They live here, not in `scene_nodes`, because a widget's own `paint`
-    /// cannot bracket the *descendants* it does not paint: the host walks the
-    /// subtree, so the host is the only party that knows where the bracket
-    /// ends. Holding the ids (rather than minting them per frame) is what
-    /// keeps the pair in place across frames — a scene node's position in the
-    /// draw order is the slot it was allocated in, so re-inserting them every
-    /// frame would append the pop *after* the whole scene instead of after
-    /// this subtree.
+    /// Kept here, not in `scene_nodes`, because only the host walks the subtree
+    /// and knows where the bracket ends. Held rather than re-minted per frame:
+    /// re-inserting them would append the pop after the whole scene.
     clip_push: Option<SceneNodeId>,
     clip_pop: Option<SceneNodeId>,
     /// The `GroupPush`/`GroupPop` pair bracketing this node's scene nodes
@@ -224,12 +216,10 @@ struct Node {
     /// Set while this node's participant is bound but off screen — clipped
     /// away by an ancestor, or hidden under a modal.
     ///
-    /// Such a node must not be reachable by the pointer at all. Withdrawing its
-    /// *native* claim is not enough: the node is still a widget in the tree, and
-    /// a deep node's region outranks a shallow one's, so an invisible surface
-    /// would keep eating clicks meant for whatever is painted where it used to
-    /// be — with nothing on screen to explain it. `false` for every node that
-    /// is not a hidden participant.
+    /// Such a node must be unreachable by the pointer: withdrawing its *native*
+    /// claim is not enough, because its deep hit region outranks shallow ones
+    /// and would keep eating clicks with nothing on screen to explain it.
+    /// `false` for every other node.
     native_hidden: bool,
     /// Set for `Text` leaves whose width/height is not pinned: they size
     /// themselves through a taffy measure callback reading this shared state,
@@ -287,22 +277,10 @@ pub const NOMINAL_FRAME_SECS: f64 = 1.0 / 60.0;
 struct TextMeasure {
     text: String,
     font_size: f32,
-    /// The width the measure closure last wrapped against — the `avail.width` it
-    /// was handed, *before* the layout engine rounds the leaf's box to whole
-    /// pixels.
-    ///
-    /// The paint path needs this. It re-shapes the same string to get glyph runs,
-    /// and it used to wrap against the node's own (rounded) box — so a string
-    /// whose natural width landed in the upper half-pixel of that box wrapped by
-    /// one word: `498 of 2997` random regular-weight strings, measured.
-    ///
-    /// It is the *available* width rather than the measured result, and that is
-    /// the whole subtlety. Recording what the measure returned looked equivalent
-    /// and is not: for a string that is wider than its box the result is the
-    /// wrapped width (fine), but for one measured against a wide available space
-    /// the result is the string's natural width, and feeding *that* back as the
-    /// paint wrap width stops the label ever wrapping at all. The available width
-    /// is what the text was actually wrapped against, so the two agree exactly.
+    /// Available width the measure closure wrapped against, before layout
+    /// rounds the box to whole pixels. Re-shaping against the rounded box
+    /// wrapped one word early on `498 of 2997` strings; recording the measured
+    /// result instead would stop long labels wrapping at all.
     wrap_width: f64,
     /// Part of the state because it changes the measured width: a `Bold` run is
     /// wider than a `Normal` one, so a weight that changes after mount has to
@@ -314,14 +292,10 @@ struct TextMeasure {
 
 /// How an overlay is placed and how it behaves once it is up.
 ///
-/// Grouped rather than passed as four positional arguments because two of them
-/// are bare booleans: `open_overlay(kind, true, false, bounds, …)` is a call
-/// nobody can read, and swapping `modal` and `passthrough` at one of the call
-/// sites would compile. The combination is also not free — `modal` and
-/// `passthrough` are mutually exclusive in effect (a passthrough overlay takes
-/// no clicks, so a scrim over it would swallow the presses it exists to let
-/// through), which is a rule a struct can state in one place instead of at
-/// every caller.
+/// Grouped rather than four positional arguments: `modal` and `passthrough`
+/// are bare booleans that silently swap at call sites, and they are mutually
+/// exclusive in effect (a passthrough overlay takes no clicks, so a scrim
+/// would swallow the presses it exists to let through).
 struct OverlaySpec {
     kind: OverlayKind,
     /// Viewport-relative rect the content is positioned and hit-tested against.
@@ -351,13 +325,9 @@ struct OverlaySlot {
     passthrough: bool,
     /// Whether a press outside this overlay should close it.
     ///
-    /// `true` for a popup or a sheet, whose whole contract is "clicking away
-    /// closes me". `false` for a panel that is shown and hidden by its own
-    /// control — the devtools drawer — because closing it unmounts the content,
-    /// and content the host owns is thrown away rather than handed back to an
-    /// opener that could rebuild it. A devtools panel closed by a stray click
-    /// would be gone until the app restarted, with its state still saying it is
-    /// visible.
+    /// `true` for a popup or sheet ("clicking away closes me"). `false` for a
+    /// host-owned panel like the devtools drawer: closing unmounts its content
+    /// instead of handing it back, so a stray click would lose it until restart.
     dismissible: bool,
     /// The widget that asked for this overlay, if any. Its content is handed
     /// back to this node through [`floom_core::Widget::overlay_closed`] when
@@ -425,16 +395,10 @@ struct Participant {
 
 /// A participant whose live view has been withdrawn in favour of a texture.
 ///
-/// The OS cannot animate a view it owns: no windowing API will move an
-/// `NSView` along a curve, fade it out mid-transition, or rotate it, and the
-/// closest available trick — re-placing it every frame — still leaves it unable
-/// to do any of the things a page transition asks for. So a transition freezes
-/// the participant into a texture and the framework paints the texture instead.
-///
-/// The *host* owns this record rather than the widget, and for the same reason
-/// it owns the participant: the live view is still bound underneath. A widget
-/// that owned the frozen texture would strand it on unmount, and the provider
-/// would be left holding a view nobody can name.
+/// No windowing API animates an OS-owned view along a curve, fades or rotates
+/// it, so a transition freezes the participant into a texture and the framework
+/// paints that. The *host* owns this record (as it owns the still-bound view);
+/// a widget owning it would strand the texture on unmount.
 struct Frozen {
     node: usize,
     slot: NativeSlot,
@@ -701,12 +665,10 @@ impl Default for WidgetHost {
 /// Whether a click on this role does something, so an assistive client should
 /// be able to send one.
 ///
-/// A text field is here because pressing a field is how a client starts
-/// editing: the host sends the same pointer sequence a finger would, which is
-/// what focuses the control and raises the keyboard. Its richer edit path,
-/// [`SemanticsAction::SetValue`], has no producer or consumer yet, so leaving
-/// the field with no action at all would be the lie — a control a screen reader
-/// can find but never open.
+/// A text field is here because pressing it is how a client starts editing
+/// (the host sends the finger's pointer sequence). Its
+/// [`SemanticsAction::SetValue`] path has no producer or consumer yet, so an
+/// actionless field would be one a screen reader can find but never open.
 fn role_takes_activation(role: SemanticsRole) -> bool {
     use SemanticsRole as C;
     matches!(
@@ -1089,14 +1051,10 @@ impl WidgetHost {
     /// Opens `content` as an overlay above the main tree, escaping its parent's
     /// clip so popups, dialogs and sheets can actually be seen and clicked.
     ///
-    /// The content is laid out independently against the viewport at `bounds`,
-    /// painted after (and therefore on top of) every main-tree node, and given
-    /// hit-test priority — a modal overlay also swallows clicks that fall
-    /// outside its content (the scrim). Focus moves into the content on open
-    /// and is restored to whatever held it before on close.
-    ///
-    /// This is the host-side door, for an embedder mounting a dialog by hand.
-    /// A widget asks through [`EventContext::open_overlay`] instead.
+    /// Laid out against the viewport at `bounds`, painted and hit-tested above
+    /// the main tree (a modal also swallows outside clicks as a scrim). Focus
+    /// moves in on open and is restored on close. For embedders mounting a
+    /// dialog by hand; widgets use [`EventContext::open_overlay`] instead.
     ///
     /// [`EventContext::open_overlay`]: floom_core::EventContext::open_overlay
     pub fn open_overlay(
@@ -1119,15 +1077,10 @@ impl WidgetHost {
 
     /// Opens `content` as an overlay that is painted but not hit.
     ///
-    /// The pointer falls straight through it to whatever is behind, and it does
-    /// not take focus when it opens — so it cannot steal the keyboard from a
-    /// field the user is typing in, and a press on the app still reaches the
-    /// app. A highlight box is the reason: it covers the window so it can
-    /// outline an element anywhere in it, and a covering overlay that also took
-    /// clicks would make the app unclickable while the box was up.
-    ///
-    /// It is still *above* every interactive overlay in paint order, which is
-    /// what makes a box drawn over the devtools panel visible.
+    /// Pointer and focus fall through to what is behind, so it cannot steal
+    /// keyboard or clicks from the app (a window-covering highlight box would
+    /// otherwise make the app unclickable). Still painted above interactive
+    /// overlays, so a box over the devtools panel is visible.
     pub fn open_overlay_passthrough(
         &mut self,
         kind: OverlayKind,
@@ -1327,18 +1280,11 @@ impl WidgetHost {
 
     /// Makes an open overlay hit-testable or not, without unmounting it.
     ///
-    /// The two halves have to move together. The overlay stack decides whether a
-    /// press lands on the overlay at all ([`OverlayManager`](floom_widgets::overlay::OverlayManager)),
-    /// while the main router holds a hit region for every node in its subtree —
-    /// so flipping only the stack leaves `resolve_target` still finding the
-    /// covering node and handing it a click meant for the app beneath. Both are
-    /// flipped here, and the subtree's regions are dropped immediately rather
-    /// than waiting for the next layout pass, because the press that arrives
-    /// before that pass is exactly the one this exists to let through.
-    ///
-    /// A hidden overlay is *not* a closed one: its content stays mounted, so
-    /// flipping back is cheap and a panel that shows and hides itself does not
-    /// have to be rebuilt.
+    /// Both the overlay stack and the main router's hit regions must flip
+    /// together, or `resolve_target` still hands the covering node a click
+    /// meant for the app. Regions are dropped immediately, before the next
+    /// layout pass. Hidden is not closed: content stays mounted, so flipping
+    /// back is cheap.
     pub fn set_overlay_hit(&mut self, id: OverlayHandle, hit: bool) {
         let Some(slot) = self.overlays.iter_mut().find(|o| o.id == id) else {
             return;
@@ -1397,13 +1343,10 @@ impl WidgetHost {
 
     /// The tree node an open overlay's content is mounted at, by handle.
     ///
-    /// The door for retargeting a mounted overlay in place: a highlight box that
-    /// has to follow the pointer cannot be rebuilt every frame — it is the same
-    /// widget with a different rect — and [`Self::widget_mut`] needs a node.
-    /// `None` for a handle that names no open overlay.
-    ///
-    /// Named `overlay_node_id` rather than `overlay_node` because a private
-    /// helper of that name already exists and returns the raw index.
+    /// For retargeting a mounted overlay in place (a highlight box following
+    /// the pointer) via [`Self::widget_mut`]. `None` for an unknown handle.
+    /// Named `overlay_node_id` because a private `overlay_node` returns the
+    /// raw index.
     pub fn overlay_node_id(&self, id: OverlayHandle) -> Option<NodeId> {
         let slot = self.overlays.iter().find(|o| o.id == id)?;
         self.nodes.get(slot.node).map(|_| NodeId(slot.node))
@@ -1488,11 +1431,9 @@ impl WidgetHost {
     /// overlay's viewport origin) and registering a high-z hit region so it
     /// participates in hit-testing on top of the main tree.
     ///
-    /// `hit` is false for a passthrough overlay: its nodes are still positioned
-    /// (they must paint where the main tree is), but they claim no hit region at
-    /// all. Registering one and then skipping it in `OverlayStack::hit_test`
-    /// would not be enough — the main router's `resolve_target` would still find
-    /// the covering node and hand it a click that was meant for the app beneath.
+    /// `hit` is false for a passthrough overlay: its nodes are positioned to
+    /// paint, but claim no hit region, or `resolve_target` would still hand
+    /// them clicks meant for the app beneath.
     fn translate_subtree(&mut self, root: usize, dx: f64, dy: f64, z_base: i32, hit: bool) {
         let mut stack = vec![root];
         while let Some(index) = stack.pop() {
@@ -1914,17 +1855,11 @@ impl WidgetHost {
 
     /// Mutably borrows the concrete widget behind `node`.
     ///
-    /// Borrowing marks the tree dirty: the caller is about to reach a widget
-    /// the frame loop cannot see into, so the next frame has to be scheduled
-    /// even without a platform event. The mark is conservative — a borrow that
-    /// ends up changing nothing costs one extra settling frame, and the frame
-    /// loop clears it once it has run.
     /// Runs `callback` at the start of every frame, with the host in hand.
     ///
     /// Event handlers (`Button::on_click`) are `'static` and cannot capture the
-    /// host, so state they touch has to be reconciled somewhere: this is that
-    /// somewhere. Keep it cheap — it runs once per frame even when nothing
-    /// changed.
+    /// host, so state they touch has to be reconciled here. Keep it cheap — it
+    /// runs every frame even when nothing changed.
     pub fn on_frame(&mut self, callback: impl FnMut(&mut WidgetHost) + 'static) {
         self.frame_callbacks.push(Box::new(callback));
     }
@@ -1932,16 +1867,10 @@ impl WidgetHost {
     /// Rebuild `self` from `build`, carrying widget state across by position in
     /// the tree.
     ///
-    /// The parent's source is what changed; the widget is what remembers. Each
-    /// node is identified by the path of authored keys from the root (an
-    /// `agent_key` when the parent named the slot, the parent's `ChildKey`
-    /// otherwise), so a node keeps its state as long as the same slot exists in
-    /// the new tree — moving a widget to a different parent resets it, which is
-    /// what a reader expects from "this is a different place in the UI".
-    ///
-    /// Focus, hover and scroll offsets held by the *host* are not carried: a
-    /// rebuild is a fresh tree, and a keyboard focus pointing at a node that no
-    /// longer exists is worse than no focus.
+    /// Nodes are identified by their path of authored keys from the root
+    /// (`agent_key` or `ChildKey`), so state survives while the same slot
+    /// exists; moving a widget to another parent resets it. Host-held focus,
+    /// hover and scroll offsets are not carried into the fresh tree.
     pub fn remount(&mut self, build: impl FnOnce(&mut WidgetHost)) {
         let mut fresh = WidgetHost::new();
         fresh.set_size(self.size);
@@ -2039,12 +1968,9 @@ impl WidgetHost {
     /// Advances the animation clock by `dt_secs` and re-samples every running
     /// overlay entry animation. Returns whether anything is still running.
     ///
-    /// [`WidgetHost::frame`] calls this with a nominal frame step, which is
-    /// what makes an entry animation deterministic and finite: 0.15 s at 60 Hz
-    /// is nine frames, and the tenth finds nothing left to do. An embedder that
-    /// measures its own frame delta (or a test that wants to jump to a specific
-    /// point of the animation) can call it directly instead — the delta is
-    /// relative, so repeated calls accumulate.
+    /// [`WidgetHost::frame`] passes a nominal step, making entry animations
+    /// deterministic and finite (0.15 s at 60 Hz = 9 frames). Embedders and
+    /// tests may call it directly with a relative delta.
     pub fn tick_animations(&mut self, dt_secs: f64) -> bool {
         self.anim_clock += dt_secs.max(0.0);
         let overlays = self.overlay.tick_animations(self.anim_clock);
@@ -2056,33 +1982,18 @@ impl WidgetHost {
 
     // --- node animation -----------------------------------------------------
     //
-    // Two doors in, one channel out. `animate` is the imperative one, for
-    // anything that holds a host — an app, an example, a test. A widget's own
-    // declaration ([`floom_core::Widget::animation`]) is the declarative one,
-    // for the code that cannot hold a host: a widget is borrowed *out* of it
-    // for the whole of every call the host makes into it, so it can only say
-    // what it wants and let the host own what is running.
-    //
-    // Both end up in `node_anims` and both are read back through the node they
-    // run on: the sampled compositor property is what the scene node is folded
-    // with, and the sampled value is what the element's own paint reads.
+    // Two doors in: `animate` (imperative, for callers holding a host) and
+    // [`floom_core::Widget::animation`] (declarative, for widgets borrowed out
+    // of the host). Both land in `node_anims` and are read back through the
+    // node: the scene fold and the element's own paint.
 
     /// Starts `kind` on `node`, replacing whatever it was running.
     ///
-    /// One animation per element. The compositor property a node carries is a
-    /// single value, and driving two channels at once — a fade *and* a slide —
-    /// would need it to be a composed node transform, which is the same
-    /// missing piece that keeps `Scale` from working.
-    ///
-    /// The animation ends when its kind says so; an endless one runs until it
-    /// is cancelled or its node is unmounted. Returns the scheduler's id,
-    /// which is an opaque token: the host's own doors take a [`NodeId`], and
-    /// they are what a caller wants.
-    ///
-    /// Note that this is the *imperative* owner. A node whose widget also
-    /// declares motion is reconciled back to the declaration on its next
-    /// update — the two owners are not combined, and a widget that animates
-    /// itself should not also be animated from outside.
+    /// One animation per element (two channels need a composed node transform,
+    /// the same gap that keeps `Scale` from working). Ends when its kind says
+    /// so or on cancel/unmount. Returns an opaque scheduler id; prefer the
+    /// host's [`NodeId`] doors. Imperative owner: a widget declaring motion
+    /// takes back ownership on its next update.
     pub fn animate(&mut self, node: NodeId, kind: AnimKind) -> AnimId {
         self.cancel_animation(node);
         let id = self.motion.start(kind, self.anim_clock);
@@ -2111,25 +2022,11 @@ impl WidgetHost {
         self.motion.retarget(id, to, self.anim_clock)
     }
 
-    /// Stops the animation on `node`, if it has one, and releases the
-    /// compositing it was applying.
-    ///
-    /// Returns whether there was one. A widget that declares its own motion
-    /// will start it again on its next update, so this is for the imperative
-    /// case; a declared one stops by the widget stopping declaring it.
-    ///
-    /// Stopping releases the channel, which makes this the deliberate opposite
-    /// of an animation *finishing*. A finished animation leaves the node where
-    /// it put it (that is what `tick_node_animations` parks the sample for)
-    /// because its
-    /// endpoint is a state the caller asked for; a stopped one is not, and
-    /// leaving the node wrapped in a half-applied compositing would strand it
-    /// in a look that no live animation is feeding and that only another
-    /// animation could clear. So the node returns to what its widget paints,
-    /// and the frame after this one is the frame that shows it.
-    ///
-    /// Redirecting rather than stopping is [`WidgetHost::retarget_animation`],
-    /// which does carry the node's current look forward.
+    /// Stops the animation on `node`, returning whether there was one; for
+    /// imperative animations (a widget re-declares its own on the next update).
+    /// Unlike *finishing*, which parks the sample, stopping releases the
+    /// compositing so the node returns to its widget's paint; to carry the look
+    /// forward use [`WidgetHost::retarget_animation`].
     pub fn cancel_animation(&mut self, node: NodeId) -> bool {
         let Some(position) = self
             .node_anims
@@ -2177,21 +2074,11 @@ impl WidgetHost {
     /// Brings the animation running on `index` in line with what its widget
     /// declares.
     ///
-    /// Three outcomes: nothing declared and nothing running (the common case —
-    /// one virtual call and out of the way), a declaration that changed
-    /// (cancel and restart), and a declaration that went away (cancel). An
-    /// *unchanged* declaration is left exactly as it is, which is what lets a
-    /// widget re-state its motion on every update without restarting it every
-    /// update.
-    ///
-    /// Only declarations are reconciled. "This widget declares nothing" and
-    /// "this widget withdrew the declaration it had" are the same answer from
-    /// the widget and must not be the same answer from the host: an entry this
-    /// pass did not create is an imperative one (see [`WidgetHost::animate`]),
-    /// and cancelling it here would mean that animating a node which then
-    /// reports dirty — which is what a freshly mounted node does, and what any
-    /// node does the moment its state changes — silently cancelled the
-    /// animation it had just been asked to start.
+    /// Only declarations are reconciled: changed → restart, withdrawn → cancel,
+    /// unchanged → leave running (so re-declaring every update does not
+    /// restart). "Declares nothing" must not cancel an imperative animation
+    /// from [`WidgetHost::animate`], or any dirty node would cancel what it was
+    /// just asked to start.
     fn sync_declared_animation(&mut self, index: usize) {
         let declared = self.nodes[index].widget.animation();
         let position = self.node_anims.iter().position(|entry| entry.node == index);
@@ -2290,16 +2177,10 @@ impl WidgetHost {
 
             match sampled {
                 Some((value, props, finished)) => {
-                    // Park the sample even on the last tick. An animation
-                    // *leaves the node where it put it*: a fade that ends at
-                    // zero opacity stays faded, and a slide that ends offset
-                    // stays offset, until something else moves it. Clearing it
-                    // here would snap the node back to its un-composited
-                    // appearance on the very frame the motion finished, which
-                    // is the one moment the seam would be most visible. (The
-                    // overlay entry animation clears instead, because "no
-                    // compositing" *is* the state it is entering — that is a
-                    // different question, answered where it belongs.)
+                    // Park the sample even on the last tick: an animation
+                    // leaves the node where it put it; clearing here would snap
+                    // it back on the finishing frame. Overlay entry clears
+                    // instead, since un-composited is the state it enters.
                     let node = self.node_anims[index].node;
                     self.nodes[node].motion = Some(MotionSample { value, props });
                     if finished {
@@ -2333,13 +2214,10 @@ impl WidgetHost {
 
     /// Hands a declared animation's completion to its widget.
     ///
-    /// Called from [`Self::tick_node_animations`] while the frame's clock has
-    /// already advanced but the update pass has not yet run. The widget uses
-    /// the event to do the one thing the host cannot decide for it — what a
-    /// finished *presence* animation means: that an exiting subtree can now be
-    /// unmounted, or an entering one has reached rest. The minimal context is
-    /// enough: a presence widget reacts by re-marking itself dirty so the
-    /// update pass folds the transition's end into the tree.
+    /// Called from [`Self::tick_node_animations`] after the clock advanced but
+    /// before the update pass, so the widget can decide what a finished
+    /// *presence* animation means (unmount an exiting subtree, or rest after
+    /// an entering one) by re-marking itself dirty.
     fn notify_declared_motion_finished(&mut self, index: usize) {
         if self.nodes[index].dead {
             return;
@@ -2434,19 +2312,10 @@ impl WidgetHost {
     /// The union of `index`'s descendants' boxes, relative to its own box, or
     /// `None` when it has no content.
     ///
-    /// Measured from `layout_absolute`, the *unscrolled* position. A scrolling
-    /// container's content does not change size when the container scrolls, and
-    /// measuring the painted rect would make it look as though it did: the
-    /// offset would shrink the content, which would clamp the offset, which
-    /// would shrink it again.
-    ///
-    /// The node's own box is excluded. A scroll container's viewport is not its
-    /// content, and including it would make a container whose child is smaller
-    /// than itself report itself as the floor — right for nothing.
-    ///
-    /// Only ever called from a widget that asked, because a walk per node on a
-    /// 100k-node tree is a cost paid for a question nobody asked. The stack is
-    /// host-owned scratch, so the walk itself does not allocate.
+    /// Measured from `layout_absolute` (unscrolled): measuring painted rects
+    /// would make scrolling shrink content, clamp the offset, and shrink it
+    /// again. The node's own box is excluded (a viewport is not its content).
+    /// Only called for widgets that asked; the scratch stack does not allocate.
     fn content_size(&mut self, index: usize) -> Option<Size> {
         // A node with no measured position cannot have a meaningful content
         // extent, and answering zero would be indistinguishable from empty.
@@ -2625,17 +2494,10 @@ impl WidgetHost {
 
     /// Scrolls `node`'s subtree by `offset`.
     ///
-    /// The offset moves this node's descendants and not the node itself, so a
-    /// scroll container's own frame stays put while its content moves — which
-    /// is what makes it read as a window rather than as part of what it shows.
-    ///
-    /// Unlike [`Self::set_style`] this does not dirty the layout. A scroll
-    /// offset is a post-layout transform on absolute coordinates, so re-running
-    /// taffy would produce the same boxes and cost a pass for nothing. It does
-    /// request a repaint, because the pixels move.
-    ///
-    /// Setting the same offset twice is free, so a widget can push its offset
-    /// every frame without checking first.
+    /// Moves this node's descendants, not the node itself, so a scroll
+    /// container's frame stays put. Post-layout transform on absolute
+    /// coordinates: no layout pass, only a repaint. Setting the same offset
+    /// twice is free.
     pub fn set_scroll_offset(&mut self, node: NodeId, offset: ScrollOffset) {
         let index = node.0;
         if self.nodes[index].scroll_offset == offset {
@@ -2677,16 +2539,11 @@ impl WidgetHost {
         }
     }
 
-    /// Reserves area the OS owns — a notch, a status bar, a home indicator.
-    ///
-    /// Applied as padding on the root for the duration of a layout pass rather
-    /// than written into the root's stored style, so the app's own backgrounds
-    /// still paint edge to edge while its content stays clear of the system
-    /// chrome.
     /// Replaces the focus ring, or turns it off with `None`.
     ///
-    /// Design systems that draw their own focus decoration pass `None` here;
-    /// leaving it on paints two rings on the same element.
+    /// Kits drawing their own decoration pass `None`; leaving it on paints two
+    /// rings. Unlike [`Self::set_content_insets`], this is painted, so it marks
+    /// the frame itself.
     pub fn set_focus_ring(&mut self, ring: Option<FocusRing>) {
         self.focus_ring = ring;
         // The ring is painted, not part of any widget, so nothing else would
@@ -2706,32 +2563,10 @@ impl WidgetHost {
         self.content_insets
     }
 
-    /// This host's tree, as plain data an inspector can describe into its own
-    /// shape.
-    ///
-    /// The host's node table and a live tree are different data structures built
-    /// for different jobs — one is laid out and painted, the other is queried —
-    /// so a host that wants to be inspectable has to hand its nodes over as
-    /// data. It hands over *data* rather than a live tree because the host sits
-    /// at L7 and the inspector at L8: a host that built a live tree itself would
-    /// depend upward, which `scripts/check-architecture-deps.sh` rejects and
-    /// rightly so.
-    ///
-    /// The element kind is inferred rather than recorded, because the host does
-    /// not store one: a widget with children is a host, a widget with none is a
-    /// primitive. That is the same three-tier split the inspector reports, and
-    /// it is the only thing the host honestly knows.
-    ///
-    /// Taken fresh on every call rather than cached: a panel that inspects a
-    /// stale tree is worse than no panel, because it looks like an answer.
-    ///
-    /// The paint and layout fields are what make the Style and Layout readouts
-    /// answerable. A host that mounts engine widgets has no document and no IR
-    /// props, so the only description of a node is the node: its widget's
-    /// [`Widget::paint_style`](floom_core::Widget::paint_style) and a layout request. Both are asked of the
-    /// widget *now*, which is the same freshness rule the rest of this method
-    /// follows — and both are allowed to answer `None`, which the readout shows
-    /// as an empty section rather than filling in.
+    /// This host's tree, as plain data. Not a live tree: host is L7, inspector
+    /// L8, so building one here would depend upward (`scripts/check-architecture-deps.sh`).
+    /// Kind is inferred (children → host, none → primitive); paint / layout
+    /// fields are asked fresh on every call — a stale panel looks like an answer.
     pub fn tree_nodes(&self) -> Vec<HostedNode> {
         let mut out = Vec::new();
         // Depth-first in document order, so the tree reads the way it mounts.
@@ -3049,17 +2884,11 @@ impl WidgetHost {
         if self.size.width <= 0.0 || self.size.height <= 0.0 {
             return;
         }
-        // The root fills the viewport unless it asked for an explicit size, then
-        // we apply the root widget's own container intent (e.g. a `Stack`'s
-        // axis) on top. Without the fill, a `<Container>` root would shrink-wrap
-        // its content and `justify_content` would have no free space to
-        // distribute.
-        //
-        // The fill is deliberately *not* written back into `nodes[root].style`:
-        // caching it would freeze the first frame's viewport into the stored
-        // style (`width.is_none()` would stop holding) and later resizes could
-        // never propagate. The stored style keeps whatever the app set; the
-        // viewport fill is a per-pass override.
+        // Root fills the viewport unless it asked for an explicit size, then
+        // applies the root widget's container intent. Without the fill,
+        // `justify_content` would have no free space. Per-pass only — writing
+        // it into `nodes[root].style` would freeze the first viewport and stop
+        // later resizes propagating.
         let mut root_style = self.nodes[root].style.clone();
         if let Some(req) = self.nodes[root].widget.layout_request() {
             root_style = apply_self_layout(root_style, Some(&req));
@@ -3107,22 +2936,11 @@ impl WidgetHost {
             self.layout_relative[index] =
                 Some(self.layout.layout(self.nodes[index].layout_node).rect);
         }
-        // Taffy reports each node's location relative to its *parent*, so a
-        // subtree whose ancestors are not at the window origin would paint and
-        // hit-test shifted by exactly those offsets. Mount order puts every
-        // parent before its children, so one forward pass accumulates each
-        // node's absolute position out of its parent's.
-        //
-        // Scroll offsets accumulate in the same pass, for the same structural
-        // reason: a node inherits its ancestors' positions, and it must inherit
-        // their scroll offsets with them or a scroll container nested in another
-        // would move only its own content. Two nested containers compose; a
-        // container and its siblings stay independent, because a node's own
-        // offset is applied to its children and never to itself.
-        // `scroll_inherited` is the sum of the offsets of every *ancestor* — the
-        // offset this node's subtree is displaced by. A node's own offset is
-        // deliberately excluded: it displaces its children, not itself, which is
-        // what keeps a scroll container's frame still while its content moves.
+        // Taffy reports positions relative to the parent; mount order puts
+        // parents first, so one forward pass accumulates absolute positions.
+        // Ancestor scroll offsets accumulate in the same pass (`scroll_inherited`)
+        // so nested containers compose, while a node's own offset moves only
+        // its children, keeping its frame still.
         for index in 0..self.nodes.len() {
             let Some(mut rect) = self.layout_relative[index] else {
                 continue;
@@ -3289,18 +3107,10 @@ impl WidgetHost {
         stats.painted += 1;
     }
 
-    /// Paints `index` and everything under it, bracketing the subtree with
-    /// this node's clip markers when its widget declares a clip.
-    ///
-    /// A walk, rather than the flat sweep this used to be, for exactly one
-    /// reason: the bracket. A widget's `paint` writes scene nodes for itself
-    /// and nothing for descendants it does not paint, so only the host knows
-    /// where a clipped subtree begins and ends. Nothing else changes — each
     /// Keeps only the *fold* class of a compositor property — opacity and the
-    /// two translations, the ones that fold into a node's own payloads. Scale
-    /// and rotate are deliberately dropped: they bracket the subtree via a
-    /// group scope instead, and folding them per node would tear the picture
-    /// apart (see [`Self::node_group_transform`]).
+    /// two translations, which fold into a node's own payloads. Scale and
+    /// rotate are dropped: they need a group scope, and folding them per node
+    /// would tear the picture apart (see [`Self::node_group_transform`]).
     fn fold_class_only(props: &[CompositorProp]) -> SmallVec<[CompositorProp; 2]> {
         props
             .iter()
@@ -3316,25 +3126,10 @@ impl WidgetHost {
             .collect()
     }
 
-    /// Paints `index` and everything under it, bracketing the subtree with
-    /// this node's clip markers when its widget declares a clip.
-    ///
-    /// A walk, rather than the flat sweep this used to be, for exactly one
-    /// reason: the bracket. A widget's `paint` writes scene nodes for itself
-    /// and nothing for descendants it does not paint, so only the host knows
-    /// where a clipped subtree begins and ends. Nothing else changes — each
-    /// node still paints at its own turn with its own composite.
-    ///
-    /// `inherited` is the fold-class composite (opacity / translate) an
-    /// *ancestor's* presence animation is driving onto the whole subtree it
-    /// wraps. A node's own motion beats an inherited one, so a descendant that
-    /// animates its own opacity is dimmed by its own animation, not the
-    /// ancestor's; one with no animation of its own inherits the ancestor's.
     /// Paints the focus ring around the focused element, or retires it.
     ///
-    /// Four rects rather than one stroked path: every backend draws a filled
-    /// rect, and only some have stroke support, so a ring built from edges is
-    /// the version that looks the same on all of them.
+    /// Four rects rather than one stroked path: every backend draws filled
+    /// rects, and only some support strokes, so edges look the same everywhere.
     fn paint_focus_ring(&mut self, stats: &mut FrameStats) {
         // Keyboard users get a visible ring; the mouse does not, matching the
         // platform convention `keyboard_navigation` already records.
@@ -4090,13 +3885,9 @@ impl WidgetHost {
     /// Takes the topmost overlay down when a press lands outside it and it is
     /// not modal. Returns whether the press was consumed by the dismissal.
     ///
-    /// Modal overlays are excluded on purpose: they exist to swallow the window,
-    /// and a press on the scrim is theirs to interpret — a dialog may
-    /// legitimately insist on being answered. Non-modal overlays are the ones
-    /// whose whole contract is "clicking away closes me", and the closure goes
-    /// through [`WidgetHost::close_overlay`], so the opener is told through
-    /// `overlay_closed` and can clear whatever state made it open in the first
-    /// place.
+    /// Modal overlays are excluded: a press on their scrim is theirs to
+    /// interpret. Non-modal ones close via [`WidgetHost::close_overlay`], so
+    /// the opener learns through `overlay_closed` and can clear its state.
     fn dismiss_top_overlay_on_press(&mut self, event: &Event) -> bool {
         let Event::Pointer(pointer) = event else {
             return false;
@@ -4183,15 +3974,10 @@ impl WidgetHost {
 
     /// Registers `provider` as the implementer of exactly `kinds`.
     ///
-    /// Without any provider for a participant's kind, every `NativeRequest`
-    /// for it is refused. That is the honest answer: a host that cannot
-    /// composite must not hand out participants that draw nothing, because a
-    /// blank rectangle is indistinguishable from one that was never asked for.
-    ///
-    /// One provider may claim many kinds (an OS host owns its views and cannot
-    /// be duplicated per kind), but one kind may have exactly one provider —
-    /// claiming a kind another provider already claims is an error here, not a
-    /// silent last-wins at bind time.
+    /// No provider means every `NativeRequest` of that kind is refused — a
+    /// blank participant is indistinguishable from one never asked for. One
+    /// provider may claim many kinds, but a kind has exactly one provider:
+    /// duplicate claims are an error, not silent last-wins.
     pub fn register_native_provider(
         &mut self,
         provider: impl NativeViewProvider + 'static,
@@ -4355,17 +4141,11 @@ impl WidgetHost {
 
     /// Freezes a participant into a texture, standing in for its live view.
     ///
-    /// The live view stays bound — it is *hidden*, not destroyed — because a
-    /// transition's end hands it back and re-creating an OS view is the
-    /// expensive thing. [`WidgetHost::thaw_native`] undoes this, and must be
-    /// called exactly once per participant that got `Some`.
+    /// The live view stays bound (hidden, not destroyed), undone by exactly one
+    /// [`WidgetHost::thaw_native`] call per `Some`.
     ///
-    /// `Ok(None)` means the provider cannot snapshot. That is not a failure:
-    /// the participant carries on being composited live, and the caller gets to
-    /// decide what a transition looks like without a frozen texture (the honest
-    /// answer is usually "the native view simply does not animate"). It is
-    /// deliberately distinct from `Err`, which means the caller did something
-    /// illegal — freezing twice, or naming a slot that is not bound.
+    /// `Ok(None)` means no snapshot is possible — the view stays live; unlike
+    /// `Err` (freezing twice, or an unbound slot), it is not an error.
     pub fn freeze_native(
         &mut self,
         slot: NativeSlot,
@@ -4405,14 +4185,9 @@ impl WidgetHost {
     /// Freezes a participant and runs `anim` against the frozen texture,
     /// thawing it when the animation finishes.
     ///
-    /// The point of the whole exercise: a transition is the one thing an OS
-    /// view cannot do, and ending it is as much part of the contract as
-    /// starting it — a participant left frozen is a texture standing in for a
-    /// view that is hidden and will never come back.
-    ///
-    /// `Ok(None)` means the provider cannot snapshot, and in that case nothing
-    /// is animated and nothing is frozen: fading a texture you cannot take is
-    /// not a thing to attempt.
+    /// A participant left frozen is a texture standing in for a hidden view
+    /// that will never come back. On `Ok(None)` (no snapshot) nothing is
+    /// frozen or animated.
     pub fn begin_native_transition(
         &mut self,
         slot: NativeSlot,
@@ -4684,26 +4459,13 @@ impl WidgetHost {
         }
     }
 
-    /// Moves participants whose provider cannot crop out of the way of a clip
-    /// that would be honoured by rescaling, or hides them.
+    /// Moves or hides participants whose provider cannot crop.
     ///
-    /// This is the whole answer to "what does a host do when the platform
-    /// cannot crop": the geometry the host computes is right, the provider is
-    /// honest about what it can do, and the *mode* is what gives.
-    ///
-    /// - A provider that crops — itself ([`ClipSupport::Provider`]) or via its
-    ///   platform ([`ClipSupport::Platform`]) — needs none of this; it is sent
-    ///   the placement and the crop and does the right thing.
-    /// - A provider that cannot crop gets the participant re-negotiated into a
-    ///   mode whose pixels the *framework* owns, where cropping is free. That
-    ///   costs one destroy/create pair, once.
-    /// - If it will accept no such mode, the participant is hidden. Drawing it
-    ///   unclipped (device case D6) and rescaling it are both wrong and both
-    ///   silent; a gap is wrong and *visible*, and `native_clip_hidden` says so.
-    ///
-    /// The degradation is one-way for the lifetime of the participant. Putting
-    /// it back the moment the clip stops biting would destroy and re-create a
-    /// native view on every scrolled frame at the boundary.
+    /// A cropping provider ([`ClipSupport::Provider`] /
+    /// [`ClipSupport::Platform`]) gets placement and crop; one that cannot is
+    /// re-negotiated into a framework-owned mode (one destroy/create pair), or
+    /// hidden, since an unclipped view (D6) or a rescale is silent and wrong,
+    /// while `native_clip_hidden` reports the visible gap. One-way per slot.
     fn reconcile_clipping(&mut self, viewport: Rect, stats: &mut FrameStats) {
         for position in 0..self.participants.len() {
             let participant = &self.participants[position];
@@ -4789,15 +4551,10 @@ impl WidgetHost {
 
     /// The crop `rect` is under, or `None` when nothing clips it.
     ///
-    /// Ancestors stand in for clips. The widget layer has no overflow/clip API
-    /// yet, and a native view does not clip itself to anything — so without
-    /// this a participant in a scrolled container floats over content it should
-    /// be behind (device case D6). When a real clip API lands, this narrows to
-    /// the ancestors that actually clip.
-    ///
-    /// `None` rather than a rect that happens to contain `rect`, because "no
-    /// one clips me" and "clipped to nothing" are different statements and only
-    /// the second one is a problem for a provider.
+    /// Ancestors stand in for clips until the widget layer has a clip API:
+    /// without them, a participant in a scrolled container floats over content
+    /// it should be behind (device case D6). `None` means "no one clips me",
+    /// distinct from a rect that clips to nothing.
     fn clip(&self, index: usize, rect: Rect, viewport: Rect) -> Option<Rect> {
         let mut clipped = rect.intersect(viewport);
         let mut parent = self.nodes[index].parent;
@@ -5057,14 +4814,8 @@ impl WidgetHost {
 
 /// Best-effort focus notification for widgets that model focus themselves.
 ///
-/// A plain trait call: `Widget::set_focused` defaults to a no-op, so a widget
-/// that paints no focus ring ignores it and one that does overrides it.
-///
-/// This used to downcast through a hand-written list of the engine's controls,
-/// which meant the host had to be edited every time a focusable widget was
-/// added — and a widget that lived above `floom-widgets` could not be listed at
-/// all. The failure was silent: such a widget mounted, tracked focus, painted
-/// no ring, and every test still passed. The same shape as
+/// A plain `Widget::set_focused` call, replacing a hand-written host downcast
+/// list that silently gave new focusable widgets no ring. Same shape as
 /// `overlay_opened` / `overlay_closed`: the host asks, the widget answers.
 fn set_widget_focused(widget: &mut dyn WidgetAny, focused: bool) {
     widget.set_focused(focused);
@@ -5437,13 +5188,9 @@ fn styled_glyph_hash(styled: &StyledText) -> u64 {
 
 /// Hashes (text, font size, weight) for [`WidgetHost::glyph_cache`].
 ///
-/// Text content and size together decide glyph ids and positions, so both
-/// belong in the key — and so does the weight, because two weights of one
-/// string are two *different* sets of glyph ids. Leaving it out would not
-/// merely cost a re-shape: a `Bold` label would be handed the `Normal` runs
-/// for its own text, which is the same string at the same size in the wrong
-/// face, and the only symptom is that every weighted label in a design
-/// system renders flat.
+/// Text, size and weight all decide glyph ids and positions. Leaving weight
+/// out hands a `Bold` label the `Normal` runs for its own text, so every
+/// weighted label renders flat.
 fn glyph_hash(
     text: &str,
     font_size: f32,
@@ -5758,18 +5505,10 @@ impl PaintContext for NodePaintContext<'_> {
         if text.is_empty() || size <= 0.0 {
             return;
         }
-        // Shape within the laid-out box so wrapped text paints as wrapped: the
-        // measure callback sized this node against the same width.
-        //
-        // The measured width wins where it is *wider* than the box, and the reason
-        // is a rounding, not a preference. A measure leaf's box comes back from
-        // the layout engine rounded to whole pixels, so a string whose natural
-        // width lands in the upper half-pixel of that box would wrap by one word
-        // against it — a label that measured in one line, laid out in one line,
-        // and then painted in two. The measure closure's available width is what
-        // the text was actually wrapped against, so preferring it makes the two
-        // agree exactly. A string that really is meant to wrap still does: its
-        // available width is the box.
+        // Shape against the measure closure's available width, which wins where
+        // it is wider than the box: layout rounds the box to whole pixels, so a
+        // string just over that boundary would measure in one line and paint in
+        // two. A string meant to wrap still does — its available width is the box.
         let box_width = if self.bounds.width() > 0.0 {
             self.bounds.width()
         } else {
@@ -5869,23 +5608,11 @@ impl NodePaintContext<'_> {
 
 /// Folds an overlay's entry animation into a scene node about to be written.
 ///
-/// The scene the host builds is flat — a widget paints rects, text and images
-/// with no group node above them — so both animations lower to a per-node edit:
-/// a fade scales each node's own alpha, a slide offsets its own box. Because
-/// the edit is per node, the sample changes every frame and `Scene::upsert`
-/// damages both the old and the new box, which is what makes the motion
-/// repaint without the host asking for a full frame.
-///
-/// `Scale` is deliberately left alone: scaling a layout node-by-node about each
-/// node's own centre would pull the subtree apart, and scaling it about a shared
-/// origin needs the group node the host does not build.
-///
-/// Images used to be skipped alongside it, and the old comment gave the same
-/// structural reason for both. Only `Scale`'s reason was structural — an image
-/// simply had nowhere to put an alpha, which is a missing field rather than a
-/// missing shape. `SceneNode::Image` now carries one, so an overlay holding a
-/// picture fades with the rest of it instead of staying opaque over a dimming
-/// background.
+/// The scene is flat, so fade and slide lower to per-node edits (alpha and
+/// box offset); `Scene::upsert` damages old and new boxes each frame.
+/// `Scale` is left alone — per-node scaling about each centre pulls the
+/// subtree apart, and shared-origin scaling needs the missing group node.
+/// `SceneNode::Image` carries alpha now, so images fade too.
 fn compose_transform(
     existing: Option<floom_types::Transform>,
     m: floom_types::Transform,
@@ -6018,12 +5745,9 @@ struct NodeEventContext<'a> {
     /// Scroll offsets this widget asked for, drained by the host after the event
     /// returns.
     ///
-    /// The same shape as `focus_requests`: a widget cannot reach the host while
-    /// its own `event` is on the stack, so it records an intent and the host
-    /// applies it once the borrow ends. Encoding the request as a `(ElementId,
-    /// ScrollOffset)` pair rather than letting a widget write straight to a node
-    /// is what keeps the offset off the tree structure — a widget that could
-    /// reach its ancestors could scroll something it does not contain.
+    /// Like `focus_requests`, an intent recorded while `event` is on the stack
+    /// and applied once the borrow ends. A `(ElementId, ScrollOffset)` pair
+    /// keeps a widget from writing straight to its ancestors' nodes.
     scroll_requests: &'a mut Vec<(ElementId, ScrollOffset)>,
     /// Pointer-capture requests this widget made, drained by the host after the
     /// event. See [`EventContext::request_pointer_capture`].

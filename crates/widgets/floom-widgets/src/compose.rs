@@ -1,28 +1,14 @@
 // SPDX-License-Identifier: MIT
-//! Layout vocabulary — the words a screen is assembled from.
+//! Structural composites over the primitives: [`Stack`], [`List`], [`Grid`],
+//! [`Conditional`], [`Crossfade`], [`AnimatedContent`], [`Opacity`], [`Scroll`].
 //!
-//! These sit above the primitives and describe *structure*: a [`Stack`] arranges
-//! children along an axis, a [`List`] mirrors a data collection with keyed rows,
-//! a [`Grid`] lays cells out in columns, [`Conditional`] swaps a subtree by a
-//! boolean, [`Crossfade`] and [`AnimatedContent`] animate the swap, [`Opacity`]
-//! fades a subtree, and [`Scroll`] gives it a viewport that moves.
+//! Each owns only builders (`Arc<dyn Fn ..>`); [`Widget::children`] hands fresh
+//! [`Child`] slots to the host, which diffs by [`ChildKey`] so a [`List`] keeps
+//! row state across insertions. Composites that change children call
+//! [`UpdateContext::mark_children_dirty`] from [`Widget::update`].
 //!
-//! Every composite owns only builders (`Arc<dyn Fn ..>`), never the widgets
-//! behind them: [`Widget::children`] hands fresh [`Child`] slots to the host,
-//! which diffs them by [`ChildKey`] and reuses mounted widgets across updates.
-//! That is what lets a [`List`] keep each row's state when an item is inserted in
-//! the middle.
-//!
-//! Composites that change their children at runtime flag the change from
-//! [`Widget::update`] by calling [`UpdateContext::mark_children_dirty`]; the host
-//! then reconciles just the affected subtree instead of repainting everything.
-//!
-//! What is *not* here any more is every widget that decides what a control looks
-//! like. The overlay and its three windows -- dialog, popup, bottom sheet -- plus
-//! the tab bar, the accordion and the select group moved to `floom-ui-composites`,
-//! one layer up, because a modal card or a tab strip is a product decision and
-//! this module is arithmetic. They compose the vocabulary below; none of it
-//! refers back to them.
+//! Controls (overlay, dialog, popup, sheet, tab bar, accordion, select) live one
+//! layer up in `floom-ui-composites`: this module is arithmetic.
 use std::any::Any;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -78,16 +64,9 @@ impl Stack {
         self
     }
 
-    /// How many slots this stack holds.
-    ///
-    /// Present because [`crate::Surface`] has the same question and the same
-    /// answer, and a caller building a row should not have to know which of the
-    /// two it holds.
-    /// The axis this stack lays its children out along.
-    ///
-    /// A reader for the one field that decides what a stack *is*: two `Stack`s with
-    /// the same children are different components if one is a column and the other a
-    /// row, and until this existed only the type name said so.
+    /// How many slots this stack holds (same question as [`crate::Surface`]).
+    /// The axis this stack lays children out along — what distinguishes a
+    /// column from a row when both hold the same children.
     pub fn axis(&self) -> Axis {
         self.axis
     }
@@ -111,16 +90,9 @@ impl Stack {
         self
     }
 
-    /// The stack's own request, if it declared one.
-    ///
-    /// Named `declared_request` rather than `layout_request` on purpose: an inherent
-    /// method of that name **shadows** the `Widget` trait method, and the first
-    /// version of this reader did — so a row's `gap` and its alignment silently
-    /// vanished from the answer, because the stored request does not carry them and
-    /// only the trait method merges the stack's own nature over it.
-    ///
-    /// That is the second time in this port that adding a convenient reader cost a
-    /// real piece of behaviour, and both times the compiler was silent.
+    /// The stack's own request, if declared. Named `declared_request` so the
+    /// inherent method does not **shadow** `Widget::layout_request` — that
+    /// shadowing silently dropped a row's `gap` and alignment.
     pub fn declared_request(&self) -> Option<LayoutRequest> {
         self.request
     }
@@ -217,44 +189,16 @@ impl Widget for Stack {
 
 // Scroll
 
-/// A viewport that scrolls its content vertically or horizontally.
+/// A viewport that scrolls its content vertically or horizontally: wheel
+/// scrolls, clips to the viewport, clamps to the content.
 ///
-/// ## What it does, and what it deliberately does not
-///
-/// The wheel scrolls, the content is clipped to the viewport, and the offset is
-/// clamped to the content. That is the whole contract. There is no scrollbar:
-/// drawing one means deciding its thickness, its track's insets, whether it
-/// fades, and whether it takes pointer input — four decisions that belong to a
-/// design system, and a `Scroll` in the primitive layer has none. A kit that
-/// wants a bar composes one over this.
-///
-/// There is no keyboard scrolling either, for a different reason: which element
-/// a PageDown belongs to is a focus question — the focused thing inside the
-/// scroll area, the scroll area itself, or the nearest scrollable ancestor —
-/// and there is no answer to that without a focus policy. The wheel has no such
-/// ambiguity: the event is routed by position, so the container under the
-/// pointer is the one that scrolls.
-///
-/// ## Why the offset lives here and not in a signal
-///
-/// A signal would be a second source of truth. The host already stores the
-/// applied offset on the node and applies it during layout, so a signal would
-/// have to be kept in step with the host by every writer, and the two would
-/// disagree the first time a container was rebuilt. A plain field cannot drift:
-/// there is exactly one copy, and it is the one the host was last told.
-///
-/// ## The content size is one frame old
-///
-/// Clamping needs the content's extent, and only the host knows it. It is
-/// measured during `update` — which runs before layout, so it is the *previous*
-/// frame's geometry, cached here on the way past. That is the latest figure that
-/// exists at the moment a wheel event arrives, and a frame of lag on a size that
-/// has not been re-measured is invisible: nothing about the content has changed,
-/// so the clamp it would compute is the clamp it did compute.
-///
-/// A widget that resized its content in the same frame it was scrolled gets the
-/// new clamp on the next wheel turn, which is a frame nobody can perceive
-/// because the wheel has stopped by then.
+/// No scrollbar (thickness, insets, fading and hit-handling are design-system
+/// decisions) and no keyboard scrolling (PageDown target needs a focus policy;
+/// the wheel is routed by position). Offset is a plain field, not a signal —
+/// the host already stores the applied offset, so a signal would be a second
+/// truth that drifts on rebuild. Cached content size is one frame old (`update`
+/// runs before layout), which is invisible unless content resized in the same
+/// frame it was scrolled.
 #[derive(Debug, Clone)]
 pub struct Scroll {
     /// The content being scrolled. Usually one, but a scroll area is a
@@ -266,18 +210,10 @@ pub struct Scroll {
     /// scroll vertically when the wheel rolls over it, and a vertical list must
     /// not drift sideways on a trackpad's horizontal swipe.
     axes: ScrollAxes,
-    /// Where the viewport is, shared rather than a field.
-    ///
-    /// A composite widget is rebuilt whenever its parent re-declares
-    /// `children()`, and a rebuild constructs a fresh value — so a plain field
-    /// would silently reset to the top every time an unrelated part of the tree
-    /// changed. The host keeps the *node* across rebuilds, keyed by
-    /// [`ChildKey`], but not the widget value that describes it.
-    ///
-    /// This is the same shape [`Accordion`] uses for its open set and the same
-    /// reason: the state has to outlive the value that reads it. The host's copy
-    /// of the applied offset stays the authority — this is where the widget
-    /// remembers what it asked for.
+    /// Shared offset, not a field: a rebuild constructs a fresh widget value
+    /// while the host keeps the *node* ([`ChildKey`]), so state has to outlive
+    /// the value that reads it (same shape as [`Accordion`]'s open set). The
+    /// host's applied offset remains the authority.
     offset: Arc<Mutex<ScrollOffset>>,
     /// The content extent measured on the last `update`, in the same units as
     /// [`ScrollOffset`]. `None` until the host has measured once.
@@ -448,19 +384,11 @@ impl Scroll {
         ))
     }
 
-    /// Where a wheel delta of `delta` would put the viewport, given a viewport
-    /// of `viewport`.
-    ///
-    /// An axis this container does not scroll is passed as `INFINITY`, so
-    /// `max_offset` sees no overflow on it and the clamp leaves the offset
-    /// alone. That is why the flags go into the arithmetic rather than into a
-    /// branch afterwards: one clamp, with the disabled axis made harmless.
-    ///
-    /// Pure: it does not move the viewport. Clamping is arithmetic on two
-    /// numbers, so it is computed here rather than by calling [`Self::scroll_to`]
-    /// on a copy — a copy shares the offset cell, and "previewing" a scroll by
-    /// performing it is the kind of thing that shows up as a viewport that jumps
-    /// when nothing scrolled it.
+    /// Where a wheel delta of `delta` would put the viewport. A disabled axis
+    /// is passed as `INFINITY` so `max_offset` sees no overflow and one clamp
+    /// handles both axes. Pure: computing it here rather than calling
+    /// [`Self::scroll_to`] on a copy avoids "previewing" by performing (a copy
+    /// shares the offset cell).
     pub fn offset_after_wheel(&self, delta: (f64, f64), viewport: (f64, f64)) -> ScrollOffset {
         let here = self.offset();
         floom_core::clamp_offset(
@@ -703,21 +631,10 @@ impl Conditional {
         }
     }
 
-    /// Follows a shared flag rather than a fixed boolean.
-    ///
-    /// The flag is read in `update`, so whoever writes it -- a button, a route,
-    /// a test -- drives the child in and out. The flag's value at the moment
-    /// this is built seeds the first frame, so a conditional that starts open
-    /// is open immediately rather than a frame later.
-    ///
-    /// The seed is the flag's *own* value, and not its opposite, which is what
-    /// [`Self::new`] starts from: `new` deliberately begins "not yet seen" so
-    /// that a fixed `when` reconciles on the first frame, and a conditional
-    /// built that way reads its own starting state as a *departure* -- playing
-    /// an exit transition for a child that was never there, and mounting that
-    /// child for the length of the exit. A conditional that already knows the
-    /// answer says so here, the same way [`Self::sync_when`] says it to a
-    /// parent.
+    /// Follows a shared flag, read in `update` so any writer drives the child
+    /// in and out. Its value at construction seeds the first frame, avoiding
+    /// the false exit that [`Self::new`]'s "not yet seen" start would play for
+    /// a child that was never there (see [`Self::sync_when`]).
     pub fn when_flag(mut self, flag: crate::text_input::SharedFlag) -> Self {
         let when = crate::text_input::read_flag(&flag);
         self.when = when;
@@ -782,20 +699,10 @@ impl Conditional {
         self.when = when;
     }
 
-    /// Adopts `when` as the state this widget *starts* from, without treating it
-    /// as a change.
-    ///
-    /// The distinction is load-bearing. [`Self::new`] deliberately starts "not
-    /// yet seen" so the first frame reconciles — which means a
-    /// `Conditional::new(false)` reads its own starting state as a *departure*
-    /// on the first `update`, and would play the exit transition for a child
-    /// that was never there. A parent that already knows the answer (a
-    /// disclosure panel seeded from its shared open flag) says so here instead.
-    /// Sets the flag from outside the widget.
-    ///
-    /// Public because a composite above this crate drives the presence of a leaf
-    /// it owns -- the accordion panel, the dialog body -- and has to be able to say
-    /// "show this" without wrapping the leaf in another widget first.
+    /// Adopts `when` as the starting state without treating it as a change —
+    /// unlike [`Self::new`]'s "not yet seen", which would play a false exit on
+    /// the first `update`. Public for composites above this crate that drive a
+    /// leaf they own (accordion panel, dialog body).
     pub fn sync_when(&mut self, when: bool) {
         self.when = when;
         self.last_when = when;
@@ -963,18 +870,11 @@ impl Widget for PresenceLeaf {
 
 // Crossfade
 
-/// Swaps between two contents by crossfading them, instead of cutting.
-///
-/// Both contents stay mounted — following Flutter's `AnimatedCrossFade`, which
-/// keeps both children live — and are stacked in the same box, so the one
-/// leaving plays its exit transition at the same moment the one arriving plays
-/// its enter. Each side is a presence child in its own right, so a departure is
-/// visible: the outgoing content stays on screen until its motion ends, it does
-/// not vanish the instant the swap begins.
-///
-/// [`Crossfade::presence`] chooses the transition (a fade by default); a
-/// non-positive duration collapses to an instant swap, the same as a
-/// `Conditional` with no transition.
+/// Swaps between two contents by crossfading them instead of cutting. Both
+/// stay mounted in one box (Flutter's `AnimatedCrossFade`), each as its own
+/// presence child so the leaving side remains visible until its exit ends.
+/// [`Crossfade::presence`] chooses the transition (fade by default); a
+/// non-positive duration collapses to an instant swap.
 #[derive(Clone)]
 pub struct Crossfade {
     show_a: bool,
@@ -1041,15 +941,10 @@ impl Widget for Crossfade {
             self.last_show_a = self.show_a;
             self.signal_a.store(self.show_a, Ordering::Relaxed);
             self.signal_b.store(!self.show_a, Ordering::Relaxed);
-            // Deliberately no `mark_dirty` here: nothing about *this* widget
-            // changed — it still owns the same two slots. What changed is each
-            // leaf's `when`, and every leaf reads its own signal and reports
-            // that change itself (that is `Conditional::update`, which both
-            // marks the node dirty and re-syncs the declared transition, since
-            // the host only re-syncs declarations for dirty nodes). Marking
-            // dirty here too would be a second report of a change already
-            // reported, and it is not observable — the S5 mutation campaign
-            // removes it and nothing moves.
+            // No `mark_dirty` here: each leaf's `Conditional::update` reads its
+            // own signal and reports the change (and re-syncs its transition,
+            // which the host only does for dirty nodes). A second report is
+            // unobservable — S5 mutation removes this and nothing moves.
         }
     }
 
@@ -1104,22 +999,12 @@ enum SharedPhase {
     Destination,
 }
 
-/// Flies one of two keyed subtrees ("shared elements") into the other's box,
-/// the shared-element transition Compose calls `SharedTransitionLayout` and
-/// Flutter calls `Hero`.
-///
-/// Both subtrees stay mounted (each as a presence child in its own leaf), so
-/// the swap is a *flight* rather than a cut: while `fly` is armed, the source
-/// keeps painting and the whole layout translates it from its box toward the
-/// destination's — same coordinates the destination would claim — and only
-/// when the flight lands is the destination's own content revealed. The
-/// destination is laid out `delta` pixels below the source, so the translate
-/// (a single `TranslateY` channel, B6) lands exactly on it.
-///
-/// Interrupting the flight — pointing the translate somewhere else mid-run —
-/// goes through the host's retarget door, so it keeps the speed it had (the
-/// scheduler turns the tween into a momentum-carrying spring) instead of
-/// snapping to the new target.
+/// Flies one of two keyed subtrees into the other's box (Compose's
+/// `SharedTransitionLayout`, Flutter's `Hero`). Both stay mounted; while `fly`
+/// is armed the source is translated toward the destination's box, revealed
+/// only when the flight lands. Destination sits `delta` below the source so a
+/// single `TranslateY` channel lands exactly on it. Mid-flight retargeting goes
+/// through the host's retarget door to keep momentum instead of snapping.
 #[derive(Clone)]
 pub struct SharedTransitionLayout {
     /// The shared-element identity; exposed so a host can name the pair.
@@ -1367,27 +1252,12 @@ fn absolute_layout(top: f32) -> LayoutRequest {
 
 // AnimatedContent
 
-/// A content-keyed presence transition: whenever the tracked `value` changes,
-/// the outgoing content stays mounted and plays its exit while the incoming
-/// content plays its enter. [`Crossfade`] is the two-value special case; this
-/// is the N-ary, key-driven generalisation Flutter calls `AnimatedSwitcher`.
-///
-/// The transition is supplied once with [`AnimatedContent::presence`]; every
-/// side plays it. A non-positive duration collapses to an instant swap. The
-/// defining property is the one [`Crossfade`] has to keep too: the leaving
-/// content must remain on screen until its exit animation is over, or the
-/// departure is invisible.
-///
-/// `T` is the *content key* — it decides, by `Eq`, when a switch has happened,
-/// and the content for each key comes from the closure passed to
-/// [`AnimatedContent::content_with`]. Two simultaneously-live keys (the leaving
-/// and the arriving) are therefore two distinct subtrees, each animating on its
-/// own.
-/// Builds the content for one animated-content key.
-///
-/// Named because the type is the same in the struct field, the setter's
-/// argument and the stored `Option`; written out three times it is a place for
-/// a bound to go missing from one of them.
+/// Content-keyed presence transition (Flutter's `AnimatedSwitcher`;
+/// [`Crossfade`] is its two-value case). On a change of `T` (by `Eq`), the
+/// outgoing subtree stays mounted and plays its exit while the incoming one
+/// plays its enter. One [`AnimatedContent::presence`] drives every side;
+/// non-positive duration collapses to an instant swap. Each live key's content
+/// comes from [`AnimatedContent::content_with`].
 type ContentBuilder<T> = Arc<dyn Fn(&T) -> Child + Send + Sync>;
 
 #[derive(Clone)]
@@ -1415,15 +1285,11 @@ struct AnimatedContentSlot {
     leaf: AnimatedContentLeaf,
 }
 
-/// A [`PresenceLeaf`] that additionally reports when *its own* exit has
-/// completed, so the parent [`AnimatedContent`] can drop the finished subtree
-/// instead of leaking a hidden node on every switch.
-///
-/// Everything but `exited` delegates to the inner [`PresenceLeaf`], which
-/// already owns the enter/exit lifecycle; this wrapper only adds the one bit of
-/// state the parent needs and the inner leaf cannot see. The content lives in
-/// the wrapped [`Conditional`] as a [`Child`], so this wrapper itself carries
-/// no `T` — which is why it is not generic.
+/// A [`PresenceLeaf`] that reports when its own exit has completed, so
+/// [`AnimatedContent`] can drop the finished subtree instead of leaking a
+/// hidden node on each switch. Delegates everything but `exited` to the inner
+/// leaf; content lives in the wrapped [`Conditional`] as a [`Child`], so this
+/// wrapper carries no `T`.
 #[derive(Clone)]
 struct AnimatedContentLeaf {
     inner: PresenceLeaf,
@@ -1658,20 +1524,10 @@ impl<T: Clone + Eq + Send + Sync + 'static> WidgetAny for AnimatedContent<T> {
 // Opacity — implicit opacity transition (B4 extended from colour to the
 // compositor opacity channel)
 
-/// A single-child wrapper that applies an opacity to its subtree, with an
-/// optional implicit transition: change the target and the subtree fades from
-/// its old opacity to the new one instead of snapping. This is the B4
-/// "change-the-value-and-it-animates" layer extended from colour — which
-/// `Button::transition` drives through paint — to the compositor opacity
-/// channel: the Flutter `AnimatedOpacity` / Compose `AnimatedVisibility`
-/// opacity half.
-///
-/// When no transition is set, the opacity is *still* applied: a static
-/// `Opacity(0.3)` is a real, visible state, not a no-op. The mechanism is the
-/// same in both cases — every `Opacity` declares one compositor-driven tween
-/// whose endpoints are its old and new value, so the host folds the
-/// interpolated alpha onto the whole subtree (and, being a fold-class
-/// channel, onto the children too).
+/// Applies an opacity to its subtree, fading to a changed target when a
+/// transition is set (Flutter's `AnimatedOpacity`). A static `Opacity(0.3)`
+/// still applies with no transition: either way a compositor tween folds the
+/// interpolated alpha onto the whole subtree and its children.
 #[derive(Clone)]
 pub struct Opacity {
     child: Child,
