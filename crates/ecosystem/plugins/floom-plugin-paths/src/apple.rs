@@ -1,28 +1,9 @@
-//! iOS and macOS directories via `NSSearchPathForDirectoriesInDomains`.
+//! iOS and macOS directories via the Foundation C function
+//! `NSSearchPathForDirectoriesInDomains` (not an `objc2` message send).
 //!
-//! Both platforms answer with the same Foundation call — the one
-//! `path_provider`'s darwin implementations use — so one arm serves both
-//! targets, like `package-info`'s `apple.rs`.
-//!
-//! # Why a C function and not a message send
-//!
-//! `NSSearchPathForDirectoriesInDomains` is a Foundation *global function*,
-//! not a method on any class, so it is declared and called through plain FFI
-//! rather than `msg_send!`. An earlier version of this arm sent it to
-//! `NSFileManager` as a class method, and `objc2`'s runtime check refused it
-//! (`method not found`) — which is exactly the kind of mistake a typed
-//! boundary is there to catch.
-//!
-//! # Downloads
-//!
-//! iOS has no per-app Downloads directory (the system routes user downloads
-//! through the Files app). Redirecting at `Documents` would answer a different
-//! question, so the arm reports `None`. macOS *does* have a Downloads folder,
-//! but the search-path API does not expose a per-app subdirectory there, and
-//! inventing `~/Downloads/<app>` would be this crate choosing policy — the
-//! crate doc's "does not create, does not invent" rule — so it reports `None`
-//! there too and leaves the desktop answer to the XDG/known-folder arm's
-//! platforms.
+//! Downloads is `None` on both: iOS has no per-app Downloads directory, and
+//! macOS's search-path API exposes no per-app subdirectory there — inventing
+//! `~/Downloads/<app>` would be policy this crate does not choose.
 
 use super::AppDirectory;
 use std::ffi::c_char;
@@ -30,15 +11,9 @@ use std::path::PathBuf;
 
 #[link(name = "Foundation", kind = "framework")]
 unsafe extern "C" {
-    /// `NSArray<NSSearchPathForDirectoriesInDomains...>` — Foundation's
-    /// global function, not a method.
-    ///
-    /// The `directory` argument is `NSSearchPathDirectory` (an `NSUInteger`
-    /// enum), `domain_mask` is `NSSearchPathDomainMask`, and `expand_tilde`
-    /// is `BOOL` (`signed char` in Foundation's C ABI, where `true` is 1).
-    ///
-    /// Returns an `NSArray` of `NSString` — autoreleased, so it is valid for
-    /// the duration of this call and copied out immediately.
+    /// `NSSearchPathDirectory` (`NSUInteger`), `NSSearchPathDomainMask`, `BOOL`
+    /// (`signed char`, true = 1) → autoreleased `NSArray` of `NSString`,
+    /// copied out immediately.
     fn NSSearchPathForDirectoriesInDomains(
         directory: usize,
         domain_mask: usize,

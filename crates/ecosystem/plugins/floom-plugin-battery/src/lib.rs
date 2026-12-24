@@ -1,23 +1,10 @@
 //! Battery level and charging state.
 //!
-//! Adapted from `gpui-mobile` (Apache-2.0). The native arms read `UIDevice`
-//! (iOS), `BatteryManager` (Android), IOKit's `IOPS` API (macOS), sysfs
-//! `/sys/class/power_supply` (Linux), and Win32 `GetSystemPowerStatus`
-//! (Windows). Each is a real measurement on the platform that has it; a
-//! platform with no readable power supply (a desktop with no battery, a box
-//! without the sysfs node) reports "no reading": `level: None`, not charging,
-//! not full.
-//!
-//! A **capability plugin**: one capability, one crate, opt-in by
-//! dependency. The SDK does not carry it — an app that wants this
-//! capability adds this crate, and an app that does not, does not link
-//! it.
-//!
-//! Where an arm cannot measure, the call reports that plainly rather
-//! than returning a value that looks measured. That is why
-//! [`BatteryState::level`] is an `Option`: a read that failed and a battery at
-//! some fraction are different answers, and a caller gating UI on "low battery"
-//! needs to be able to tell them apart.
+//! Adapted from `gpui-mobile` (Apache-2.0). Native arms read `UIDevice` (iOS),
+//! `BatteryManager` (Android), IOKit IOPS (macOS), sysfs (Linux) and Win32
+//! `GetSystemPowerStatus` (Windows). Opt-in capability plugin; when no power
+//! supply is readable, [`BatteryState::level`] is `None` rather than a value
+//! that looks measured.
 
 #[cfg(target_os = "android")]
 mod android;

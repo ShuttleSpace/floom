@@ -1,26 +1,9 @@
-//! macOS location via `CLLocationManager`.
+//! macOS location via `CLLocationManager` (see `ios.rs` for the split).
 //!
-//! CoreLocation on macOS is the same `CLLocationManager` API as iOS — Touch ID's
-//! neighbour, the system Location Services switch and the authorization state all
-//! read the same way. Adapted from the iOS arm (`ios.rs`), which documents the
-//! synchronous/async split in detail; the two questions macOS answers
-//! synchronously are the same two:
-//!
-//! * `authorizationStatus` on a `CLLocationManager` instance returns the current
-//!   `CLAuthorizationStatus` — no prompt, no callback, just the value.
-//! * `+[CLLocationManager locationServicesEnabled]` is the system-wide switch,
-//!   a different fact from the app's permission.
-//!
-//! `requestWhenInUseAuthorization` is available on macOS 11.0+ and behaves like
-//! iOS: it returns immediately, the answer arrives later through
-//! `locationManagerDidChangeAuthorization:`, and the caller polls
-//! [`authorization_status`]. It refuses when already `Denied` and when the app
-//! bundle has no usage description (the prompt genuinely never appears then).
-//!
-//! `current_location` refuses for the same run-loop reason as iOS: fixes are
-//! delivered to the delegate on the creating thread's run loop (the main
-//! thread), and a synchronous read cannot wait for one without stopping the run
-//! loop that would deliver it. There is no cached-fix shortcut either.
+//! `authorizationStatus` and `locationServicesEnabled` are synchronous reads;
+//! `request_authorization` (macOS 11+) returns `Ok` meaning "asked" and refuses
+//! when `Denied` or no usage description is present. `current_location` refuses
+//! for the same main-thread run-loop reason as iOS.
 
 use super::LocationAuthorization;
 use objc2::rc::Retained;

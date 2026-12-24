@@ -1,27 +1,11 @@
 //! Motion and environment sensors — availability queries.
 //!
-//! Adapted from `gpui-mobile` (Apache-2.0). The native arms read
-//! `CMMotionManager` (iOS) and `SensorManager` (Android).
-//!
-//! This package answers **which sensors exist**, and nothing else. Reading a
-//! sensor is a subscription concern: Android delivers samples through a
-//! `SensorEventListener` and iOS through `startAccelerometerUpdatesToQueue:`,
-//! both of which are callbacks this synchronous API has nowhere to put. There is
-//! deliberately no `reading()` function rather than one that returns `None` —
-//! a `None` from a wired arm and a `None` from an unwired one look identical to
-//! the caller, which is the confusion this plugin family exists to remove.
-//!
-//! `available_sensors` returns the full set of kinds the package knows how to
-//! query, filtered to those the device actually has; `is_sensor_available`
-//! answers the same question for one kind.
-//!
-//! A **capability plugin**: one capability, one crate, opt-in by
-//! dependency. The SDK does not carry it — an app that wants this
-//! capability adds this crate, and an app that does not, does not link
-//! it.
-//!
-//! Where an arm is not wired yet, the call reports that plainly rather
-//! than returning a value that looks measured.
+//! Adapted from `gpui-mobile` (Apache-2.0): `CMMotionManager` (iOS) and
+//! `SensorManager` (Android). Answers which sensors exist, not readings —
+//! samples arrive through callbacks a synchronous API has nowhere to put, so
+//! there is deliberately no `reading()` returning `None`. `available_sensors`
+//! filters known kinds to those present; `is_sensor_available` asks for one.
+//! A capability plugin: unwired arms report plainly rather than looking measured.
 
 #[cfg(target_os = "android")]
 mod android;

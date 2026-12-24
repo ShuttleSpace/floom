@@ -1,12 +1,6 @@
-//! Linux: libsecret through `secret-tool`.
-//!
-//! The same shape `floom-plugin-open-url` uses for `xdg-open`: hand the work
-//! to the desktop's own tool rather than re-implement its protocol. The item's
-//! attributes are `service <store>` and `account <key>`, which is how the
-//! libsecret CLI names a generic secret.
-//!
-//! `secret-tool` is line-oriented on both ends, so a value ending in a newline
-//! cannot round-trip. `set` refuses one instead of storing a changed secret.
+//! Linux secrets via `secret-tool` (libsecret), attributes `service <store>`
+//! `account <key>`. Line-oriented on both ends, so a value ending in a newline
+//! is refused rather than stored changed.
 
 use std::io::Write;
 use std::process::{Command, Output, Stdio};

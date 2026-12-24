@@ -1,30 +1,10 @@
 //! Android share via `SharePlugin`.
 //!
-//! The capability is Java: building an `ACTION_SEND` intent, wrapping it in a
-//! chooser and starting it are Android APIs, and `SharePlugin` owns them. This
-//! file only carries the ask across JNI.
-//!
-//! # Text works, files do not
-//!
-//! `share_text` is a plain `ACTION_SEND` with `EXTRA_TEXT`, which needs no
-//! permission and no manifest entry — the system chooser takes over and the
-//! caller's job is done the moment `startActivity` returns.
-//!
-//! `share_files` cannot work in this app shape and says so. Since API 24,
-//! handing another app a `file://` URI throws `FileUriExposedException`; the
-//! supported route is a `content://` URI from a `FileProvider`, which is a
-//! subclass of `androidx.core.content.FileProvider` — a Java class that must be
-//! declared as a `<provider>` in the manifest and backed by an `androidx.core`
-//! dependency. The example apps here are `android:hasCode="false"`
-//! `NativeActivity` builds with no androidx and no `<provider>`, so there is no
-//! provider authority to hand out. Returning `Err` with that reason is the
-//! honest answer: the alternative is an `Intent` the system rejects with an
-//! exception the caller never sees, or a `file://` URI that crashes the app.
-//!
-//! Wiring files up is therefore an app-level change (add androidx, add the
-//! `<provider>` with `android:authorities="${applicationId}.fileprovider"`, and
-//! pass that authority down) rather than something this plugin can do from the
-//! Rust side.
+//! Java capability; this file carries the ask over JNI. `share_text` is a
+//! permissionless `ACTION_SEND` with `EXTRA_TEXT`. `share_files` refuses:
+//! since API 24 `file://` throws `FileUriExposedException` and `content://`
+//! needs an androidx `FileProvider` `<provider>` in the manifest, absent in
+//! `hasCode="false"` `NativeActivity` apps. Wiring files up is app-level.
 
 use floom_platform_android::jni::{self as bridge, JniExt};
 use jni::objects::JValue;

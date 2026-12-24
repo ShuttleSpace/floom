@@ -1,12 +1,8 @@
 //! The web host binding: honest refusal.
 //!
-//! A browser host *is* the web view — the document the page renders into is
-//! the view. There is no separate native-view layer for a plugin to contribute
-//! above the page, so the capability honestly reports that it cannot be provided
-//! here rather than pretending a virtual layer exists.
-//!
-//! The unified names are kept stable: [`provider`] refuses, [`load_url`] refuses,
-//! [`post_message`] refuses, and the diagnostics report a table that never grows.
+//! A browser host *is* the web view — the rendered document is the view, with
+//! no separate native-view layer to contribute. [`provider`], [`load_url`] and
+//! [`post_message`] refuse and the diagnostics table never grows.
 
 use std::ffi::c_void;
 use std::sync::atomic::{AtomicI32, Ordering};

@@ -1,29 +1,10 @@
 //! iOS share via `UIActivityViewController`.
 //!
-//! Adapted from `gpui-mobile` (Apache-2.0).
-//!
-//! # The sheet is presented, not run
-//!
-//! `presentViewController:animated:completion:` returns as soon as the
-//! presentation is *scheduled*; the user's choice arrives later, through a
-//! completion handler this crate does not take. That is the whole contract of
-//! `share_text` / `share_files`: return `Ok` when the sheet was handed to UIKit,
-//! and report an `Err` only for the things that stop it from being handed over
-//! (no root view controller, a missing file, a non-main thread).
-//!
-//! # Why the main-thread check
-//!
-//! UIKit is main-thread-only, and presenting off it is undefined behaviour, not
-//! an error UIKit returns. Floom's iOS event loop runs on the main thread, so
-//! the normal path is the main thread; the check exists so that a plugin called
-//! from a worker reports that plainly instead of corrupting the view hierarchy.
-//!
-//! # Why the popover anchor is set
-//!
-//! On iPad the activity sheet is a popover, and UIKit raises
-//! `NSInternalInconsistencyException` if `popoverPresentationController` has no
-//! `sourceView`/`sourceRect`. Setting the anchor unconditionally is harmless on
-//! iPhone (the controller is `nil` there, and messaging `nil` is a no-op).
+//! Adapted from `gpui-mobile` (Apache-2.0). `Ok` means handed to UIKit
+//! (presentation is scheduled, the choice arrives later via an unhandled
+//! completion handler); `Err` for no root controller, missing file or
+//! off-main-thread call. `popoverPresentationController` gets an anchor so iPad
+//! does not raise `NSInternalInconsistencyException` (on iPhone it is `nil`).
 
 use objc2::runtime::AnyObject;
 use objc2::{class, msg_send};

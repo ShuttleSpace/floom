@@ -1,19 +1,9 @@
 //! Network reachability and connection type.
 //!
-//! Adapted from `gpui-mobile` (Apache-2.0). The native arms read
-//! `SystemConfiguration` (iOS) and `ConnectivityManager` (Android); the
-//! desktop arms measure through `std` (see `desktop.rs`). The Android/iOS arms
-//! report validated internet; the desktop arms report a usable route, which is
-//! the same question a phone answers through its platform API — see the desktop
-//! module for how the two stay comparable.
-//!
-//! A **capability plugin**: one capability, one crate, opt-in by
-//! dependency. The SDK does not carry it — an app that wants this
-//! capability adds this crate, and an app that does not, does not link
-//! it.
-//!
-//! Where an arm is not wired yet, the call reports that plainly rather
-//! than returning a value that looks measured.
+//! Adapted from `gpui-mobile` (Apache-2.0). Apple and Android arms use
+//! `SystemConfiguration` / `ConnectivityManager`; desktop arms measure a route
+//! through `std` (`desktop.rs`). Opt-in capability plugin; unwired arms refuse
+//! rather than return a value that looks measured.
 
 #[cfg(target_os = "android")]
 mod android;

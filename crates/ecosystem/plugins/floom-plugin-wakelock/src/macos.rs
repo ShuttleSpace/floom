@@ -1,31 +1,10 @@
 //! macOS screen-awake via `IOPMAssertionCreateWithName` (IOKit).
 //!
-//! The power-management assertion is what a native video player holds:
-//! `kIOPMAssertionTypePreventUserIdleDisplaySleep` with a name that shows up
-//! in `pmset -g assertions` — which is also how a curious user can watch
-//! this crate's ask appear and disappear.
-//!
-//! # Why the assertion ID is held
-//!
-//! An assertion is balanced by `IOPMAssertionRelease` with the ID the create
-//! call returned; creating a second one instead of releasing the first is a
-//! leak the power manager will happily hold forever. So the ID lives in a
-//! mutex, and the second `keep_screen_on(true)` is a no-op — idempotence is
-//! a correctness requirement here, not a courtesy.
-//!
-//! # Reading it back
-//!
-//! `is_keep_screen_on` asks the power manager about the held ID with
-//! `IOPMAssertionCopyProperties`, which returns `NULL` once the ID is gone.
-//! The mutex alone would be a shadow of what this crate last asked for; the
-//! power manager is the only thing that knows whether the assertion still
-//! stands (it reaps one whose process dies, and it can drop one for its own
-//! reasons). The copy is a read — it neither creates nor changes anything —
-//! and the dictionary it returns is ours to release.
-//!
-//! The assertion dies with the process in any case (the power manager
-//! reaps it), which is the guarantee the crate documents: while your app is
-//! alive and asking.
+//! Uses `kIOPMAssertionTypePreventUserIdleDisplaySleep`, visible in
+//! `pmset -g assertions`. The ID lives in a mutex and a second
+//! `keep_screen_on(true)` is a no-op, since releasing needs the original ID.
+//! `is_keep_screen_on` reads back via `IOPMAssertionCopyProperties` (`NULL`
+//! once reaped) — the power manager owns the truth, not the mutex.
 
 use std::sync::{Mutex, OnceLock};
 

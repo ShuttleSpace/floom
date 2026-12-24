@@ -1,19 +1,9 @@
 //! Linux battery state via sysfs `/sys/class/power_supply`.
 //!
-//! Pure `std`: the kernel exposes every battery as a directory under
-//! `/sys/class/power_supply/` with a `type` file (`Battery`) and a `uevent`
-//! file declaring the values the kernel knows. There is no crate between the
-//! reader and the numbers, so the format quirks are written once, here:
-//!
-//! - The `uevent` file is `KEY=value` lines. Values are bare bytes, so each key
-//!   is matched with `starts_with` and the value taken after the first `=`.
-//! - Drivers report capacity either as a direct percentage (`POWER_SUPPLY_CAPACITY`)
-//!   or as an energy pair (`POWER_SUPPLY_ENERGY_NOW`/`_FULL`, in µWh) or a charge
-//!   pair (`POWER_SUPPLY_CHARGE_NOW`/`_FULL`, in µAh). Whichever is present wins;
-//!   the now/full ratio gives the fraction on every scale.
-//! - `POWER_SUPPLY_STATUS` is the kernel's state string (`Charging`,
-//!   `Discharging`, `Full`, `Not charging`, `Unknown`). `Not charging` is *not*
-//!   the same as `Full`, so the two are kept apart.
+//! Pure `std`: each battery is a directory with `type` and `uevent` files.
+//! `uevent` is `KEY=value` bytes matched by `starts_with`; capacity comes from
+//! `POWER_SUPPLY_CAPACITY`, or the `_NOW`/`_FULL` energy or charge ratio.
+//! `POWER_SUPPLY_STATUS`'s `Not charging` is distinct from `Full`.
 
 use std::fs;
 use std::path::PathBuf;

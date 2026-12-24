@@ -1,18 +1,9 @@
 //! Linux file dialogs via `zenity`, falling back to `kdialog`.
 //!
-//! The same shape `open-url` uses for `xdg-open`: spawn the desktop's own
-//! tool and read its answer. `zenity` is the GNOME-world dialog tool and the
-//! one most distributions ship; `kdialog` is KDE's. Trying zenity first and
-//! kdialog when zenity is not installed covers both worlds without linking a
-//! widget toolkit into the process.
-//!
-//! # What the exit codes mean
-//!
-//! Both tools exit `0` with the chosen path on stdout, and `1` when the user
-//! cancels — which is this crate's `Ok(None)`, the user's answer. Any other
-//! exit is the tool failing, and is reported with its code. A missing binary
-//! is reported as exactly that (a minimal container has no dialog tool),
-//! not as a broken capability.
+//! Spawns the desktop's tool and reads its answer, as `open-url` does with
+//! `xdg-open`, linking no widget toolkit. Both exit `0` with the chosen path on
+//! stdout and `1` on cancel (`Ok(None)`); another exit or a missing binary is an
+//! error.
 
 use super::Options;
 use std::path::PathBuf;

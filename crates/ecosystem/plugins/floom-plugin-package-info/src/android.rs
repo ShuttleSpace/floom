@@ -1,21 +1,8 @@
-//! Android app identity via `PackageManager`.
+//! Android app identity via `PackageManager` over JNI.
 //!
-//! The Java sequence is small:
-//!
-//! ```java
-//! String pkg    = activity.getPackageName();
-//! PackageInfo p = activity.getPackageManager().getPackageInfo(pkg, 0);
-//! CharSequence label = activity.getApplicationInfo().loadLabel(pm);
-//! p.versionName; p.versionCode;
-//! ```
-//!
-//! Every read degrades to `None` on its own: a ROM can omit `versionName`
-//! (unsigned builds), and one missing field must not blank the others, so no
-//! read is allowed to fail the whole call. `versionCode` is the deprecated
-//! `int` field rather than API 28's `longVersionCode` — it is present on every
-//! API level, and the string the type carries is the same either way.
-//!
-//! Adapted from `gpui-mobile` (Apache-2.0).
+//! Reads `getPackageName()`, `getPackageInfo()` (`versionName`, `versionCode`)
+//! and `loadLabel()`, adapting `gpui-mobile` (Apache-2.0). Each read degrades
+//! to `None` on its own so one missing field cannot blank the others.
 
 use super::AppInfo;
 use floom_platform_android::jni::{self as jni_helpers, JniExt, obj};

@@ -1,15 +1,8 @@
 //! Build script for the `sensors` plugin.
 //!
-//! Compiles the native half for the current target and links it into this
-//! crate. The native half implements the contract in
-//! `native/common/floom_sensors.h`; the Rust half in `src/lib.rs` calls it
-//! through `extern "C"`.
-//!
-//! This plugin's target arms are Rust modules, so `native/<platform>/` holds
-//! no C source today and this script compiles nothing. It still emits the
-//! `floom_plugin_native` check-cfg and watches `native/`, so adding a C half
-//! later is a matter of dropping the source in — the Rust side already gates
-//! its `extern` block on the flag.
+//! Target arms are Rust modules with no C source under `native/`, so this
+//! compiles nothing; it still emits the `floom_plugin_native` check-cfg and
+//! watches `native/` for a future C half.
 
 use std::path::PathBuf;
 

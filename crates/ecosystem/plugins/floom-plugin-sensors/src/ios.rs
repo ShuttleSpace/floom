@@ -1,35 +1,10 @@
 //! iOS sensor availability via `CoreMotion` and `UIDevice`.
 //!
-//! Adapted from `gpui-mobile` (Apache-2.0).
-//!
-//! # What iOS can and cannot answer
-//!
-//! `CMMotionManager` carries a boolean per sensor family — `accelerometerAvailable`,
-//! `gyroAvailable`, `magnetometerAvailable` — and each is the platform's own
-//! statement that the hardware exists. `CMAltimeter` answers the barometer the
-//! same way.
-//!
-//! Two kinds have no honest answer on iOS:
-//!
-//! * **Proximity** — `UIDevice.proximityMonitoringEnabled` only *arms* the
-//!   sensor; there is no "does this device have one" query. Turning monitoring
-//!   on to find out would be a side effect on behalf of a caller that only asked
-//!   a question, so this reports `false`.
-//! * **Ambient light** — iOS exposes no ambient light sensor to third-party
-//!   apps at all (the camera's auto-exposure reads it, the app cannot), so this
-//!   is `false` on every device.
-//!
-//! Reporting `false` for both is not a stub: it is what the platform supports,
-//! and it is distinguishable from a broken bridge because the four kinds that
-//! *do* have an API report their real value.
-//!
-//! # Why `msg_send!` and not `objc2-core-motion`
-//!
-//! There is no `objc2-core-motion` crate in the workspace's dependency set, and
-//! adding one for four boolean properties would pull a binding for the whole
-//! framework. The four selectors used here are stable since iOS 4 and are
-//! written as literals, so the usual reason to want generated bindings —
-//! checking selector spelling — is covered by the compiler.
+//! Adapted from `gpui-mobile` (Apache-2.0). `CMMotionManager` answers
+//! accelerometer/gyro/magnetometer, `CMAltimeter` the barometer. Proximity is
+//! `false` (enabling monitoring is a side effect, not a query) and ambient
+//! light is `false` (no third-party API); four real kinds distinguish this from
+//! a broken bridge. Four stable `msg_send!` selectors replace `objc2-core-motion`.
 
 use super::SensorKind;
 use objc2::runtime::AnyObject;

@@ -1,53 +1,15 @@
-//! The OS's own key-value store, for user preferences.
+//! The OS's own key-value store for user preferences (`docs/plugins.md` A5).
 //!
-//! This is `shared_preferences`'s question, and the catalog's A5
-//! (`docs/plugins.md`): one string-to-string map per store name,
-//! whose *where* is the platform's choice — `SharedPreferences` on Android,
-//! `NSUserDefaults` on Apple, a file in the user's config directory on Linux
-//! and Windows (the same shape Flutter's own `shared_preferences_linux` and
-//! `_windows` implementations chose, for the same reason: those platforms
-//! have no OS preferences store to ask).
-//!
-//! A **capability plugin**: one capability, one crate, opt-in by dependency.
-//!
-//! # The split from `floom-persistence` — read this before using either
-//!
-//! These are different questions, and the answer decides which crate you
-//! want:
-//!
-//! | | `floom-persistence` | this crate |
-//! |---|---|---|
-//! | Where | A backend *you* hand it (`FileStore` at a path you chose, `MemoryStore`) | The OS's own store — nowhere to configure |
-//! | What for | Session state, restorable UI, snapshots | User settings that outlive every session |
-//! | Restores | `RestorationSnapshot`, versioned capture/replay | Nothing — a preference has no lifecycle |
-//!
-//! `floom-persistence` does not know where your app lives; pair it with
-//! `floom-plugin-paths` when you need that. This crate *is* the "where":
-//! asking it to also take a path would be asking the OS's store to not be
-//! the OS's store.
-//!
-//! # What `set` promises
-//!
-//! `Ok(())` means the value is stored — visible to the next `get` and to the
-//! next launch. On Android that is `commit()` (the synchronous write), not
-//! `apply()` (fire-and-forget): `apply()` returning immediately would make
-//! `Ok` a claim about a write that may not have happened. On Apple the
-//! suite's in-memory cache is updated synchronously and the plist flush is
-//! the system's; on the file arm the write is temp-file-then-rename, so a
-//! reader never sees a half-written store.
-//!
-//! # Store names, keys, values
-//!
-//! A store name is an identifier, not a path: non-empty, no separators, no
-//! NUL. Keys and values are arbitrary UTF-8 except NUL (which no arm can
-//! carry — it breaks every one of the three transports). The file arm
-//! percent-encodes beyond that, transparently.
+//! Opt-in capability plugin: `SharedPreferences` (Android), `NSUserDefaults`
+//! (Apple), percent-encoded `key<TAB>value` file (Linux/Windows). Unlike
+//! `floom-persistence` (caller-chosen backend), this crate *is* the OS's store.
+//! `Ok(())` means stored (`commit()`, not `apply()`, on Android; atomic rename
+//! on file). Store names are identifiers; keys/values are UTF-8 except NUL.
 
 /// A named string-to-string store backed by the OS's own preferences storage.
 ///
 /// Cheap to hold: the arms re-reach the underlying store per call (the Java
 /// side caches `SharedPreferences` by name; `NSUserDefaults` is a singleton
-/// graph), so there is nothing expensive to keep alive and no handle to leak.
 #[derive(Debug, Clone)]
 pub struct Preferences {
     store: String,
@@ -242,16 +204,11 @@ mod ohos;
 mod tests {
     use super::*;
 
-    /// A store name no other run — or user — can collide with.
+    /// A store name unique across runs and concurrent tests.
     ///
-    /// `Preferences::open` reaches the real OS store on every arm, so a test
-    /// that used a fixed name would write into the user's own preferences and
-    /// leave the domain behind. Process id plus a nanosecond stamp makes the
-    /// name unique across *runs*, but not within one: this machine's clock has
-    /// 1 µs granularity, so two tests starting together got the same stamp
-    /// about 23% of the time (measured), and the cleanup of one erased the
-    /// other's live domain. The atomic counter is what makes it unique among
-    /// the tests in a process.
+    /// Tests touch the real OS store, so pid + nanosecond stamp avoids leftover
+    /// domains; the atomic counter resolves same-stamp collisions within one
+    /// process (1 µs clock granularity caused ~23% collisions).
     pub(super) fn unique_store_name() -> String {
         use std::sync::atomic::{AtomicU64, Ordering};
         static NEXT: AtomicU64 = AtomicU64::new(0);

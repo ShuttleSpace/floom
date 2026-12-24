@@ -1,20 +1,8 @@
-//! The plugin's native half, driven through the framework.
-//!
-//! The native half is Objective-C and reaches AppKit. This test drives it
-//! through the C ABI — the same path a Swift, Java or C++ plugin would take —
-//! and checks that the calls arrived and that a real AppKit view was made.
-//!
-//! What is checked here is the **boundary**: that a call from Rust reached
-//! native code, that the arguments crossed intact, and that the native side
-//! really did the work. The window itself is a separate matter: AppKit wants
-//! the main thread, and a test harness does not give it one, so the window
-//! half is exercised by `examples/native_view.rs`, which runs on the main
-//! thread like an app does.
-//!
-//! Only one test here creates a native view, and the reason is the counters:
-//! the native half's diagnostics are **process-wide**, so two tests creating
-//! views at the same time would each see the other's. One test owns the
-//! numbers; the others never create anything.
+//! The plugin's native half (Objective-C, AppKit) driven through the C ABI —
+//! the path a Swift, Java or C++ plugin takes. Checks that calls arrived with
+//! their arguments intact and a real AppKit view was made. AppKit wants the
+//! main thread, so window behaviour is in `examples/native_view.rs`; only one
+//! test here creates a view because native diagnostics are process-wide.
 
 //! On Linux the same boundary exists (WebKitGTK), but `enable()` initialises
 //! GTK, which needs a display server this harness does not have: what CI checks
@@ -61,20 +49,13 @@ fn the_provider_is_registered_by_the_native_half() {
 }
 
 /// A web view cannot be created off the main thread, so this test cannot make
-/// one.
+/// one. A plain `NSView` tolerates it, but `WKWebView` asserts the main thread
+/// and the process takes `SIGTRAP` — it vanished from output rather than
+/// failing. Spelling that out beats deleting it.
 ///
-/// It used to: a plain `NSView` is forgiving, and `[[NSView alloc] init]` on a
-/// spawned thread happens to work. `WKWebView` is not — WebKit asserts the
-/// main thread and the process takes a `SIGTRAP`, which is exactly what
-/// happened when this test was first pointed at a web view: it vanished from
-/// the output rather than failing. That is worth spelling out instead of
-/// deleting, because a test that silently disappears is worse than one that
-/// says why it did not run.
-///
-/// What is left here is the part that genuinely needs neither a window nor the
-/// main thread: the capabilities the provider publishes, and its refusal path.
-/// Creation, placement, loading and teardown are covered by
-/// `examples/native_view.rs`, which runs on the main thread like an app does.
+/// What remains needs neither window nor main thread: published capabilities
+/// and the refusal path. Creation, placement, loading and teardown are in
+/// `examples/native_view.rs` on the main thread like an app does.
 #[test]
 fn capabilities_and_refusals_need_neither_a_window_nor_the_main_thread() {
     // SAFETY: no host window is passed on purpose. Neither call below

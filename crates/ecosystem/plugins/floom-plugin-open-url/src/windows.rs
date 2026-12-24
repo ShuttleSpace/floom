@@ -1,12 +1,8 @@
 //! Windows URL opening via `ShellExecuteW`.
 //!
-//! The classic Windows routing: `ShellExecuteW(null, "open", url, …)` resolves
-//! the URL's scheme through the registry's URL protocol associations and
-//! spawns the handler. The return value is an `HINSTANCE` the documentation
-//! defines as a status code — greater than 32 means accepted, anything else
-//! is a specific failure value (`SE_ERR_FNF` and friends, all ≤ 32) — so that
-//! boundary is the whole check and the raw value is passed through in the
-//! error for a caller who wants which one.
+//! Resolves the scheme through registry URL protocol associations; an
+//! `HINSTANCE` greater than 32 means accepted, otherwise a `SE_ERR_*` value
+//! passed through in the error.
 
 use std::ffi::OsStr;
 use std::os::windows::ffi::OsStrExt;

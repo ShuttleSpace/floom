@@ -1,16 +1,10 @@
 use std::path::PathBuf;
 
-/// The dialog arms — the crate's one list of them.
+/// The dialog arms — one list gating modules, [`SUPPORTED`], dispatch and refusal.
 ///
-/// The invocation below writes the list **once**, and this macro reads it
-/// everywhere: it gates the arm modules, it is exactly what [`SUPPORTED`]
-/// reports, it picks the arm each call jumps to, and it decides which refusal
-/// exists. "An arm exists but the flag says no" is therefore not an edit this
-/// crate can express — the flag and the arms are the same list.
-///
-/// `desktop` names a target and the module holding its real dialog; `phone` is
-/// a target the crate refuses on, with a reason (see `refused`). A target in
-/// neither list has no dialog at all (see `no_dialog`).
+/// `desktop` names a target with a real dialog; `phone` names one the crate
+/// refuses, with a reason ([`refused`]); a target in neither has no dialog
+/// ([`no_dialog`]).
 macro_rules! dialog_arms {
     (
         desktop: $($os:literal => $module:ident),+ $(,)?;
@@ -23,19 +17,11 @@ macro_rules! dialog_arms {
 
         /// Whether this target can show a file dialog.
         ///
-        /// `false` means every call in this crate returns `Err` — naming the
-        /// phone's missing result channel, or the target having no dialog to
-        /// show. A caller reads this to hide an affordance it cannot honour,
-        /// because **probing is not an option**: where this is `true`,
-        /// `pick_file` puts a modal dialog on screen and waits for a human to
-        /// answer it.
-        ///
-        /// This is the query the deleted `Capability::FILE_DIALOG` bit would
-        /// have been, kept where the implementation is: `floom-platform`'s
-        /// bit set is answered by the platform adapters, and no adapter can
-        /// see whether this plugin is linked (see `docs/plugins.md`
-        /// §8.3). The compile-time form of the same question is "is this crate
-        /// in the caller's `Cargo.toml`".
+        /// `false` means every call returns `Err`; probing is not an option,
+        /// since `true` opens a modal dialog and waits for a human. This is the
+        /// query the deleted `Capability::FILE_DIALOG` bit would have been,
+        /// kept here because platform adapters cannot see this plugin
+        /// (`docs/plugins.md` §8.3).
         pub const SUPPORTED: bool =
             cfg!(all(any($(target_os = $os),+), not(target_env = "ohos")));
 
@@ -223,15 +209,8 @@ mod tests {
 
     /// The flag claims a dialog exactly where the crate has one.
     ///
-    /// The predicate is written out here on purpose: `SUPPORTED` is generated
-    /// from the arm list, and this is the independent restatement that catches
-    /// the flag being changed to something else — hard-coded, or reading a
-    /// different list. A desktop that gained a fourth arm has to update this
-    /// line too, which is the point.
-    ///
-    /// Deliberately **not** written as "if `SUPPORTED` then call it": on a
-    /// target with an arm, that call opens a modal dialog. A drift must cost a
-    /// red assertion, never a dialog on someone's screen.
+    /// Written out independently of `SUPPORTED` so a drift produces a red
+    /// assertion, never a modal dialog on someone's screen.
     #[test]
     fn the_flag_claims_a_dialog_exactly_where_the_crate_has_one() {
         let has_an_arm = cfg!(all(

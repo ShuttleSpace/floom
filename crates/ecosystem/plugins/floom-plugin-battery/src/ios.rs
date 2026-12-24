@@ -1,20 +1,9 @@
-//! iOS battery state via `UIDevice` and `NSProcessInfo`.
+//! iOS battery state via `UIDevice`.
 //!
-//! Adapted from `gpui-mobile` (Apache-2.0).
-//!
-//! # Why monitoring has to be switched on
-//!
-//! `UIDevice.batteryLevel` returns `-1.0` until `batteryMonitoringEnabled` is
-//! `true`; the flag costs nothing to set and the system does not otherwise
-//! maintain the value. It is set on every call rather than once behind a
-//! `OnceLock` because `UIDevice` is a singleton and the setter is idempotent —
-//! a "did we already enable it" flag would be a second source of truth for
-//! state the OS already holds.
-//!
-//! Enabling monitoring also has a documented side effect: it turns on the
-//! battery-level notifications the system would otherwise skip. That is
-//! acceptable for a plugin whose whole purpose is reading the battery, and it
-//! is why the crate's callers opt in by depending on it.
+//! `batteryLevel` is `-1.0` until `batteryMonitoringEnabled` is true. Set on
+//! every call: `UIDevice` is a singleton and the setter is idempotent, so a
+//! separate "enabled" flag would duplicate OS state. Enabling also turns on
+//! battery-level notifications, which is why callers opt in by dependency.
 
 use super::BatteryState;
 use objc2::runtime::AnyObject;

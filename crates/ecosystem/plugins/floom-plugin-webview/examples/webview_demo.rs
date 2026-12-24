@@ -8,60 +8,12 @@
 mod macos {
     //! you close it.
     //!
-    //! Where `native_view` proves the ABI one call at a time and then exits, this
-    //! is the thing you actually look at: a window that stays open, a page you can
-    //! click, and messages crossing between the page's JavaScript and Rust in both
-    //! directions.
-    //!
-    //! # What it shows
-    //!
-    //! By default it loads a small page built into this file. The page has a
-    //! button; pressing it sends a JSON message to Rust, Rust answers, and the
-    //! answer appears in the page. Rust's message arrives through
-    //! `window.floomNative.onMessage`, and the page's message leaves through
-    //! `window.floomNative.postMessage` — both of which are the WebKit message
-    //! handler the plugin installed, not a new transport.
-    //!
-    //! To load a real site instead:
-    //!
-    //! ```text
-    //! FLOOM_DEMO_URL=https://www.bing.com \
-    //!   cargo run -p floom-plugin-webview --example webview_demo
-    //! ```
-    //!
-    //! The bridge still works on a real site if the site opts in by calling
-    //! `window.floomNative.postMessage(...)`; it is injected at document start,
-    //! so it is there before the page's own scripts run.
-    //!
-    //! # The address bar, and the inspector
-    //!
-    //! A native text field sits above the web view. Type a URL and press Return (or
-    //! click **Go**) and it is handed to the plugin's `load_url` — a second caller
-    //! of the same ABI the framework uses, so navigation is exercised rather than
-    //! assumed. It is native on purpose: page controls vanish the moment the web
-    //! view leaves the demo page.
-    //!
-    //! Right-clicking the page offers **Inspect Element**, which opens Web Inspector
-    //! (the Console tab is one click away). The plugin sets `inspectable` on the
-    //! `WKWebView`, so this is WebKit's own inspector, not a reimplementation.
-    //!
-    //! # Why a run loop rather than a sleep
-    //!
-    //! WebKit and AppKit both deliver their work through the main run loop. A
-    //! `thread::sleep` would keep the process alive while the window painted
-    //! nothing and the page never finished loading — the window would look
-    //! frozen, and messages would never arrive. Running the loop is what lets the
-    //! web view be a web view.
-    //!
-    //! # Capability boundary
-    //!
-    //! Everything this example asks of the plugin goes through the unified API in
-    //! `floom_plugin_webview` — `provider`, `load_url`, `post_message`,
-    //! `set_message_callback` and `diagnostics`, plus the framework's
-    //! `NativeViewController` to drive the returned provider. No plugin FFI entry
-    //! point (`floom_webview_*`) is called here. The AppKit that follows builds
-    //! only the host window, the demo address bar and the close observer, and
-    //! reaches back into the plugin through the same unified calls.
+    //! A clickable page with messages crossing between JavaScript and Rust via
+    //! `window.floomNative.postMessage` / `onMessage`; set `FLOOM_DEMO_URL` for
+    //! a real site. A native text field calls `load_url`, right-click offers
+    //! **Inspect Element**. A run loop, not `thread::sleep`, keeps WebKit and
+    //! AppKit alive — sleeping would freeze the window. Uses the unified API
+    //! plus `NativeViewController`, no `floom_webview_*` FFI entry point.
 
     use std::ffi::{CStr, c_char, c_void};
 

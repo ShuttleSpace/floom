@@ -1,28 +1,10 @@
 //! iOS local authentication via `LAContext`.
 //!
-//! Adapted from `gpui-mobile` (Apache-2.0).
-//!
-//! # Both questions are synchronous here
-//!
-//! `canEvaluatePolicy:error:` answers synchronously whether the device can
-//! authenticate with a given policy, and `biometryType` (iOS 11+) names the
-//! modality. So [`available_biometric`] returns the real kind — Face ID, Touch
-//! ID or optic ID — rather than a guess, and a device with no enrolled biometric
-//! reports `None` because the policy check genuinely failed.
-//!
-//! # Why the prompt cannot report its result
-//!
-//! `evaluatePolicy:localizedReason:reply:` answers through a block on an
-//! arbitrary queue. Waiting for it with a semaphore — the trick
-//! `floom-plugin-notifications` uses for the *settings* read — would deadlock
-//! here, because the prompt's UI is drawn on the main thread and blocks until
-//! the user taps. So [`authenticate`] refuses with that reason instead of
-//! launching a prompt whose answer nobody would see.
-//!
-//! This is a real limitation of a synchronous API, not an unwired arm: the
-//! difference is that `available_biometric` above *is* wired and returns
-//! measured values, so a caller can tell the plugin works and this one call
-//! cannot.
+//! Adapted from `gpui-mobile` (Apache-2.0). `canEvaluatePolicy:error:` and
+//! `biometryType` answer synchronously, so [`available_biometric`] returns the
+//! real modality. [`authenticate`] refuses: `evaluatePolicy:…reply:` delivers on
+//! an arbitrary queue and blocks on the main-thread prompt, so waiting with a
+//! semaphore would deadlock.
 
 use super::BiometricKind;
 use objc2::runtime::AnyObject;

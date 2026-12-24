@@ -1,38 +1,10 @@
-//! Keep the screen awake while the app is in the foreground.
+//! Keep the screen awake while the app is in the foreground (`docs/plugins.md` A6).
 //!
-//! This is `wakelock_plus`'s question, and the catalog's A6
-//! (`docs/plugins.md`): a video is playing, a recipe is on screen
-//! with hands busy, a turn-by-turn map is showing — the app asks the OS not
-//! to sleep the display, and *only* the display; this crate does not touch
-//! CPU or network idle policy, which are different questions with different
-//! permissions.
-//!
-//! A **capability plugin**: one capability, one crate, opt-in by dependency.
-//!
-//! # The state is the OS's, where the OS lets us read it
-//!
-//! `keep_screen_on(true)` is a **true launch**: `Ok(())` claims the request
-//! was accepted, not that the pixels stayed lit — no arm can observe that.
-//! [`is_keep_screen_on`] reads the truth back where the platform exposes a
-//! readable truth (the window flag on Android, `idleTimerDisabled` on iOS,
-//! `IOPMAssertionCopyProperties` on macOS) and tracks it where it does not
-//! (Windows — `SetThreadExecutionState` has no query; asking for the
-//! current state would change it, which is the one thing a read here must
-//! not do). Linux has no API at all and says so.
-//!
-//! # Why enable/disable rather than acquire/release handles
-//!
-//! A handle would make the caller hold something that must be balanced on
-//! every path — and the OS already balances it: the flag clears with the
-//! window, the assertion with the process, the execution state with the
-//! thread. A boolean API matches what the platform actually guarantees,
-//! which is "while your app is alive and asking".
-
-/// Ask the OS to keep the display awake (`true`) or stop asking (`false`).
-///
-/// Idempotent: enabling while enabled is `Ok(())` without a second request
-/// (on macOS that matters — a second assertion would be a leak, not a
-/// stronger ask).
+//! Only the display, not CPU or network idle policy; opt-in by dependency.
+//! `keep_screen_on(true)` is a true launch: `Ok(())` means accepted, not that
+//! pixels stayed lit. [`is_keep_screen_on`] reads the OS where it can (Android
+//! flag, iOS `idleTimerDisabled`, macOS assertion) and tracks locally on Windows;
+//! Linux refuses. Idempotent boolean API: the OS balances state on exit.
 pub fn keep_screen_on(on: bool) -> Result<(), String> {
     #[cfg(target_os = "android")]
     {
@@ -136,15 +108,9 @@ mod tests {
     /// the test harness runs them in parallel by default.
     #[cfg(target_os = "macos")]
     static MACOS_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
-
-    /// The macOS arm is real on a host build, so this acquires and releases
-    /// an actual IOPMAssertion — briefly held, released immediately, and the
-    /// test fails if either direction lies about what happened.
-    ///
-    /// The point is the doctrine with teeth: `keep_screen_on` on this machine
-    /// goes through `IOPMAssertionCreateWithName`, the same call a video
-    /// player makes, and `is_keep_screen_on` reads the assertion back. A
-    /// signature mistake fails here, not in a user's app.
+    /// Real macOS `IOPMAssertion` roundtrip: acquire and release through
+    /// `IOPMAssertionCreateWithName`, read back with `is_keep_screen_on`, so a
+    /// signature mistake fails here rather than in an app.
     #[cfg(target_os = "macos")]
     #[test]
     fn enable_and_disable_round_trip_through_the_real_api() {
@@ -165,15 +131,9 @@ mod tests {
         keep_screen_on(false).expect("disabling while disabled");
         assert!(!is_keep_screen_on());
     }
-
-    /// `is_keep_screen_on` asks the power manager, not this crate's memory.
-    ///
-    /// The assertion is released through IOKit directly, behind the crate's
-    /// back, so the mutex still says "held" while the ID is already dead. A
-    /// reader that trusted the mutex would answer `true` here; the honest
-    /// answer is `false`, because the power manager no longer knows the ID.
-    /// This is the only way to tell the two implementations apart, which is
-    /// why it is a test rather than a comment.
+    /// `is_keep_screen_on` asks the power manager, not the mutex: the assertion
+    /// is released through IOKit behind the crate's back, so the mutex still
+    /// says "held" while the ID is dead. The honest answer is `false`.
     #[cfg(target_os = "macos")]
     #[test]
     fn the_read_comes_from_the_power_manager_not_from_our_own_memory() {

@@ -1,53 +1,18 @@
-//! Open a URL with the application the OS routes its scheme to.
+//! Open a URL with the application the OS routes its scheme to
+//! (`docs/plugins.md` A2).
 //!
-//! This is `url_launcher`'s question — "show this `https://` in a browser,
-//! this `mailto:` in a mail app, this `tel:` in a dialer" — and it is the
-//! catalog's A2 (`docs/plugins.md`): the implementation half of the
-//! handoff doc's C4 decision, which deleted the `OPEN_URL` capability bit
-//! because a bit with no operation behind it is a promise nothing keeps.
-//!
-//! A **capability plugin**: one capability, one crate, opt-in by dependency.
-//!
-//! # What `Ok` means — and what it does not
-//!
-//! `Ok(())` claims one thing: **the OS accepted the request.** It does not
-//! claim a window opened, a browser launched, or the user saw anything. Every
-//! arm here hands a URL to the platform's routing and returns what the routing
-//! said — `startActivity` returning, `openURL:`'s `BOOL`, `ShellExecuteW`'s
-//! `HINSTANCE`, `xdg-open`'s exit status. Whether the handler then shows
-//! anything is outside this crate's knowledge, and pretending otherwise (an
-//! `Ok` that waited for a window) is not possible over these APIs at all.
-//!
-//! This is the "true launch" category from the catalog's verification matrix:
-//! the action is the answer, and the caller who needs more must watch for
-//! focus or use a deeper integration.
-//!
-//! # Every arm is a real read
-//!
-//! Like `floom-plugin-paths`, there is no host-inert arm on the desktops:
-//! macOS routes through `NSWorkspace`, Linux through `xdg-open`, Windows
-//! through `ShellExecuteW`, and those are the platform's own mechanisms — a
-//! host is the source of truth here, not a stand-in for a phone. Only targets
-//! with no such mechanism (a terminal UI, say) get the refusal `Err`.
-//!
-//! # What this crate deliberately does not do
-//!
-//! `url_launcher` has a launch *mode* — external application, in-app web
-//! view, platform default. The in-app mode is a webview, which is a different
-//! catalog entry (B1, `floom-plugin-webview`, provider ABI and all); this
-//! crate is the external mode only, and says so rather than shipping an
-//! in-app fallback that renders nothing. It also does not answer
-//! `canLaunchUrl` — "does some app handle this scheme" is a query with its own
-//! platform story (intent resolution on Android, Launch Services on macOS),
-//! and half of it behind the same function would blur what `Ok` means.
+//! Opt-in capability plugin; `Ok(())` claims only that the OS accepted the
+//! request, never that a window opened. macOS `NSWorkspace`, Linux `xdg-open`,
+//! Windows `ShellExecuteW`; terminal targets refuse. External mode only (in-app
+//! views are `floom-plugin-webview` B1); `canLaunchUrl` is absent because
+//! intent/Launch Services queries would blur what `Ok` means.
 
 /// Open `url` with the application the OS routes its scheme to.
 ///
-/// The URL must carry a scheme (`https://…`, `mailto:…`): the OS routes by
-/// scheme, and a bare string has nothing to route. Callers wanting "open this
-/// file" want `floom-plugin-paths` plus their own viewer, not a `file://` URL
-/// — Android has refused those cross-app since API 24, and the arm reports
-/// the platform's refusal verbatim rather than pre-empting it.
+/// A scheme is required (`https://…`, `mailto:…`): bare strings have nothing to
+/// route. "Open this file" wants `floom-plugin-paths` plus a viewer, not a
+/// `file://` URL — Android refuses those cross-app since API 24, and the arm
+/// reports that refusal verbatim.
 pub fn open_url(url: &str) -> Result<(), String> {
     if url.is_empty() {
         return Err("open_url: the URL is empty".into());

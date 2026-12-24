@@ -1,41 +1,10 @@
-//! The current Wi-Fi network's name, and this device's address on it.
+//! Current Wi-Fi identity and this device's address on it (`docs/plugins.md` A7).
 //!
-//! This is `network_info_plus`'s territory, and the catalog's A7
-//! (`docs/plugins.md`) — with one design correction the Flutter
-//! package invites: it conflates **two questions with different privacy
-//! profiles** under one "network info" roof.
-//!
-//! * [`local_ip`] — "what is *my* address". Not private in any meaningful
-//!   sense (every peer you talk to learns it), answerable everywhere, and
-//!   the same question on a phone and on a desktop.
-//! * [`wifi_info`] — "what is the *network's* name". Genuinely private —
-//!   SSIDs are location-identifying, and both phone platforms gate them
-//!   behind permissions or entitlements for exactly that reason.
-//!
-//! Splitting them is why this crate has two functions instead of one
-//! struct: a caller who only wants to print "connected from 192.168.1.4"
-//! should not have to route through the capability that drags in the
-//! location-permission story.
-//!
-//! A **capability plugin**: one capability, one crate, opt-in by dependency.
-//!
-//! # What `wifi_info` answers, per platform
-//!
-//! | Platform | `Ok(..)` with `None` fields | `Err` |
-//! |---|---|---|
-//! | Android | the SSID came back `<unknown ssid>` — location permission not granted (or location, or Wi-Fi, is off); the platform is *able* to talk Wi-Fi but not willing to name it | no `WifiManager` service, or the bridge is down |
-//! | iOS / macOS | no Wi-Fi interface to ask about | `CNCopyCurrentNetworkInfo` returned nothing — on iOS 13+ that is the missing `com.apple.developer.network-information` entitlement as often as it is "not associated" (see the arm's docs: the API conflates the two) |
-//! | Linux | — | NetworkManager over D-Bus is the only door, and this arm does not start a system-service conversation |
-//! | Windows | — | `WlanQueryInterface` (wlanapi) is the door; deliberately not in v1 — the crate doc records it as a named follow-up rather than shipping an arm this build cannot run |
-//!
-//! # What this crate deliberately does not do
-//!
-//! No subnet mask, gateway, or broadcast address: `network_info_plus` has
-//! them, but every platform answers them through a different mechanism
-//! (ioctl in Java, routing sockets on Apple, MIB queries on Windows), and
-//! v1 answers the two questions callers actually ask. No DNS, no
-//! reachability — that is `floom-plugin-connectivity`'s question, and it is
-//! already answered there.
+//! [`local_ip`] ("what is my address") is answerable everywhere;
+//! [`wifi_info`] ("what is the network's name") is privacy-gated on phones.
+//! Android `Ok`/`None` for `<unknown ssid>`, `Err` for no `WifiManager`; Apple
+//! `Ok`/`None` for no interface, `Err` for NULL `CNCopyCurrentNetworkInfo`;
+//! Linux/Windows refuse. No subnet, gateway, DNS or reachability.
 
 use std::net::{IpAddr, UdpSocket};
 
@@ -59,20 +28,12 @@ pub struct WifiInfo {
     pub bssid: Option<String>,
 }
 
-/// This device's address on the network its default route uses.
+/// This device's address on the default route's network.
 ///
-/// One implementation serves every platform, because `std` *is* the platform
-/// abstraction here: a UDP socket is `connect`ed to an address nobody ever
-/// sends to — connect on UDP consults the routing table and sends nothing —
-/// and the socket's local address is the interface the route chose. On a
-/// phone on Wi-Fi that is the Wi-Fi address; on a wired desktop it is the
-/// wired one; the function's name says "local", not "wi-fi", because that
-/// is the honest scope.
-///
-/// The probe targets are public DNS addresses chosen for their routing, not
-/// their reachability: packets are never sent, so a filtered or unreachable
-/// target behaves identically to a reachable one. IPv4 is tried first and
-/// IPv6 on its failure, for machines whose default route is IPv6-only.
+/// One `std` implementation everywhere: UDP `connect` to a public DNS address
+/// consults the routing table without sending a packet, then reads the socket's
+/// local address. IPv4 first, IPv6 on failure; the probe targets need only be
+/// routable, not reachable.
 pub fn local_ip() -> Option<IpAddr> {
     for target in ["8.8.8.8:80", "[2001:4860:4860::8888]:80"] {
         let bind_to = if target.starts_with('[') {

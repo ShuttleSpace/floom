@@ -1,32 +1,9 @@
-//! The file arm: a percent-encoded `key<TAB>value` store in the config dir.
+//! Linux/Windows preferences: a percent-encoded `key<TAB>value` file
+//! (e.g. `gallery.theme<TAB>dark`).
 //!
-//! Linux and Windows have no OS preferences store to ask, so this arm *is*
-//! the store — the same decision Flutter's own `shared_preferences_linux` and
-//! `_windows` made. The format is deliberately plain:
-//!
-//! ```text
-//! gallery.theme<TAB>dark
-//! gallery.zoom<TAB>1.25
-//! ```
-//!
-//! …with keys and values percent-encoded outside `[A-Za-z0-9_.~-]`, so an
-//! `=` or a newline or a tab in a value is a byte sequence like any other
-//! and the file stays line-oriented, greppable, and hand-editable.
-//!
-//! # Writes are temp-then-rename
-//!
-//! A reader must never see a half-written store, and `rename` within a
-//! directory is atomic on every filesystem this arm targets — so the write
-//! goes to a sibling temp file and is renamed over the store. The temp file
-//! is cleaned up on failure.
-//!
-//! # What this arm does not do
-//!
-//! No locking: two processes writing one store can interleave their
-//! read-modify-writes and lose the last writer's key. Preferences are one
-//! app's own settings; the OS stores the other arms reach have the same
-//! caveat (Android's `SharedPreferences` is not multi-process-safe either,
-//! and says so). A cross-process store is a different capability.
+//! Characters outside `[A-Za-z0-9_.~-]` are percent-encoded to keep the store
+//! line-oriented and hand-editable; writes use sibling temp-file + atomic
+//! rename. No cross-process locking, as with OS preferences stores.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -122,18 +99,10 @@ fn percent_encode(s: &str) -> String {
     out
 }
 
-/// The inverse of [`percent_encode`], or `None` when the input is not valid
-/// output of it (a lone `%`, or a truncated escape).
+/// Inverse of [`percent_encode`]; `None` on malformed input.
 ///
-/// Decoding is total over what the encoder produces and refuses everything
-/// else — a hand-edited `%ZZ` line is skipped by [`load`] rather than
-/// interpreted.
-///
-/// Read off the bytes, not the `str`: slicing `s[i + 1..i + 3]` assumes those
-/// two byte offsets land on character boundaries, and after a `%` they need
-/// not. `%€` is five bytes, so the bounds check passes and the slice panics
-/// *inside* the three-byte `€` — a hand-edited file would abort the process
-/// instead of being skipped, which is the opposite of what [`load`] promises.
+/// Decode over bytes, not `str`: slicing at `%` by char offsets can panic
+/// inside a multibyte character in a hand-edited file.
 fn percent_decode(s: &str) -> Option<String> {
     let bytes = s.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());

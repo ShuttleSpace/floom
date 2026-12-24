@@ -1,23 +1,10 @@
 //! Desktop connectivity, measured through `std` alone.
 //!
-//! [`super::is_connected`] answers "does the machine have a usable network
-//! path" by `connect`ing a UDP socket to an address nobody ever sends to:
-//! connect on UDP consults the routing table and transmits nothing, so what
-//! comes back is what the kernel itself resolved — a measurement the machine
-//! made, not a poll of some API. On a phone the same question is answered by
-//! the platform (`ConnectivityManager`, `SCNetworkReachability`); on a desktop
-//! `std` *is* the platform.
-//!
-//! [`super::connection_type`] separates Wi-Fi from wired only where the
-//! kernel names it (Linux sysfs); where no std source distinguishes them
-//! (macOS, Windows) it reports `Other` — a connected-but-unclassified path —
-//! rather than guessing an interface kind no source named.
-//!
-//! The answer is "a route exists", not "the internet is reachable": a captive
-//! portal also has this crate's is_connected true, just as `ConnectivityManager`
-//! marks validated internet only after its own probe. Sharing that
-//! nuance in the docs keeps the desktop and phone answers comparable
-//! rather than quietly different.
+//! [`super::is_connected`] connects a UDP socket to an unused address: UDP
+//! `connect` consults the routing table and transmits nothing, so the answer is
+//! the kernel's route, not a probe of the internet (a captive portal passes).
+//! [`super::connection_type`] uses Linux sysfs where available and reports
+//! `Other` on macOS/Windows rather than guessing an interface kind.
 
 use std::net::UdpSocket;
 

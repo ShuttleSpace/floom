@@ -1,33 +1,9 @@
-//! macOS file dialogs via `NSOpenPanel` / `NSSavePanel`.
+//! macOS file dialogs via `NSOpenPanel` / `NSSavePanel` and `runModal`.
 //!
-//! The panels AppKit itself shows — the same objects every native
-//! application's Open and Save commands use. `runModal` runs the panel's own
-//! event loop and blocks until the user answers, which is exactly the
-//! blocking shape this crate's API promises.
-//!
-//! # What `runModal`'s return means
-//!
-//! `NSModalResponseOK` (1) is "the user pressed Open/Save";
-//! `NSModalResponseCancel` (0) is "the user cancelled". Everything else
-//! (rare stop-modal codes) is treated as cancel, because from this side of
-//! the API a stopped dialog has produced no choice — and "no choice" is
-//! `Ok(None)`, the user's answer, not the system's failure.
-//!
-//! # Why there is no host test for this arm
-//!
-//! An attempt was made: create the panel and send the setup messages without
-//! `runModal`, asserting the selectors resolve — everything short of showing
-//! UI. It aborted, and the abort is the finding: `NSOpenPanel` cannot even be
-//! *created* outside an `NSApplication` context. AppKit throws an Objective-C
-//! exception, and Rust cannot catch foreign exceptions, so the test binary
-//! died at the first `msg_send!`. The arm's real audience is a Floom app,
-//! where the application object exists by the time a widget can press
-//! anything — and a console process proves the point from the other side: it
-//! blocks inside `runModal` with no panel on screen at all. So the coverage a
-//! host build can give this arm is compilation, and the proof is a button in a
-//! real app (recorded in `docs/gates/macos.md` item 5: `Ok(Some(path))` for the
-//! pick, `Ok(None)` for Escape on all three panels) — the same verification
-//! path `open-url` documents.
+//! `NSModalResponseOK` (1) is Open/Save; cancel and rare stop codes are
+//! `Ok(None)` — a stopped dialog produced no choice. No host test can create a
+//! panel outside an `NSApplication` (AppKit throws an uncatchable Objective-C
+//! exception), so proof is a button in a real app — see `docs/gates/macos.md` 5.
 
 use super::Options;
 use objc2::runtime::AnyObject;

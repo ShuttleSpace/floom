@@ -1,14 +1,8 @@
 //! iOS URL opening via `UIApplication openURL:options:completionHandler:`.
 //!
-//! The modern API — the deprecated `openURL:` returns the same `BOOL` but
-//! cannot report *why* a launch failed, and the options flavour can. The
-//! completion handler is passed as a null block: the `BOOL` return is the
-//! answer this crate reports, and a completion block here would be a second
-//! answer for the same question.
-//!
-//! `sharedApplication` is null during app startup before the delegate is
-//! live; an arm called that early reports exactly that rather than sending
-//! messages to null.
+//! The options form can report why a launch failed; the null completion block
+//! leaves `BOOL` as the single answer. `sharedApplication` is null before the
+//! delegate is live, which is reported plainly.
 
 use objc2::runtime::AnyObject;
 use objc2::{class, msg_send};

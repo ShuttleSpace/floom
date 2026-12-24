@@ -1,19 +1,9 @@
 //! Device identity and environment facts (model, OS, locale, …).
 //!
-//! Adapted from `gpui-mobile` (Apache-2.0). The native arms read
-//! `UIDevice` (iOS) and `Build` / `SystemProperty` (Android); the desktop arms
-//! read what `std` already exposes (`/etc/os-release`, `SystemVersion.plist`,
-//! the locale and host-name environment) — see `desktop.rs`. Fields with no
-//! `std` door (`model`, `manufacturer` on a desktop) stay empty rather than
-//! being invented.
-//!
-//! A **capability plugin**: one capability, one crate, opt-in by
-//! dependency. The SDK does not carry it — an app that wants this
-//! capability adds this crate, and an app that does not, does not link
-//! it.
-//!
-//! Where an arm is not wired yet, the call reports that plainly rather
-//! than returning a value that looks measured.
+//! Adapted from `gpui-mobile` (Apache-2.0). Native arms read `UIDevice` (iOS)
+//! and `Build`/`SystemProperty` (Android); desktop arms read what `std`
+//! exposes (`/etc/os-release`, `SystemVersion.plist`, locale and hostname env)
+//! — see `desktop.rs`. Fields with no `std` door stay empty, not invented.
 
 #[cfg(target_os = "android")]
 mod android;

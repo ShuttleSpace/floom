@@ -1,27 +1,9 @@
-//! Android URL opening via `Intent.ACTION_VIEW`.
+//! Android URL opening via `Intent.ACTION_VIEW` over JNI.
 //!
-//! The Java sequence is the one every Android app uses:
-//!
-//! ```java
-//! Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-//! activity.startActivity(i);
-//! ```
-//!
-//! # Why no chooser
-//!
-//! `floom-plugin-share` wraps its intent in `Intent.createChooser` because a
-//! share button means "pick one". This crate deliberately does not: the point
-//! of opening a URL is the *default* handler — the browser the user chose,
-//! the mail app they set. Wrapping `ACTION_VIEW` in a chooser would turn
-//! every link into a prompt, which is not what "open" means.
-//!
-//! # Where platform refusals surface
-//!
-//! `startActivity` throws `ActivityNotFoundException` when no app handles the
-//! scheme, and `FileUriExposedException` for cross-app `file://` URIs (API
-//! 24+). The JNI bridge surfaces a thrown exception as the call's `Err`, so
-//! the caller hears the platform's reason verbatim — this arm does not
-//! translate it, because the reason is already the truth.
+//! No `createChooser`: opening a URL targets the user's default handler, unlike
+//! `floom-plugin-share`. `startActivity` exceptions
+//! (`ActivityNotFoundException`, `FileUriExposedException` on API 24+) reach
+//! the caller as `Err` verbatim.
 
 use floom_platform_android::jni::{self as jni_helpers, JniExt, obj};
 use jni::objects::{JObject, JValue};

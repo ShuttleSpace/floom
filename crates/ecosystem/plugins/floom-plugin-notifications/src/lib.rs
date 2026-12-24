@@ -1,18 +1,9 @@
 //! Local notifications — permission, enablement and scheduling.
 //!
-//! Adapted from `gpui-mobile` (Apache-2.0). The native arms read
-//! `UNUserNotificationCenter` (iOS and macOS) and `NotificationManager`
-//! (Android). Windows and Linux refuse and name the door: WinRT's toasts need
-//! an app identity, and Linux has no cross-desktop API (a freedesktop
-//! notification daemon speaks D-Bus).
-//!
-//! A **capability plugin**: one capability, one crate, opt-in by
-//! dependency. The SDK does not carry it — an app that wants this
-//! capability adds this crate, and an app that does not, does not link
-//! it.
-//!
-//! Where an arm is not wired yet, the call reports that plainly rather
-//! than returning a value that looks measured.
+//! Adapted from `gpui-mobile` (Apache-2.0). Native arms use
+//! `UNUserNotificationCenter` (Apple) and `NotificationManager` (Android);
+//! Windows and Linux refuse with their missing door (WinRT app identity,
+//! D-Bus freedesktop daemon).
 
 #[cfg(target_os = "android")]
 mod android;

@@ -1,36 +1,19 @@
 //! iOS device facts via `UIDevice`.
 //!
-//! Adapted from `gpui-mobile` (Apache-2.0).
-//!
-//! `UIDevice.currentDevice` carries the model string, the OS name and the OS
-//! version. Two `DeviceInfo` fields have no public iOS source and are reported
-//! as such rather than guessed:
-//!
-//! * `sdk_version` — iOS has no API level in Android's sense; the OS version
-//!   *is* the API surface, so this stays `None`.
-//! * `is_physical_device` — answered from the simulator's own environment
-//!   marker (see [`is_simulator`]).
-//!
-//! `model` is the internal identifier (`"iPhone15,2"`), which is what the public
-//! API gives. Mapping it to a marketing name (`"iPhone 14 Pro"`) needs a lookup
-//! table Apple does not publish and that changes every year, so it is not
-//! attempted here — the identifier is honest and stable.
+//! Adapted from `gpui-mobile` (Apache-2.0). `sdk_version` stays `None` (the OS
+//! version is the API surface); `is_physical_device` comes from the simulator
+//! marker ([`is_simulator`]). `model` is the internal identifier
+//! (`"iPhone15,2"`), not a marketing name needing an unmaintained lookup table.
 
 use super::DeviceInfo;
 use objc2::runtime::AnyObject;
 use objc2::{class, msg_send};
 
-/// The `NSString` behind a `UTF8String` read, copied into a Rust `String`.
-///
-/// `UTF8String` hands back a pointer valid for the receiver's lifetime, which
-/// outlives this function because the receiver is an autoreleased object owned
-/// by UIKit — so the copy happens well inside the borrow.
+/// Copies the `NSString` behind `UTF8String` into a Rust `String`.
 ///
 /// # Safety
-///
-/// `object` must be a live Objective-C object that responds to `UTF8String`
-/// with an `NSString`-compatible result. Every caller passes a `UIDevice` or
-/// `NSLocale` property, which does.
+/// `object` must be a live Objective-C object responding to `UTF8String` with
+/// an `NSString`-compatible result (callers pass `UIDevice`/`NSLocale` props).
 unsafe fn utf8_string(object: *mut AnyObject) -> String {
     if object.is_null() {
         return String::new();

@@ -1,24 +1,9 @@
-//! Windows file dialogs: the classic pair.
+//! Windows file dialogs: `GetOpenFileNameW`/`GetSaveFileNameW` (comdlg32) and
+//! `SHBrowseForFolderW` (shell32), instead of a hand-written `IFileDialog` vtable.
 //!
-//! `GetOpenFileNameW`/`GetSaveFileNameW` (comdlg32) for files and
-//! `SHBrowseForFolderW` (shell32) for directories. These are the legacy APIs
-//! and they are fully supported; the modern spelling is the COM
-//! `IFileDialog`, which costs a hand-written vtable walk with no Windows
-//! machine to test on — the classic pair is a tenth of the code and equally
-//! honest about what it shows.
-//!
-//! # `OFN_NOCHANGEDIR`, or the dialog that moved the process
-//!
-//! The comdlg32 pair has a documented side effect: by default the dialog
-//! changes the process's current directory to wherever the user browsed.
-//! A library silently moving the caller's cwd is a side effect nothing in
-//! this crate is allowed to have, so `OFN_NOCHANGEDIR` is always set.
-//!
-//! # Cancel versus failure
-//!
-//! `GetOpenFileNameW` returns 0 for both. The difference is
-//! `CommDlgExtendedError()`: 0 means the user cancelled, anything else names
-//! the failure. That boundary is this crate's `Ok(None)` versus `Err`.
+//! `OFN_NOCHANGEDIR` is always set so a dialog cannot move the caller's cwd.
+//! `GetOpenFileNameW` returns 0 for both cancel and failure; `CommDlgExtendedError()`
+//! is 0 for cancel (`Ok(None)`) and names the error otherwise.
 
 use super::Options;
 use std::ffi::OsStr;

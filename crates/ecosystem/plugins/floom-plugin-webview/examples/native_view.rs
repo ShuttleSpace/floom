@@ -7,50 +7,11 @@
 #[cfg(target_os = "macos")]
 mod macos {
     //!
-    //! The plugin's native half is Objective-C and reaches AppKit and WebKit. This
-    //! example is the whole chain, end to end:
-    //!
-    //! 1. a real `NSWindow` is made;
-    //! 2. the plugin's provider is handed that window;
-    //! 3. the framework drives the provider — bind, place, destroy;
-    //! 4. the Objective-C half makes a real `WKWebView`, puts it in the window's
-    //!    content view, and places it;
-    //! 5. the example asks the native half to load a URL, and checks that the
-    //!    object it built really is a `WKWebView`.
-    //!
-    //! It also checks the *other* half of the claim: a kind this plugin cannot
-    //! build is refused, and the refusal names the kind. That is the difference
-    //! between a plugin that answers "web" and one that answers "anything" with a
-    //! blank rectangle.
-    //!
-    //! It is an example rather than a test for one reason: **AppKit wants the
-    //! main thread**, and a test harness does not give one. A `cargo test` runs
-    //! each test on a spawned thread, where `MainThreadMarker::new()` is `None`
-    //! and an `NSWindow` cannot be made.
-    //!
-    //! Run it with:
-    //!
-    //! ```text
-    //! cargo run -p floom-plugin-webview --example native_view
-    //! ```
-    //!
-    //! The window **is** shown, and it stays up until you close it, so the web
-    //! view can be seen. Pass `--self-check` (CI does) to exit as soon as the
-    //! chain has been proved instead of waiting for a human. The page it loads is a `data:` URL, so the example still works
-    //! on a machine with no network: what is being demonstrated is that a real
-    //! `WKWebView` was created, placed and painted, not that a site answered.
-    //!
-    //! The two `refused` lines in the output are assertions that passed, not
-    //! errors: the example proves that a kind this plugin cannot build is turned
-    //! away with a reason that names it.
-    //!
-    //! # Capability boundary
-    //!
-    //! Everything this example asks of the plugin goes through the unified API in
-    //! `floom_plugin_webview` — `provider`, `load_url` and `diagnostics`, plus
-    //! the framework's `NativeViewController` to drive the returned provider. No
-    //! plugin FFI entry point (`floom_webview_*`) is called here. The AppKit in
-    //! this file makes only the host window and the close observer.
+    //! Objective-C reaching AppKit/WebKit: make an `NSWindow`, hand it to the
+    //! plugin's provider, drive bind/place/destroy, load a `data:` URL and check
+    //! the view is a `WKWebView`. An example, not a test: AppKit wants the main
+    //! thread (`cargo test` runs on a spawned thread). `--self-check` exits once
+    //! proved. Uses the unified API plus `NativeViewController`.
 
     use std::ffi::c_void;
 

@@ -1,18 +1,11 @@
 //! Share sheet — hand text or files to other apps.
 //!
-//! Adapted from `gpui-mobile` (Apache-2.0). The arms present
-//! `NSSharingServicePicker` (macOS), `UIActivityViewController` (iOS) and an
-//! `Intent.ACTION_SEND` / `ACTION_SEND_MULTIPLE` chooser (Android). Windows
-//! and Linux refuse and name the door: WinRT's `DataTransferManager` needs the
-//! app's `HWND`, and Linux has no cross-desktop share API at all.
-//!
-//! A **capability plugin**: one capability, one crate, opt-in by
-//! dependency. The SDK does not carry it — an app that wants this
-//! capability adds this crate, and an app that does not, does not link
-//! it.
-//!
-//! Where an arm is not wired yet, the call reports that plainly rather
-//! than returning a value that looks measured.
+//! Adapted from `gpui-mobile` (Apache-2.0): `NSSharingServicePicker` (macOS),
+//! `UIActivityViewController` (iOS), `ACTION_SEND` chooser (Android). Windows
+//! and Linux refuse and name the missing door (WinRT `DataTransferManager`
+//! needs the app's `HWND`; Linux has no cross-desktop share API).
+//! A **capability plugin**: one capability, one crate, opt-in by dependency;
+//! unwired arms report that plainly.
 
 #[cfg(target_os = "android")]
 mod android;

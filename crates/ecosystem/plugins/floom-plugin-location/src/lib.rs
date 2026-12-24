@@ -1,25 +1,10 @@
 //! Geolocation — authorization, availability and a one-shot position read.
 //!
-//! Adapted from `gpui-mobile` (Apache-2.0). The native arms read
-//! `CLLocationManager` (iOS, macOS) and `LocationManager` (Android). On the two
-//! Apple platforms `authorization_status` and `is_location_enabled` are real
-//! synchronous reads; `current_location` has no synchronous route on either and
-//! says so. See `src/ios.rs` / `src/macos.rs` for the per-platform reasons.
-//!
-//! Note: continuous location streaming is a separate concern (a subscription
-//! with callbacks); this package only exposes the synchronous reads plus the
-//! permission gates an app must check first. What "synchronous" costs is
-//! documented per call: `current_location` on Android is the OS's last-known
-//! cached fix, not a fresh one, and on iOS/macOS there is no synchronous route
-//! at all.
-//!
-//! A **capability plugin**: one capability, one crate, opt-in by
-//! dependency. The SDK does not carry it — an app that wants this
-//! capability adds this crate, and an app that does not, does not link
-//! it.
-//!
-//! Where an arm is not wired yet, the call reports that plainly rather
-//! than returning a value that looks measured.
+//! Adapted from `gpui-mobile` (Apache-2.0). Apple arms answer
+//! `authorization_status` and `is_location_enabled` synchronously;
+//! `current_location` has no synchronous route there (see `src/ios.rs` /
+//! `src/macos.rs`) and Android returns the OS's cached last fix. Continuous
+//! streaming is a separate subscription concern.
 
 #[cfg(target_os = "android")]
 mod android;

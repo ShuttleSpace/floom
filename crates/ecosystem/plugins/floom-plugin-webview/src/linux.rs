@@ -173,20 +173,14 @@ fn ffi_slot(slot: floom_native_ffi::floom_native::NativeSlot) -> FloomNativeSlot
     }
 }
 
-/// The provider for this plugin, if the native half has handed one over.
-///
-/// `host_window` is the platform's opaque window handle on Linux: whatever
-/// the host drew native participants for. It is the same handle the host
-/// would give its own provider, so the plugin's view lands in the same window
-/// as the framework's surface.
+/// The provider for this plugin, if the native half handed one over.
+/// `host_window` is the platform's opaque handle (an X11 `Window` or `GtkWidget *` on Linux), the same one the host
+/// gives its own provider.
 ///
 /// # Safety
 ///
-/// `host_window` must be a live window handle of the kind the native half
-/// expects on Linux — an X11 `Window` or `GtkWidget *` — and must stay valid
-/// for as long as the returned provider is driven. Nothing here can check either claim:
-/// the handle arrives as a bare pointer from the host, and the type is
-/// opaque by design.
+/// Must be a live handle of that kind and stay valid while driven; it arrives
+/// as a bare opaque pointer, unverifiable here.
 pub unsafe fn provider(
     host_window: *const c_void,
 ) -> Result<Box<dyn NativeViewProvider>, CProviderError> {
@@ -292,17 +286,11 @@ pub mod diagnostics {
         (x, y, w, h)
     }
 
-    /// Whether the native view is really in the host window's content view.
+    /// Whether the native view is really attached, per slot.
     ///
-    /// The check that matters: a provider that created a view and did not
-    /// put it anywhere has not contributed a native view, and the difference
-    /// is invisible from the framework's side.
-    ///
-    /// Per slot, because a scene can hold several participants at once and
-    /// "some view is attached" says nothing about the one being asked about.
-    /// There is deliberately no whole-table version: the old one answered for
-    /// whichever slot happened to be created last, which was a true statement
-    /// about a view nobody had asked about.
+    /// A scene can hold several participants, so "some view is attached" says
+    /// nothing about the one asked about; no whole-table version exists (it
+    /// answered for whichever slot happened to be created last).
     pub fn slot_is_attached(slot: floom_native_ffi::floom_native::NativeSlot) -> bool {
         // SAFETY: the native half returns a plain integer, and `ffi_slot`
         // crosses the boundary in the ABI's own layout.

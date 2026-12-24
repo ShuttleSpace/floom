@@ -1,17 +1,9 @@
-//! Apple platform identity via `NSBundle`.
+//! Apple app identity via `NSBundle.mainBundle`'s `Info.plist`.
 //!
-//! On iOS and macOS the running app's metadata lives in its bundle's
-//! `Info.plist`. `NSBundle.mainBundle` is the app bundle; when the binary runs
-//! outside a bundle (a `cargo test` binary, a CLI) the info dictionary is
-//! empty, and every field is `None` — exactly what the type promises.
-//!
-//! `CFBundleShortVersionString` is the marketing version (`"1.2.3"`);
-//! `CFBundleVersion` is the build number and is a string on Apple platforms
-//! (`"456"`, sometimes `"1.2.3.456"`). `CFBundleDisplayName` falls back to
-//! `CFBundleName`, which is what a bare executable would set if it had a
-//! bundle at all.
-//!
-//! Adapted from `gpui-mobile` (Apache-2.0).
+//! `CFBundleShortVersionString` is the marketing version, `CFBundleVersion` the
+//! build number, `CFBundleDisplayName` falls back to `CFBundleName`. Outside a
+//! bundle the info dictionary is empty, so every field is `None`. Adapted from
+//! `gpui-mobile` (Apache-2.0).
 
 use super::AppInfo;
 use objc2::runtime::AnyObject;

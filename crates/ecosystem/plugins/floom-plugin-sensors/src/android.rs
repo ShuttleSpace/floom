@@ -1,25 +1,10 @@
 //! Android sensor availability via `SensorsPlugin`.
 //!
-//! The capability is Java: `SensorManager` is an Android API, and
-//! `SensorsPlugin` owns it. This file only carries the ask across JNI.
-//!
-//! # Why `getDefaultSensor` per kind
-//!
-//! `getSensorList(TYPE_ALL)` returns every sensor the device has, which on a
-//! modern phone is a long list of vendor-specific parts — several accelerometers,
-//! a handful of "wakeup" duplicates, and composite sensors that report derived
-//! values. Matching those back onto six crate-level kinds means deciding which
-//! of three accelerometers is *the* accelerometer. `getDefaultSensor(type)` is
-//! the platform's own answer to that question: it returns the sensor the system
-//! would hand an app that asked for that type, or `null` when the device has
-//! none. That is exactly the fact this crate reports.
-//!
-//! # The host test
-//!
-//! The crate's host test asserts that a desktop reports no sensors. That is not
-//! a statement about this module — it only holds on the desktop arm. On a device
-//! every kind whose hardware exists comes back `true`, which is what the gallery
-//! example prints.
+//! `SensorManager` is Java; this file only carries the ask across JNI.
+//! `getDefaultSensor(type)` is used rather than matching `getSensorList(TYPE_ALL)`
+//! (which returns vendor-specific, wakeup and composite duplicates) because it
+//! is the platform's own answer for the default sensor of a kind, or `null`.
+//! The host test's "no sensors" holds only on the desktop arm
 
 use super::SensorKind;
 use floom_platform_android::jni::{self as bridge, JniExt};

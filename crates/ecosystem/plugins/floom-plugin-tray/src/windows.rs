@@ -1,14 +1,10 @@
 //! Windows: `Shell_NotifyIconW` plus a message-only window of our own.
 //!
-//! Win32 has no tray object to hand a callback to: `Shell_NotifyIconW` posts
-//! `uCallbackMessage` to an `HWND` the caller supplies. So this arm creates a
-//! hidden window whose entire job is to receive that message, and stores the
-//! tray queue in its user data. The app's message pump — a winit event loop is
-//! one — dispatches to it; [`Tray::events`] only drains what arrived.
-//!
-//! The window exists for the menu as well: `TrackPopupMenu` needs a window to
-//! own the popup and reports the chosen command id to the call, not through a
-//! message.
+//! `Shell_NotifyIconW` posts `uCallbackMessage` to a caller-supplied `HWND`,
+//! so this arm creates a hidden window holding the tray queue; the app's
+//! message pump dispatches to it and [`Tray::events`] drains it. The window
+//! also owns the `TrackPopupMenu` popup, which reports the chosen command id
+//! to the call rather than through a message.
 
 use std::sync::{Arc, Mutex};
 

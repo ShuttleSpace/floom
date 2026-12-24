@@ -63,15 +63,9 @@ pub fn disable() {
 
 /// The provider for this plugin, if the native half has handed one over.
 ///
-/// `host_window` is the platform's opaque window handle: an `NSView *` on macOS.
-/// It is the same handle the host would give its own provider, so the plugin's
-/// view lands in the same window as the framework's surface.
-///
 /// # Safety
-///
 /// `host_window` must be a live window handle of the kind the native half
-/// expects — an `NSView *` on macOS — and must stay valid for as long as the
-/// returned provider is driven.
+/// expects and stay valid while the returned provider is driven.
 pub unsafe fn provider(
     host_window: *const c_void,
 ) -> Result<Box<dyn NativeViewProvider>, CProviderError> {

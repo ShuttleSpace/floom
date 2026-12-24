@@ -1,20 +1,9 @@
-//! macOS local authentication via `LAContext`.
+//! macOS local authentication via `LAContext` (`ios.rs` documents the split).
 //!
-//! Touch ID on macOS is the same `LocalAuthentication` framework as Face ID on
-//! iOS, reached through the same `LAContext` API. Adapted from the iOS arm
-//! (`ios.rs`), which already documents the two questions this crate asks.
-//!
-//! [`available_biometric`] calls `canEvaluatePolicy:` synchronously and reads
-//! `biometryType`, so it returns the *real* modality — `Fingerprint` when Touch
-//! ID is enrolled, `None` otherwise. A bare `cargo test` on a Mac with no Touch
-//! ID enrolled sees `None`, which is a measurement, not a stub.
-//!
-//! [`authenticate`] cannot run the prompt from here: `evaluatePolicy:` answers
-//! through a reply block on the main thread, and waiting for it from a background
-//! Rust call would deadlock against the prompt's own UI. So it refuses with that
-//! reason, exactly as the iOS arm does. This is a real limitation of a
-//! synchronous API, not an unwired arm — `available_biometric` above is wired
-//! and reports the true modality.
+//! `canEvaluatePolicy:` + `biometryType` answer synchronously (`Fingerprint`
+//! when Touch ID is enrolled, `None` otherwise — a measurement).
+//! [`authenticate`] refuses: waiting on its main-thread reply block would
+//! deadlock against the prompt's own UI.
 
 use super::BiometricKind;
 use objc2::runtime::AnyObject;

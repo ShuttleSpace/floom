@@ -1,18 +1,8 @@
 //! Linux URL opening via `xdg-open`.
 //!
-//! `xdg-open` is the freedesktop convention: it resolves the URL's scheme
-//! through the desktop environment's default applications and spawns the
-//! handler. It is not guaranteed present — a minimal container has none — so
-//! a missing binary is this arm's most likely failure and is reported as
-//! exactly that rather than as a broken capability.
-//!
-//! # What the exit status means
-//!
-//! `xdg-open` exits 0 once it has *handed the URL off*; it does not wait for
-//! the handler to appear, and its manual documents that a 0 exit is not proof
-//! a window opened. That matches this crate's contract — `Ok` claims the
-//! routing accepted the request, nothing more — so the status is taken at
-//! face value and no further probing is done.
+//! Resolves the scheme through desktop default apps; a missing binary (minimal
+//! container) is reported as such. Exit 0 means handed off, not that a handler
+//! appeared — matching this crate's contract.
 
 use std::process::Command;
 

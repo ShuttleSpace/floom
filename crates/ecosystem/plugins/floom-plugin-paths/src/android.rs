@@ -1,25 +1,9 @@
-//! Android directories via `Context`.
+//! Android directories via `Context` over the JNI bridge.
 //!
-//! The mapping is the crate contract's Android column:
-//!
-//! | [`AppDirectory`] | Java call | Notes |
-//! |---|---|---|
-//! | `ApplicationSupport` | `getFilesDir()` | app-private internal storage |
-//! | `Documents` | `getFilesDir()` | a phone's "documents" *is* app-private storage; the shared user-visible folder is the file-picker capability, not a path |
-//! | `Cache` | `getCacheDir()` | internal cache, evictable |
-//! | `Downloads` | — | redirected at [`super::external_files_dir`]'s territory; no internal equivalent |
-//!
-//! Every read goes through the JNI bridge `floom-platform-android` owns, and
-//! every failure is a `None` rather than an `Err`: "this app's directory on
-//! this device" is a question the caller cannot retry into a different answer,
-//! and a missing-but-expected directory is an answer, not a failure.
-//!
-//! # `getFilesDir` can return null
-//!
-//! Its documented null case is "internal storage is not yet mounted" — rare,
-//! but real on a device that just booted. The arm reports it as `None`, which
-//! is the honest "no answer right now", not an error the caller would have to
-//! distinguish from a broken bridge.
+//! `ApplicationSupport` and `Documents` → `getFilesDir()` (app-private storage),
+//! `Cache` → `getCacheDir()`, `Downloads` → `None` (no internal equivalent).
+//! A null `getFilesDir` ("internal storage not mounted") and other failures
+//! report `None`, an honest "no answer right now".
 
 use super::AppDirectory;
 use floom_platform_android::jni::{self as jni_helpers, JniExt};

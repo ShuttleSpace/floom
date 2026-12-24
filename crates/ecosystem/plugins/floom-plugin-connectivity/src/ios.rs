@@ -1,25 +1,9 @@
 //! iOS connectivity via `SystemConfiguration`.
 //!
-//! Adapted from `gpui-mobile` (Apache-2.0).
-//!
-//! # Why reachability and not `NWPathMonitor`
-//!
-//! `NWPathMonitor` (Network.framework) is the modern API and is the right choice
-//! for *observing* changes, but it reports through a callback on a dispatch
-//! queue: there is no synchronous "what is the path right now" call. This crate
-//! exposes snapshot functions only, so it uses `SCNetworkReachability`, whose
-//! `SCNetworkReachabilityGetFlags` is exactly a synchronous query.
-//!
-//! # What reachability can and cannot say
-//!
-//! Reachability answers "can a packet plausibly leave this device toward this
-//! host", not "is there internet". A Wi-Fi network behind a captive portal is
-//! reachable. This matches what the crate documents: `is_connected` is the OS's
-//! view of a usable path, not a guarantee the path reaches anything.
-//!
-//! The interface *kind* comes from the reachability flags: `WWAN` is present
-//! only when the path goes over cellular, so its absence with a reachable path
-//! means Wi-Fi or wired.
+//! Adapted from `gpui-mobile` (Apache-2.0). `SCNetworkReachability` gives a
+//! synchronous `GetFlags` query, which `NWPathMonitor` (callback-only) cannot;
+//! reachability means a packet can plausibly leave, not that the internet is
+//! reachable. `WWAN` in the flags distinguishes cellular from Wi-Fi/wired.
 
 use super::{ConnectionType, ConnectivityStatus};
 use std::net::Ipv4Addr;
@@ -91,13 +75,9 @@ pub fn is_metered() -> bool {
 
 /// Whether the flags describe a usable path.
 ///
-/// `kSCNetworkFlagsReachable` alone is not enough: a path that requires a
-/// connection (`kSCNetworkFlagsConnectionRequired`) still has to be established
-/// first, and the documented way to ask "would a connection attempt succeed"
-/// is to also require `ConnectionOnTraffic` or `ConnectionOnDemand`. Only the
-/// traffic case can be answered from the flags without starting the connection,
-/// so a path that needs dialling reads as not connected — which is the honest
-/// answer for a snapshot call.
+/// `Reachable` alone is insufficient: require `ConnectionOnTraffic` or
+/// `ConnectionOnDemand` too; a path needing dialling reads as not connected,
+/// since answering honestly is all a snapshot call can do.
 fn is_reachable(flags: ReachabilityFlags) -> bool {
     if flags & FLAG_REACHABLE == 0 {
         return false;

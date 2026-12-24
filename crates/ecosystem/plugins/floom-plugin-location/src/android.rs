@@ -1,38 +1,11 @@
-//! Android location via `LocationPlugin`.
+//! Android location via `LocationPlugin` over JNI.
 //!
-//! The capability is Java: `LocationManager` is an Android API, and
-//! `LocationPlugin` owns it. This file only carries the ask across JNI.
-//!
-//! # Why `LocationManager` and not `FusedLocationProviderClient`
-//!
-//! Fused location is part of Google Play Services, which is a large
-//! `com.google.android.gms` dependency that the example apps here do not carry
-//! (they are `android:hasCode="false"` `NativeActivity` builds). `LocationManager`
-//! is the framework's own provider and answers the same three questions this
-//! crate asks, so no dependency is added.
-//!
-//! # What each call can honestly answer
-//!
-//! * `authorization_status` — a real permission check via
-//!   `Context.checkSelfPermission`, mapped onto the crate's enum. Android has no
-//!   "when in use" vs "always" split in the permission string for *foreground*
-//!   access, so a granted `ACCESS_FINE_LOCATION` is reported as
-//!   `AuthorizedWhenInUse` and a granted `ACCESS_BACKGROUND_LOCATION` as
-//!   `AuthorizedAlways`.
-//! * `is_location_enabled` — `LocationManager.isLocationEnabled()` (API 28+),
-//!   falling back to `isProviderEnabled(GPS_PROVIDER)` on older devices. This is
-//!   the system-wide location switch, not the app's permission.
-//! * `current_location` — `getLastKnownLocation` is a synchronous read of the
-//!   last fix the OS cached. It is *not* a fresh fix, and that distinction is
-//!   documented on the returned value: a cached fix can be hours old, so the
-//!   timestamp is what lets a caller decide.
-//! * `request_authorization` — issues the real `requestPermissions` call. `Ok`
-//!   means "the OS has been asked", not "the user agreed": the result arrives in
-//!   `onRequestPermissionsResult`, a callback this crate does not take, so the
-//!   caller polls `authorization_status()`. It returns `Err` when the status is
-//!   already `Denied`, because the OS will not prompt twice — asking again would
-//!   report `Ok` for a prompt that never appears.
-
+//! Uses framework `LocationManager`, not Play Services. `authorization_status`
+//! reads permissions (`ACCESS_FINE_LOCATION` → `AuthorizedWhenInUse`,
+//! `ACCESS_BACKGROUND_LOCATION` → `AuthorizedAlways`); `is_location_enabled`
+//! reads the system switch (API 28+); `current_location` returns
+//! `getLastKnownLocation` (cached fix); `request_authorization` returns `Ok`
+//! meaning "asked" and refuses when `Denied`.
 use super::{Location, LocationAuthorization};
 use floom_platform_android::jni::{self as bridge, JniExt};
 use jni::objects::JValue;

@@ -1,48 +1,10 @@
 //! A tray icon with a menu: the app's presence in the system tray or menu bar.
 //!
-//! This is `tray_manager`'s question — an app that keeps running with its
-//! windows closed still needs a way to be found — and the batch recorded in
-//! `docs/plugins.md` §10.
-//!
-//! [`Tray::show`] puts an icon in the tray and a menu behind it;
-//! [`Tray::events`] drains what the user did; dropping the [`Tray`] removes the
-//! icon. The icon carries a text label rather than an image: a status item's
-//! title is the one thing every arm can render without shipping assets, and
-//! guessing at a per-platform image format is how an API becomes three APIs.
-//!
-//! # Why this is a plugin
-//!
-//! A tray needs no host handle to exist. macOS creates its own `NSStatusItem`,
-//! Windows its own message-only window, Linux its own D-Bus object — none of
-//! them asks the app for a window, a surface or a frame. That is the whole
-//! difference from window control, which had to go into the platform layer
-//! because the window belongs to the host. So this crate depends on nothing
-//! above L4 and an app that does not name it links nothing.
-//!
-//! # What each arm needs from the app
-//!
-//! The tray does not run a loop; the app already has one, and this crate hands
-//! its events to it:
-//!
-//! - **macOS** — the status item and its menu are created on the main thread,
-//!   and `NSMenu` runs its own tracking loop while the menu is open. Call
-//!   [`Tray::show`] from the main thread; call [`Tray::events`] from whatever
-//!   runs after input.
-//! - **Windows** — `Shell_NotifyIconW` posts its callback to a message-only
-//!   window this crate creates. That window's messages are dispatched by
-//!   whatever pumps the thread's message queue (a winit event loop does), so
-//!   [`Tray::events`] only drains what the pump already delivered.
-//! - **Linux** — `StatusNotifierItem` over D-Bus. zbus runs its own thread, so
-//!   events arrive without the app pumping anything; [`Tray::events`] drains
-//!   the queue it fills.
-//!
-//! # What is deliberately not here
-//!
-//! No images, no submenus, no dynamic menu or label updates, no per-item
-//! checkboxes, and no left/right-click distinction on macOS — a status item
-//! with a menu opens the menu, because that is what a menu bar icon does. Each
-//! of these is a real feature with three shapes; adding one is a decision, not
-//! a flag.
+//! This is `tray_manager`'s question (`docs/plugins.md` §10). [`Tray::show`]
+//! puts a text-labelled icon and menu up (the one thing every arm can render
+//! without per-platform image assets); [`Tray::events`] drains actions;
+//! dropping [`Tray`] removes it. macOS needs [`Tray::show`] on the main thread,
+//! Windows needs the app's message pump, Linux's zbus thread needs none.
 
 use std::sync::{Arc, Mutex};
 
@@ -104,15 +66,11 @@ pub enum TrayEvent {
 /// let the Windows arm reinterpret two ids the other arms accept, the shared
 /// constructor refuses them.
 const MAX_ID: u32 = 0xFFFF;
-
 /// A tray icon and its menu.
 ///
-/// Not `Send` on **any** target, including the one where the platform object
-/// would allow it: a tray is created and dropped by the thread that owns the
-/// event loop, and a `Send`-only-on-Linux tray would let the same code compile
-/// on Linux and fail on the Mac. The marker below is what makes the contract
-/// uniform; on macOS and Windows the objects are single-threaded anyway (AppKit
-/// main-thread-only, `HWND` tied to its creating thread).
+/// Not `Send` on any target: a tray is created and dropped by the thread owning
+/// the event loop, and a `Send`-only-on-Linux tray would compile on Linux and
+/// fail on macOS (AppKit main-thread-only, `HWND` tied to its creator).
 pub struct Tray {
     inner: imp::Tray,
     _not_send: std::marker::PhantomData<*const ()>,

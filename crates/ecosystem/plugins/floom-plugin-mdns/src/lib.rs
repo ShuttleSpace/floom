@@ -1,53 +1,11 @@
-//! Discover services on the local network — the mDNS / DNS-SD question.
+//! Discover services on the local network (mDNS / DNS-SD, `docs/plugins.md` C6).
 //!
-//! This is `multicast_dns`'s question, and the catalog's C6
-//! (`docs/plugins.md`): "who on this LAN is serving `_http._tcp`?" —
-//! find the printer, the cast target, the other player, without knowing an
-//! address beforehand.
-//!
-//! A **capability plugin**: one capability, one crate, opt-in by dependency.
-//!
-//! # Why there are no platform arms
-//!
-//! mDNS is a *protocol* (RFC 6762/6763), not a platform API: the wire format
-//! is the same everywhere, so one implementation serves every target this
-//! crate compiles for — the way `std`'s sockets serve
-//! `floom-plugin-network-info`'s `local_ip`. There is no `android.rs` to rot
-//! and no host-inert arm to keep honest; the platform-specific socket code
-//! lives inside `mdns-sd`, and the cross-target checks compile it for the
-//! phone and Windows targets where a host build never would.
-//!
-//! # What `browse` promises
-//!
-//! A bounded window, not a stream: send the questions, collect what
-//! resolves before the deadline, return one snapshot. Within the window a
-//! re-resolved instance replaces its earlier answer and a removed instance
-//! leaves the result — the snapshot is *as of the deadline*, which is the
-//! only honest thing a local-network census can say.
-//!
-//! An empty result is "nobody answered in the window": a real answer, not a
-//! failure. On a phone it can additionally mean the Android caveat below.
-//!
-//! # The Android caveat, named
-//!
-//! Android's Wi-Fi stack may filter multicast packets outright; the
-//! platform's remedy is `WifiManager.MulticastLock` — a Java API that needs
-//! the `CHANGE_WIFI_MULTICAST_STATE` permission in the app's manifest, which
-//! the `hasCode="false"` example apps do not declare. This v1 browses
-//! without the lock: on a phone, an empty result may mean filtered multicast
-//! rather than an empty network. The follow-up arm is the platform JNI
-//! bridge acquiring the lock for an app that declares the permission — a
-//! door named here so the next person finds it.
-//!
-//! # What this crate deliberately does not do
-//!
-//! No *advertising* ("tell the network I am here"): Flutter's package does
-//! not either, and answering is a server posture with its own lifecycle — a
-//! different crate if it is ever wanted. No continuous monitoring: an
-//! unbounded stream of events is a UI concern (a `floom-signal` fed by a
-//! poll of this function), not a query API's job. No unicast DNS-SD, no
-//! sub-type browsing, no hostname resolution — the catalog's question is
-//! the plain one, and v1 answers it.
+//! One protocol implementation (RFC 6762/6763 via `mdns-sd`) serves every
+//! target. [`browse`] sends a bounded-window query and returns one snapshot;
+//! empty means nobody answered. Android may filter multicast (`MulticastLock`
+//! needs `CHANGE_WIFI_MULTICAST_STATE` + Java, absent in `hasCode="false"`
+//! apps), so a phone result may be filtered rather than empty. No advertising,
+//! continuous stream, or unicast DNS-SD.
 
 use std::collections::{BTreeMap, HashSet};
 use std::net::IpAddr;
@@ -78,18 +36,10 @@ pub struct Service {
     pub properties: BTreeMap<String, String>,
 }
 
-/// Browse the local network for instances of `service_type`, for `duration`.
+/// Browse `service_type` (wire name, e.g. `"_http._tcp.local."`) for `duration`.
 ///
-/// `service_type` is the wire name — `"_http._tcp.local."`, with the leading
-/// underscore and the trailing domain; a bare `"http"` is refused before any
-/// packet is sent, because the platform would answer a different question
-/// than the caller asked.
-///
-/// The daemon is created for the call and shut down after it: discovery is a
-/// question with an answer, not a connection the app holds. Creating it
-/// binds UDP 5353 — two `browse` calls in one process, or a browse beside
-/// the system's own responder, coexist through the reuse the protocol
-/// requires.
+/// A bare `"http"` is refused before sending packets; the daemon is created for
+/// the call and shut down after (binding UDP 5353 with the protocol's reuse).
 pub fn browse(service_type: &str, duration: Duration) -> Result<Vec<Service>, String> {
     if !service_type.starts_with('_') || !service_type.ends_with(".local.") {
         return Err(format!(
@@ -202,21 +152,10 @@ mod tests {
         assert!(browse("_http._tcp.local.", Duration::ZERO).is_err());
     }
 
-    /// A real roundtrip on this host: register a service on one daemon,
-    /// discover it through this crate's own daemon — two sockets, the
-    /// multicast loopback between them, the same path two *processes* on a
-    /// LAN would take — and check the fields the resolver filled in.
-    ///
-    /// The service type is unique per run so a previous run's lingering
-    /// announcement (services linger seconds after their daemon dies)
-    /// cannot be mistaken for this run's discovery — and its first label is
-    /// kept short on purpose: on the macOS host this crate was built on,
-    /// `mdns-sd` silently never resolved types whose name label ran past
-    /// ~16 characters (`_floom_mdns_<pid>` never answered; `_mdns_<pid>`
-    /// answered every time). Nothing in the API or the RFC makes that
-    /// distinction, so it is recorded here as an observation, not a rule —
-    /// the test asks the question a caller would ask, with the shortest
-    /// honest name.
+    /// Real loopback roundtrip: register one daemon, discover through this
+    /// crate's own daemon. Unique per-run service type (announcements linger);
+    /// first label kept short because `mdns-sd` on macOS silently failed to
+    /// resolve types with labels past ~16 chars (observation, not a rule).
     #[test]
     fn a_registered_service_is_discovered_on_this_host() {
         use mdns_sd::ServiceInfo;

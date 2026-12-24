@@ -1,28 +1,10 @@
-//! Android connectivity via `ConnectivityPlugin`.
+//! Android connectivity via `ConnectivityPlugin` over JNI.
 //!
-//! The capability is Java: `ConnectivityManager` and `NetworkCapabilities` are
-//! Android APIs, and `ConnectivityPlugin` owns them. This file only carries the
-//! ask across JNI.
-//!
-//! # Why `NetworkCapabilities` and not `getActiveNetworkInfo`
-//!
-//! `getActiveNetworkInfo()` is deprecated (API 29) and reports the *default*
-//! network, which on a device with both Wi-Fi and cellular is whichever one the
-//! system chose to route through — not necessarily the one the app should
-//! describe. `getActiveNetwork()` plus `getNetworkCapabilities()` answers the
-//! same question with a richer answer, and the capabilities carry both facts
-//! this crate needs: the transports (Wi-Fi / cellular / ethernet / bluetooth)
-//! and `NET_CAPABILITY_NOT_METERED`.
-//!
-//! # What "connected" means here
-//!
-//! A network with `NET_CAPABILITY_INTERNET` but not `NET_CAPABILITY_VALIDATED`
-//! is connected to something that is not the internet — a captive portal, a
-//! hotel Wi-Fi login page. This crate reports `is_connected` from
-//! `INTERNET` alone and leaves validation to the caller, because "the OS has a
-//! usable path" and "the path reaches the open internet" are different
-//! questions and only the first is what a capability plugin can answer
-//! synchronously.
+//! Uses `getActiveNetwork()` + `getNetworkCapabilities()` instead of deprecated
+//! `getActiveNetworkInfo()` (the default route need not be the described one):
+//! transports come from `TRANSPORT_*` and `NET_CAPABILITY_NOT_METERED`.
+//! `is_connected` reads `NET_CAPABILITY_INTERNET` only — `VALIDATED` (captive
+//! portal detection) is the caller's question.
 
 use super::{ConnectionType, ConnectivityStatus};
 use floom_platform_android::jni::{self as bridge, JniExt};

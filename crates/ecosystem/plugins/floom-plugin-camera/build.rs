@@ -1,14 +1,9 @@
 //! Build script for the `camera` plugin.
 //!
-//! Compiles the native half and links it into this crate. The native code is
-//! compiled *into* the crate, not shipped beside it: there is no runtime plugin
-//! discovery and therefore no serialization boundary — a call from the app is a
-//! machine call, resolved when this crate is linked.
-//!
-//! Each platform directory under `native/` holds its own native half; only the
-//! one matching the active target is compiled. `android/` (at the crate root)
-//! is built by Gradle into an AAR and reached through JNI, `web/` is pure Rust,
-//! and `tui/` is unsupported — those three need no C compilation here.
+//! Only the native half matching the active target under `native/` is compiled
+//! into the crate. `android/` is built by Gradle into an AAR and reached over
+//! JNI; `web/` is pure Rust; `tui/` is unsupported.
+//! Only the native directory matching the active target is built.
 
 use std::path::{Path, PathBuf};
 

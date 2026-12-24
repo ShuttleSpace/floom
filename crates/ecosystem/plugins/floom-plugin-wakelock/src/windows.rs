@@ -1,20 +1,11 @@
 //! Windows screen-awake via `SetThreadExecutionState`.
 //!
-//! The classic keep-awake: `ES_CONTINUOUS | ES_DISPLAY_REQUIRED` asks that
-//! the display not sleep while the state stands; `ES_CONTINUOUS` alone
-//! releases the ask.
-//!
-//! # The API is thread-scoped, and the arm says so
-//!
-//! `SetThreadExecutionState` sets the state of *the calling thread*, and
-//! the documentation is explicit that one thread cannot clear a state
-//! another set. A boolean API over that has to be honest about it: if the
-//! release arrives from a different thread than the acquire, the arm
-//! returns an `Err` naming exactly that, rather than a silent no-op that
-//! would leave the display held. The acquiring thread is remembered for
-//! the comparison — which is also why `is_keep_screen_on` here reports what
-//! this crate asked: querying the OS's state is not possible without
-//! setting it, and a read that changes the world is not a read.
+//! `ES_CONTINUOUS | ES_DISPLAY_REQUIRED` asks for the display;
+//! `ES_CONTINUOUS` alone releases. The state is **thread-scoped**, and one
+//! thread cannot clear a state another set: if release arrives on a different
+//! thread the arm returns `Err` rather than a silent no-op leaving the display
+//! held. The acquiring thread is remembered for that comparison, which is also
+//! why `is_keep_screen_on` can only report what this crate knows
 
 use std::sync::Mutex;
 

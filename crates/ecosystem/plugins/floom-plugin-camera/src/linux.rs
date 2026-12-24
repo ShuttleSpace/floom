@@ -1,12 +1,7 @@
-//! Linux half of the camera plugin — camera capability, via the C-ABI bridge.
+//! Camera plugin, linux half via the C-ABI bridge.
 //!
-//! Drives the Linux camera through the provider ABI. The native half
-//! (`linux/floom_camera.c`, a GStreamer pipeline composited into the host's
-//! X11/GTK window) builds the `FloomNativeProviderV1` vtable and registers it
-//! from a constructor; this crate calls it through `extern "C"`.
-//!
-//! Nothing is looked up by name at runtime: the symbols resolve when the crate is
-//! linked.
+//! The native half (`native/linux/`) registers `FloomNativeProviderV1`, called
+//! here through `extern "C"`; nothing is looked up by name at runtime.
 
 use std::ffi::{CStr, c_char, c_int, c_void};
 use std::sync::OnceLock;
@@ -62,13 +57,9 @@ pub fn disable() {
 
 /// The provider for this plugin, if the native half has handed one over.
 ///
-/// `host_window` is the platform's opaque window handle: an X11 `Window` / GTK
-/// widget pointer on Linux.
-///
 /// # Safety
-///
 /// `host_window` must be a live window handle of the kind the native half
-/// expects and must stay valid for as long as the returned provider is driven.
+/// expects and stay valid while the returned provider is driven.
 pub unsafe fn provider(
     host_window: *const c_void,
 ) -> Result<Box<dyn NativeViewProvider>, CProviderError> {

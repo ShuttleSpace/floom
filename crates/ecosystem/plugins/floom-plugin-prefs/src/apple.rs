@@ -1,15 +1,8 @@
-//! Apple preferences via `NSUserDefaults`, per suite.
+//! Apple preferences via `[[NSUserDefaults alloc] initWithSuiteName:store]`.
 //!
-//! `[[NSUserDefaults alloc] initWithSuiteName:store]` is the per-store
-//! spelling — the same object the platform's own Settings panes read. Both
-//! iOS and macOS answer through it, so one arm serves both.
-//!
-//! # What is synchronous here
-//!
-//! `setObject:forKey:` updates the suite's in-memory cache immediately — the
-//! next `stringForKey:` in this process sees it — and the system owns the
-//! plist flush. That is the platform's own contract for user defaults, and
-//! this crate reports exactly it: `Ok` means stored as the OS stores it.
+//! One arm serves iOS and macOS. `setObject:forKey:` updates the suite's cache
+//! synchronously; the system owns the plist flush, so `Ok` means stored as the
+//! OS stores it.
 
 use objc2::runtime::AnyObject;
 use objc2::{class, msg_send};
@@ -50,19 +43,10 @@ pub fn remove(store: &str, key: &str) -> Result<(), String> {
     }
 }
 
-/// Remove a whole suite from the persistent store, best-effort.
+/// Remove a whole suite from the persistent store, best-effort (tests only).
 ///
-/// Exposed for tests: a test store reaches the user's *real* preferences, so it
-/// must leave no domain behind. A production caller has no reason to erase a
-/// whole store — that is the user's settings, not the app's to clear.
-///
-/// `removePersistentDomainForName:` is an *instance* method (the header is
-/// unambiguous, and an earlier draft sent it to the class, which objc2's
-/// runtime check refused — correctly). It empties the domain persistently; the
-/// now-empty plist file is cfprefsd's to delete, asynchronously, so this also
-/// unlinks it best-effort for the common case where it lingers past the run.
-/// Measured on this machine: after the call plus the unlink, no plist is left
-/// behind once the process exits.
+/// `removePersistentDomainForName:` is an instance method; also unlinks the
+/// lingering plist best-effort so a test store leaves no domain behind.
 #[cfg(test)]
 pub fn remove_domain(store: &str) {
     unsafe {
@@ -134,19 +118,10 @@ unsafe fn ns_string(value: &str) -> Result<*mut AnyObject, String> {
 mod tests {
     use super::*;
 
-    /// A real native roundtrip: set, read back, remove, read absence —
-    /// through `NSUserDefaults` itself, on a suite named for this test and
-    /// cleaned up after.
+    /// Real `NSUserDefaults` roundtrip on a suite named for this test.
     ///
-    /// This is the desktop-real doctrine with teeth: the arm's own code path
-    /// (suite, `setObject:forKey:`, `stringForKey:`, `removeObjectForKey:`)
-    /// runs against the platform's actual store in an ordinary host test.
-    /// A selector typo or a lifetime mistake would fail here, not in a
-    /// user's app.
-    ///
-    /// The suite name carries the process id *and* a nanosecond timestamp:
-    /// unique per run, so a previous failed run that cleaned up late cannot
-    /// make the roundtrip read another run's leftovers.
+    /// Suite name carries pid, nanosecond stamp and an atomic counter so a late
+    /// cleanup from another run cannot interfere.
     #[test]
     fn apple_roundtrip_through_the_real_store() {
         // The shared helper, not a local copy of its format: a second

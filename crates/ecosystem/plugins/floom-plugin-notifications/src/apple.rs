@@ -1,44 +1,10 @@
-//! Apple local notifications via `UNUserNotificationCenter`.
+//! Apple local notifications via `UNUserNotificationCenter` (iOS, macOS).
 //!
-//! One arm serves iOS and macOS: the framework and its object graph are the
-//! same on both. The macOS difference is the bundle: `UNUserNotificationCenter`
-//! aborts the process when the main bundle has no identifier, so every entry
-//! point checks for one first and refuses with a reason instead of crashing.
-//!
-//! Adapted from `gpui-mobile` (Apache-2.0).
-//!
-//! # Reading the authorization status synchronously
-//!
-//! `UNUserNotificationCenter` only exposes its settings through
-//! `getNotificationSettingsWithCompletionHandler:`. That does not make the
-//! question unanswerable from a synchronous API — the handler runs on
-//! UserNotifications' own queue, not on the main thread, so a dispatch
-//! semaphore can wait for it without deadlocking. That is what
-//! [`are_notifications_enabled`] does: it blocks the *calling* thread until the
-//! handler has delivered `UNAuthorizationStatus`, and returns the real value.
-//!
-//! The one rule that keeps this honest: the wait is bounded. A handler that
-//! never runs (a suspended daemon) must not hang the app forever, so the
-//! semaphore is acquired with a timeout and a timeout reports `false` rather
-//! than a stale `true`.
-//!
-//! # The prompt is requested, not awaited
-//!
-//! `requestAuthorizationWithOptions:completionHandler:` puts a system prompt on
-//! screen. The completion block is delivered later, on UserNotifications' own
-//! queue, so the prompt does not need the main thread blocked — but a
-//! synchronous function still has nowhere to *return* a value that arrives
-//! afterwards.
-//!
-//! So [`request_authorization`] issues the request and returns `Ok` meaning "the
-//! OS has been asked". It does **not** mean "the user agreed": the caller polls
-//! [`are_notifications_enabled`], which reads the real status. Returning `Ok`
-//! for a grant would be the lie this plugin family exists to avoid; returning
-//! `Err` for a prompt that *did* appear would be the opposite error, and was
-//! what this arm did before.
-//!
-//! The completion block is a no-op rather than a semaphore wait: blocking here
-//! would only be waiting for an answer the function cannot return anyway.
+//! Adapted from `gpui-mobile` (Apache-2.0). Refuses when the main bundle has no
+//! identifier (aborts otherwise). [`are_notifications_enabled`] waits with a
+//! bounded dispatch semaphore on UserNotifications' own queue, reporting
+//! timeout as `false`; [`request_authorization`] issues the prompt and returns
+//! `Ok` meaning "asked", not "granted" (caller polls the status).
 
 use super::Notification;
 use block2::RcBlock;

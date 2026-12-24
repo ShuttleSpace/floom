@@ -1,34 +1,9 @@
-//! The running application's own identity.
+//! The running application's own identity (`AppInfo`).
 //!
-//! `AppInfo` answers "which app am I, and which version of it is installed" —
-//! the display name, the bundle identifier / application id, the version and
-//! the build number. An app uses it for an about screen, for a user-agent
-//! string, or to gate a migration on "the data was written by 1.3".
-//!
-//! A **capability plugin**: one capability, one crate, opt-in by dependency.
-//!
-//! # Why every field is an `Option`
-//!
-//! The platform does not always have an answer, and the caller has to be able
-//! to tell that apart from an empty one. macOS reads the bundle it is running
-//! inside; a bare executable is not in a bundle and has no `Info.plist`, so
-//! every field is `None` there. Linux has no application-package concept at
-//! all, and the Windows version resource is a deliberate follow-up rather than
-//! something this crate pretends to read.
-//!
-//! A `String::new()` default would be the mistake the battery plugin documents:
-//! an empty string and a real-but-empty value are indistinguishable, so a
-//! caller formatting `"app {}"` would print `"app "` and believe it.
-//!
-//! # Why the host arm is not a stub on every desktop
-//!
-//! On macOS the *host* is the real source: `NSBundle.mainBundle` is exactly
-//! what `package_info_plus` reads on that platform. So this plugin's Apple arm
-//! is compiled by an ordinary `cargo test` on a Mac, unlike the nine
-//! mobile-only plugins whose native arms no host build ever reaches. That is
-//! why the arm lives in `apple.rs` rather than being split into `ios.rs` and
-//! `macos.rs`: the code is the same, and keeping it in one file keeps it in the
-//! one place a host test covers.
+//! Opt-in capability plugin answering display name, bundle/application id,
+//! version and build number. Every field is `Option`: a bare executable has no
+//! `Info.plist` and Linux has no application-package concept, so "unknown" must
+//! be distinguishable from empty. macOS reads `NSBundle.mainBundle`.
 
 #[cfg(target_os = "android")]
 mod android;

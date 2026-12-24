@@ -1,49 +1,9 @@
-//! Secrets that outlive the process and must not sit in a readable file:
-//! tokens, passwords, private keys.
+//! Secrets that outlive the process and must not sit in a readable file.
 //!
-//! This is `flutter_secure_storage`'s question. It is **not** `prefs` with a
-//! different name — `prefs` stores plaintext in the OS's preferences store,
-//! which is the thing this crate exists to avoid. The split Flutter draws
-//! between `shared_preferences` and `flutter_secure_storage` is the same one.
-//!
-//! | | `floom-plugin-prefs` | this crate |
-//! |---|---|---|
-//! | Readable by | anything that can read the user's files | only code running as this user (and, on Apple, only this app) |
-//! | On disk | the OS's plaintext store | keychain item / Keystore-sealed / DPAPI-sealed / libsecret |
-//! | For | settings | secrets |
-//!
-//! # What `set` promises
-//!
-//! `Ok(())` means the platform store accepted the value: the next `get`, in
-//! this process or the next launch, returns it. On Android the ciphertext is
-//! written with `commit()` for the same reason `prefs` does.
-//!
-//! # What `get` promises
-//!
-//! `Ok(None)` means *absent*; `Err` means the store could not be asked at all
-//! (a locked keychain, no `secret-tool`, a Keystore key invalidated by a
-//! restore). Folding those two into one `None` would report a broken store as
-//! "no secret here", which is the one wrong answer worth distinguishing.
-//!
-//! # Arms
-//!
-//! - Apple: a keychain generic-password item, `service` = the store name,
-//!   `account` = the key.
-//! - Android: an AES-256-GCM key held by the Android Keystore (alias derived
-//!   from the store name), ciphertext in `SharedPreferences`.
-//! - Linux: libsecret through `secret-tool`.
-//! - Windows: a file in the user's config directory, sealed with DPAPI.
-//!
-//! # Store names, keys, values
-//!
-//! A store name is an identifier: non-empty, no separators, no NUL — the same
-//! rule `prefs` applies, because Windows turns it into a filename. Keys and
-//! values are arbitrary UTF-8 except NUL.
-
-/// A named store of secrets, backed by the OS's protected storage.
-///
-/// Cheap to hold: every arm re-reaches the underlying store per call, so
-/// there is no handle to keep alive or leak.
+//! Not `prefs` with a different name: `prefs` is plaintext; this crate uses
+//! keychain, Keystore-sealed ciphertext, `secret-tool` or DPAPI. `Ok` on `set`
+//! means accepted; on `get`, `Ok(None)` is absent while `Err` means the store
+//! could not be asked. Store names are identifiers.
 #[derive(Debug, Clone)]
 pub struct SecureStorage {
     service: String,

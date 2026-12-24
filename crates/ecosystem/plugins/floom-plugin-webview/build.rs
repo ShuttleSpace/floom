@@ -1,14 +1,8 @@
 //! Build script for the `webview` plugin.
 //!
-//! Compiles the native half and links it into this crate. The native code is
-//! compiled *into* the crate, not shipped beside it: there is no runtime
-//! plugin discovery and therefore no serialization boundary — a call from the
-//! app is a machine call, resolved when this crate is linked.
-//!
-//! Each platform's half lives in its own peer directory under `native/` —
-//! `native/macos/` (Objective-C), `native/linux/` (C11 + GTK) — and
-//! `native/common/` holds the C ABI header both of them implement, so one
-//! contract cannot drift from the other.
+//! Compiles the native half for this target and links it into the crate; no
+//! runtime plugin discovery, so calls are machine calls resolved at link time.
+//! Only the native directory matching the active target is built.
 
 use std::path::PathBuf;
 
@@ -109,15 +103,12 @@ fn main() {
                 .include(&out_dir)
                 .warnings(true);
 
-            // GTK3 + WebKit2GTK 4.1 are what the Linux half reaches. Their
-            // headers live in a versioned include dir
-            // (`/usr/include/webkitgtk-4.1`), which a bare `cc` does not
-            // search, so pkg-config supplies both the include path and the two
-            // `-l` flags. A host without them gets one sentence naming the
-            // packages, not a wall of missing-header errors.
-            // `javascriptcoregtk-4.1` is not a dependency of webkit2gtk-4.1's
-            // own `--libs`, but the file reaches `jsc_value_*` through the
-            // webkit2 header, so it has to be asked for by name.
+            // GTK3 + WebKit2GTK 4.1 headers live in a versioned include dir
+            // (`/usr/include/webkitgtk-4.1`) that bare `cc` does not search,
+            // so pkg-config supplies include path and `-l` flags. A host
+            // without them gets one sentence naming the packages.
+            // `javascriptcoregtk-4.1` is asked for by name because the file
+            // reaches `jsc_value_*` through the webkit2 header.
             let pkgs = ["gtk+-3.0", "webkit2gtk-4.1", "javascriptcoregtk-4.1"];
             for pkg in pkgs {
                 for dir in pkg_config_includes(pkg) {

@@ -1,12 +1,7 @@
-//! OpenHarmony (OHOS) half of the camera plugin — camera capability, via the
-//! C-ABI bridge.
+//! Camera plugin, ohos half via the C-ABI bridge.
 //!
-//! Drives the OHOS camera through the provider ABI. The native half
-//! (`ohos/floom_camera.cpp`, the OHOS Camera NDK behind an ArkTS wrapper in
-//! `ohos/CameraView.ets`) builds the `FloomNativeProviderV1` vtable and
-//! registers it from a static initializer; this crate calls it through
-//! `extern "C"`.
-//!
+//! The native half (`native/ohos/`) registers `FloomNativeProviderV1`, called
+//! here through `extern "C"`; nothing is looked up by name at runtime.
 //! Nothing is looked up by name at runtime: the symbols resolve when the crate is
 //! linked.
 
@@ -64,13 +59,9 @@ pub fn disable() {
 
 /// The provider for this plugin, if the native half has handed one over.
 ///
-/// `host_window` is the platform's opaque window handle: an OHOS `NativeWindow`
-/// pointer.
-///
 /// # Safety
-///
 /// `host_window` must be a live window handle of the kind the native half
-/// expects and must stay valid for as long as the returned provider is driven.
+/// expects and stay valid while the returned provider is driven.
 pub unsafe fn provider(
     host_window: *const c_void,
 ) -> Result<Box<dyn NativeViewProvider>, CProviderError> {

@@ -1,43 +1,11 @@
-//! Android local authentication via `LocalAuthPlugin`.
+//! Android local authentication via `KeyguardManager` over JNI.
 //!
-//! The capability is Java: `KeyguardManager` is an Android API, and
-//! `LocalAuthPlugin` owns it. This file only carries the ask across JNI.
-//!
-//! # What this arm actually uses, and why
-//!
-//! The modern API is `androidx.biometric.BiometricPrompt`, which is an androidx
-//! class: using it means adding the `androidx.biometric` dependency and a
-//! `FragmentActivity` to host the prompt. The example apps here are
-//! `android:hasCode="false"` `NativeActivity` builds with no androidx, so
-//! `BiometricPrompt` is not available to this plugin at all — a
-//! `ClassNotFoundException` at the first call, not a compile error, because the
-//! class is resolved by name at runtime.
-//!
-//! What *is* in the framework, since API 16, is `KeyguardManager`:
-//!
-//! * `isDeviceSecure()` — whether a PIN, pattern, password or biometric is
-//!   enrolled. That is the platform's answer to "can this device authenticate
-//!   the user at all", which is the question `available_biometric` asks.
-//! * `createConfirmDeviceCredentialIntent()` — an `Intent` that runs the system
-//!   device-credential screen. This is a real authentication prompt, owned by
-//!   the system, launched with `startActivityForResult`.
-//!
-//! # Why `Fingerprint` and not `Face` / `Iris`
-//!
-//! `KeyguardManager` reports *that* the device is secured, not *which* modality
-//! secures it. Android's `PackageManager.FEATURE_FINGERPRINT` is a separate,
-//! synchronous query, so the kind is reported from that when present, and
-//! otherwise the device is secured by a credential the framework will not name.
-//! Guessing `Face` because the phone has a face sensor would be exactly the
-//! kind of unverifiable claim this plugin family exists to avoid.
-//!
-//! # Why `authenticate` reports the result it cannot see
-//!
-//! `createConfirmDeviceCredentialIntent` is launched for a result, and the
-//! result arrives in `onActivityResult` — a callback the NativeActivity glue
-//! does not forward to Floom's JNI bridge (the example manifest says so
-//! explicitly). So this arm launches the prompt and reports that the *result* is
-//! unavailable, rather than returning `Ok` when the intent was merely started.
+//! `androidx.biometric.BiometricPrompt` needs androidx and a `FragmentActivity`,
+//! which `hasCode="false"` `NativeActivity` builds have not. `KeyguardManager`
+//! (API 16+) gives `isDeviceSecure()` for [`available_biometric`] and
+//! `createConfirmDeviceCredentialIntent()` for the credential prompt;
+//! `FEATURE_FINGERPRINT` supplies the modality (never guess Face).
+//! `authenticate` reports unavailable: `onActivityResult` is not forwarded.
 
 use super::BiometricKind;
 use floom_platform_android::jni::{self as bridge, JniExt};

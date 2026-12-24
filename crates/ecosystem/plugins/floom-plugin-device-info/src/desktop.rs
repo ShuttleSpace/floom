@@ -1,15 +1,9 @@
-//! Desktop device facts, read through `std` — no FFI, no crate dependency.
+//! Desktop device facts through `std` — no FFI or crate dependency.
 //!
-//! The Android/iOS arms reach into `Build` / `UIDevice`; the desktop arms read
-//! what the OS already exposes to an ordinary process: the OS name is a
-//! compile-time constant, the OS version lives in `/etc/os-release` (Linux) or
-//! `SystemVersion.plist` (macOS), the locale is an environment variable, and the
-//! host name is `/etc/hostname` or `$HOSTNAME`. None of it needs a native half.
-//!
-//! Fields the platform does not answer without a system API stay empty rather
-//! than being invented: `model` and `manufacturer` have no `std` door on a
-//! desktop (they would need DMI/`sysctl`/`WMI`, which is exactly the FFI this
-//! arm avoids), and the Windows OS version has no `std` source either.
+//! OS name is a compile-time constant; OS version comes from `/etc/os-release`
+//! or `SystemVersion.plist`; locale and hostname come from env or `/etc/hostname`.
+//! `model`, `manufacturer` and the Windows version have no `std` source and stay
+//! empty rather than requiring DMI/`sysctl`/`WMI` FFI.
 
 use std::env;
 use std::fs;

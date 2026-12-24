@@ -1,24 +1,11 @@
-//! A **native camera**, contributed by a plugin.
+//! A native camera preview the framework does not paint, driven through
+//! [`floom_native_ffi::floom_native`] (`native/common/floom_camera.h`).
 //!
-//! The capability is a view the framework does not paint: a camera preview the
-//! platform's own camera API renders live frames into, driven from the framework
-//! side through the provider ABI ([`floom_native_ffi::floom_native`]).
-//!
-//! # Layout
-//!
-//! The plugin is split by platform. Each platform's native half lives under
-//! `native/<platform>/` (`android/` is the exception: it is a Gradle module at
-//! the crate root), and `src/<platform>.rs` holds that half's Rust FFI bridge.
-//! The shared C-ABI contract lives in `native/common/floom_camera.h`. This file
-//! dispatches the public surface to whichever platform is being compiled.
-//!
-//! - `android/` — Java half (`FloomCameraView`), driven through JNI; the Rust
-//!   half owns the `NativeViewProvider`.
-//! - `native/macos/` `native/ios/` `native/windows/` `native/linux/`
-//!   `native/ohos/` — a C/Objective-C/C++ native half that registers a
-//!   `FloomNativeProviderV1` vtable; the Rust half calls it through `extern "C"`.
-//! - `src/web.rs` — pure Rust (`web-sys`): `getUserMedia` into a `<video>` element.
-//! - `src/tui.rs` — unsupported: a terminal has no camera.
+//! `src/<platform>.rs` is the Rust FFI bridge; `native/<platform>/` is the
+//! native half (`android/` is a Gradle module at the crate root): `android/` —
+//! Java `FloomCameraView` over JNI, `native/{macos,ios,windows,linux,ohos}/` —
+//! C/ObjC/C++ registering a `FloomNativeProviderV1` vtable via `extern "C"`.
+//! `src/web.rs` uses `getUserMedia`; `src/tui.rs` is unsupported.
 
 pub mod common;
 

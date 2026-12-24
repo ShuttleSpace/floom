@@ -1,36 +1,11 @@
-//! Android local notifications via `NotificationsPlugin`.
+//! Android local notifications via `NotificationsPlugin` over JNI.
 //!
-//! The capability is Java: `NotificationManager` and the notification builder
-//! are Android APIs, and `NotificationsPlugin` owns them. This file only
-//! carries the ask across JNI.
-//!
-//! # The permission is a request, not a reading
-//!
-//! Since API 33, `POST_NOTIFICATIONS` is a runtime permission. Asking for it
-//! goes through `Activity.requestPermissions`, and the answer arrives in
-//! `onRequestPermissionsResult` — a callback this crate does not take.
-//!
-//! What it can do honestly:
-//!
-//! * `are_notifications_enabled` reads `NotificationManager.areNotificationsEnabled()`,
-//!   which is the system's own answer and is exact on every API level.
-//! * `request_authorization` **issues the real request**. `Ok` means "the OS has
-//!   been asked", not "the user agreed": the prompt is up, the answer lands in a
-//!   callback nobody here receives, and the caller polls
-//!   `are_notifications_enabled()`. That is a different claim from returning
-//!   `Ok` for a grant, which would be the lie this plugin family exists to
-//!   avoid.
-//!
-//! Below API 33 the permission does not exist, so the app may post without
-//! asking and the request is a no-op `Ok`.
-//!
-//! # Scheduling
-//!
-//! `delay_seconds: Some(n)` needs `AlarmManager`, which is a different
-//! mechanism with its own permission story (`SCHEDULE_EXACT_ALARM` since API
-//! 31). This arm delivers immediately and refuses a delayed notification
-//! plainly, because delivering it *now* would be a notification the user sees at
-//! the wrong time — worse than not seeing it.
+//! `are_notifications_enabled` reads `NotificationManager` exactly; on API 33+
+//! `request_authorization` issues `POST_NOTIFICATIONS` via `requestPermissions`
+//! and returns `Ok` meaning "asked" (answer arrives in an unforwarded callback;
+//! caller polls). Below 33 the request is a no-op `Ok`. Delayed delivery is
+//! refused — it needs `AlarmManager` (`floom-plugin-background-work`), and
+//! posting now at the wrong time is worse than not posting.
 
 use super::Notification;
 use floom_platform_android::jni::{self as bridge, JniExt};

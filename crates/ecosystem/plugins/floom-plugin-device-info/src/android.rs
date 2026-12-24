@@ -1,22 +1,9 @@
-//! Android device facts via `DeviceInfoPlugin`.
+//! Android device facts via `DeviceInfoPlugin` over JNI.
 //!
-//! The capability is Java: `Build` fields are public static final fields; the
-//! OS version and API level live in the nested `Build.VERSION` class.
-//! `DeviceInfoPlugin` owns them. This file only carries the ask across JNI.
-//!
-//! # Why the reads are defensive
-//!
-//! A `Build` field can be missing for reasons that have nothing to do with the
-//! device — an OEM that stripped it, a ProGuard rule that renamed it — so each
-//! read falls back to an empty string and the *absence* shows up as an empty
-//! field rather than as a failed call. A device fact that cannot be read is an
-//! empty string, not an error: the caller asked "what is this device", and
-//! "I don't know" is a legitimate answer that a `Result` would force the
-//! caller to treat as a failure.
-//!
-//! The one field worth being exactly right about is `is_physical_device`,
-//! because an app that gates behaviour on it (analytics, licensing) would
-//! otherwise be told the truth about the wrong machine.
+//! `Build` fields can be absent for reasons unrelated to the device (OEM
+//! stripping, ProGuard renaming), so each read falls back to an empty string:
+//! "I don't know" is a legitimate answer, not a call failure. `is_physical_device`
+//! is the one field that must be exact, since apps gate analytics/licensing on it.
 
 use super::DeviceInfo;
 use floom_platform_android::jni::{self as bridge, JniExt};

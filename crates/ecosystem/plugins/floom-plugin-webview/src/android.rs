@@ -1,16 +1,11 @@
 //! Android half of the `webview` plugin — not built yet.
 //!
-//! There is no `native/android/` for this plugin: no `FloomWebView.java`, no
-//! Gradle module, so no Java `WebView` for the Rust side to drive. What used to
-//! live here was 390 lines of JNI plumbing written against a `jni` API that no
-//! longer exists (`Env::call_object_method`), for a native half that was never
-//! written — it did not compile, and nothing caught it because the Android arm
-//! is only checked on a cross target.
-//!
-//! Every entry point keeps the same shape as the other arms and answers with
-//! the reason, the way `tray/ohos.rs` does. To make this a real capability:
-//! port `floom-plugin-camera/android/` (Gradle + Java view + JNI calls), then
-//! fill these bodies in — the trait to implement is `NativeViewProvider`.
+//! No `native/android/` exists (no `FloomWebView.java`, no Gradle module), so
+//! there is no Java `WebView` to drive. The old 390-line JNI plumbing targeted
+//! a `jni` API that no longer exists (`Env::call_object_method`) and never
+//! compiled. Every entry point keeps the other arms' shape and answers with
+//! the reason. To make this real: port `floom-plugin-camera/android/` and
+//! implement `NativeViewProvider`.
 
 use floom_native_ffi::floom_native::NativeSlot;
 

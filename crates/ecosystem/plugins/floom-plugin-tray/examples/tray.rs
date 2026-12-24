@@ -1,16 +1,11 @@
-//! Puts a tray icon in the menu bar, watches it for ten seconds, then removes
-//! it.
+//! Puts a tray icon in the menu bar, watches it for ten seconds, removes it.
 //!
 //! ```text
 //! cargo run --manifest-path crates/ecosystem/plugins/Cargo.toml \
 //!   -p floom-plugin-tray --example tray
 //! ```
 //!
-//! Click the icon while it runs: each menu row you choose is printed as it
-//! arrives. Nothing is asserted, because an icon no human clicked is not
-//! evidence of anything — this example exists to be watched. What it does prove
-//! without a human is the pair of calls that can abort the process rather than
-//! return: creating the status item and removing it.
+//! Chosen menu rows print as they arrive; proves create and remove.
 
 fn main() {
     #[cfg(target_os = "macos")]

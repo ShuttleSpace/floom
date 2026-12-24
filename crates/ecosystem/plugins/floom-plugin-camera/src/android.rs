@@ -1,12 +1,9 @@
-//! Android half of the camera plugin — camera capability.
-//!
-//! Drives a `FloomCameraView` (TextureView + Camera2) through JNI. The view
-//! is a native participant in the Floom scene: Floom controls its geometry
-//! through the provider ABI, Camera2 renders live frames into it.
-//!
-//! The Java half (`native/android/FloomCameraView.java`) owns the Android
-//! View and the Camera2 lifecycle; this crate only issues JNI calls to open,
-//! place, hide and close it.
+//! Android half of the camera plugin — drives a `FloomCameraView`
+//! (TextureView + Camera2) through JNI. The view is a native participant in
+//! the Floom scene: Floom controls its geometry through the provider ABI,
+//! Camera2 renders live frames into it. The Java half
+//! (`native/android/FloomCameraView.java`) owns the View and Camera2 lifecycle;
+//! this crate only issues JNI calls to open, place, hide and close it.
 
 use std::borrow::Cow;
 use std::ffi::c_void;
@@ -20,15 +17,10 @@ use floom_native_ffi::floom_native::{
 use floom_platform_android::jni as jni_helpers;
 
 use crate::common::PLUGIN_NAME;
-
-/// A camera provider: wraps a Java `FloomCameraView` instance and drives it
-/// through JNI.
+/// A camera provider wrapping a Java `FloomCameraView` global JNI reference.
 ///
-/// The Java object is held as a global JNI reference so it outlives individual
-/// JNI calls. The provider itself is created and dropped on the host thread,
-/// but JNI calls are made on whichever thread `with_env` attaches — Camera2
-/// and View operations are all on the UI thread, and `with_env` attaches the
-/// current thread each time, which is what the Android view hierarchy expects.
+/// Created and dropped on the host thread; JNI calls attach whichever thread
+/// `with_env` runs on (Camera2 and View operations on the UI thread).
 pub struct CameraProvider {
     /// The `FloomCameraView` instance, as a global reference.
     ///
@@ -340,15 +332,8 @@ pub fn load_url(
 
 /// The provider for this plugin.
 ///
-/// `host_window` is the platform's opaque window handle: an `ANativeWindow *`
-/// on Android. It is not used by the Java half — the view is added to the
-/// Activity's window through JNI — but the signature is the same as on
-/// macOS so the host code is identical.
-///
 /// # Safety
-///
-/// `host_window` must be a live handle for as long as the returned provider
-/// is driven.
+/// `host_window` must be a live `ANativeWindow *` while the provider is driven.
 pub unsafe fn provider(
     host_window: *const c_void,
 ) -> Result<Box<dyn NativeViewProvider>, CProviderError> {

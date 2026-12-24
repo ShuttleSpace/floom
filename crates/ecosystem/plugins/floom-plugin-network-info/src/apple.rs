@@ -1,39 +1,11 @@
-//! Apple Wi-Fi identity via the SystemConfiguration C API.
+//! Apple Wi-Fi identity via the SystemConfiguration C API (no objc2).
 //!
-//! `CNCopySupportedInterfaces` names the interfaces the platform tracks
-//! (typically `en0`), and `CNCopyCurrentNetworkInfo` answers for one of
-//! them with a dictionary whose `SSID` and `BSSID` values are CFStrings.
-//! Both are plain C functions — no Objective-C messages — so this arm is
-//! pure FFI and needs no objc2.
-//!
-//! The dictionary keys are looked up by *content*: `kCNNetworkInfoKeySSID`
-//! is the CFString `"SSID"`, and CFString equality compares content, so a
-//! locally-built CFString finds the same slot the framework's constant
-//! would. That avoids linking the exported constant symbols while making
-//! exactly the same query.
-//!
-//! # The entitlement, and why NULL is an `Err`
-//!
-//! On iOS 13+ `CNCopyCurrentNetworkInfo` returns NULL for *every* network
-//! unless the app carries the `com.apple.developer.network-information`
-//! entitlement (deprecated in favour of it, in fact — the API has been
-//! circling the drain for years precisely because SSIDs are locations).
-//! NULL also means "not associated with any network". The call does not
-//! distinguish, so this arm cannot; the honest shape is an `Err` that names
-//! both causes and the entitlement that flips the first one, because a
-//! caller reading `Ok(None)` would conclude "no Wi-Fi" and stop looking.
-//!
-//! # What was observed where
-//!
-//! On an ordinary macOS host (2026-10-25, an unsigned `cargo test` binary,
-//! Wi-Fi verifiably associated — 802.11ac on channel 149, the default route
-//! on `en0`): `CNCopyCurrentNetworkInfo` returns NULL anyway, and the OS
-//! redacts the SSID from `ipconfig`/`networksetup` CLI output too (`SSID :
-//! <redacted>`). The refusal is the platform's posture, not this arm's
-//! deficiency: SSID is location, and an un-notarized process does not get
-//! one. The arm's `Err` is therefore the *correct* answer on a macOS host,
-//! and the test below pins that whichever branch a machine takes, the
-//! answer is precise — named fields or a named reason.
+//! `CNCopySupportedInterfaces` names interfaces; `CNCopyCurrentNetworkInfo`
+//! returns a CFDictionary whose `SSID`/`BSSID` keys are found by CFString
+//! content equality, avoiding the exported constant symbols. On iOS 13+ NULL
+//! means missing `com.apple.developer.network-information` entitlement or no
+//! associated network, so both report `Err`. On unsigned macOS the OS redacts
+//! SSIDs from API and CLI alike — the platform's correct refusal.
 
 use super::WifiInfo;
 use std::ffi::c_char;

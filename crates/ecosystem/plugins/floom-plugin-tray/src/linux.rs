@@ -1,14 +1,10 @@
-//! Linux: `StatusNotifierItem` over D-Bus, with a `com.canonical.dbusmenu` menu.
+//! Linux: `StatusNotifierItem` over D-Bus with a `com.canonical.dbusmenu` menu.
 //!
-//! There is no cross-desktop tray API on Linux, only a convention: an
-//! application exports an object implementing `org.kde.StatusNotifierItem`,
-//! a panel (the "watcher", `org.kde.StatusNotifierWatcher`) is told the bus
-//! name, and the panel reads the item's properties and menu from there. That is
-//! what this arm does — one D-Bus connection, two objects, and a call to the
-//! watcher to say they exist.
-//!
-//! No panel means no tray: with no watcher on the bus the registration is
-//! refused rather than silently succeeding into an icon nobody draws.
+//! No cross-desktop tray API exists, only a convention: export
+//! `org.kde.StatusNotifierItem`, tell `org.kde.StatusNotifierWatcher` the bus
+//! name, and the panel reads properties and menu from there. One D-Bus
+//! connection, two objects, one registration call. With no watcher on the bus
+//! registration is refused rather than silently succeeding into no icon.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};

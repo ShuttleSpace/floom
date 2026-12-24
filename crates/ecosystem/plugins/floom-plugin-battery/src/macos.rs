@@ -1,15 +1,9 @@
-//! macOS battery state via IOKit's IOPS power-source API, called through the
-//! raw C bindings in `IOKit.framework` / `CoreFoundation.framework`.
+//! macOS battery state via IOKit IOPS, declared here against
+//! `IOKit.framework` / `CoreFoundation.framework` with no intermediate crate.
 //!
-//! `IOPSCopyPowerSourcesInfo` returns an opaque blob; `IOPSCopyPowerSourcesList`
-//! turns it into a list of power-source handles; `IOPSGetPowerSourceDescription`
-//! gives each one a dictionary keyed by the `kIOPS*` strings in IOPSKeys.h. The
-//! values are real kernel reads, so this arm measures rather than stubs.
-//!
-//! No crate sits between this arm and the frameworks: the bindings are declared
-//! here and linked against `IOKit` and `CoreFoundation`. The blob from
-//! `IOPSCopyPowerSourcesInfo` owns the per-source dictionaries, so we retain it
-//! for the whole read and `CFRelease` it (and the list) at the end.
+//! `IOPSCopyPowerSourcesInfo` returns an opaque blob owning the per-source
+//! dictionaries from `IOPSGetPowerSourceDescription`; retain it for the read
+//! and `CFRelease` the blob and list at the end.
 
 use std::ffi::{CStr, c_char, c_int, c_void};
 

@@ -1,40 +1,11 @@
 //! iOS location via `CLLocationManager`.
 //!
-//! Adapted from `gpui-mobile` (Apache-2.0).
-//!
-//! # What iOS answers synchronously
-//!
-//! Two of the four questions have a real synchronous answer:
-//!
-//! * `authorizationStatus` on a `CLLocationManager` instance returns the
-//!   `CLAuthorizationStatus` the system currently holds — no prompt, no
-//!   callback, just the value.
-//! * `+[CLLocationManager locationServicesEnabled]` is the system-wide
-//!   Location Services switch, which is a different fact from the app's
-//!   permission and is reported as such.
-//!
-//! # What it cannot, and why the difference matters
-//!
-//! `requestWhenInUseAuthorization` returns immediately but the answer arrives
-//! later through `locationManagerDidChangeAuthorization:`. So
-//! [`request_authorization`] issues the request and returns `Ok` meaning "the OS
-//! has been asked" — the caller polls [`authorization_status`] for the answer.
-//! It refuses when the status is already `Denied` (the OS will not prompt twice)
-//! and when the Info.plist has no usage description, because in that case the
-//! prompt genuinely never appears and `Ok` would be a lie.
-//!
-//! `current_location` is worse than asynchronous: `CLLocationManager` delivers
-//! fixes to its delegate on the run loop of the thread that created it, which
-//! is the main thread. A dispatch semaphore could not rescue it the way it
-//! rescues the notification settings read — blocking the main thread would stop
-//! the run loop that has to deliver the fix, so the wait would never end. There
-//! is no `getLastKnownLocation` equivalent: `CLLocationManager.location` is
-//! `nil` until a delegate has been called at least once. So this arm refuses,
-//! and the refusal says which of the two reasons applies.
-//!
-//! This is a real limitation of the synchronous API, not an unwired arm: the
-//! status and the system switch *are* wired and return measured values, so a
-//! caller can tell the plugin works and these two calls cannot.
+//! Adapted from `gpui-mobile` (Apache-2.0). `authorizationStatus` and
+//! `+locationServicesEnabled` are synchronous. `request_authorization` returns
+//! `Ok` meaning "asked" and refuses when `Denied` or the Info.plist usage
+//! description is missing. `current_location` refuses: fixes arrive on the
+//! main thread's run loop, so a semaphore would block the loop that delivers
+//! them, and `location` is `nil` before the first fix.
 
 use super::LocationAuthorization;
 use objc2::runtime::AnyObject;
