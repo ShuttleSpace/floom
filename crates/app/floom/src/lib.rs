@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! The Floom 2.0 public facade: one crate, one prelude, one place to start.
 //!
-//! The 2.0 stack is layered (types → core → runtime → widgets → app …), and
-//! a beginner should not have to know that. This crate re-exports the layers
-//! under their own names (`floom::widgets`, `floom::core`, …) and curates
-//! the beginner-facing surface into [`prelude`]. Everything beyond the
-//! prelude stays reachable but explicit: custom-widget contracts in
-//! [`advanced`], full crates as top-level re-exports.
+//! The layers are re-exported under their own names (`floom::widgets`,
+//! `floom::core`, …); the beginner-facing surface is curated into [`prelude`].
+//! Everything else stays reachable but explicit: custom-widget contracts in
+//! [`advanced`], the reactive graph in [`reactive`].
 //!
 //! # The beginner surface
 //!
@@ -31,15 +29,13 @@
 //!
 //! # Unsupported patterns (compile-fail)
 //!
-//! The prelude is curated: it does not re-export the raw signal constructor,
-//! which lives in `floom::reactive`:
+//! No raw signal constructor (it lives in `floom::reactive`), no `View` trait
+//! family, and `mount_root` accepts only widgets:
 //!
 //! ```compile_fail
 //! use floom::prelude::*;
 //! let _ = create_signal(1);
 //! ```
-//!
-//! It also does not expose a `View` trait family for building trees:
 //!
 //! ```compile_fail
 //! use floom::prelude::*;
@@ -47,26 +43,17 @@
 //! take_view(|| "not a widget".to_string());
 //! ```
 //!
-//! And the mount point only accepts widgets. A value that is not a widget
-//! fails to compile, and the failure carries the diagnostic that names the
-//! missing trait:
-//!
 //! ```compile_fail
 //! use floom::prelude::*;
 //! let label = || "not a widget".to_string();
 //! let mut host = WidgetHost::new();
 //! host.mount_root(LayoutStyle::default(), label);
 //! ```
-//!
-//! The last example asserts something real - a closure is not a widget - so
-//! the `compile_fail` is meaningful rather than a vacuous missing-crate pass.
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
-// The layered stack, re-exported under its own names. Anything the prelude
-// deliberately leaves out stays reachable through these explicit paths — that
-// is the "advanced APIs under explicit modules" rule.
+// The layers under their own names; what the prelude leaves out stays reachable here.
 pub use floom_app;
 pub use floom_core;
 pub use floom_layout;
@@ -174,18 +161,17 @@ pub use floom_winit_ohos::export_ohos_winit_app;
 
 /// The iOS entry point, in one line.
 ///
-/// An app crate's `src/lib.rs` (the staticlib the Xcode host links) writes:
+/// The app crate's `src/lib.rs` (the staticlib the Xcode host links) writes:
 ///
 /// ```ignore
 /// #[cfg(target_os = "ios")]
 /// floom::ios_app!(build);
 /// ```
 ///
-/// and the Swift host calls `floom_ios_app_start(width, height, scale)` from
-/// `viewDidAppear`, then `floom_ios_app_pump()` from a display link and
-/// `floom_ios_app_touch(x, y, phase)` from the touches. `build` is the same
-/// tree every other target gets. Width and height are pixels of the bound
-/// `CGBitmapContext`; `scale` is `UIScreen.main.scale`.
+/// The Swift host calls `floom_ios_app_start(width, height, scale)` from
+/// `viewDidAppear`, `floom_ios_app_pump()` from a display link and
+/// `floom_ios_app_touch(x, y, phase)` from the touches; the size is pixels of
+/// the bound `CGBitmapContext`, `scale` is `UIScreen.main.scale`.
 #[cfg(all(feature = "ios", target_os = "ios"))]
 #[macro_export]
 macro_rules! ios_app {
@@ -230,7 +216,7 @@ macro_rules! ios_app {
 
 /// The Android entry point, in one line.
 ///
-/// An app crate's `src/lib.rs` (the cdylib `floom package` builds into an APK)
+/// The app crate's `src/lib.rs` (the cdylib `floom package` builds into an APK)
 /// writes:
 ///
 /// ```ignore
@@ -238,10 +224,9 @@ macro_rules! ios_app {
 /// floom::android_app!(build);
 /// ```
 ///
-/// which expands to the `android_main` symbol `native-activity` looks up in the
-/// loaded library. The one thing it hides is the hand-over `android_main` owes
-/// the platform: winit will not build the event loop without the `AndroidApp`
-/// the OS passed in, and only this entry point ever sees it.
+/// Expands to the `android_main` symbol `native-activity` looks up, and hands
+/// winit the `AndroidApp` the OS passed in — the one thing `android_main` owes
+/// the platform and no other entry point ever sees.
 #[cfg(all(feature = "mobile", target_os = "android"))]
 #[macro_export]
 macro_rules! android_app {
@@ -260,7 +245,7 @@ macro_rules! android_app {
 
 /// The OpenHarmony entry point, in one line.
 ///
-/// An app crate's `src/lib.rs` (the cdylib `floom package` builds into a HAP)
+/// The app crate's `src/lib.rs` (the cdylib `floom package` builds into a HAP)
 /// writes:
 ///
 /// ```ignore
@@ -268,14 +253,10 @@ macro_rules! android_app {
 /// floom::ohos_app!(build);
 /// ```
 ///
-/// and the C++ bridge creates the runtime with `ohos_winit_runtime_new` and
-/// then feeds it the `ohos_winit_runtime_*` surface/touch/vsync symbols — touch,
-/// surface lifecycle and vsync come from ArkUI, the loop and the tree from Rust.
-/// The tree is the same `build` the app passes to `floom::run` on every other
-/// target.
-///
-/// The window size is the surface's: ArkUI owns the XComponent's geometry, so
-/// the placeholder request below is only a title and a resizability.
+/// The C++ bridge creates the runtime with `ohos_winit_runtime_new` and feeds it
+/// the `ohos_winit_runtime_*` touch/surface/vsync symbols; the loop and the tree
+/// are Rust's. The window is the surface's — ArkUI owns the XComponent geometry,
+/// so the placeholder size below is only a title and a resizability.
 #[cfg(all(feature = "harmony-winit", target_env = "ohos"))]
 #[macro_export]
 macro_rules! ohos_app {
@@ -297,33 +278,19 @@ macro_rules! ohos_app {
     };
 }
 
-/// Run a Floom app — the one unified entry point.
-///
 /// The handle `android_main` receives. Re-exported so an app can write the
 /// entry point without depending on the winit fork Floom pins.
 #[cfg(all(feature = "mobile", target_os = "android"))]
 pub use floom_platform_android::AndroidApp;
 
-/// `build` mounts the app's widget tree into the host; the rest (the backend's
-/// event loop, window realisation, input mapping, frame loop) is handled by the
-/// platform backend that is compiled in. This is the single external API the
-/// requirement asks for: callers write `floom::run(..)` and never name a
-/// concrete backend (`WinitApp`/`TuiApp`/`WebApp`/…) or a `run_desktop`/
-/// `run_android` split.
+/// Run a Floom app — the one unified entry point.
 ///
-/// The compiled-in backend is selected by cargo features; on a desktop build
-/// (`--features desktop,renderer-gpu`) this is the winit + vello GPU window. A
-/// backend that is not compiled in is a hard error at this call, not a silent
-/// no-op.
-///
-/// The window is created before the loop starts, so `title`/`size` describe the
-/// first and only window. A backend that cannot paint reports the reason rather
-/// than panicking inside its event loop, because a window that can never paint
-/// is not a degraded app — it is a broken one.
-///
-/// For capability questions ("does this platform have a system clipboard?"),
-/// use [`platform::require`]; it applies the same policy in one place instead
-/// of every app inventing its own fallback.
+/// `build` mounts the widget tree into the host; the backend compiled in by
+/// cargo features owns the event loop, window, input and frames
+/// (`--features desktop,renderer-gpu` is the winit + vello window). A backend
+/// that is not compiled in is a hard error here; one that cannot paint reports
+/// why instead of panicking inside its event loop. Capability questions go
+/// through [`platform::require`].
 ///
 /// ```
 /// use floom::prelude::*;
@@ -362,12 +329,9 @@ where
     run(title, size, build)
 }
 
-/// Run a Floom app in a window painted by the software rasteriser.
-///
-/// For machines without a usable GPU adapter, and for CI: same window, same
-/// event loop, same widgets as [`run_desktop`], only the presenter differs.
-/// [`run_desktop`] is still what a build with `renderer-gpu` should call when
-/// there is a card to use -- it is faster and the difference is visible.
+/// Run a Floom app in a window painted by the software rasteriser — same window,
+/// event loop and widgets as [`run_desktop`], only the presenter differs. For
+/// machines without a usable GPU adapter, and for CI.
 ///
 /// ```no_run
 /// # fn main() -> Result<(), String> {
@@ -392,17 +356,11 @@ where
     )
 }
 
-/// [`run_desktop_software`], with a hook that sees every pump.
+/// [`run_desktop_software`], but the tree is rebuilt in place when `watch` says
+/// the sources moved.
 ///
-/// `observe` is called after each frame with the runner in hand, which is how a
-/// smoke script reads the frame count, the pixels and the first ink without
-/// giving up the public entry point. Nothing in an ordinary app needs it.
-/// `run_desktop_software`, but the tree is rebuilt in place when `watch` says the
-/// sources moved.
-///
-/// The window, the presenter and everything each widget carried across stay; only
-/// what the rebuild closure produces is new. Pair it with
-/// `floom_hot_reload::watch::Watch`:
+/// The window, presenter and per-widget state stay; only what the rebuild closure
+/// produces is new. Pair it with `floom_hot_reload::watch::Watch`:
 ///
 /// ```ignore
 /// let mut watch = floom_hot_reload::watch::Watch::new("src");
@@ -410,8 +368,8 @@ where
 ///     |host| { /* mount the tree */ }, move || !watch.poll().is_empty())?;
 /// ```
 ///
-/// `ignore` rather than `no_run`: `floom-hot-reload` is behind the `devtools`
-/// feature, so the snippet cannot compile in every feature combination.
+/// `ignore` rather than `no_run`: `floom-hot-reload` is behind `devtools`, so the
+/// snippet cannot compile in every feature combination.
 #[cfg(all(feature = "desktop", feature = "renderer-software"))]
 pub fn run_desktop_software_watched<F, C>(
     title: &str,
@@ -434,11 +392,9 @@ where
     )
 }
 
-/// The software desktop window with an observer attached.
-///
-/// `observe` is called after every pump with the runner, which is how the smoke
-/// scripts look at frames and pixels from outside the crate. `floom::run` is
-/// this with `None`; nothing in the framework calls it, and nothing should.
+/// The software desktop window with an observer attached: `observe` sees every
+/// pump, which is how the smoke scripts read frames and pixels from outside the
+/// crate. Nothing in the framework calls it.
 #[cfg(all(feature = "desktop", feature = "renderer-software"))]
 pub fn run_desktop_software_observed<F, O>(
     title: &str,
@@ -461,22 +417,16 @@ where
     )
 }
 
-/// Run a Floom app in a window with the devtools panel already wired — the
-/// one-call entry for the desktop backend *plus* the devtools door.
+/// Run a Floom app in a window with the devtools panel already wired: exactly
+/// [`run_desktop`], except `attach(&mut host)` runs before the runner starts, so
+/// F12 opens the panel from the first frame. `readout` is the panel's content —
+/// see [`devtools::attach`](crate::devtools::attach). Requires
+/// `--features desktop,renderer-gpu,devtools`.
 ///
-/// Exactly [`run_desktop`], with one difference: `attach(&mut host)` is called
-/// before the runner starts, so F12 opens the panel from the first frame. The
-/// `readout` closure is the panel's content — see
-/// [`devtools::attach`](crate::devtools::attach).
-///
-/// This exists because the shortcut cannot be hooked from inside the tree: a
-/// key event arrives at the platform loop first, and only the loop can offer it
-/// to the panel before the focused control also sees it. So the one-line
-/// integration has two halves — `attach`, which any embedder can call on its
-/// own host, and a `WinitApp::key` implementation that forwards the shortcut.
-/// `run_desktop_with_devtools` is the spelling that does both.
-///
-/// Requires `--features desktop,renderer-gpu,devtools`.
+/// The shortcut cannot be hooked from inside the tree — a key event reaches the
+/// platform loop first — so the integration is `attach` (which any embedder can
+/// call on its own host) plus a `WinitApp::key` that forwards it; this entry does
+/// both.
 ///
 /// ```
 /// use floom::prelude::*;
@@ -577,13 +527,10 @@ where
         /// Everything the devtools controls from outside the tree, as of the
         /// last frame hook.
         ///
-        /// Compared rather than acted on unconditionally: the shortcut and the
-        /// pick are answered in `key`/`pointer`, before the tree, and a consumed
-        /// event produces no platform event at all — so nothing would wake the
-        /// loop and the panel would change without ever being drawn. And a
-        /// per-hook frame request would keep the redraw loop from ever settling,
-        /// because retargeting the highlight goes through `widget_mut`, which
-        /// marks the host dirty.
+        /// Compared, not acted on: these change with no platform event, so
+        /// nothing would wake the loop and the panel would change without being
+        /// drawn — while an unconditional frame request would keep the redraw
+        /// loop from settling (`widget_mut` marks the host dirty).
         outside_was: Option<OutsideState>,
         /// The optional standalone browser session. `None` unless
         /// `FLOOM_DEVTOOLS` asked for one: a normal app opens no socket.
@@ -1012,11 +959,8 @@ where
     )
 }
 
-/// Run a Floom app in a terminal — the character-grid backend's one-call entry.
-///
-/// `build` mounts the app's widget tree into the host; the rest (terminal
-/// setup, the stdin reader, SIGWINCH, the frame loop, quit on Ctrl-C/Ctrl-D)
-/// is handled by the backend. Requires `--features tui`.
+/// Run a Floom app in a terminal — a deprecated alias for [`run`] on the TUI
+/// backend, which the unified entry picks automatically under `--features tui`.
 ///
 /// ```
 /// use floom::prelude::*;
@@ -1029,10 +973,6 @@ where
 /// # Ok(())
 /// # }
 /// ```
-/// Run a Floom app in a terminal — a thin alias for [`run`] on the TUI backend.
-///
-/// Kept only for callers that already name it; the unified entry [`run`] picks the
-/// terminal backend automatically under `--features tui`.
 #[cfg(feature = "tui")]
 #[deprecated(note = "use `floom::run`")]
 pub fn run_tui<F>(build: F) -> Result<(), String>
@@ -1042,20 +982,13 @@ where
     run("floom", floom_types::Size::new(800.0, 600.0), build)
 }
 
-/// Run a Floom app on Android — the Android backend's one-call entry.
+/// Run a Floom app on Android — a deprecated alias for [`run`], which picks
+/// this backend automatically under `--features mobile,renderer-gpu` on
+/// `android`.
 ///
-/// `build` mounts the app's widget tree into the host; the rest (the winit
-/// event loop, surface realisation, input and soft-keyboard plumbing) is
-/// handled by the backend. Requires `--features mobile,renderer-gpu`.
-///
-/// # The `android_main` seam
-///
-/// Unlike every other `run_*` entry, this one is not called from `main`. Android
-/// hands the app an `AndroidApp` before any Rust entry point runs, and winit
-/// insists on receiving it while building the event loop, so the glue must call
-/// [`floom_platform_android::set_android_app`] **exactly once** before
-/// [`run_android`] — this is the seam `run_android` cannot paper over for you.
-/// In a `native-activity` app that looks like:
+/// The `android_main` seam is unchanged: winit needs the `AndroidApp` the OS
+/// passes in, so the glue calls [`floom_platform_android::set_android_app`]
+/// **exactly once** before this. In a `native-activity` app:
 ///
 /// ```ignore
 /// #[no_mangle]
@@ -1066,13 +999,6 @@ where
 ///     })
 /// }
 /// ```
-///
-/// [`run_android`]: fn.run_android.html
-/// Run a Floom app on Android — a thin alias for [`run`] on the Android backend.
-///
-/// The `android_main` seam ([`floom_platform_android::set_android_app`] called once
-/// before this) is unchanged; the unified entry [`run`] picks the Android backend
-/// automatically under `--features mobile,renderer-gpu` on the `android` target.
 #[cfg(all(feature = "mobile", feature = "renderer-gpu", target_os = "android"))]
 #[deprecated(note = "use `floom::run`")]
 pub fn run_android<F>(title: &str, size: floom_types::Size, build: F) -> Result<(), String>
@@ -1082,13 +1008,10 @@ where
     run(title, size, build)
 }
 
-/// Run a Floom app in a web browser — the Web backend's one-call entry.
-///
-/// `build` mounts the app's widget tree into the host; the rest (canvas setup,
-/// DOM event listeners, the `requestAnimationFrame` loop) is handled by the
-/// backend. Requires `--features web` and a `wasm32` target. The pixels are
-/// rasterised on the CPU by `floom-renderer-web` and blitted to a `<canvas>`
-/// (id `floom-canvas`, or the first `<canvas>` found).
+/// Run a Floom app in a web browser — a deprecated alias for [`run`], which picks
+/// this backend automatically under `--features web` on `wasm32`. Pixels are
+/// rasterised on the CPU by `floom-renderer-web` and blitted to a `<canvas>` (id
+/// `floom-canvas`, or the first `<canvas>` found).
 ///
 /// ```
 /// use floom::prelude::*;
@@ -1101,10 +1024,6 @@ where
 /// # Ok(())
 /// # }
 /// ```
-/// Run a Floom app in a web browser — a thin alias for [`run`] on the Web backend.
-///
-/// Kept only for callers that already name it; the unified entry [`run`] picks the
-/// Web backend automatically under `--features web` on `wasm32`.
 #[cfg(feature = "web")]
 #[deprecated(note = "use `floom::run`")]
 pub fn run_web<F>(build: F) -> Result<(), String>
@@ -1114,29 +1033,14 @@ where
     run("floom", floom_types::Size::new(800.0, 600.0), build)
 }
 
-/// The beginner-facing stable surface: semantic widgets and runtime
-/// primitives, nothing else.
+/// The beginner-facing stable surface: the semantic widgets a screen is made of
+/// and the value types they take, nothing else.
 ///
-/// Rules of the prelude (Phase 29.1):
-///
-/// - **Semantic widgets**: the things a screen is made of — `Stack`, `Text`,
-///   `Button`, `List`, `Tabs`, … No type-erasure, no contexts, no scene.
-/// - **Runtime primitives**: the value types those widgets take — geometry
-///   (`Point`, `Size`, `Rect`), tree vocabulary (`Child`, `ChildKey`,
-///   `LayoutRequest`), input events, and the app shell (`WidgetHost`,
-///   `AppRunner`).
-/// - **Curated, not comprehensive**: the prelude exposes widgets and the value
-///   types an app writes; the reactive graph and the widget contracts live in
-///   their own modules (`floom::reactive`, `floom::advanced`) and are reached
-///   explicitly (see the crate-level compile-fail examples).
-/// - **Advanced APIs stay explicit**: `WidgetAny`, the create/update/event
-///   contexts, semantics roles — all under [`crate::advanced`].
-///
-/// One deliberate non-re-export: the widgets crate also defines a
-/// `floom_widgets::Axis` (divider/image orientation) distinct from the
-/// layout [`Axis`](floom_core::Axis) here. The layout `Axis` is what `Stack`/`List`/`Grid`
-/// take, so it wins the glob; the orientation enum stays at its explicit
-/// path `floom::widgets::Axis`.
+/// Type erasure, contexts, scene, the reactive graph and the custom-widget
+/// contracts stay explicit under [`crate::advanced`] and [`crate::reactive`];
+/// the crate-level compile-fail examples show what that keeps out. The layout
+/// [`Axis`](floom_core::Axis) wins the glob over the widgets crate's
+/// `floom_widgets::Axis`, which stays at its own path.
 pub mod prelude {
     // --- Semantic widgets (floom-widgets) -------------------------------
     pub use floom_widgets::NativeSurface;
@@ -1148,55 +1052,13 @@ pub mod prelude {
 
     // --- Composite controls (floom-ui-composites, one layer up) ----------
     // `Labeled`, `NavHandle`, `NavHost`, `NavDestination`, `NavigationBar`,
-    // `NavigationDrawer` and `NavigationRail` used to be `floom_widgets`
-    // modules and used to be re-exported here. They are not primitives: a
-    // navigation rail is a decision about what navigation looks like, and
-    // that decision is not the engine's to make. They now live in
-    // `floom-ui-composites`, which sits in the `floom-ui` workspace -- a
-    // *separate* workspace the root one `exclude`s. So the prelude cannot name
-    // them: a crate that ships in an app binary does not get to depend on a
-    // satellite workspace to keep a promise it made before the layering was
-    // right. Depend on `floom-ui-composites` directly for these seven.
-
-    // The following five joined them: `Overlay`, `Dialog`, `Popup`, `BottomSheet`
-    // and `Tabs`. A modal card, a tab strip and an anchored panel are the same
-    // kind of decision, so the "why" is one note rather than five. What is left
-    // in the engine is the layout vocabulary -- `Stack`, `List`, `Grid`,
-    // `Conditional`, `Crossfade`, `AnimatedContent`, `Opacity`, `Scroll` -- which is
-    // arithmetic rather than product.
-
-    // `Slider` moved up with them, for the sharper version of the same reason:
-    // what a slider *does* -- clamp, quantise, drag, the keyboard walk -- is a
-    // primitive, but what it *looks like* is not, so its paint went from six
-    // hard-coded colours and two magic numbers inside the engine to a
-    // `SliderStyle` a kit fills in. Same edge, same answer: depend on
-    // `floom-ui-composites` for it.
-
-    // `Radio` moved up for the same reason, and it is the sharpest case of the
-    // lot: the engine painted a *filled disc* with a smaller disc on top, while
-    // all three kits paint a *stroked ring* with a filled dot. That is a
-    // different shape rather than a different colour, so it could not be reached
-    // by adding knobs -- the paint had to be rewritten around a `RadioStyle`, and
-    // the style's default is the engine's old disc written as a ring.
-    //
-    // `Checkbox` moved up last, and it is the sibling case: the engine painted a
-    // bare `#2B6CB0` fill with the character `U+2714` on it and no rim at all,
-    // where all three kits paint a 2px rim around the box, a transparent
-    // unchecked interior and a vector mark at `size * 0.7`. The disagreement is
-    // wider than a radio's -- it is a shape (the rim), an absence (the
-    // transparent fill) and two mechanisms (a state layer, and a focus ring on
-    // two of the three) rather than one colour each -- so the paint had to be
-    // rewritten around a `CheckboxStyle` whose default is the engine's old fill.
-    // `Progress` and `Switch` stay: neither's appearance is contested, so
-    // neither had a reason to move.
-
-    // `TextField` moved up too, and it is the widest of the six: what a text
-    // field *does* -- hold a string, keep a caret in it, own an IME composition
-    // and render the preedit inline -- is primitive, but what it *looks like* is
-    // four kinds of ink (a rim, a fill, a placeholder, a committed run and an
-    // underlined preedit) plus a focus affordance, and the engine's paint had no
-    // way to express one. Its `paint` now reads a `TextFieldStyle` a kit fills
-    // in, whose default is the engine's old hard-coded fill and inks.
+    // `NavigationDrawer`, `NavigationRail`, `Overlay`, `Dialog`, `Popup`,
+    // `BottomSheet`, `Tabs`, `Slider`, `Radio`, `Checkbox` and `TextField` are
+    // decisions about what a control *looks like*, not primitives, so they live
+    // in `floom-ui-composites` -- a separate workspace the root one `exclude`s.
+    // Depend on it directly for them. What stays is layout arithmetic plus the
+    // controls no kit contests: `Stack`, `List`, `Grid`, `Conditional`,
+    // `Crossfade`, `AnimatedContent`, `Opacity`, `Scroll`, `Progress`, `Switch`.
 
     // --- App shell (floom-app) -------------------------------------------
     pub use floom_app::{AppRunner, FrameStats, NodeId, RunStats, WidgetHost};
@@ -1225,60 +1087,28 @@ pub mod prelude {
     // these the canvas is unnameable from the beginner surface. Same rule as
     // the motion vocabulary: values an app writes, not contracts it implements.
     pub use floom_types::{Brush, Color, Filter, LineCap, LineJoin, Path, Shader, Shadow, Stroke};
-    // A presence transition is the other half of the motion vocabulary an app
-    // writes: `Transition` answers "this value changed", `PresenceTransition`
-    // answers "this subtree appeared or disappeared". Both belong on the
-    // beginner surface for the same reason `Transition` does — so they ride in
-    // the motion-vocabulary `pub use` above rather than in a second one.
+    // `PresenceTransition` is the other half of the motion vocabulary:
+    // `Transition` answers "this value changed", it answers "this subtree
+    // appeared or disappeared".
 
-    // NOTE: `RwSignal` used to live here. It does not any more, and the reason is
-    // worth keeping.
-    //
-    // The signals are Floom's own reactive primitives and they are genuinely useful --
-    // but they arrived in the prelude as an inheritance rather than a decision. A
-    // beginner writing `Counter` should reach for `counter.value(0)` and not have to
-    // know a signal exists; a beginner who *does* need mutable state should be told
-    // where to look rather than handed it. Every other entry in this prelude is
-    // something an app writes in the widget DSL; a signal is the machinery *under*
-    // that, not part of it.
-    //
-    // So the reactive surface moved to `floom::reactive`, which is where a reader who
-    // wants it will look. That module documents what it commits to.
+    // `RwSignal` moved to `floom::reactive`: a beginner should reach for
+    // `counter.value(0)` and never have to know a signal exists. Every entry here
+    // is something an app writes in the widget DSL; a signal is the machinery
+    // under that, not part of it.
 }
 
 /// Mutable state: signals, scopes, and the traits that read and write them.
 ///
-/// ## Why this is not in the prelude
-///
-/// `RwSignal` was in the prelude until this module existed, because the reactive
-/// runtime predates it and there was nowhere else to put it. That is an
-/// inheritance, not a decision.
-///
-/// The argument against is not that signals are hard. It is that most apps
-/// should not be holding one. A counter should be `counter.value(0)`; a text
-/// field should be `text_field(initial)`; a canvas that repaints on a timer
-/// should be `canvas.repaint_on(..)`. Every one of those hides a signal on the
-/// app's behalf. An app that reaches past them has usually outgrown the widget,
-/// and at that point the cost of one extra `use` is far below the cost of every
-/// app having to name a concept it does not use.
-///
-/// ## What is here
+/// Not in the prelude: most apps should not hold a signal, and every widget that
+/// hides one (`counter.value(0)`, `text_field(initial)`, `canvas.repaint_on(..)`)
+/// is the shorter route. An app that outgrows them pays one `use`.
 ///
 /// `RwSignal`, `ReadSignal`, `WriteSignal`; the `SignalGet` / `SignalUpdate` /
 /// `SignalWith` traits; `Scope` and the effect / memo / derived constructors.
-/// This is Floom's reactive system, re-exported from [`floom_signal`].
-///
-/// ## The name
-///
-/// The crate was `floom-legacy-reactive`, on the assumption that "legacy" would
-/// eventually be deleted and something else would take its place. Nothing
-/// replaced it, so the name outlived its meaning and now mislabels the only
-/// reactive implementation in the tree. It is `floom-signal`.
+/// Re-exported from [`floom_signal`], the only reactive implementation in the tree.
 pub mod reactive {
-    // Re-exports the full reactive surface, including functions floom-signal has
-    // since deprecated in favour of the `RwSignal`/`Effect`/`Context`/`Scope`
-    // constructors. Kept for backward compatibility; do not surface more
-    // deprecated items than necessary.
+    // Includes floom-signal's deprecated free functions, kept only for
+    // compatibility; do not surface more of them than necessary.
     #[allow(deprecated)]
     pub use floom_signal::{
         Context, Effect, Memo, ReadSignal, RwSignal, Scope, SignalGet, SignalUpdate, SignalWith,
@@ -1288,9 +1118,8 @@ pub mod reactive {
     };
 }
 
-/// Explicit, opt-in surface for everything the prelude keeps out: the
-/// custom-widget contracts, type erasure, and semantics vocabulary. Reaching
-/// for these is a deliberate act — that is the point.
+/// Everything the prelude keeps out — custom-widget contracts, type erasure,
+/// semantics vocabulary — behind an explicit door.
 pub mod advanced {
     // Custom-widget authoring contracts (L1).
     pub use floom_core::{
