@@ -7,7 +7,7 @@
 # renders nothing cannot fake — and it needs no accessibility client.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "20 20 12 61 79 80 81 398 101 33 98 100 204 250 395 399 400 701dirname "-e")/../.." && pwd)"
 WORK="${WORK:-$(mktemp -d)}"
 NAME="${NAME:-smoke}"
 

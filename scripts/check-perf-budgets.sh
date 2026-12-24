@@ -8,7 +8,7 @@
 # `benches/memory_baseline.md` said CI must not fail on absolute Criterion times
 # "until calibration numbers are checked in", and the numbers never were. This
 # script is the enforcement half, and
-# `docs/superpowers/benchmarks/floom-2-budget-baseline.json` is the calibration
+# `docs/baselines/floom-2-budget-baseline.json` is the calibration
 # half.
 #
 # Two things it does that a naive `cargo bench | grep change` does not:
@@ -36,7 +36,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-BASELINE="docs/superpowers/benchmarks/floom-2-budget-baseline.json"
+BASELINE="docs/baselines/floom-2-budget-baseline.json"
 UPDATE=0
 # Three runs, not two. The statistic is the *minimum* median over the runs,
 # because contention and thermal state only ever make a measurement slower --

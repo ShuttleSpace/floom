@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # What a real window loop spends per frame (G13).
 #
-# The offscreen probe (`scripts/probe-gpu-time.sh`) times encode + submit +
+# The offscreen probe (`scripts/manual/probe-gpu-time.sh`) times encode + submit +
 # readback, so its number is an upper bound on GPU cost. This one runs the
 # actual winit loop of `examples/floom-window` for N frames and prints two
 # different things:
@@ -17,7 +17,7 @@
 # No threshold: the numbers belong to the machine. Exit 0 with a line, 2 when
 # the app never printed one (no adapter, or the loop never ran N frames).
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "20 20 12 61 79 80 81 398 101 33 98 100 204 250 395 399 400 701dirname "-e")/../.."
 
 frames="${FLOOM_FRAME_BUDGET_FRAMES:-180}"
 log=$(mktemp)

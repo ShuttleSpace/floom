@@ -4,8 +4,8 @@
 use std::path::PathBuf;
 
 fn package_dir() -> PathBuf {
-    // crates/frontend/floom-tsx -> repo root
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../npm/@types-floom")
+    // crates/frontend/floom-tsx -> crates/frontend/@types-floom (the one type surface)
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../@types-floom")
 }
 
 const REGEN: &str =

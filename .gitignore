@@ -29,16 +29,15 @@ __pycache__/
 # npm installs for the TypeScript examples and the @types packages
 node_modules/
 
-# Test-run and rustdoc output under `tests/`; nothing here is a source file.
-/tests/floom-cli-test-*/
-/tests/tmp/
-/tests/doc/
-/tests/dsl-fixture/
+# Test-run output of the CLI and DSL scaffold tests; generated, never source.
+/crates/app/floom-cli/fixtures/
+/crates/frontend/floom-dsl/tests/fixtures/
 
 # graphify knowledge-graph output — generated on demand, not source.
 /graphify-out/
 
 # Agent / editor scratch dirs — local only, never committed.
+.work/
 .superpowers/
 .workbuddy/
 .jj/

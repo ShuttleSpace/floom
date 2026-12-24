@@ -86,7 +86,7 @@ def main():
     ap.add_argument('--date', default=datetime.now(timezone.utc).date().isoformat())
     args = ap.parse_args()
     root = args.root.resolve()
-    output = args.output or root / 'docs/audits/2026-12-workspace-graph.json'
+    output = args.output or root.parent / 'floom-wip/workspace-graph.json'
     head = subprocess.check_output(['git', '-C', str(root), 'rev-parse', '--short', 'HEAD'], text=True).strip()
     branch = subprocess.check_output(['git', '-C', str(root), 'rev-parse', '--abbrev-ref', 'HEAD'], text=True).strip()
 

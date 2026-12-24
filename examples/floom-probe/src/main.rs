@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //! Floom 2.0 **device probe**: one window holding every control the on-screen
-//! cases in `.superpowers/sdd/device-verification-2026-09-15.md` need.
+//! cases in archived device-verification note in ../floom-wip/2026-12-23-01-workspace-tidy/superpowers-sdd/device-verification-2026-09-15.md need.
 //!
 //! `examples/floom-window` is deliberately a 222-line proof that the pipeline
 //! runs — a counter, a label, a gradient. It contains no text field, no

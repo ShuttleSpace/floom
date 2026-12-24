@@ -8,7 +8,7 @@ This only CREATES the merged source + Cargo.toml inside crates/floom-<ds>.
 It deliberately does NOT delete the old component crates or edit the workspace
 Cargo.toml -- that is a separate, atomic human commit step (see plan Task 4).
 
-Spec: docs/superpowers/specs/2026-11-15-floom-ui-feature-kits-design.md
+Spec: archived in ../../../../floom-wip/2026-12-23-01-workspace-tidy/docs-superpowers/specs/2026-11-15-floom-ui-feature-kits-design.md
 """
 import os
 import re

@@ -34,6 +34,7 @@ components          CI plugins (Check component contract)       every system rea
 style               CI plugins (Check design tokens)          colour literals bypass the theme
 module-paths        CI core (Check module paths)              src/name.rs, never src/name/mod.rs
 parity              CI core (Check gate parity)                this map and gate.sh cannot drift apart
+no-scratch          local                                    process state must stay out of git
 gates               local                                    the ledgers point at paths, not at nothing
 platform-evidence    local                                    the ledgers keep items 1..8, statuses and evidence cells
 tests-assert        local                                    every test file asserts, or says which compile-time question it asks

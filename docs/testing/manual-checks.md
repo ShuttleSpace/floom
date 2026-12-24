@@ -56,7 +56,7 @@
 | 目的 | 操作 | 验收标准 | 结果 |
 |---|---|---|---|
 | 窗口打开且能交互 | 打开 `floom-window` 示例，点击按钮 | 窗口出现，计数递增 | |
-| 帧预算 | `FLOOM2_FRAME_BUDGET=120 bash scripts/probe-frame-budget.sh` | 打印 `frame-budget: interval_median≈16.6ms` | |
+| 帧预算 | `FLOOM2_FRAME_BUDGET=120 bash scripts/manual/probe-frame-budget.sh` | 打印 `frame-budget: interval_median≈16.6ms` | |
 | 标签不溢出窗口 | 让标签内容长于窗口宽度 | 文字在窗口内被裁掉，不画到桌面背景上 | |
 
 ## 5. 各平台安装包（需要真机 / 签名）

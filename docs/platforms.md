@@ -48,7 +48,7 @@
 
 ## 4. OHOS：已定位缺陷（按严重度）
 
-1. ~~没有输入入口~~（2026-11-29 收口：touch、IME、返回键都有入口了，剪贴板/安全区/无障碍仍没有）。起点是 `floom-platform-harmony` 只导出上屏三件套；现在多出 `floom_harmony_touch`、`floom_harmony_text_input`（整套提交）、`floom_harmony_back`，以及原生视图那组的 `floom_harmony_take_text_commands_json` / `floom_harmony_text_edit` / `floom_harmony_text_slot_event`。证据在 `docs/gates/ohos.md` item 2（IME 与原生文本框）与 `docs/progress.md` 的 §6/§13。
+1. ~~没有输入入口~~（2026-11-29 收口：touch、IME、返回键都有入口了，剪贴板/安全区/无障碍仍没有）。起点是 `floom-platform-harmony` 只导出上屏三件套；现在多出 `floom_harmony_touch`、`floom_harmony_text_input`（整套提交）、`floom_harmony_back`，以及原生视图那组的 `floom_harmony_take_text_commands_json` / `floom_harmony_text_edit` / `floom_harmony_text_slot_event`。证据在 `docs/gates/ohos.md` item 2（IME 与原生文本框）与 `../floom-wip/2026-12-23-01-workspace-tidy/docs-archive/progress-log.md` 的 §6/§13。
 2. **有输入能力的那一层被弃用（2026-11-27：标注 frozen，见下面的决定）**：`crates/vendor/floom-winit-ohos/`（3,049 行，含 touch `.notify_touch`、mouse `.notify_mouse`、键盘、`request_ime_update`）**没有任何 crate 依赖它**，只有 workspace 声明（`Cargo.toml:184`）与一句注释。当前在用的是无输入的 N-API 上屏层。
 3. ~~**缓冲队列泄漏**~~：`RequestBuffer` 之后的所有早退路径（handle 空 / `size<=0` / `fd<0` / `mmap` 失败 / 拷贝失败）现在都 `OH_NativeWindow_NativeWindowAbortBuffer` 归还缓冲；只有成功拷贝才 `Flush`。
 4. ~~**脏帧上屏**~~：拷贝失败改为 abort，不再先把半帧 `Flush` 给合成器。
@@ -60,7 +60,7 @@
 
 2.x 只维护 `floom-platform-harmony` 的 N-API 路径，`crates/vendor/floom-winit-ohos/` 保持 frozen（不在任何默认构建里），也不打算复活它。理由和 11-27 那版一样——设备证据在谁手里就用谁——但当时写下的代价（"键盘/IME 仍然没有入口，而 winit 是仓库里唯一带 IME 的层"）**已经用另一条路还清了**，所以这个决定的失败模式不再是"没有 IME"：
 
-- 2026-11-28：IME 走的不是 winit，而是原生视图 provider 这条通用缝。ArkTS 侧把 ArkUI 的 `TextInput`/`TextArea` 放在画布之上，Rust 侧 `HarmonyTextProvider` 下达 create/layout/set/focus 命令，ArkUI 把编辑结果按**范围**回传（`floom_harmony_text_edit`），宿主写进共享缓冲区。设备上 `slot=0 range=1..1 insert=b caret=2`、删除 `range=3..4 insert=""`、emoji 与 CJK 都成立（`docs/gates/ohos.md` item 2，`docs/progress.md` §6）。
+- 2026-11-28：IME 走的不是 winit，而是原生视图 provider 这条通用缝。ArkTS 侧把 ArkUI 的 `TextInput`/`TextArea` 放在画布之上，Rust 侧 `HarmonyTextProvider` 下达 create/layout/set/focus 命令，ArkUI 把编辑结果按**范围**回传（`floom_harmony_text_edit`），宿主写进共享缓冲区。设备上 `slot=0 range=1..1 insert=b caret=2`、删除 `range=3..4 insert=""`、emoji 与 CJK 都成立（`docs/gates/ohos.md` item 2，`../floom-wip/2026-12-23-01-workspace-tidy/docs-archive/progress-log.md` §6）。
 - 2026-11-27：返回键走 `EntryAbility.onBackPressed` → `floom_harmony_back` → `PlatformEvent::Back`，设备上 `FloomHarmony: back` 有日志。
 - 2026-11-29：自绘文本的 CJK/emoji/符号在该平台上补齐（§4 上面第 1 条），所以"没有输入"这个理由对文本也消失了。
 
@@ -80,7 +80,7 @@
 - `floom::run` 在这条路径上**返回错误**（事件循环归 ArkUI 所有，从这里再起一个没人泵的循环只会画出黑窗），错误信息直接指向 `ohos_app!`。
 - 上屏仍走 `floom_platform_harmony::present_into_window` → `native::present`（`OH_NativeWindow_*` + `mmap`），§4 的 5 个上屏缺陷（第 3–7 条）因此尚未修，它们是 `S1.2` 的内容。
 
-旧路径 `floom-platform-harmony` 的 N-API 三件套保留（`floom_harmony_bind_surface`/`present_frame`/`release_surface`），`tests/floom-ohos-demo` 的 C++ 桥目前仍调它们；切桥是 `S1.1b`，届时旧三件套标 deprecated。
+旧路径 `floom-platform-harmony` 的 N-API 三件套保留（`floom_harmony_bind_surface`/`present_frame`/`release_surface`），`examples/floom-ohos/ohos-demo` 的 C++ 桥目前仍调它们；切桥是 `S1.1b`，届时旧三件套标 deprecated。
 
 ## 5. iOS：已定位缺陷
 

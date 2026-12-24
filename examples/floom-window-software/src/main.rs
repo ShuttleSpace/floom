@@ -4,7 +4,7 @@
 //! The other window examples need a GPU. This one needs only a window server,
 //! which is what makes it possible to run "the stack opens a window and draws"
 //! on a machine with no GPU — a CI runner under Xvfb, for instance. See
-//! `scripts/desktop-smoke.sh`.
+//! `scripts/manual/desktop-smoke.sh`.
 //!
 //! ```sh
 //! xvfb-run -a cargo run -p floom-window-software

@@ -62,7 +62,7 @@ finding this gate surfaced, now closed.
   `examples/floom-macos`, `--features real`, `480x320` content, `scale=1`,
   Pinyin input method (Simplified) alongside ABC.
 - Reviewer: spot-check driven **by hand** on the real window server, with
-  `scripts/macos-gate/` used for the parts that can run without extra OS
+  `scripts/manual/macos-gate/` used for the parts that can run without extra OS
   grants — the clipboard read from another process (item 4) and the target
   compiles (item 8) are machine-checked; items 1 and 2 are recorded from a
   hand-driven run and would have to be re-driven to be reproduced (see
@@ -94,7 +94,7 @@ behind an editor.
 Once Accessibility is granted (and the app restarted):
 
 ```sh
-bash scripts/macos-gate/build-drv.sh          # builds `drv`, prints the TCC state
+bash scripts/manual/macos-gate/build-drv.sh          # builds `drv`, prints the TCC state
 cargo run -p floom-macos --features real     # prints its control geometry
 drv activate <pid>; drv click <x> <y>         # -> "pointer -> button click, counter = 1"
 drv vkey 45; drv vkey 34; ...                 # -> "text field text=… preedit=…"

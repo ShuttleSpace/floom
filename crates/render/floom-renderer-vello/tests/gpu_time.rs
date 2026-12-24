@@ -35,7 +35,7 @@
 //! and the budget question stays where a baseline can be recorded per host.
 //!
 //! ```text
-//! scripts/probe-gpu-time.sh
+//! scripts/manual/probe-gpu-time.sh
 //! ```
 //!
 //! It is `#[ignore]`d on purpose, and not because it is slow. On a machine with
@@ -43,7 +43,7 @@
 //! does not return `None` politely; wgpu walks the DX12 enumeration and the
 //! process dies with `STATUS_ACCESS_VIOLATION`, which no `Option` can catch.
 //! A measurement probe has no business reddening a test suite on a machine that
-//! cannot measure, so it runs when asked: `scripts/probe-gpu-time.sh` passes
+//! cannot measure, so it runs when asked: `scripts/manual/probe-gpu-time.sh` passes
 //! `--ignored`.
 
 #![cfg(feature = "gpu")]
@@ -148,7 +148,7 @@ fn frame(resources: &mut ResourceRegistry) -> Scene {
 }
 
 #[test]
-#[ignore = "measures the adapter it runs on; run scripts/probe-gpu-time.sh (passes --ignored)"]
+#[ignore = "measures the adapter it runs on; run scripts/manual/probe-gpu-time.sh (passes --ignored)"]
 fn a_frame_of_a_realistic_scene_has_a_measurable_cost() {
     let Some(mut gpu) = VelloGpuPresenter::new() else {
         eprintln!(
@@ -248,7 +248,7 @@ fn a_frame_of_a_realistic_scene_has_a_measurable_cost() {
 /// leaking a frame's worth of buffers per frame.
 #[cfg(target_os = "macos")]
 #[test]
-#[ignore = "measures the adapter it runs on; run scripts/probe-gpu-time.sh (passes --ignored)"]
+#[ignore = "measures the adapter it runs on; run scripts/manual/probe-gpu-time.sh (passes --ignored)"]
 fn frames_do_not_grow_the_drivers_allocation() {
     let Some(mut gpu) = VelloGpuPresenter::new() else {
         eprintln!("SKIP: no GPU adapter, so there is no allocation counter to read");

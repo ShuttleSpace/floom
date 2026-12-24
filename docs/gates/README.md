@@ -23,7 +23,7 @@ and `docs/release-policy.md` is where the words `tested` / `compile-tested` are 
 
 ## What blocks a release claim
 
-A platform may be called tested on real hardware only when no row in its file is `fail` and the rows that back the claim are `pass` with dated evidence. The narrower `tested` claims in `docs/release-policy.md` are per target and per script (for example `aarch64-apple-ios-sim` via `scripts/ios-smoke.sh`), and those stand on their own runs. As of 2026-11-29 iOS is short of the platform-wide claim: its item 5 (file pick) is `fail`, because `floom-plugin-file-dialog` refuses on `ios` (`crates/ecosystem/plugins/floom-plugin-file-dialog/src/lib.rs:149`).
+A platform may be called tested on real hardware only when no row in its file is `fail` and the rows that back the claim are `pass` with dated evidence. The narrower `tested` claims in `docs/release-policy.md` are per target and per script (for example `aarch64-apple-ios-sim` via `scripts/manual/ios-smoke.sh`), and those stand on their own runs. As of 2026-11-29 iOS is short of the platform-wide claim: its item 5 (file pick) is `fail`, because `floom-plugin-file-dialog` refuses on `ios` (`crates/ecosystem/plugins/floom-plugin-file-dialog/src/lib.rs:149`).
 
 ## Housekeeping this file records
 

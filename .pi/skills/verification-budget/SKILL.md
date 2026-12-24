@@ -156,7 +156,7 @@ minutes of waiting that teaches nobody anything.
 Waiting is the enemy, not just the long job:
 
 - No `sleep` in a workflow step or a probe script that polls a fixed interval. Poll
-  for the condition and give up: `scripts/probe-frame-budget.sh` waits up to 20 s
+  for the condition and give up: `scripts/manual/probe-frame-budget.sh` waits up to 20 s
   for one log line and exits 2 if it never comes.
 - Warm what is expensive instead of rebuilding it: `CARGO_TARGET_DIR` shared with
   the run that fills it, `Swatinem/rust-cache` keyed per target (a key is never

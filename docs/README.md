@@ -21,7 +21,7 @@
 
 | 文档 | 内容 |
 | --- | --- |
-| [progress.md](progress.md) | **执行台账**：6 阶段 18 步的退出判据 + 验证命令 + 当前状态表。改代码前先看这里 |
+| [progress.md](progress.md) | **当前台账**：退出判据、当前状态表、下一步与阻塞（只写状态，不记流水）。改代码前先看这里；日常恢复点在本地 gitignored `.work/STATUS.md` |
 | [platforms.md](platforms.md) | 9 个 target 矩阵 + **每平台能力 binding 真相**（输入、IME、剪贴板、a11y、文件、安全区怎么过桥）+ 已定位缺陷 |
 | [tokens.md](tokens.md) | where colours, sizes and curves may come from; the four layers and what changing each one moves |
 | [components.md](components.md) | 组件分层清单 + 设计系统一致性（token 违规是量化的）+ 组件契约 checklist |
@@ -34,7 +34,8 @@
 | [agent-governance.md](agent-governance.md) | Agent 前置读取、生产路径测试、Rustdoc Example 与设计系统边界的自动门禁 |
 | [api/](api/) | 稳定 API 面说明 |
 | [gates/](gates/) | 逐平台 8 项实测账本（`pass`/`fail`/`n/a`，带逐行证据）。tag 1.0 时不允许任何 `fail` |
-| [superpowers/](superpowers/) | 计划与性能基线 JSON（历史归档区） |
+| [baselines/](baselines/) | 机器读取的公开 API 与体积/性能/资源基线 JSON（被门禁脚本读取） |
+| [audits/](audits/) | 2026-12 审计结论与证据（合并为一篇） |
 
 ## 现状仪表盘（可核实，2026-11-20）
 

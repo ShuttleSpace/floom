@@ -26,7 +26,7 @@ floom run app.tsx
 ## Editor support
 
 `.d.ts` support is not produced by `floom run`; it ships as the published
-[`@types/floom`](../../npm/@types-floom) package, which an editor loads from
+[`@types/floom`](../../crates/frontend/@types-floom) package, which an editor loads from
 `node_modules/@types`. The example carries it as a `file:` devDependency so the
 checkout works offline:
 

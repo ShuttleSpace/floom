@@ -19,13 +19,13 @@
 # leak GPU memory", not "how much VRAM does Floom need".
 #
 # Usage:
-#   scripts/probe-gpu-time.sh
+#   scripts/manual/probe-gpu-time.sh
 #
 # Exit codes: 0 = a number came out, 2 = no adapter (the probe could not run).
 
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "20 20 12 61 79 80 81 398 101 33 98 100 204 250 395 399 400 701dirname "-e")/../.."
 
 run() {
   # Each measurement gets its own process: a second `VelloGpuPresenter` in one

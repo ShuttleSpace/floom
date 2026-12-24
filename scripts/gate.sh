@@ -382,6 +382,7 @@ public-api the locked crates match the checked-in rustdoc API snapshot
 links      every path llms.txt names exists
 tests-assert  every integration test file asserts, or says why it cannot
 ecosystem-versions  every ecosystem crate pins the SDK version it needs
+no-scratch  no process/scratch files are tracked in git
 EOF
   exit 0
 fi
@@ -468,7 +469,7 @@ has_check test && run_check test "" test_check
 # all ~3040 component tests. The flag is scoped to floom-ui only — the plugin
 # satellite has feature-gated native tests (AppKit) that cannot run in this
 # environment, so enabling all its features would break a check that used to
-# pass. (See docs/superpowers/specs/2026-11-15-floom-ui-feature-kits-design.md.)
+# pass. (design spec archived in ../floom-wip/2026-12-23-01-workspace-tidy/docs-superpowers/specs/)
 #
 # No `--exclude`: every member is a headless test. The galleries render through
 # the software renderer into a buffer, so no display and no window is involved —
@@ -747,6 +748,7 @@ has_check links && run_check links "" ./scripts/check-llms-links.sh
 has_check ecosystem-versions && run_check ecosystem-versions "" ./scripts/check-ecosystem-versions.sh
 
 has_check parity && run_check parity "" ./scripts/check-gate-parity.sh
+has_check no-scratch && run_check no-scratch "" ./scripts/check-no-scratch-tracked.sh
 
 echo
 if [ "$FAIL" -eq 0 ]; then

@@ -108,4 +108,4 @@ native hosts already wired (`floom package --platform ios|android` builds them).
   baseline), `just gate size` (3 tiers), `scripts/gate.sh resources` (idle CPU, peak RSS,
   allocation counts, frame counts).
 - TypeScript: `floom-tsx` generates Rust from TSX in-tree; there is **no** published npm
-  package (`npm/@types-floom` is the in-repo type surface the generator is checked against).
+  package (`crates/frontend/@types-floom` is the in-repo type surface the generator is checked against).

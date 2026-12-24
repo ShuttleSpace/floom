@@ -291,7 +291,7 @@ mod tests {
     /// application can only be made on the main thread, and `libtest` runs every
     /// test on a thread it spawns. That is why the round trip in a bare test
     /// binary is the weak half of the clipboard evidence and
-    /// `scripts/macos-smoke.sh` (inside a windowed app) is the strong half.
+    /// `scripts/manual/macos-smoke.sh` (inside a windowed app) is the strong half.
     fn private_pasteboard() -> Retained<NSPasteboard> {
         NSPasteboard::pasteboardWithUniqueName()
     }
@@ -310,13 +310,13 @@ mod tests {
         //
         // This is not a hole in the coverage: the real entry point
         // (`system_write_text`, i.e. the general pasteboard) is verified in the
-        // same CI run by `scripts/macos-smoke.sh`, which asserts
+        // same CI run by `scripts/manual/macos-smoke.sh`, which asserts
         // `matched=true` inside a windowed app.
         if !wrote || pasteboard.changeCount() == 0 {
             eprintln!(
                 "floom-platform-desktop: this process has no pasteboard daemon \
                  (write={wrote}, changeCount={}), skipping the round trip; the \
-                 general pasteboard is covered by scripts/macos-smoke.sh",
+                 general pasteboard is covered by scripts/manual/macos-smoke.sh",
                 pasteboard.changeCount()
             );
             return;

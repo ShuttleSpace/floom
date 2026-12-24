@@ -27,7 +27,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-BASELINE="${FLOOM_RESOURCE_BASELINE:-docs/superpowers/benchmarks/floom-2-resource-baseline.json}"
+BASELINE="${FLOOM_RESOURCE_BASELINE:-docs/baselines/floom-2-resource-baseline.json}"
 UPDATE=0
 for arg in "$@"; do
   case "$arg" in

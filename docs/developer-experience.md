@@ -43,7 +43,7 @@
 
 `floom-devtools` 的检查器是 Chrome 布局的：树 + 标签栏 + picker（鼠标点选元素、高亮盒子、看到自己那一行 style）。
 
-- 已有：树、picker、逐帧 `budget_exceeded`、分配计数、`PerformanceSnapshot`、语义树视图；Style 页显示解析后的计算值（background/color/font-size/padding/radius/border/elevation，覆盖各状态）；真实窗口每帧通过 `AppRunner::set_frame_observer` 进入 Performance 面板与有界 240 帧时间线（`docs/progress.md` §43）。
+- 已有：树、picker、逐帧 `budget_exceeded`、分配计数、`PerformanceSnapshot`、语义树视图；Style 页显示解析后的计算值（background/color/font-size/padding/radius/border/elevation，覆盖各状态）；真实窗口每帧通过 `AppRunner::set_frame_observer` 进入 Performance 面板与有界 240 帧时间线（`../floom-wip/2026-12-23-01-workspace-tidy/docs-archive/progress-log.md` §43）。
 - 仍缺：Elements 行自身的 hover 背景高亮（树的 hover 轮廓已有，行不画 hover 是因为平台没有 `PointerPhase::Leave`，见 `docs/api/devtools-tree-rows.md`）。
 - 真实窗口 trace 已接线（`floom run` 带 devtools），headless 仍可通过同一 `Profiler` API 使用。
 - 快捷键接线在事件循环里，不在树里——这是有意的（面板不能吃掉应用的按键）。
@@ -84,7 +84,7 @@ adb logcat -s floom
 
 ## TSX / DSL / 编辑器
 
-- `floom-tsx`：TSX→Rust 前端。类型面在仓库里：`npm/@types-floom/index.d.ts`（1097 行）。**注意它不是什么**：没有发布到 npm，也没有 `npm/@types/floom` 这个路径——`llms.txt` 曾把它写成后者，门禁 `links` 现在会拦下这类"文档先说"的错误。
+- `floom-tsx`：TSX→Rust 前端。类型面在仓库里：`crates/frontend/@types-floom/index.d.ts`（1097 行）。**注意它不是什么**：没有发布到 npm，也没有 `npm/@types/floom` 这个路径——`llms.txt` 曾把它写成后者，门禁 `links` 现在会拦下这类"文档先说"的错误。
 - `floom-dsl`：`codegen` + `ui_ir` 两个模块；IR 是 agent 与热重载的共同底座。
 - `floom-editor`：卫星 crate，富文本/代码编辑，不在 1.0 锁定面。
 

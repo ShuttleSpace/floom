@@ -83,7 +83,7 @@ impl WinitApp for MacWindowApp {
     fn window_created(&mut self, platform: &mut WinitPlatform, window: WindowId) {
         self.window = Some(window);
         // The one line that says a window exists and has a drawable surface: it
-        // is what `scripts/macos-smoke.sh` waits for, and it costs nothing on a
+        // is what `scripts/manual/macos-smoke.sh` waits for, and it costs nothing on a
         // human's run.
         if let Some(created) = platform.window(window) {
             let size = created.size();

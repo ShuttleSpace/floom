@@ -1398,6 +1398,12 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 
+    /// Scratch output of the scaffold tests — inside this crate, so the repo
+    /// root stays free of generated projects.
+    fn fixtures() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fixtures")
+    }
+
     /// The repository root, found from this crate's manifest directory.
     fn repo_root() -> PathBuf {
         PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -1411,7 +1417,7 @@ mod tests {
     /// Scaffold a plugin into a scratch directory and return it.
     fn scaffold(name: &str, platforms: &[&str]) -> PathBuf {
         let root = repo_root();
-        let dir = root.join("tests").join(format!("floom-cli-test-{name}"));
+        let dir = fixtures().join(format!("floom-cli-test-{name}"));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).expect("scratch directory");
 
@@ -1881,9 +1887,7 @@ mod tests {
 
     /// Scaffold an app of the given style into a scratch directory.
     fn scaffold_app(name: &str, style: AppStyle) -> PathBuf {
-        let dir = repo_root()
-            .join("tests")
-            .join(format!("floom-cli-test-{name}"));
+        let dir = fixtures().join(format!("floom-cli-test-{name}"));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).expect("scratch directory");
         let opts = CreateOpts {
@@ -1974,7 +1978,7 @@ mod tests {
 
     #[test]
     fn mobile_scaffold_writes_the_cdylib_stub_and_desktop_does_not() {
-        let mobile = repo_root().join("tests").join("floom-cli-test-mobilelib");
+        let mobile = fixtures().join("floom-cli-test-mobilelib");
         let _ = fs::remove_dir_all(&mobile);
         fs::create_dir_all(&mobile).unwrap();
         let opts = CreateOpts {

@@ -10,6 +10,13 @@ production-path tests, Rustdoc examples and the design-system boundary — are i
 [`docs/agent-governance.md`](docs/agent-governance.md); read it before touching
 tests, public docs or `crates/ecosystem/`.
 
+## Work protocol
+
+- **Start**: read `docs/progress.md` (current state), the relevant `docs/`/`docs/adr/` contract, and the code it governs. A fresh session after an interruption also reads gitignored `.work/STATUS.md` and `.work/todo.md`, then `git status` / `git log -5`, and resumes at the first unchecked step.
+- **Change**: land code, its test/gate, and any contract doc in the same diff. Never commit process state (`.work/`, `.superpowers/`, `.workbuddy/`, logs, diffs, briefs, plans); archive it to `../floom-wip/<batch>/` with a `MANIFEST.md` instead. `just gate no-scratch` enforces this boundary.
+- **Finish**: run the relevant `scripts/check-*.sh` / `scripts/gate.sh`, then update the current-state table (and next steps / blockers) in `docs/progress.md` — state only, never append a log. Commit body states why and how it was verified.
+- **Hand off / interrupt**: overwrite `.work/STATUS.md` (goal, base commit, done, next 1–3 steps, blockers, verification run or owed, key references) and tick `.work/todo.md`. Long-lived or cross-person items go to issues/PRs.
+
 ## Language
 
 Code, comments, rustdoc, commit messages and this file are written in English.

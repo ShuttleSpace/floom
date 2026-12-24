@@ -3,8 +3,8 @@
 //!
 //! A syntax check (`syn`-style) proves the output *parses*; this fixture
 //! proves it *means something*: the builder calls type-check against the
-//! actual `floom-widgets` API. The scratch crate lives under the workspace
-//! `tests/` directory with its own target dir, so nothing collides with the
+//! actual `floom-widgets` API. The scratch crates live under this crate's
+//! `tests/fixtures/` directory with their own target dir, so nothing collides with the
 //! outer build's file lock and the dependency stack compiles once and is
 //! cached across runs.
 //!
@@ -44,9 +44,13 @@ fn workspace_root() -> PathBuf {
 /// another's check, and sharing a package name would let cargo's
 /// mtime-based fingerprint treat the second crate as already-fresh when both
 /// files land in the same timestamp tick.
+fn fixtures() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures")
+}
+
 fn scratch_crate(name: &str, lib_rs: &str) -> PathBuf {
     let root = workspace_root();
-    let crate_dir = root.join("tests/dsl-fixture").join(name);
+    let crate_dir = fixtures().join("dsl-fixture").join(name);
     std::fs::create_dir_all(crate_dir.join("src")).expect("create scratch crate");
 
     // The composite controls live in the satellite `floom-ui` workspace, so a
@@ -85,7 +89,7 @@ fn toml_path(path: &Path) -> String {
 /// Run `cargo check` over the scratch crate with a dedicated target dir.
 fn cargo_check(crate_dir: &Path) -> Result<String, String> {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
-    let target_dir = workspace_root().join("tests/dsl-fixture/target");
+    let target_dir = fixtures().join("dsl-fixture/target");
     let output = Command::new(&cargo)
         .arg("check")
         .arg("--manifest-path")

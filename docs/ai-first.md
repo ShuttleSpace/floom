@@ -72,7 +72,7 @@ id 是什么、不是什么，写进了 `protocol.rs`：它是**挂载次序**�
 - `WindowApp`（`window.rs`）：对真实 `WidgetHost` 实现它；`tap` 落成 `host.activate(element)`（元素中心按下+抬起），`has` 按 label/role 在语义树里找。`TypeText` 与 `Drag` **明确返回 false 而不是假装成功**：前者要输入法会话、后者要带时间的手势路径，凭空造一个只会教 agent 一个 app 收不到的手势。
 - `spawn_bridge`（`transport.rs`）：TCP 连接线程把请求塞进 channel，窗口线程每帧（以及 `about_to_wait`，因为静止的树不再给帧）取出并回答。请求是"交给窗口线程的值"，不是跨线程调用 —— `WidgetHost` 是 `&mut` 且只属于事件循环。
 
-证据（`scripts/desktop-smoke.sh`，Linux Xvfb 与 Windows 各一次）：
+证据（`scripts/manual/desktop-smoke.sh`，Linux Xvfb 与 Windows 各一次）：
 
 ```
 floom-software: agent listening on 127.0.0.1:4877
@@ -87,7 +87,7 @@ agent: tap Increment repainted=true
 1. `floom mcp` 一条命令起服务；`tools/list` 至少含 `ui_tree`、`ui_semantics`、`ui_schema`、`ui_screenshot`、`ui_tap`、`ui_type`、`perf_summary`。
 2. 任何一次 `ui_tap` 的返回里带 `expected/actual` 的可比数字（节点 id、矩形、hash），而不是"ok"。
 3. 视觉断言失败时自动落盘三件套到 `target/floom-artifacts/<test>/`。
-4. `llms.txt` 里的每条链接都指向存在的文件——**已收口（2026-12-02）**：那唯一一条死链（写成 `npm/@types/floom`，真名是 `npm/@types-floom`）已改，并加了 `scripts/check-llms-links.sh`（门禁 `links`）让这类错误红得出来。
+4. `llms.txt` 里的每条链接都指向存在的文件——**已收口（2026-12-02）**：那唯一一条死链（写成 `npm/@types/floom`，真名是 `crates/frontend/@types-floom`）已改，并加了 `scripts/check-llms-links.sh`（门禁 `links`）让这类错误红得出来。
 5. 只绑定回环 + token，**永不**监听 `0.0.0.0`。
 
 ## 明确不做

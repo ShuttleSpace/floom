@@ -222,7 +222,7 @@ jobs:
   # The assertion is a pixel count and not a screenshot comparison: a golden
   # would tie the job to the runner's simulator runtime, while "the blue button
   # is on screen" is the property that breaks when the host, the link or the
-  # present path breaks. `scripts/ios-smoke.sh` prints the count it saw.
+  # present path breaks. `scripts/manual/ios-smoke.sh` prints the count it saw.
   ios-simulator-smoke:
     name: iOS app on a simulator
     if: >-
@@ -249,7 +249,7 @@ jobs:
       - name: Build the CLI the script drives
         run: cargo build --package=floom-cli --locked
       - name: Scaffold, package, install, launch, screenshot
-        run: WORK="$RUNNER_TEMP/ios-smoke" bash scripts/ios-smoke.sh
+        run: WORK="$RUNNER_TEMP/ios-smoke" bash scripts/manual/ios-smoke.sh
 
   # The desktop counterpart of the simulator smoke above: the gate probe opens a
   # real window on the runner, gets a surface, and reaches `NSPasteboard`. The
@@ -267,7 +267,7 @@ jobs:
         with:
           key: macos-window-smoke
       - name: Open a window and ask it what it sees
-        run: SECS=20 LOG="$RUNNER_TEMP/macos-smoke.log" bash scripts/macos-smoke.sh
+        run: SECS=20 LOG="$RUNNER_TEMP/macos-smoke.log" bash scripts/manual/macos-smoke.sh
 
       # `examples/floom-probe` is the one crate whose only binary sits behind
       # `required-features = ["real"]`, so a plain `cargo build` / `cargo nextest`
@@ -307,7 +307,7 @@ jobs:
             xvfb libxkbcommon-x11-0 libx11-xcb1 libxcb1 libxcb-shape0 libxcb-xfixes0 \
             libwayland-client0 libvulkan1 pkg-config libfontconfig1-dev libgtk-3-dev
       - name: Open a window and ask it what it drew
-        run: LOG="$RUNNER_TEMP/desktop-smoke.log" bash scripts/desktop-smoke.sh
+        run: LOG="$RUNNER_TEMP/desktop-smoke.log" bash scripts/manual/desktop-smoke.sh
 
   # Windows has a desktop session even though it has no GPU, so the same check
   # runs there without Xvfb. If winit cannot create a window in that session, the
@@ -324,7 +324,7 @@ jobs:
         with:
           key: windows-window-smoke
       - name: Open a window and ask it what it drew
-        run: bash scripts/desktop-smoke.sh
+        run: bash scripts/manual/desktop-smoke.sh
         env:
           LOG: ${{ runner.temp }}\desktop-smoke.log
 

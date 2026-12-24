@@ -8,7 +8,7 @@
 # covered where an adapter exists (`gpu-pixels`, `gpu-pixels-lavapipe`).
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "20 20 12 61 79 80 81 398 101 33 98 100 204 250 395 399 400 701dirname "-e")/../.." && pwd)"
 LOG="${LOG:-$(mktemp)}"
 FRAMES="${FRAMES:-8}"
 

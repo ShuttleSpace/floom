@@ -31,27 +31,14 @@
 
 ## 当前状态（2026-12-18 1.0 收尾快照）
 
-- **性能与资源**：真实帧循环的 `frame`/`paint` 预算由 `scripts/probe-frame-budget.sh` 测量；GPU pass 与 submit→readback 分开报告（Metal `4.67 ms` / `7.53 ms` median）；RSS/分配有基线门禁；体积四档 10% 门禁。
+- **性能与资源**：真实帧循环的 `frame`/`paint` 预算由 `scripts/manual/probe-frame-budget.sh` 测量；GPU pass 与 submit→readback 分开报告（Metal `4.67 ms` / `7.53 ms` median）；RSS/分配有基线门禁；体积四档 10% 门禁。
 - **平台覆盖**：CI 实测 macOS/Linux/Windows 窗口与像素回归 + iOS 模拟器 smoke；Android/OHOS 有模拟器实测；设备缺口（Android Java-free a11y/SAF、iOS file picker、OHOS a11y/clipboard/file）逐条记录在 `docs/gates/*.md`，不伪装通过。
 - **开发友好**：`floom create/run/check/test/verify/package/drive` 可用；失败工件默认落入 `target/floom-artifacts/<name>/`；`floom skill` 与 `floom errors` 随包分发；`verify --host` 覆盖真实窗口 raster/settle/interaction。
 - **AI first**：统一驱动词汇（`tree/state/tap/tap-label/type/key/settle/perf/clock/screenshot`）覆盖桌面/iOS/Android/OHOS；`tools` 可观察真实窗口帧时间线、Style 计算值和 public API 快照门禁。
 - **发布治理**：semver 锁定面 + `scripts/check-public-api.sh` 基线；13 道门禁中全部 `必达` 项已关闭（见 `roadmap.md`）；1.0 分布名定为 `floom-gui`，Rust 导入名保持 `floom`（见 `release-policy.md`）。
 - **1.0 后**：G5/G6/G7 三项 `1.0.x` 能力继续演进；移动端/非 Metal 的阈值与设备上限不作跨机承诺。
 
-## 六维历史评估（2026-11 归档；当前状态见上）
-
-| 维度 | floom | 5 分档选手 | 决定性问题 |
-| --- | --- | --- | --- |
-| ① 平台覆盖 | **2**（1 tested / 8 gated） | flutter、tauri、nsh、slint、rinf（均靠逐平台 CI 实测） | 这是"能不能叫工业级"的分水岭，且只靠补 CI + 设备，不改架构 |
-| ② 渲染成熟 | 4 | flutter、freya | 已有 vello/software/web/tui + GPU 像素回归 |
-| ③ API 丰富度 | 4 | flutter、freya、gpui-kit | Tier-0 + composites + 三套 DS |
-| ④ 开发便利 | 3 | flutter、tauri、nsh、dioxus、freya、gpui-kit | 三者共享：`llms.txt`（已有）、单 CLI（缺 package/check/test）、热重载（有热重启） |
-| ⑤ 扩展能力 | 5 | （floom 并列最强） | 22 插件 + provider vtable，缺 ABI 版本串 |
-| ⑥ 生态地基 | 3 | flutter、tauri、slint | 治理最细但仍是 0.2.0；无 1.0 版本承诺 |
-
-对照 [tessera](https://github.com/tessera-ui/tessera)（285 star，Apache-2.0，2025-05 起，同为 wgpu + 声明式 + 响应式 + 移动端）：它的 ① 与我们同档（有 `crates/tessera-mobile` + `cargo tessera` 打包，但同样没有逐平台 CI 实测），② 与我们同档（自绘 + 自维护 glyphon/cosmic-text fork），③ 领先（`md3` 全套 + `experiment::hig`），④ 领先（`cargo tessera` 的 dev/check/package/headless + 随 CLI 发 skill），⑤ 弱于我们（插件是 crate 内 feature，不是独立 vtable 插件），⑥ 领先（v3.0.0 已发、双许可、NOTICE、`pr-title.yml`）。**它的优势全部在"人读得懂、agent 改得动"这一层**，所以本仓的对应动作不是加功能，而是补组织与约定。
-
-**结论**：③⑤ 已是一线，② 靠证据而非体感，①④⑥ 都是工程接线，不是重做引擎。
+历史六维评估（2026-11）已归档，当前状态见 `progress.md` 与 `roadmap.md`。
 
 ## 护城河（不要为了对标而放弃）
 

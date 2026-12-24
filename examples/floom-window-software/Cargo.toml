@@ -10,7 +10,7 @@ description = "Floom 2.0 in a real window with the software renderer — no GPU 
 # The counterpart of `floom-window`: same window, no GPU. It goes through the
 # public entries (`run_desktop_software_observed`, and `_watched` behind
 # `--watch`) rather than a copy of the loop, so what CI runs is what an app runs.
-# See `scripts/desktop-smoke.sh`.
+# See `scripts/manual/desktop-smoke.sh`.
 [dependencies]
 floom-app = { workspace = true }
 # The agent protocol is the reason this example can be driven from a script as

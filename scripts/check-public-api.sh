@@ -17,7 +17,7 @@ case "$mode" in
   *) echo "usage: $0 [--update]" >&2; exit 2 ;;
 esac
 
-baseline="docs/public-api-baseline.txt"
+baseline="docs/baselines/public-api-baseline.txt"
 packages=(floom floom-core floom-widgets floom-renderer floom-platform floom-native floom-app)
 doc_dirs=(floom floom_core floom_widgets floom_renderer floom_platform floom_native floom_app)
 

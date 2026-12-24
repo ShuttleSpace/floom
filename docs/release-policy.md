@@ -74,7 +74,7 @@ What this gate does **not** check: that an API change *was* marked. A separate
 snapshot gate, `scripts/check-public-api.sh` (gate name `public-api`), runs
 `cargo doc --no-deps` over the semver-locked crates and compares every public
 module, item declaration, inherent method and trait member with
-`docs/public-api-baseline.txt`. Any removal, addition or signature change fails
+`docs/baselines/public-api-baseline.txt`. Any removal, addition or signature change fails
 until the baseline is refreshed deliberately with
 `scripts/check-public-api.sh --update`, alongside the changelog entry and (for a
 breaking change) migration required above. The snapshot is a rustdoc projection,
@@ -101,13 +101,13 @@ nothing more.
 
 | target | backend | status |
 | --- | --- | --- |
-| `aarch64-apple-darwin` | `floom-platform-desktop` (winit) + `floom-renderer-vello` (Metal) | **tested (CI)**: `macos-window-smoke` opens a real window with the gate probe, asserts a surface and an `NSPasteboard` round trip (`scripts/macos-smoke.sh`); `gpu-pixels` runs the 11 pixel tests on real Metal. Hand-measured on macOS 26.6.2 / M4 Pro / rustc 1.98.0. |
+| `aarch64-apple-darwin` | `floom-platform-desktop` (winit) + `floom-renderer-vello` (Metal) | **tested (CI)**: `macos-window-smoke` opens a real window with the gate probe, asserts a surface and an `NSPasteboard` round trip (`scripts/manual/macos-smoke.sh`); `gpu-pixels` runs the 11 pixel tests on real Metal. Hand-measured on macOS 26.6.2 / M4 Pro / rustc 1.98.0. |
 | `x86_64-apple-darwin` | same | **untested** — no Intel Mac on this machine. The window lifecycle is winit's (portable), but nothing here has been measured. |
-| `x86_64-pc-windows-msvc` | `floom-platform-desktop` (winit, Win32) + `floom-renderer-software` | **tested (CI, software renderer)**: `Windows app in a window` opens a real window (the runner has a desktop session, no GPU) and asserts a surface plus a frame that carried ink (`scripts/desktop-smoke.sh`, `examples/floom-window-software`). **Not tested**: the GPU presenter inside a window; native-view composition on Win32 is still Phase 16.2. |
-| `x86_64-unknown-linux-gnu` | `floom-platform-desktop` (winit, X11) + `floom-renderer-software` | **tested (CI, software renderer)**: `Linux app in a window` opens a real X11 window under `xvfb-run` and asserts a surface plus a frame that carried ink (`scripts/desktop-smoke.sh`, `examples/floom-window-software`); `GPU pixels on lavapipe` runs the 11 vello pixel tests on Mesa's software Vulkan. **Not tested**: the GPU presenter inside a window (CI has no adapter). Native-view composition is still Phase 16.2. |
+| `x86_64-pc-windows-msvc` | `floom-platform-desktop` (winit, Win32) + `floom-renderer-software` | **tested (CI, software renderer)**: `Windows app in a window` opens a real window (the runner has a desktop session, no GPU) and asserts a surface plus a frame that carried ink (`scripts/manual/desktop-smoke.sh`, `examples/floom-window-software`). **Not tested**: the GPU presenter inside a window; native-view composition on Win32 is still Phase 16.2. |
+| `x86_64-unknown-linux-gnu` | `floom-platform-desktop` (winit, X11) + `floom-renderer-software` | **tested (CI, software renderer)**: `Linux app in a window` opens a real X11 window under `xvfb-run` and asserts a surface plus a frame that carried ink (`scripts/manual/desktop-smoke.sh`, `examples/floom-window-software`); `GPU pixels on lavapipe` runs the 11 vello pixel tests on Mesa's software Vulkan. **Not tested**: the GPU presenter inside a window (CI has no adapter). Native-view composition is still Phase 16.2. |
 | `aarch64-linux-android` | `floom-platform-android` | **device-gated (Phase 17)**: emulator-verified start+interaction+IME+CJK+clipboard+safe-area (real-device `insets=top 0 right 0 bottom 16 left 0`); a11y works in `floom create`'s Java host but not the Java-free example, and the SAF file picker still needs `FloomNativeActivity` (see `docs/gates/android.md`) |
 | `aarch64-apple-ios` | `floom-platform-ios` (UIKit staticlib) | **device-gated (Phase 17)**: needs a signing identity; simulator slice below is tested in CI and macOS+iOS simulator device evidence is recorded in `docs/gates/ios.md`. File picking is unimplemented on iOS (`fail` gate row 5). |
-| `aarch64-apple-ios-sim` | same | **tested (CI)**: `ios-simulator-smoke` scaffolds an app with `floom create`, links it with `swiftc`, installs it on whatever iPhone runtime the runner's Xcode ships, launches it and counts the pixels it drew (`scripts/ios-smoke.sh`). Device behaviour (a11y actions, IME composition, safe area on notched hardware) is still device-gated. |
+| `aarch64-apple-ios-sim` | same | **tested (CI)**: `ios-simulator-smoke` scaffolds an app with `floom create`, links it with `swiftc`, installs it on whatever iPhone runtime the runner's Xcode ships, launches it and counts the pixels it drew (`scripts/manual/ios-smoke.sh`). Device behaviour (a11y actions, IME composition, safe area on notched hardware) is still device-gated. |
 | OpenHarmony | `floom-platform-harmony` (N-API cdylib) + `examples/floom-ohos` | **emulator-tested for render, touch, text input and back** (2026-11-27: 2210x2208 frame, tap reaches `host.activate`; 2026-11-28: `text edit slot=0 range=1..1 insert=b caret=2`, delete and CJK/emoji render; 2026-12-01: `uinput` back key); CI cross-builds and links the example. a11y/clipboard/file/focus remain device-gated gaps — see `docs/gates/ohos.md` |
 | `wasm32-unknown-unknown` | `floom-platform-web` | **target-gated** (Phase 19): headless WASM harness pending |
 | no-std / bare metal | `floom-platform-embedded` | **target-gated** (Phase 19): `aarch64-unknown-linux-ohos`/`x86_64-unknown-linux-ohos` ELF verified; bare-metal target pending |
@@ -155,7 +155,7 @@ A release that grows the headless floor by more than 10 % without a written
 reason is a question, not a merge. Since WS-3.2 (2026-11-09) it is also a check:
 `just gate size` builds all four tiers in `target/release` and compares them
 against the checked-in
-`docs/superpowers/benchmarks/floom-2-size-baseline.json` (`threshold_pct 10`,
+`docs/baselines/floom-2-size-baseline.json` (`threshold_pct 10`,
 one budget per feature bundle). A regression >10 % exits 1; a missing baseline
 or a failed build exits 2 (a gate that could not run, never a pass). The baseline
 takes its four numbers from the table above — keep the two in sync. Refresh
@@ -169,7 +169,7 @@ baseline until someone runs `--update` there.
 
 **The same gate runs in CI, on its own baseline.** Sizes are host-specific, so
 `Size budgets on ubuntu-24.04` compares against
-`docs/superpowers/benchmarks/floom-2-size-baseline-linux-x86_64.json` instead of a
+`docs/baselines/floom-2-size-baseline-linux-x86_64.json` instead of a
 macOS number (`FLOOM_SIZE_BASELINE` picks the file). Those numbers are bigger, and
 the gap is the interesting part:
 
@@ -215,7 +215,7 @@ Two different gates, and it matters which one is being quoted:
   It is stated as a policy because the number has to be recorded somewhere
   before it can be enforced automatically.
 - **The hot benches, 10 %, enforced by a script.**
-  `docs/superpowers/benchmarks/floom-2-budget-baseline.json` carries the
+  `docs/baselines/floom-2-budget-baseline.json` carries the
   calibration Criterion medians and `scripts/check-perf-budgets.sh` measures and
   fails over the threshold (exit 1, verified able to fail). It runs Criterion's
   own default protocol and takes the **best of N** runs, because a single run is

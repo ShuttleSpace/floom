@@ -11,7 +11,7 @@
 # source here so the next spot-check is reproducible rather than remembered.
 #
 # Usage:
-#   bash scripts/macos-gate/build-drv.sh [output-path]
+#   bash scripts/manual/macos-gate/build-drv.sh [output-path]
 #
 # Requires: Xcode command-line tools (`xcrun --find swiftc`). The *first* run
 # needs two TCC grants for the process that launched this shell (see the gate

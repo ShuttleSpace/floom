@@ -8,7 +8,7 @@
 # screenshot — nothing here depends on the runner's screen size.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "20 20 12 61 79 80 81 398 101 33 98 100 204 250 395 399 400 701dirname "-e")/../.." && pwd)"
 SECS="${SECS:-20}"
 LOG="${LOG:-$(mktemp)}"
 

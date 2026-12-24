@@ -57,9 +57,9 @@ Version, publish, and tag together:
 
 ```sh
 # 1. bump [workspace].version in Cargo.toml
-# 2. sync npm/@types-floom/package.json to the same version
+# 2. sync crates/frontend/@types-floom/package.json to the same version
 # 3. regenerate index.d.ts (see above)
-npm publish ./npm/@types-floom
+npm publish ./crates/frontend/@types-floom
 ```
 
 Publishing needs npm credentials for the `@types` scope and is done by a
