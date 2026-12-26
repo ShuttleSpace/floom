@@ -31,6 +31,7 @@ mod event;
 mod fake;
 mod keymap;
 mod plugins;
+pub mod skip;
 mod surface;
 mod window;
 

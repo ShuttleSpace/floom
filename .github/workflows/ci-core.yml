@@ -237,6 +237,35 @@ jobs:
             cargo test -p floom --features "$bundle" --no-fail-fast
             echo "::endgroup::"
           done
+      - name: Test the TUI platform and its example
+        run: |
+          cargo test -p floom-platform-tui --no-fail-fast
+          cargo test -p floom-platform-tui --example hello
+
+  wasm:
+    name: Web platform on wasm32
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      - name: Update toolchain & add the wasm32 target
+        run: |
+          rustup update --no-self-update
+          rustup target add wasm32-unknown-unknown
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: wasm
+      - name: Fetch dependencies
+        run: cargo fetch
+      - name: Check the web crates for wasm32
+        run: |
+          cargo check -p floom-platform-web --target wasm32-unknown-unknown
+          cargo check -p floom-renderer-web --target wasm32-unknown-unknown
+      - name: Test the web platform on the host
+        run: cargo test -p floom-platform-web --no-fail-fast
 
   gpu-pixels:
     # The pixel tests are the only evidence that a clip, a shadow or a filter
