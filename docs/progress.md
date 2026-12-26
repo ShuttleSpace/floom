@@ -47,6 +47,8 @@
 | 独立 DevTools + Component Gallery | 已接线（2026-12-19） | `docs/adr/0003-standalone-devtools-transport.md`、`docs/adr/0004-component-gallery-preview-host.md`；浏览器点击/PNG 导出未手工点验 |
 | 工作区整理 + agent 恢复协议 | 已完成（2026-12-23） | 过程产物归档 `../floom-wip/2026-12-23-01-workspace-tidy/`；基线迁 `docs/baselines/`；`.work/` 本地状态协议 + `scripts/check-no-scratch-tracked.sh`；`./scripts/gate.sh` 34 passed, 0 failed |
 | tests/examples 规整 + 去掉重复 npm/ | 已完成（2026-12-23） | 删 `npm/`，`crates/frontend/@types-floom` 为唯一类型面；根 `tests/` 迁走：OHOS 打包工程 → `examples/floom-ohos/ohos-demo`，CLI/DSL 生成夹具 → 各 crate 的 `fixtures/`（gitignored）；示例目录补 `README.md` + `examples/README.md` 索引；`./scripts/gate.sh` 34 passed, 0 failed |
+| 插件注释压缩（B4） | 已完成（2026-12-24） | `crates/ecosystem/plugins` 下零块 `//!`/`///`/`//` 超过 8 行；commit `64bcd82a`，101 文件，+554 / −2211（纯注释）；plugin workspace clippy `--deny warnings` exit=0；`cargo test --doc -p floom --all-features` ok |
+| tests/examples 体系（Stage 5–9） | 已完成（2026-12-26） | commits `c8ce4d9e`、`4d7983c7`、`07d43fc4`、`e74587ac`、`2ee3df5d`、`dd0a49f8`；Manual Clock + JUnit、Story 元数据 + 像素容差、平台 Skip 机制、wasm32/TUI CI、文档一致；`./scripts/gate.sh` 34 passed |
 
 **下一步（按顺序，最多三条）**
 1. 选定下一条主线任务，在 `.work/STATUS.md` / `.work/todo.md` 写下恢复点后开工。

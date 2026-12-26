@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Every integration test file asserts something, or says why it does not.
 #
-# 530 files live under `*/tests/`, and five of them (before this check) contained no
+# Files live under `*/tests/`; before this check existed, five contained no
 # assertion at all. Three are vendored winit proofs that a type is `Send`/`Sync`/serde
 # by compiling -- a real question that nothing at runtime can answer. Two are ours,
 # and the same argument holds for them. So the rule is not "assert or die": it is
