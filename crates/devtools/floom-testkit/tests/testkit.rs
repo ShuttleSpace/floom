@@ -11,7 +11,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use floom_core::{Axis, Child, ChildKey, LayoutRequest, OverlayKind, SemanticsRole};
+use floom_core::{
+    Axis, Child, ChildKey, LayoutRequest, OverlayKind, SemanticsRole, SemanticsState,
+};
 use floom_testkit::{DEFAULT_SIZE, Selector, TestApp};
 use floom_types::{Point, Rect, Size};
 use floom_widgets::{Button, Stack, Switch, Text};
@@ -203,6 +205,25 @@ fn resizing_reaches_the_tree() {
         before,
         "a vertical column keeps its button where it was"
     );
+}
+
+#[test]
+fn a_widgets_accessibility_state_is_readable_and_follows_the_interaction() {
+    let mut app = TestApp::new(Size::new(200.0, 32.0), Switch::new("Agree"));
+
+    let hint = app.semantics("Agree").expect("the switch publishes a hint");
+    assert_eq!(hint.role, SemanticsRole::Switch);
+    assert!(
+        !app.state("Agree").contains(SemanticsState::CHECKED),
+        "an untouched switch is not checked"
+    );
+
+    app.tap("Agree");
+    assert!(
+        app.state("Agree").contains(SemanticsState::CHECKED),
+        "toggling it publishes CHECKED through the screen's hint"
+    );
+    assert!(app.widget::<Switch>("Agree").is_on());
 }
 
 #[test]

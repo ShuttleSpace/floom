@@ -266,10 +266,8 @@ fn a_sheet_slides_into_place_and_then_settles() {
         area.y1
     );
 
-    // 0.15 s at the nominal 60 Hz step is nine frames; give it a couple spare.
-    for _ in 0..12 {
-        app.frame();
-    }
+    // The entry lasts 0.15 s; moving the manual clock past it lands the slide.
+    app.advance(0.15);
     assert!(!app.host().overlay_animating(), "the slide settles");
     let settled = painted_bottom(&app);
     assert!(

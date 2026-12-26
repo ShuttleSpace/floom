@@ -1,0 +1,9 @@
+# cargo-nextest is what CI runs, so every nextest run writes a JUnit report at
+# target/nextest/default/junit.xml (nextest's own writer, no dependency).
+# `report-skipped` (nextest 0.9.143+) emits ignored tests as
+# <testcase><skipped message="…"/></testcase> instead of dropping them; the
+# message is nextest's reason category ("test does not match the run-ignored
+# option"), not the author's #[ignore = "…"] text.
+[profile.default.junit]
+path = "junit.xml"
+report-skipped = "ignored"

@@ -41,11 +41,35 @@
 //! value → repaint → re-measure → re-layout → repaint) and only the first frame
 //! carries damage. A test that wants to know whether an interaction reached the
 //! screen asks that question, not which frame answered it.
+//!
+//! # Time
+//!
+//! Nothing here reads the wall clock. The host's animation clock moves by one
+//! nominal 60 Hz step per frame, and [`TestApp::advance`] /
+//! [`TestApp::advance_frames`] are how a test says how much time passed —
+//! [`clock`] has the exact arithmetic.
+//!
+//! # State and artifacts
+//!
+//! [`TestApp::semantics`] and [`TestApp::state`] read the role, label and
+//! state flags (`CHECKED`, `EXPANDED`, `SELECTED`, `DISABLED`, …) a node
+//! publishes — the same hint [`TestApp::label`] reads its text from.
+//!
+//! A `cargo nextest` run (the runner CI uses) writes a JUnit report at
+//! `target/nextest/default/junit.xml` (`.config/nextest.toml`): ignored tests
+//! appear as `<skipped message="…">` carrying nextest's skip reason, while the
+//! author's own reason stays on `#[ignore = "…"]`. Failure pictures come from
+//! `floom-snapshot`, which writes the actual pixels to `FLOOM_ARTIFACT_DIR`
+//! when it is set (else beside the golden as `<name>-actual.png`). The harness
+//! is always `FakePlatform` + `SoftwarePresenter`, so there is no per-run
+//! platform metadata to record.
 
 #![forbid(unsafe_code)]
 
+pub mod clock;
+
 use floom_app::{AppRunner, FrameStats, NodeId, WidgetHost};
-use floom_core::{Length, SemanticsRole, WidgetAny};
+use floom_core::{Length, SemanticsHint, SemanticsRole, SemanticsState, WidgetAny};
 use floom_layout::LayoutStyle;
 use floom_platform::{FakePlatform, KeyCode, Platform, PlatformEvent, PointerButton, WindowConfig};
 use floom_renderer_software::SoftwarePresenter;
@@ -319,6 +343,27 @@ impl TestApp {
         self.host()
             .live_semantics_hint(node)
             .and_then(|hint| hint.label)
+    }
+
+    /// Everything `node` publishes to assistive technology: role, label and
+    /// state flags, or `None` when it publishes nothing.
+    ///
+    /// [`label`](Self::label) is the label half of this;
+    /// [`state`](Self::state) is the flags.
+    pub fn semantics(&self, node: impl Into<Selector>) -> Option<SemanticsHint> {
+        let node = self.node(node);
+        self.host().live_semantics_hint(node)
+    }
+
+    /// The accessibility state flags `node` publishes (`CHECKED`, `SELECTED`,
+    /// `EXPANDED`, `DISABLED`, `FOCUSED`, …), empty when it publishes none.
+    ///
+    /// Read from the same hint [`label`](Self::label) reads, so a state
+    /// assertion fails when the *screen's* published state is wrong, not just
+    /// the widget's own field.
+    pub fn state(&self, node: impl Into<Selector>) -> SemanticsState {
+        self.semantics(node)
+            .map_or(SemanticsState::EMPTY, |hint| hint.state)
     }
 
     /// Every non-empty label currently on screen, in mount order. Handy in an
