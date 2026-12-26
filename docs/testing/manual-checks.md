@@ -65,4 +65,4 @@
 |---|---|---|---|
 | Android APK | `bash scripts/build-apk.sh`，`adb install` 后启动 | 应用启动并绘制界面 | |
 | OHOS HAP | DevEco 打包 + `sign.sh` + `hdc install -r` | 安装成功，启动后绘制界面 | |
-| iOS 模拟器包 | `floom create demo --platforms ios` → `floom package --platform ios` → `simctl install/launch` | 启动即绘制；`floom-glyphs.txt` 为 `notdef=0` | |
+| iOS 模拟器包 | `floom create demo --platforms ios` → `floom package demo --platform ios` → `simctl install/launch` | 启动即绘制；`floom-glyphs.txt` 为 `notdef=0` | |

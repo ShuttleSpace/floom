@@ -11,8 +11,8 @@ This document is the human-readable mirror of that gate. The layer table below
 is parsed by `crates/app/floom/tests/docs_parity.rs`, which fails if the two drift
 apart — so this page cannot quietly become wrong.
 
-Companion pages: [`EXAMPLES.md`](EXAMPLES.md) (the golden examples) and
-[`RELEASE-POLICY.md`](RELEASE-POLICY.md) (what a release has to pass).
+Companion pages: [`examples.md`](examples.md) (the golden examples) and
+[`release-policy.md`](release-policy.md) (what a release has to pass).
 
 ## Layer table
 

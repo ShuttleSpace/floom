@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Phase 30 — the documentation cannot drift away from the tree.
 //!
-//! `docs/examples.md`, `ARCHITECTURE.md` and `RELEASE-POLICY.md` all make
+//! `docs/examples.md`, `docs/architecture.md` and `docs/release-policy.md` all make
 //! claims that are checkable: which examples exist and which of them run
 //! headless, which crate sits at which layer, which test and bench targets the
 //! release gate names. A doc that lists a file that was renamed — or omits an
@@ -46,7 +46,7 @@ fn first_token(cell: &str) -> String {
 }
 
 // ---------------------------------------------------------------------------
-// EXAMPLES.md <-> examples/ <-> scripts/run-golden-examples.sh
+// docs/examples.md <-> examples/ <-> scripts/run-golden-examples.sh
 // ---------------------------------------------------------------------------
 
 fn documented_examples() -> Vec<(String, String)> {
@@ -139,7 +139,7 @@ fn the_headless_rows_are_exactly_the_examples_the_script_runs() {
 }
 
 // ---------------------------------------------------------------------------
-// ARCHITECTURE.md <-> scripts/check-architecture-deps.sh
+// docs/architecture.md <-> scripts/check-architecture-deps.sh
 // ---------------------------------------------------------------------------
 
 /// `crate -> layer` as the architecture gate defines it.
@@ -230,7 +230,7 @@ fn the_layer_table_matches_the_architecture_gate() {
 }
 
 // ---------------------------------------------------------------------------
-// RELEASE-POLICY.md <-> the tree
+// docs/release-policy.md <-> the tree
 // ---------------------------------------------------------------------------
 
 #[test]

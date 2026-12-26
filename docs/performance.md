@@ -36,7 +36,9 @@
 | `floom-renderer-vello` | `scene_render` | GPU 场景渲染 |
 | `floom-native` | `rows` | 原生视图槽复用 |
 | `floom-signal` | `selector` | 选择器订阅成本 |
+| `floom-animation` | `frame_rates` | 动画时钟 |
 | `floom-accessibility` | `tree` | 语义树更新 |
+| `floom-widgets-data` | `virtual_rows` | 虚拟化数据行 |
 
 纪律：基线是**单主机**数字（macOS / Apple M4 Pro）。异构 runner 上比绝对时间会假红，所以热基准不进 CI，进的是"固定参考机 + 归档数字 + 人工复核"。`SKIP` 不算 `PASS`。
 
