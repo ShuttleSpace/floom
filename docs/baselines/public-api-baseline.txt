@@ -2598,6 +2598,9 @@ fn floom::platform::plugin :: pub fn plugin(name: &str) -> Plugin
 fn floom::platform::register_plugin :: pub fn register_plugin( name: &str, enable: impl FnOnce() -> Result<(), String> + Send + 'static, )
 fn floom::platform::registered_plugins :: pub fn registered_plugins() -> Vec<String>
 fn floom::platform::require :: pub fn require( cap: Capability, policy: OnUnsupported, ) -> Result<(), PlatformError>
+fn floom::platform::skip::env_set :: pub fn env_set(name: &str) -> bool
+fn floom::platform::skip::skip_missing :: pub fn skip_missing(needs: &[(&str, bool)]) -> bool
+fn floom::platform::skip::tool_on_path :: pub fn tool_on_path(tool: &str) -> bool
 fn floom::platform::table_accesses :: pub fn table_accesses() -> u64
 fn floom::platform::unregister_plugin :: pub fn unregister_plugin(name: &str) -> bool
 fn floom::reactive::batch :: pub fn batch<T>(f: impl FnOnce() -> T) -> T
@@ -2640,6 +2643,9 @@ fn floom_platform::mobile::split_composition :: pub fn split_composition(text: &
 fn floom_platform::plugin :: pub fn plugin(name: &str) -> Plugin
 fn floom_platform::register_plugin :: pub fn register_plugin( name: &str, enable: impl FnOnce() -> Result<(), String> + Send + 'static, )
 fn floom_platform::registered_plugins :: pub fn registered_plugins() -> Vec<String>
+fn floom_platform::skip::env_set :: pub fn env_set(name: &str) -> bool
+fn floom_platform::skip::skip_missing :: pub fn skip_missing(needs: &[(&str, bool)]) -> bool
+fn floom_platform::skip::tool_on_path :: pub fn tool_on_path(tool: &str) -> bool
 fn floom_platform::table_accesses :: pub fn table_accesses() -> u64
 fn floom_platform::unregister_plugin :: pub fn unregister_plugin(name: &str) -> bool
 fn floom_renderer::assert_snapshot :: pub fn assert_snapshot(manifest_dir: &str, name: &str, content: &str)
@@ -2688,6 +2694,7 @@ mod floom::advanced
 mod floom::platform
 mod floom::platform::mobile
 mod floom::platform::mobile::android_table
+mod floom::platform::skip
 mod floom::prelude
 mod floom::reactive
 mod floom_app
@@ -2708,6 +2715,7 @@ mod floom_native::registry
 mod floom_platform
 mod floom_platform::mobile
 mod floom_platform::mobile::android_table
+mod floom_platform::skip
 mod floom_renderer
 mod floom_renderer::blur
 mod floom_renderer::skia_abi
