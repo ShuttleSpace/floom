@@ -1,0 +1,20 @@
+  Rect { bounds: Rect { x0: 0.0, y0: 0.0, x1: 360.0, y1: 260.0 }, fill: Solid(Color { r: 254, g: 247, b: 255, a: 255 }), radius: 0.0, shadow: None }
+  Rect { bounds: Rect { x0: 16.0, y0: 16.0, x1: 216.0, y1: 244.0 }, fill: Solid(Color { r: 254, g: 247, b: 255, a: 255 }), radius: 8.0, shadow: None }
+  ClipPush { region: Rect(Rect { x0: 16.0, y0: 24.0, x1: 128.0, y1: 72.0 }) }
+  Rect { bounds: Rect { x0: 16.0, y0: 24.0, x1: 128.0, y1: 72.0 }, fill: Solid(Color { r: 255, g: 251, b: 254, a: 255 }), radius: 0.0, shadow: None }
+  ClipPush { region: Rect(Rect { x0: 32.0, y0: 40.0, x1: 112.0, y1: 56.0 }) }
+  Text { origin: Point { x: 32.0, y: 40.0 }, size: Size { width: 80.0, height: 16.0 }, glyphs: ResourceId(GenerationalId { raw: 4294967296 }), color: Color { r: 29, g: 27, b: 32, a: 255 } }
+  ClipPop
+  ClipPop
+  ClipPush { region: Rect(Rect { x0: 16.0, y0: 72.0, x1: 144.0, y1: 120.0 }) }
+  Rect { bounds: Rect { x0: 16.0, y0: 72.0, x1: 144.0, y1: 120.0 }, fill: Solid(Color { r: 255, g: 251, b: 254, a: 255 }), radius: 0.0, shadow: None }
+  ClipPush { region: Rect(Rect { x0: 32.0, y0: 88.0, x1: 128.0, y1: 104.0 }) }
+  Text { origin: Point { x: 32.0, y: 88.0 }, size: Size { width: 96.0, height: 16.0 }, glyphs: ResourceId(GenerationalId { raw: 4294967297 }), color: Color { r: 29, g: 27, b: 32, a: 255 } }
+  ClipPop
+  ClipPop
+  ClipPush { region: Rect(Rect { x0: 16.0, y0: 120.0, x1: 112.0, y1: 168.0 }) }
+  Rect { bounds: Rect { x0: 16.0, y0: 120.0, x1: 112.0, y1: 168.0 }, fill: Solid(Color { r: 255, g: 251, b: 254, a: 255 }), radius: 0.0, shadow: None }
+  ClipPush { region: Rect(Rect { x0: 32.0, y0: 136.0, x1: 96.0, y1: 152.0 }) }
+  Text { origin: Point { x: 32.0, y: 136.0 }, size: Size { width: 64.0, height: 16.0 }, glyphs: ResourceId(GenerationalId { raw: 4294967298 }), color: Color { r: 29, g: 27, b: 32, a: 255 } }
+  ClipPop
+  ClipPop

@@ -32,6 +32,8 @@ pub enum PngError {
     TooLarge,
     /// The buffer is not `width * height * 4` bytes.
     LengthMismatch { expected: usize, got: usize },
+    /// The bytes are not a PNG in the stored-block RGBA8 form [`encode_png`] writes.
+    Malformed(String),
     /// Writing to a path failed.
     Io(std::io::Error),
 }
@@ -43,6 +45,9 @@ impl std::fmt::Display for PngError {
             PngError::TooLarge => write!(f, "PNG dimensions overflow the byte buffer"),
             PngError::LengthMismatch { expected, got } => {
                 write!(f, "expected {expected} RGBA bytes, got {got}")
+            }
+            PngError::Malformed(reason) => {
+                write!(f, "not a stored-block RGBA8 PNG: {reason}")
             }
             PngError::Io(e) => write!(f, "{e}"),
         }
@@ -95,6 +100,132 @@ pub fn encode_png(rgba: &[u8], width: u32, height: u32) -> Result<Vec<u8>, PngEr
     chunk(&mut out, b"IDAT", &zlib_stored(&raw));
     chunk(&mut out, b"IEND", &[]);
     Ok(out)
+}
+
+/// Decode a PNG in the exact form [`encode_png`] writes: 8-bit RGBA, filter
+/// type 0 on every scanline, and a zlib stream of stored DEFLATE blocks. That
+/// is what every golden this repository records is, and a tolerance
+/// comparison needs the golden's pixels back; a PNG from another encoder (a
+/// compressed stream, another colour type) is refused rather than guessed at.
+///
+/// Returns the row-major RGBA8 bytes, width and height.
+pub fn decode_png(bytes: &[u8]) -> Result<(Vec<u8>, u32, u32), PngError> {
+    const SIGNATURE: [u8; 8] = [0x89, b'P', b'N', b'G', b'\r', b'\n', 0x1a, b'\n'];
+    let bad = |reason: &str| PngError::Malformed(reason.to_string());
+    if bytes.len() < 8 || bytes[..8] != SIGNATURE {
+        return Err(bad("not a PNG signature"));
+    }
+
+    let mut at = 8;
+    let mut width = 0u32;
+    let mut height = 0u32;
+    let mut header = false;
+    let mut ended = false;
+    let mut idat = Vec::new();
+    while at + 12 <= bytes.len() {
+        let len = u32::from_be_bytes(bytes[at..at + 4].try_into().unwrap()) as usize;
+        let data_end = at + 8 + len;
+        if data_end + 4 > bytes.len() {
+            return Err(bad("truncated chunk"));
+        }
+        let kind = &bytes[at + 4..at + 8];
+        let data = &bytes[at + 8..data_end];
+        let stored = u32::from_be_bytes(bytes[data_end..data_end + 4].try_into().unwrap());
+        let mut crc_input = Vec::with_capacity(4 + len);
+        crc_input.extend_from_slice(kind);
+        crc_input.extend_from_slice(data);
+        if crc32(&crc_input) != stored {
+            return Err(bad("chunk CRC mismatch"));
+        }
+        match kind {
+            b"IHDR" => {
+                if data.len() != 13 {
+                    return Err(bad("IHDR is not 13 bytes"));
+                }
+                width = u32::from_be_bytes(data[0..4].try_into().unwrap());
+                height = u32::from_be_bytes(data[4..8].try_into().unwrap());
+                if width == 0 || height == 0 {
+                    return Err(PngError::ZeroDimension);
+                }
+                if data[8..13] != [8, 6, 0, 0, 0] {
+                    return Err(bad("only 8-bit RGBA non-interlaced images"));
+                }
+                header = true;
+            }
+            b"IDAT" => idat.extend_from_slice(data),
+            b"IEND" => {
+                ended = true;
+                break;
+            }
+            _ => {}
+        }
+        at = data_end + 4;
+    }
+    if !header {
+        return Err(bad("missing IHDR"));
+    }
+    if !ended {
+        return Err(bad("missing IEND"));
+    }
+
+    // zlib header: CM=8 (DEFLATE), a valid FCHECK, and no preset dictionary.
+    if idat.len() < 6 {
+        return Err(bad("zlib stream too short"));
+    }
+    let (cmf, flg) = (idat[0], idat[1]);
+    if cmf & 0x0f != 8 || (u16::from(cmf) * 256 + u16::from(flg)) % 31 != 0 || flg & 0x20 != 0 {
+        return Err(bad("unsupported zlib header"));
+    }
+    let mut pos = 2;
+    let mut raw = Vec::new();
+    loop {
+        if pos + 5 > idat.len() {
+            return Err(bad("truncated DEFLATE block"));
+        }
+        let block = idat[pos];
+        if block & 0b110 != 0 {
+            return Err(bad("only stored DEFLATE blocks"));
+        }
+        let len = u16::from_le_bytes([idat[pos + 1], idat[pos + 2]]);
+        let nlen = u16::from_le_bytes([idat[pos + 3], idat[pos + 4]]);
+        if nlen != !len {
+            return Err(bad("stored block lengths do not complement"));
+        }
+        pos += 5;
+        let len = usize::from(len);
+        if pos + len > idat.len() {
+            return Err(bad("truncated stored block"));
+        }
+        raw.extend_from_slice(&idat[pos..pos + len]);
+        pos += len;
+        if block & 1 != 0 {
+            break;
+        }
+    }
+    if pos + 4 > idat.len() {
+        return Err(bad("missing Adler-32"));
+    }
+    let checksum = u32::from_be_bytes(idat[pos..pos + 4].try_into().unwrap());
+    if checksum != adler32(&raw) {
+        return Err(bad("Adler-32 mismatch"));
+    }
+
+    let stride = (width as usize)
+        .checked_mul(4)
+        .and_then(|n| n.checked_add(1))
+        .and_then(|n| n.checked_mul(height as usize))
+        .ok_or(PngError::TooLarge)?;
+    if raw.len() != stride {
+        return Err(bad("scanline data is not the declared size"));
+    }
+    let mut rgba = Vec::with_capacity(stride - height as usize);
+    for row in raw.chunks_exact(width as usize * 4 + 1) {
+        if row[0] != 0 {
+            return Err(bad("only filter type 0"));
+        }
+        rgba.extend_from_slice(&row[1..]);
+    }
+    Ok((rgba, width, height))
 }
 
 /// Write an RGBA PNG to `path`. See [`encode_png`] for the buffer layout.
@@ -247,6 +378,27 @@ mod tests {
             u32::from_be_bytes(idat[idat.len() - 4..].try_into().unwrap()),
             adler32(&expected_raw)
         );
+    }
+
+    #[test]
+    fn encoded_pngs_decode_back_to_their_pixels() {
+        let rgba = [
+            1, 2, 3, 255, 200, 100, 50, 128, 0, 0, 0, 0, //
+            255, 255, 255, 255, 7, 8, 9, 64, 90, 180, 220, 255,
+        ];
+        let png = encode_png(&rgba, 3, 2).unwrap();
+        let (decoded, width, height) = decode_png(&png).unwrap();
+        assert_eq!((width, height), (3, 2));
+        assert_eq!(decoded, rgba);
+        // A flipped bit fails the chunk CRC rather than decoding to wrong pixels.
+        let mut corrupt = png.clone();
+        corrupt[40] ^= 0xff;
+        assert!(matches!(decode_png(&corrupt), Err(PngError::Malformed(_))));
+        // Only this encoder's form is decoded.
+        assert!(matches!(
+            decode_png(b"not a png"),
+            Err(PngError::Malformed(_))
+        ));
     }
 
     #[test]

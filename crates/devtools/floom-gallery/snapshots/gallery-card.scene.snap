@@ -1,0 +1,9 @@
+  Rect { bounds: Rect { x0: 0.0, y0: 0.0, x1: 420.0, y1: 280.0 }, fill: Solid(Color { r: 254, g: 247, b: 255, a: 255 }), radius: 0.0, shadow: None }
+  Rect { bounds: Rect { x0: 16.0, y0: 16.0, x1: 664.0, y1: 264.0 }, fill: Solid(Color { r: 0, g: 0, b: 0, a: 0 }), radius: 12.0, shadow: Some(Shadow { color: Color { r: 0, g: 0, b: 0, a: 50 }, blur: 8.0, offset_x: 0.0, offset_y: 4.0, spread: 0.0 }) }
+  Rect { bounds: Rect { x0: 16.0, y0: 16.0, x1: 664.0, y1: 264.0 }, fill: Solid(Color { r: 254, g: 247, b: 255, a: 255 }), radius: 12.0, shadow: None }
+  ClipPush { region: Rect(Rect { x0: 32.0, y0: 32.0, x1: 648.0, y1: 46.0 }) }
+  Text { origin: Point { x: 32.0, y: 32.0 }, size: Size { width: 182.0, height: 14.000000953674316 }, glyphs: ResourceId(GenerationalId { raw: 4294967296 }), color: Color { r: 29, g: 27, b: 32, a: 255 } }
+  ClipPop
+  ClipPush { region: Rect(Rect { x0: 32.0, y0: 54.0, x1: 648.0, y1: 68.0 }) }
+  Text { origin: Point { x: 32.0, y: 54.0 }, size: Size { width: 616.0, height: 14.000000953674316 }, glyphs: ResourceId(GenerationalId { raw: 4294967297 }), color: Color { r: 29, g: 27, b: 32, a: 255 } }
+  ClipPop

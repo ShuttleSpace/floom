@@ -3,8 +3,13 @@
 
 use floom_gallery::{
     DesignSystemChoice, GalleryError, PreviewEnvironment, PreviewHost, PreviewRenderer, catalog,
-    server::GalleryServer,
+    server::GalleryServer, stories, story,
 };
+use floom_snapshot::{SceneSnapshot, SemanticsSnapshot, assert_pixels_within};
+use floom_testkit::TestApp;
+use floom_types::{FontFamily, Size};
+
+const AHEM: &[u8] = include_bytes!("../../floom-snapshot/tests/fixtures/ahem.ttf");
 use std::io::{Read, Write};
 use std::net::TcpStream;
 
@@ -145,12 +150,103 @@ fn design_system_lookup_rejects_unknown_ids() {
 }
 
 #[test]
+fn stories_and_catalog_name_the_same_six_scenes() {
+    let story_ids: Vec<_> = stories().iter().map(|story| story.id).collect();
+    let catalog_ids: Vec<_> = catalog().iter().map(|entry| entry.id).collect();
+    assert_eq!(story_ids, catalog_ids);
+    for story in stories() {
+        let entry = story.entry();
+        assert_eq!(story.component, entry.id);
+        assert_eq!(story.title, entry.name);
+        assert_eq!(story.description, entry.description);
+        assert!(story.snapshot.scene && story.snapshot.semantics && story.snapshot.pixels);
+        assert_eq!(story.snapshot.tolerance, floom_snapshot::Tolerance::EXACT);
+        assert_eq!(story.snapshot_name(), format!("gallery-{}", story.id));
+    }
+    assert!(story("missing").is_none());
+    assert!(
+        stories()
+            .iter()
+            .all(|entry| Some(entry.id) == story(entry.id).map(|s| s.id))
+    );
+}
+
+#[test]
+fn a_story_renders_the_catalog_fixture_itself() {
+    let environment = software();
+    for story in stories() {
+        let from_story = story.render(environment).unwrap();
+        let from_catalog = PreviewHost::render_id(story.component, environment).unwrap();
+        assert_eq!(
+            from_story.pixel_hash, from_catalog.pixel_hash,
+            "{}",
+            story.id
+        );
+        assert_eq!(
+            from_story.scene.hash, from_catalog.scene.hash,
+            "{}",
+            story.id
+        );
+        assert_eq!(
+            from_story.semantics.hash, from_catalog.semantics.hash,
+            "{}",
+            story.id
+        );
+    }
+}
+
+#[test]
+fn a_story_builds_the_same_headless_scene_as_its_own_render() {
+    let environment = software();
+    for story in stories() {
+        let entry = story.entry();
+        let size = Size::new(entry.viewport.width as f64, entry.viewport.height as f64);
+        let values = entry.default_values();
+        floom_text::register_font(AHEM.to_vec(), FontFamily::SansSerif);
+        let root = story.build(&values, environment.design_system);
+        let app = TestApp::new_boxed_configured(size, root, 1.0, |host| {
+            host.register_font(AHEM.to_vec(), FontFamily::SansSerif);
+        });
+        let rendered = story.render(environment).unwrap();
+        assert_eq!(
+            SceneSnapshot::of(app.host().scene()).hash,
+            rendered.scene.hash,
+            "{} built a different scene headless than through its render",
+            story.id
+        );
+        assert_eq!(
+            SemanticsSnapshot::of(app.host().semantics()).hash,
+            rendered.semantics.hash,
+            "{} built different semantics headless than through its render",
+            story.id
+        );
+    }
+}
+
+#[test]
 fn golden_regression_for_all_six_fixtures() {
     let environment = software();
-    for entry in catalog() {
-        let frame = PreviewHost::render_id(entry.id, environment).unwrap();
-        let name = format!("gallery-{}", entry.id);
-        floom_snapshot::assert_pixels(&frame.pixel_snapshot(), env!("CARGO_MANIFEST_DIR"), &name);
+    for story in stories() {
+        let frame = story.render(environment).unwrap();
+        let name = story.snapshot_name();
+        if story.snapshot.scene {
+            frame
+                .scene
+                .assert(env!("CARGO_MANIFEST_DIR"), &format!("{name}.scene"));
+        }
+        if story.snapshot.semantics {
+            frame
+                .semantics
+                .assert(env!("CARGO_MANIFEST_DIR"), &format!("{name}.semantics"));
+        }
+        if story.snapshot.pixels {
+            assert_pixels_within(
+                &frame.pixel_snapshot(),
+                env!("CARGO_MANIFEST_DIR"),
+                &name,
+                story.snapshot.tolerance,
+            );
+        }
     }
 }
 

@@ -15,6 +15,7 @@ mod fixtures;
 mod host;
 mod render;
 pub mod server;
+pub mod stories;
 
 pub use catalog::{
     ComponentDescriptor, ControlKind, ControlOption, ControlSpec, DesignSystemChoice,
@@ -22,6 +23,7 @@ pub use catalog::{
     catalog_ids,
 };
 pub use host::PreviewHost;
+pub use stories::{Story, StorySnapshot, stories, story};
 
 /// Renderer features each preview reports rather than approximating.
 pub use floom_renderer::RendererCapabilities;

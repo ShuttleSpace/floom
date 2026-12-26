@@ -28,8 +28,13 @@ use floom_types::{Color, Point, Rect, Size, SurfaceId, WindowId};
 
 pub mod frames;
 pub mod png;
+pub mod tolerance;
 pub use frames::{FrameDiff, FrameDigest, GoldenFrames, parse_sequence};
-pub use png::{PngError, encode_png, write_png};
+pub use png::{PngError, decode_png, encode_png, write_png};
+pub use tolerance::{
+    PixelDiff, Tolerance, assert_pixels_within, compare_pixels, pixels_golden_path,
+    pixels_golden_path_for,
+};
 
 // The golden-file machinery and the pixel snapshot type itself live in
 // `floom_renderer`: a backend can reach a golden through a dependency it
@@ -119,51 +124,12 @@ impl SemanticsSnapshot {
 /// that failed is written beside it as `<name>-actual.png`. A person holds them
 /// side by side; nothing has to be reproduced to see what moved.
 ///
+/// This is the exact comparison; [`assert_pixels_within`] takes a [`Tolerance`]
+/// and a per-platform baseline.
+///
 /// With `UPDATE_SNAPSHOTS=1` the golden is written and the test passes.
 pub fn assert_pixels(snapshot: &PixelSnapshot, manifest_dir: &str, name: &str) {
-    let golden = std::path::Path::new(manifest_dir)
-        .join("snapshots")
-        .join(format!("{name}.png"));
-    let png = encode_png(&snapshot.rgba, snapshot.width, snapshot.height)
-        .expect("a rendered picture encodes as PNG");
-    if std::env::var("UPDATE_SNAPSHOTS")
-        .map(|value| value == "1")
-        .unwrap_or(false)
-    {
-        if let Some(parent) = golden.parent() {
-            std::fs::create_dir_all(parent).expect("create snapshots dir");
-        }
-        std::fs::write(&golden, &png).expect("write pixel golden");
-        return;
-    }
-    let Ok(expected) = std::fs::read(&golden) else {
-        panic!(
-            "pixel golden `{name}` missing at {}; run with UPDATE_SNAPSHOTS=1 to create it",
-            golden.display()
-        );
-    };
-    if expected == png {
-        return;
-    }
-    let actual = match std::env::var_os("FLOOM_ARTIFACT_DIR").filter(|dir| !dir.is_empty()) {
-        Some(dir) => std::path::PathBuf::from(dir).join(format!("{name}-actual.png")),
-        None => golden.with_file_name(format!("{name}-actual.png")),
-    };
-    if let Some(parent) = actual.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    let written = std::fs::write(&actual, &png);
-    let where_it_is = match written {
-        Ok(()) => format!("the picture that failed is at {}", actual.display()),
-        Err(error) => format!("the picture that failed could not be written: {error}"),
-    };
-    panic!(
-        "pixel golden `{name}` changed ({}x{}, hash {}): the golden is at {}, {where_it_is}",
-        snapshot.width,
-        snapshot.height,
-        snapshot.hash,
-        golden.display()
-    );
+    assert_pixels_within(snapshot, manifest_dir, name, Tolerance::EXACT);
 }
 
 /// The **reference** pixel snapshot: `scene` rendered through the software
