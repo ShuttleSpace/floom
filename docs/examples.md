@@ -74,6 +74,13 @@ Seven routes, one shell. The router is a plain `Router<AppRoute>` owned by the
 shell widget; `floom-navigation` is widget-free, so the shell re-declares its
 subtree when `Router::current` changes and the host diffs it by `ChildKey`.
 
+The `/gallery` route is the only thing that pulls the full kit crates (the three
+design systems' components + composites, `default = ["gallery"]`). Build
+without it when the gallery is not what is being shown — that is the smaller
+app and the size-tier build in `docs/release-policy.md` (`no_default` tier,
+≈ 13.9 MB vs ≈ 20.4 MB with it). `/gallery` still exists in that build and
+says it was compiled without it; the other six routes are unchanged.
+
 The state that must outlive a page lives in `AppState`: `SyncBaseSignal`s for the
 counters and toggles, and a `TextEditor` (from the `floom-editor` satellite) for
 the document. The `Sync` variants are the ones a `Child::new` builder
@@ -84,6 +91,8 @@ internals.
 ```sh
 cargo run -p floom-showcase            # the window
 cargo run -p floom-showcase -- --headless
+# minimal build: no /gallery (the size-tier build; ≈ 13.9 MB vs ≈ 20.4 MB)
+cargo build --release -p floom-showcase --no-default-features
 # /            painted 66
 # /components  painted 67
 # /signals     painted 61
@@ -103,6 +112,17 @@ would build 300+ members for three components.
 
 The native-provider seam: a plugin negotiates a capability, the host grants a
 slot, and a pool reuses it. Headless, with assertions rather than a window.
+
+### `floom-probe`
+
+Device probe, display-gated: its only binary sits behind
+`required-features = ["real"]`, so a default `cargo build` / `cargo nextest`
+skips it. The compile evidence is an explicit check, not a default build:
+`cargo check -p floom-probe --features real` runs in the macOS window-smoke
+job on CI and as the `probe` gate in `scripts/gate.sh` (macOS only — most of
+the probe is `#[cfg(target_os = "macos")]`). Keeping `real` non-default is
+deliberate: turning it on would pull winit and wgpu into every default
+workspace build.
 
 ### `floom-window`
 

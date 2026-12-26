@@ -8,6 +8,7 @@ how it is exercised is [`docs/examples.md`](../docs/examples.md).
 ```sh
 cargo run -p floom-showcase          # the application (window)
 cargo run -p floom-showcase -- --headless
+cargo build --release -p floom-showcase --no-default-features   # without /gallery
 cargo run -p floom-native-plugin     # native plugin + slot pooling, headless
 cargo run -p floom-window --features real
 cargo run -p floom-window-software
