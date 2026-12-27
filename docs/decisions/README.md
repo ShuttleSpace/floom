@@ -1,10 +1,10 @@
 # Floom 2.0 决策索引
 
-> 阶段：Remediation Phase 0.4 — Owner Review & Architecture Contract Approval
+> 阶段：Remediation Phase 0.5 — Owner Decision & Scope Resolution（`OWNER_DECISIONS_MISSING`）
 > 核对日期：2026-12-28
-> 当前分支与提交：`main` @ `cf0f3d99`（文档审阅记录，不改产品实现）
+> 当前分支与提交：`main` @ `728600cf`（Phase 0.5 执行前，不改产品实现）
 > Phase 0.3 评审：[Architecture Contract Review 记录](../architecture-2.0/architecture-contract-review.md)
-> Phase 0.4 审批：[Architecture Contract Approval 记录](../architecture-2.0/architecture-contract-approval.md)
+> Phase 0.4 审批 / Phase 0.5 执行：[Architecture Contract Approval 记录](../architecture-2.0/architecture-contract-approval.md)
 
 ## 1. 证据声明（必须先读）
 
@@ -47,7 +47,7 @@ Phase 0.1 保留，但其「Q1–Q253 全部 Unknown」的结论已按 Phase 0.2
 |---|---|---|---|
 | Product Vision | Q247-D | Conversation-Recovered (E1) | 独立 Floom 2.0 Vision，旧文档为历史基线 |
 | Architecture Contract & MVP 范围 | Q240-A、Q246-B | Conversation-Recovered (E1) | Q246-B 澄清 Q240-A：契约优先，只实现 MVP 需要的能力；禁止空实现冒充支持 |
-| Runtime / 工程质量边界 | Q241–Q245 | Conversation-Recovered (E1) | 最小 Runtime、反馈目标、Native/Web 语义一致性、AI 安全边界、源码审计与选型；已归属 AC-9–AC-13（Phase 0.4 暂缓，未冻结） |
+| Runtime / 工程质量边界 | Q241–Q245 | Conversation-Recovered (E1) | 最小 Runtime、反馈目标、Native/Web 语义一致性、AI 安全边界、源码审计与选型；已归属 AC-9–AC-13（Phase 0.5 Deferred（`OWNER_DECISIONS_MISSING`），未冻结） |
 | Renderer | Q248-D | Conversation-Recovered (E1) | Web 语义 UI 主路径 DOM/CSS；Canvas/WebGPU 复杂绘制 |
 | Plugin / Security | Q249-D、Q250-D | Conversation-Recovered (E1) | IDL 契约来源；分级信任与分阶段隔离执行 |
 | Platform / Native Composition | Q251-D | Conversation-Recovered (E1) | 能力矩阵与真实 Provider 认证；缺失明确 Unsupported |
@@ -60,7 +60,7 @@ Phase 0.1 保留，但其「Q1–Q253 全部 Unknown」的结论已按 Phase 0.2
 - `Q240-A`：Owner 原始选择 `A`（「提前实现全部抽象」），保留为原始记录。
 - `Q246-B`：对 Q240-A 的**后轮澄清**。Q246 明确问「你选择 Q240-A，希望采用哪种实施策略？」，Owner 选择 B「契约优先：提前定义完整架构与公共契约，但只实现 MVP 所需能力，不允许空实现冒充支持」。因此 Q240-A 不得再解释为「立即实现全部基础设施」。
 - `Q247-D`：独立的 Floom 2.0 Vision；旧文档保留为历史基线。
-- `Q248–Q253`：Round 43 的六项衔接决策，全部为 D；本阶段据此形成 [Architecture Contract 草案](../architecture-2.0/architecture-contract-draft.md)。Phase 0.4 已逐条记录 Owner Review 为暂缓，**未冻结**。
+- `Q248–Q253`：Round 43 的六项衔接决策，全部为 D；本阶段据此形成 [Architecture Contract 草案](../architecture-2.0/architecture-contract-draft.md)。Phase 0.4 已逐条记录 Owner Review 为暂缓；Phase 0.5 执行时未提供 Owner 裁决输入，记录 `OWNER_DECISIONS_MISSING`，AC/D/Scope Decisions 全部 `Deferred`，**未冻结**。
 
 ## 5. 覆盖与门禁
 
@@ -73,7 +73,8 @@ Phase 0.1 保留，但其「Q1–Q253 全部 Unknown」的结论已按 Phase 0.2
 | 实现证据已审计 | 0 / 253 |
 | Q240–Q253 实现状态 | `Not Audited`（14 / 14） |
 | Phase 0.3 契约条款覆盖 | Q240–Q253 → AC-1–AC-13（14 / 14；归属待 Owner Review，未冻结） |
-| 架构契约冻结 / 实施批准 | 未冻结 / 未批准（Phase 0.4 暂缓，未冻结） |
+| Phase 0.5 Owner 裁决输入 | `OWNER_DECISIONS_MISSING`（AC 13 / D 9 / Scope Decisions 5 全部 `Deferred`） |
+| 架构契约冻结 / 实施批准 | 未冻结 / 未批准（Phase 0.5：`OWNER_DECISIONS_MISSING`；全部 `Deferred`） |
 | Q1–Q239 决策/实现状态 | `Unknown`（239 / 239） |
 | 架构冻结 / 进入实施批准 | 未批准；先 Owner Review，再冻结 |
 
@@ -85,6 +86,7 @@ Phase 0.1 保留，但其「Q1–Q253 全部 Unknown」的结论已按 Phase 0.2
 - [Architecture Contract 草案](../architecture-2.0/architecture-contract-draft.md)
 - [Phase 0.3 Architecture Contract Review 记录](../architecture-2.0/architecture-contract-review.md)
 - [Phase 0.4 Architecture Contract Owner Review & Approval 记录](../architecture-2.0/architecture-contract-approval.md)
+- [Phase 0.5 Owner Decision & Scope Resolution 执行记录（§8）](../architecture-2.0/architecture-contract-approval.md)
 - [Phase 0.5 Coding Agent Prompt](../architecture-2.0/phase-0.5-coding-agent-prompt.md)
 - [Remediation Phase 1–5 状态核对](../architecture-2.0/remediation-status.md)
 - [仓库基线审计 2026-12](../audits/2026-12.md)

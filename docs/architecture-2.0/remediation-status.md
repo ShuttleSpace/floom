@@ -2,7 +2,7 @@
 
 > 阶段：Floom 2.0 Phase 0.1（证据复核部分）
 > 历史核对日期：2026-12-27
-> 阶段说明（2026-12-28，Phase 0.3 文档修订）：本文保留为 Phase 0.1 历史快照，不重写当时核对结论。后续 Phase 0.2 已从原始对话响应恢复 Q240–Q253（E1），Phase 0.3 已将其归属 AC-1–AC-13 并形成 [契约评审记录](./architecture-contract-review.md) 与草案；Q1–Q239 仍为 `Unknown`，架构契约仍为 `Owner Review Incomplete / 未冻结`。Phase 0.4 已将 AC-1–AC-13 与 9 项派生解释记录为暂缓并决定不冻结（[审批记录](./architecture-contract-approval.md)）。当前状态以 [决策账本](../decisions/floom-2.0-decision-ledger.md)、[差距矩阵](./decision-gap-matrix.md)、[评审记录](./architecture-contract-review.md) 和 [审批记录](./architecture-contract-approval.md) 为准。
+> 阶段说明（2026-12-28，Phase 0.3 文档修订）：本文保留为 Phase 0.1 历史快照，不重写当时核对结论。后续 Phase 0.2 已从原始对话响应恢复 Q240–Q253（E1），Phase 0.3 已将其归属 AC-1–AC-13 并形成 [契约评审记录](./architecture-contract-review.md) 与草案；Q1–Q239 仍为 `Unknown`，架构契约仍为 `Owner Review Incomplete / 未冻结`。Phase 0.4 已将 AC-1–AC-13 与 9 项派生解释记录为暂缓并决定不冻结；Phase 0.5 执行时未收到 Owner 逐条裁决，记录 `OWNER_DECISIONS_MISSING`，AC-1–AC-13、D-01–D-09 与五项 Scope Decisions 全部 `Deferred`，仍未冻结（[审批记录](./architecture-contract-approval.md) §8）。当前状态以 [决策账本](../decisions/floom-2.0-decision-ledger.md)、[差距矩阵](./decision-gap-matrix.md)、[评审记录](./architecture-contract-review.md) 和 [审批记录](./architecture-contract-approval.md) 为准。
 > 历史记录：`docs/audits/2026-12.md`（文件共 540 行）
 > 当前仓库：`main` @ `a5750069`；跟踪分支 `github/main` 领先 13 个提交
 > 计数规则：本文只记录**本轮能够核对的状态**；“Implemented”指关键产物和提交仍存在且源码入口可定位，不代表本轮重新执行了全部测试或设备验证。

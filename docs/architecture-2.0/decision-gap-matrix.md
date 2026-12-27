@@ -1,13 +1,13 @@
 # Floom 2.0 Decision Gap Matrix
 
-> 阶段：Remediation Phase 0.4 — Owner Review & Architecture Contract Approval
+> 阶段：Remediation Phase 0.5 — Owner Decision & Scope Resolution（`OWNER_DECISIONS_MISSING`）
 > 核对日期：2026-12-28
-> 当前仓库：`main` @ `cf0f3d99`
+> 当前仓库：`main` @ `728600cf`（Phase 0.5 执行前）
 > 关联账本：[Floom 2.0 Owner Decision Ledger](../decisions/floom-2.0-decision-ledger.md)
 > 决策证据：[Phase 0.2 决策恢复证据](../decisions/phase-0.2-evidence.md)
 > 契约草案：[Architecture Contract 草案](./architecture-contract-draft.md)
 > 契约评审：[Architecture Contract Review 记录](./architecture-contract-review.md)
-> 审批记录：[Architecture Contract Approval 记录](./architecture-contract-approval.md)
+> 审批记录 / Phase 0.5 执行记录：[Architecture Contract Approval 记录](./architecture-contract-approval.md)
 
 ## 1. 方法与限制
 
@@ -20,26 +20,26 @@
 
 状态枚举：`Implemented / Partial / Stub / Planned / Unsupported / Not Audited / Unknown`。本阶段：Q1–Q239 `Unknown`；Q240–Q253 `Not Audited`。
 
-### 1.1 Phase 0.3 契约归属与 Phase 0.4 审阅状态（Q240–Q253）
+### 1.1 Phase 0.3 契约归属与 Phase 0.5 Owner Decision 状态（Q240–Q253）
 
-Phase 0.3 已将 Q241–Q245 新增归属到 AC-9–AC-13，并将 Q240–Q253 的 14 条决策分别映射到 AC-1–AC-13。Phase 0.4 已记录逐条 Owner Review：AC-1–AC-13 与 9 项派生解释均为 `暂缓（Owner 未裁决）`，未冻结；映射不等于实现批准。Q1–Q239 仍无决策条款映射，保持 `Unknown`。
+Phase 0.3 已将 Q241–Q245 新增归属到 AC-9–AC-13，并将 Q240–Q253 的 14 条决策分别映射到 AC-1–AC-13。Phase 0.4 已记录逐条 Owner Review 为暂缓；Phase 0.5 执行时未收到 Owner 逐条裁决，记录 `OWNER_DECISIONS_MISSING`，AC-1–AC-13、D-01–D-09 与五项 Scope Decisions 全部 `Deferred`，未冻结；映射不等于实现批准。Q1–Q239 仍无决策条款映射，保持 `Unknown`。
 
 | Q | 契约条款 | 归属审阅状态 |
 |---|---|---|
-| Q240 | AC-2 | Phase 0.4 暂缓；未冻结 |
-| Q241 | AC-9 | Phase 0.4 暂缓；未冻结 |
-| Q242 | AC-10 | Phase 0.4 暂缓；未冻结 |
-| Q243 | AC-11 | Phase 0.4 暂缓；未冻结 |
-| Q244 | AC-12 | Phase 0.4 暂缓；未冻结 |
-| Q245 | AC-13 | Phase 0.4 暂缓；未冻结 |
-| Q246 | AC-2 | Phase 0.4 暂缓；未冻结 |
-| Q247 | AC-1 | Phase 0.4 暂缓；未冻结 |
-| Q248 | AC-3 | Phase 0.4 暂缓；未冻结 |
-| Q249 | AC-4 | Phase 0.4 暂缓；未冻结 |
-| Q250 | AC-5 | Phase 0.4 暂缓；未冻结 |
-| Q251 | AC-6 | Phase 0.4 暂缓；未冻结 |
-| Q252 | AC-7 | Phase 0.4 暂缓；未冻结 |
-| Q253 | AC-8 | Phase 0.4 暂缓；未冻结 |
+| Q240 | AC-2 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
+| Q241 | AC-9 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
+| Q242 | AC-10 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
+| Q243 | AC-11 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
+| Q244 | AC-12 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
+| Q245 | AC-13 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
+| Q246 | AC-2 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
+| Q247 | AC-1 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
+| Q248 | AC-3 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
+| Q249 | AC-4 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
+| Q250 | AC-5 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
+| Q251 | AC-6 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
+| Q252 | AC-7 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
+| Q253 | AC-8 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
 
 ## 2. Q1–Q253 差异矩阵
 
@@ -284,20 +284,20 @@ Phase 0.3 已将 Q241–Q245 新增归属到 AC-9–AC-13，并将 Q240–Q253 �
 | Q237 | Unknown（无可靠历史原文） | Unknown（待可靠决策记录；不得用代码或推荐项反推） | Not Audited（未做实现核对；且无目标契约） | Unknown | Not Audited / 未映射 | Unknown（待目标契约） | Unknown（待目标契约） | Blocked — 待 Q1–Q239 可靠决策记录恢复 | High — 决策证据与实现证据均缺 |
 | Q238 | Unknown（无可靠历史原文） | Unknown（待可靠决策记录；不得用代码或推荐项反推） | Not Audited（未做实现核对；且无目标契约） | Unknown | Not Audited / 未映射 | Unknown（待目标契约） | Unknown（待目标契约） | Blocked — 待 Q1–Q239 可靠决策记录恢复 | High — 决策证据与实现证据均缺 |
 | Q239 | Unknown（无可靠历史原文） | Unknown（待可靠决策记录；不得用代码或推荐项反推） | Not Audited（未做实现核对；且无目标契约） | Unknown | Not Audited / 未映射 | Unknown（待目标契约） | Unknown（待目标契约） | Blocked — 待 Q1–Q239 可靠决策记录恢复 | High — 决策证据与实现证据均缺 |
-| Q240 | Conversation-Recovered（E1；Round 40；题目完整=是） | Q240-A：提前实现全部抽象（原始选择保留；按后轮 Q246-B 限定：契约优先、只实现 MVP 所需能力）（契约条款 AC-2；Phase 0.4 暂缓） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
-| Q241 | Conversation-Recovered（E1；Round 40；题目完整=是） | Q241-D：最小 Runtime 按需组合服务；以 Feature Graph、二进制与运行时成本验证无隐性依赖（契约条款 AC-9；Phase 0.4 暂缓） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
-| Q242 | Conversation-Recovered（E1；Round 40；题目完整=是） | Q242-D：区分 UI、资源、逻辑与原生代码变更；定义参考环境与场景，保留原目标并如实报告未达标项（契约条款 AC-10；Phase 0.4 暂缓） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
-| Q243 | Conversation-Recovered（E1；Round 40；题目完整=是） | Q243-D：共享应用语义、状态与契约；允许平台原生表现差异，以行为和语义测试为主（契约条款 AC-11；Phase 0.4 暂缓） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
-| Q244 | Conversation-Recovered（E1；Round 40；题目完整=是） | Q244-D：可机器读取的项目模型、诊断与验证工具；写入和执行受权限、范围、审批及审计约束（契约条款 AC-12；Phase 0.4 暂缓） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
-| Q245 | Conversation-Recovered（E1；Round 40；题目完整=是） | Q245-D：先审计现有实现和依赖，建立 Keep/Refactor/Replace/Remove 台账；关键选型经 PoC、ADR 和 Owner 批准（契约条款 AC-13；Phase 0.4 暂缓） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
-| Q246 | Conversation-Recovered（E1；Round 41；题目完整=是） | Q246-B：契约优先，提前定义完整架构与公共契约，但只实现 MVP 所需能力，不允许空实现冒充支持（对 Q240-A 的澄清）（契约条款 AC-2；Phase 0.4 暂缓） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
-| Q247 | Conversation-Recovered（E1；Round 42；题目完整=是） | Q247-D：独立 Floom 2.0 Vision；继承性能、低资源、开发体验、AI-first、正确性、安全和无障碍；废止冲突的 1.x 非目标，旧文档保留为历史基线（契约条款 AC-1；Phase 0.4 暂缓） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
-| Q248 | Conversation-Recovered（E1；Round 43；题目完整=是） | Q248-D：DOM/CSS 为语义 UI 主路径，Canvas/WebGPU 负责复杂绘制；现有 Canvas Backend 为过渡和特定场景实现（契约条款 AC-3；Phase 0.4 暂缓） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
-| Q249 | Conversation-Recovered（E1；Round 43；题目完整=是） | Q249-D：IDL 为契约事实来源，生成 C ABI、语言绑定及隔离域协议；现有 C ABI 作为一种 Backend 逐步迁移（契约条款 AC-4；Phase 0.4 暂缓） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
-| Q250 | Conversation-Recovered（E1；Round 43；题目完整=是） | Q250-D：按信任和风险分级；MVP 先验证可信 Provider 闭环；隔离执行域按平台能力分阶段实现；禁止把静态链接误称为沙箱（契约条款 AC-5；Phase 0.4 暂缓） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
-| Q251 | Conversation-Recovered（E1；Round 43；题目完整=是） | Q251-D：建立 WebView/Native Composition 能力矩阵；按真实 Provider 认证开放；缺失明确 Unsupported；不影响其他平台交付（契约条款 AC-6；Phase 0.4 暂缓） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
-| Q252 | Conversation-Recovered（E1；Round 43；题目完整=是） | Q252-D：优先 UI/资源更新和状态保留；逻辑代码按可证明安全边界分类；原生代码仍允许重建或重启（契约条款 AC-7；Phase 0.4 暂缓） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
-| Q253 | Conversation-Recovered（E1；Round 43；题目完整=是） | Q253-D：先稳定统一协议和桌面端，再按设备认证扩展移动与 Web；远程访问始终有认证、权限和生产禁用边界（契约条款 AC-8；Phase 0.4 暂缓） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
+| Q240 | Conversation-Recovered（E1；Round 40；题目完整=是） | Q240-A：提前实现全部抽象（原始选择保留；按后轮 Q246-B 限定：契约优先、只实现 MVP 所需能力）（契约条款 AC-2；Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
+| Q241 | Conversation-Recovered（E1；Round 40；题目完整=是） | Q241-D：最小 Runtime 按需组合服务；以 Feature Graph、二进制与运行时成本验证无隐性依赖（契约条款 AC-9；Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
+| Q242 | Conversation-Recovered（E1；Round 40；题目完整=是） | Q242-D：区分 UI、资源、逻辑与原生代码变更；定义参考环境与场景，保留原目标并如实报告未达标项（契约条款 AC-10；Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
+| Q243 | Conversation-Recovered（E1；Round 40；题目完整=是） | Q243-D：共享应用语义、状态与契约；允许平台原生表现差异，以行为和语义测试为主（契约条款 AC-11；Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
+| Q244 | Conversation-Recovered（E1；Round 40；题目完整=是） | Q244-D：可机器读取的项目模型、诊断与验证工具；写入和执行受权限、范围、审批及审计约束（契约条款 AC-12；Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
+| Q245 | Conversation-Recovered（E1；Round 40；题目完整=是） | Q245-D：先审计现有实现和依赖，建立 Keep/Refactor/Replace/Remove 台账；关键选型经 PoC、ADR 和 Owner 批准（契约条款 AC-13；Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
+| Q246 | Conversation-Recovered（E1；Round 41；题目完整=是） | Q246-B：契约优先，提前定义完整架构与公共契约，但只实现 MVP 所需能力，不允许空实现冒充支持（对 Q240-A 的澄清）（契约条款 AC-2；Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
+| Q247 | Conversation-Recovered（E1；Round 42；题目完整=是） | Q247-D：独立 Floom 2.0 Vision；继承性能、低资源、开发体验、AI-first、正确性、安全和无障碍；废止冲突的 1.x 非目标，旧文档保留为历史基线（契约条款 AC-1；Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
+| Q248 | Conversation-Recovered（E1；Round 43；题目完整=是） | Q248-D：DOM/CSS 为语义 UI 主路径，Canvas/WebGPU 负责复杂绘制；现有 Canvas Backend 为过渡和特定场景实现（契约条款 AC-3；Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
+| Q249 | Conversation-Recovered（E1；Round 43；题目完整=是） | Q249-D：IDL 为契约事实来源，生成 C ABI、语言绑定及隔离域协议；现有 C ABI 作为一种 Backend 逐步迁移（契约条款 AC-4；Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
+| Q250 | Conversation-Recovered（E1；Round 43；题目完整=是） | Q250-D：按信任和风险分级；MVP 先验证可信 Provider 闭环；隔离执行域按平台能力分阶段实现；禁止把静态链接误称为沙箱（契约条款 AC-5；Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
+| Q251 | Conversation-Recovered（E1；Round 43；题目完整=是） | Q251-D：建立 WebView/Native Composition 能力矩阵；按真实 Provider 认证开放；缺失明确 Unsupported；不影响其他平台交付（契约条款 AC-6；Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
+| Q252 | Conversation-Recovered（E1；Round 43；题目完整=是） | Q252-D：优先 UI/资源更新和状态保留；逻辑代码按可证明安全边界分类；原生代码仍允许重建或重启（契约条款 AC-7；Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
+| Q253 | Conversation-Recovered（E1；Round 43；题目完整=是） | Q253-D：先稳定统一协议和桌面端，再按设备认证扩展移动与 Web；远程访问始终有认证、权限和生产禁用边界（契约条款 AC-8；Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited（本轮仅恢复决策证据，未核对源码/测试/CI/设备） | Not Audited | Not Audited（禁止按目录名推断） | 待实现审计（不因决策恢复而启动） | 待审计（需 ADR/PoC 与后续决策） | Owner Review → 架构冻结前不得进入实现批准 | Unknown（实现证据未审计）；契约方向已恢复 |
 
 ## 3. 覆盖与统计
 
@@ -312,8 +312,8 @@ Phase 0.3 已将 Q241–Q245 新增归属到 AC-9–AC-13，并将 Q240–Q253 �
 | Implementation Status：Unknown | 239（Q1–Q239） |
 | Implementation Status：Implemented / Partial / Stub / Planned / Unsupported | 0 / 0 / 0 / 0 / 0 |
 | 已验证实现差距分析 | 0 |
-| Phase 0.3 契约条款覆盖 Q240–Q253 | 14 / 14（AC-1–AC-13；Phase 0.4 暂缓） |
-| 架构契约冻结 / 实施批准 | 未冻结 / 未批准（Phase 0.4 暂缓） |
+| Phase 0.3 契约条款覆盖 Q240–Q253 | 14 / 14（AC-1–AC-13；Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） |
+| 架构契约冻结 / 实施批准 | 未冻结 / 未批准（Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） |
 
 ## 4. Q240-A 与 Q246-B 的澄清关系（必须保留）
 
@@ -336,7 +336,7 @@ Phase 0.3 已将 Q241–Q245 新增归属到 AC-9–AC-13，并将 Q240–Q253 �
 
 ## 6. 解读与下一步
 1. 本矩阵不是开始架构重构或产品实现的批准；Q240–Q253 仅恢复到决策证据层，实现证据全部未审计。
-2. Q240–Q253 已形成 Architecture Contract 草案与 Phase 0.3 评审记录（见 [architecture-contract-draft.md](./architecture-contract-draft.md)、[architecture-contract-review.md](./architecture-contract-review.md)），但必须经 Owner Review 明确批准后才能冻结。
+2. Q240–Q253 已形成 Architecture Contract 草案与 Phase 0.3 评审记录（见 [architecture-contract-draft.md](./architecture-contract-draft.md)、[architecture-contract-review.md](./architecture-contract-review.md)）；Phase 0.5 记录 `OWNER_DECISIONS_MISSING`，必须经 Owner Review 明确批准后才能冻结。
 3. Q1–Q239 继续保留 Unknown，直到找到可靠历史对话记录；不得用 Q240–Q253 的选择、代码现状或推荐项自动补全。
 4. 在 Owner Review 通过并完成架构冻结之后，下一步才对 Q240–Q253 逐条执行源码/测试/CI/设备实现审计，先填 `Implementation Evidence`，再更新 `Implementation Status`；在此之前保持全部 `Not Audited`。
 5. Phase 1–5 工作不重复实施，也不误标为 Q1–Q253 结果；对 Q 实现差距的判断必须有实际代码与验证证据。
