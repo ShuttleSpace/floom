@@ -1,7 +1,8 @@
 # Floom 2.0 Owner Decision Ledger
 > 阶段：Remediation Phase 0.5 — Owner Decision & Scope Resolution（`OWNER_DECISIONS_MISSING`）
 > 核对日期：2026-12-28
-> 当前仓库：`main` @ `728600cf`（Phase 0.5 执行前）
+> Phase 0.5 执行基线：`main` @ `728600cf`
+> Phase 0.5 结果提交：`2093e27d`
 > 关联证据：[Phase 0.2 决策恢复证据](./phase-0.2-evidence.md)
 > 关联契约草案：[Architecture Contract 草案](../architecture-2.0/architecture-contract-draft.md)
 > 契约评审：[Phase 0.3 契约评审记录](../architecture-2.0/architecture-contract-review.md)

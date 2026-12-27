@@ -2,7 +2,8 @@
 
 > 阶段：Remediation Phase 0.5 — Owner Decision & Scope Resolution
 > 记录日期：2026-12-28
-> 仓库基线：`main` @ `728600cf`（Phase 0.5 执行前）
+> Phase 0.5 执行基线：`main` @ `728600cf`
+> Phase 0.5 结果提交：`2093e27d`
 > Owner 输入状态：`OWNER_DECISIONS_MISSING`
 > 评审状态：**Owner Review Incomplete / 未冻结**
 > Phase 0.4 历史记录：本文件 §1–§7（保留原结论，不重写）
@@ -106,7 +107,8 @@ Owner 需对下表逐项给出明确结论后，方可形成冻结决定：
 ## 8. Phase 0.5 — Owner Decision & Scope Resolution（输入缺失）
 
 > 执行日期：2026-12-28
-> 仓库基线：`main` @ `728600cf`（Phase 0.5 执行前）
+> Phase 0.5 执行基线：`main` @ `728600cf`
+> Phase 0.5 结果提交：`2093e27d`
 > 输入状态：`OWNER_DECISIONS_MISSING`
 > 最终冻结决定：**Not Frozen**
 > 本阶段未修改任何产品实现；未将 Phase 0.5.1 Prompt 修订或任何 Agent/审阅建议视为 Owner 批准。
@@ -124,54 +126,56 @@ Owner 需对下表逐项给出明确结论后，方可形成冻结决定：
 
 ### 8.2 AC-1–AC-13 Owner Verdict
 
-| Item | Evidence | Owner Verdict | Approved/Modified Text | Reason / Boundary | Source |
-|---|---|---|---|---|---|
-| AC-1 | Q247-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-1 裁决）；unblock criteria: Owner 提供可追溯的 AC-1 裁决 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| AC-2 | Q240-A；Q246-B（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-2 裁决）；unblock criteria: Owner 提供可追溯的 AC-2 裁决 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| AC-3 | Q248-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-3 裁决）；unblock criteria: Owner 提供可追溯的 AC-3 裁决 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| AC-4 | Q249-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-4 裁决）；unblock criteria: Owner 提供可追溯的 AC-4 裁决 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| AC-5 | Q250-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-5 裁决）；unblock criteria: Owner 提供可追溯的 AC-5 裁决 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| AC-6 | Q251-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-6 裁决）；unblock criteria: Owner 提供可追溯的 AC-6 裁决 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| AC-7 | Q252-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-7 裁决）；unblock criteria: Owner 提供可追溯的 AC-7 裁决 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| AC-8 | Q253-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-8 裁决）；unblock criteria: Owner 提供可追溯的 AC-8 裁决 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| AC-9 | Q241-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-9 裁决）；unblock criteria: Owner 提供可追溯的 AC-9 裁决 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| AC-10 | Q242-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-10 裁决）；unblock criteria: Owner 提供可追溯的 AC-10 裁决 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| AC-11 | Q243-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-11 裁决）；unblock criteria: Owner 提供可追溯的 AC-11 裁决 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| AC-12 | Q244-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-12 裁决）；unblock criteria: Owner 提供可追溯的 AC-12 裁决 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| AC-13 | Q245-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-13 裁决）；unblock criteria: Owner 提供可追溯的 AC-13 裁决 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
+| Item | Evidence | Owner Verdict | Approved/Modified Text | Reason / Boundary | Source Status | Source Reference |
+|---|---|---|---|---|---|---|
+| AC-1 | Q247-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-1 裁决）；unblock criteria: Owner 提供可追溯的 AC-1 裁决 | Missing | — |
+| AC-2 | Q240-A；Q246-B（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-2 裁决）；unblock criteria: Owner 提供可追溯的 AC-2 裁决 | Missing | — |
+| AC-3 | Q248-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-3 裁决）；unblock criteria: Owner 提供可追溯的 AC-3 裁决 | Missing | — |
+| AC-4 | Q249-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-4 裁决）；unblock criteria: Owner 提供可追溯的 AC-4 裁决 | Missing | — |
+| AC-5 | Q250-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-5 裁决）；unblock criteria: Owner 提供可追溯的 AC-5 裁决 | Missing | — |
+| AC-6 | Q251-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-6 裁决）；unblock criteria: Owner 提供可追溯的 AC-6 裁决 | Missing | — |
+| AC-7 | Q252-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-7 裁决）；unblock criteria: Owner 提供可追溯的 AC-7 裁决 | Missing | — |
+| AC-8 | Q253-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-8 裁决）；unblock criteria: Owner 提供可追溯的 AC-8 裁决 | Missing | — |
+| AC-9 | Q241-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-9 裁决）；unblock criteria: Owner 提供可追溯的 AC-9 裁决 | Missing | — |
+| AC-10 | Q242-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-10 裁决）；unblock criteria: Owner 提供可追溯的 AC-10 裁决 | Missing | — |
+| AC-11 | Q243-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-11 裁决）；unblock criteria: Owner 提供可追溯的 AC-11 裁决 | Missing | — |
+| AC-12 | Q244-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-12 裁决）；unblock criteria: Owner 提供可追溯的 AC-12 裁决 | Missing | — |
+| AC-13 | Q245-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-13 裁决）；unblock criteria: Owner 提供可追溯的 AC-13 裁决 | Missing | — |
 
 ### 8.3 D-01–D-09 处置与 Owner Verdict
 
-| Item | Related AC | Derived content (Phase 0.4) | Disposition | Final Text / Destination | Owner Verdict | Source |
-|---|---|---|---|---|---|---|
-| D-01 | AC-1 | 具体目标调整须待后续 Owner 决策或 ADR | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-01 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| D-02 | AC-2 | `Supported/Implemented` 声明必须有真实实现与验收证据 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-02 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| D-03 | AC-3 | 保留 Canvas Backend 不得等同于已交付 Web 主路径 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-03 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| D-04 | AC-3 | Web Renderer 契约测试围绕语义、可访问性、状态和交互证据设计 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-04 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| D-05 | AC-4 | 避免手写多地漂移的契约并进行生成一致性验证 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-05 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| D-06 | AC-5 | 隔离执行域分阶段实现，不得提前承诺尚未落地隔离 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-06 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| D-07 | AC-6 | 认证需覆盖平台、实现证据和验证等级 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-07 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| D-08 | AC-7 | 现有重启式 `--watch` 不得等同于状态保留热重载 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-08 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| D-09 | AC-8 | 不得自行发明默认端口、令牌流程或权限列表 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-09 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
+| Item | Related AC | Derived content (Phase 0.4) | Disposition | Final Text / Destination | Owner Verdict | Source Status | Source Reference |
+|---|---|---|---|---|---|---|---|
+| D-01 | AC-1 | 具体目标调整须待后续 Owner 决策或 ADR | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-01 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
+| D-02 | AC-2 | `Supported/Implemented` 声明必须有真实实现与验收证据 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-02 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
+| D-03 | AC-3 | 保留 Canvas Backend 不得等同于已交付 Web 主路径 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-03 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
+| D-04 | AC-3 | Web Renderer 契约测试围绕语义、可访问性、状态和交互证据设计 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-04 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
+| D-05 | AC-4 | 避免手写多地漂移的契约并进行生成一致性验证 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-05 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
+| D-06 | AC-5 | 隔离执行域分阶段实现，不得提前承诺尚未落地隔离 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-06 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
+| D-07 | AC-6 | 认证需覆盖平台、实现证据和验证等级 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-07 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
+| D-08 | AC-7 | 现有重启式 `--watch` 不得等同于状态保留热重载 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-08 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
+| D-09 | AC-8 | 不得自行发明默认端口、令牌流程或权限列表 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-09 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
 
 ### 8.4 Scope Decisions
 
-| Scope Item | Required fixed content | Owner Decision | Boundary / Out of Scope | Source |
-|---|---|---|---|---|
-| `AC scope` | AC-1–AC-13 是否全部纳入本次契约范围；每项与 Q240–Q253 的映射是否有效 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC scope 裁决）；unblock criteria: Owner 确认 AC 范围与映射 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| `MVP boundary` | 依 Q246-B：完整架构与公共契约先定义；MVP 只实现真实需要的能力；禁止空实现/占位/虚假支持 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 MVP boundary 裁决）；unblock criteria: Owner 确认 MVP 边界 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| `Deferred mechanisms` | AC-9–AC-13 的机制细节、D-04/D-05/D-07 等仍待 ADR/PoC 的内容，列出未批准机制清单 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 Deferred mechanisms 裁决）；unblock criteria: Owner 确认暂缓机制清单 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| `Historical decisions` | Q1–Q239 的 Decision Evidence 与 Implementation Status 继续保持 `Unknown`；不得用作契约依据，也不得因本阶段文档工作被补写 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 Historical decisions 范围裁决）；unblock criteria: Owner 确认该历史决策边界 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
-| `Implementation boundary` | Implementation Evidence 在 Q1–Q253 全部保持 `Not Audited`；Implementation Status 在 Q1–Q239 保持 `Unknown`、Q240–Q253 保持 `Not Audited`；本阶段不批准任何 Runtime/Renderer/Plugin/Platform 实现 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 Implementation boundary 范围裁决）；unblock criteria: Owner 确认该实现边界 | 无 Owner 裁决输入（OWNER_DECISIONS_MISSING） |
+| Scope Item | Required fixed content | Owner Decision | Boundary / Out of Scope | Source Status | Source Reference | Blocker / Unblock Criteria |
+|---|---|---|---|---|---|---|
+| `AC scope` | AC-1–AC-13 是否全部纳入本次契约范围；每项与 Q240–Q253 的映射是否有效 | Deferred | Not specified — Owner input missing | Missing | — | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC scope 裁决）；unblock criteria: Owner 确认 AC 范围与映射 |
+| `MVP boundary` | 依 Q246-B：完整架构与公共契约先定义；MVP 只实现真实需要的能力；禁止空实现/占位/虚假支持 | Deferred | Not specified — Owner input missing | Missing | — | blocking reason: OWNER_DECISIONS_MISSING（未提供 MVP boundary 裁决）；unblock criteria: Owner 确认 MVP 边界 |
+| `Deferred mechanisms` | AC-9–AC-13 的机制细节、D-04/D-05/D-07 等仍待 ADR/PoC 的内容，列出未批准机制清单 | Deferred | Not specified — Owner input missing | Missing | — | blocking reason: OWNER_DECISIONS_MISSING（未提供 Deferred mechanisms 裁决）；unblock criteria: Owner 确认暂缓机制清单 |
+| `Historical decisions` | Q1–Q239 的 Decision Evidence 与 Implementation Status 继续保持 `Unknown`；不得用作契约依据，也不得因本阶段文档工作被补写 | Deferred | Not specified — Owner input missing | Missing | — | blocking reason: OWNER_DECISIONS_MISSING（未提供 Historical decisions 范围裁决）；unblock criteria: Owner 确认该历史决策边界 |
+| `Implementation boundary` | Implementation Evidence 在 Q1–Q253 全部保持 `Not Audited`；Implementation Status 在 Q1–Q239 保持 `Unknown`、Q240–Q253 保持 `Not Audited`；本阶段不批准任何 Runtime/Renderer/Plugin/Platform 实现 | Deferred | Not specified — Owner input missing | Missing | — | blocking reason: OWNER_DECISIONS_MISSING（未提供 Implementation boundary 范围裁决）；unblock criteria: Owner 确认该实现边界 |
+
+缺少 Owner 输入时，`Boundary / Out of Scope` 记录为 `Not specified — Owner input missing`，不将阻塞原因或解锁条件当作已确认范围；阻塞原因与解锁条件单独记录在 `Blocker / Unblock Criteria`。AC 与 D 表格的来源拆分为 `Source Status` 与 `Source Reference`，其中 `Missing` / `—` 表示没有 Owner 裁决来源，并非伪造来源引用。
 
 ### 8.5 冻结验收结果
 
 | Gate | Result | Evidence / Blocker |
 |---|---|---|
-| G1 | FAIL | AC-1–AC-13 全为 `Deferred`，无 Owner 明确的 `Approved` / `Modified` 裁决及 `Source` |
+| G1 | FAIL | AC-1–AC-13 全为 `Deferred`，无 Owner 明确的 `Approved` / `Modified` 裁决及 `Source Status` / `Source Reference` |
 | G2 | PASS | 无 `Modified` 项，无待确认最终文字；不抵消 G1 FAIL |
 | G3 | FAIL | D-01–D-09 全为 `Deferred`，无 Owner 明确处置及条款/ADR/PoC/删除去向 |
-| G4 | FAIL | 五项 Scope Decisions 均为 `Deferred`，缺少 Owner Decision 与 Source，不能由 Agent 推断确认 |
+| G4 | FAIL | 五项 Scope Decisions 均为 `Deferred`，`Boundary / Out of Scope` 为 `Not specified — Owner input missing`，`Source Status` 为 `Missing`，不能由 Agent 推断确认 |
 | G5 | PASS | Decision Evidence / Implementation Evidence / Implementation Status 口径未改写，见 §8.6 |
 | G6 | FAIL | 未提供 Owner 明确冻结授权 |
 | G7 | PASS | 文档链接目标存在、Markdown 表格列数一致、`git diff --check` 通过 |
@@ -196,4 +200,4 @@ Owner 需对下表逐项给出明确结论后，方可形成冻结决定：
 
 ### 8.7 后续输入要求
 
-Owner 必须提供可追溯的逐条裁决后才能重新执行冻结验收：AC-1–AC-13 的 `Approved` / `Modified` / `Deferred`，D-01–D-09 的 `Disposition` 与 `Owner Verdict`，五项 Scope Decisions 的 `Owner Decision` / `Boundary / Out of Scope` / `Source`，以及单独的冻结授权。Phase 0.5.1 Prompt 修订本身不构成任何 AC 批准。
+Owner 必须提供可追溯的逐条裁决后才能重新执行冻结验收：AC-1–AC-13 的 `Approved` / `Modified` / `Deferred` 及 `Source Status` / `Source Reference`，D-01–D-09 的 `Disposition` / `Owner Verdict` 及 `Source Status` / `Source Reference`，五项 Scope Decisions 的 `Owner Decision` / `Boundary / Out of Scope` / `Source Status` / `Source Reference`，以及单独的冻结授权。Phase 0.5.1 Prompt 修订本身不构成任何 AC 批准。

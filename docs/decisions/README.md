@@ -2,7 +2,8 @@
 
 > 阶段：Remediation Phase 0.5 — Owner Decision & Scope Resolution（`OWNER_DECISIONS_MISSING`）
 > 核对日期：2026-12-28
-> 当前分支与提交：`main` @ `728600cf`（Phase 0.5 执行前，不改产品实现）
+> Phase 0.5 执行基线：`main` @ `728600cf`
+> Phase 0.5 结果提交：`2093e27d`
 > Phase 0.3 评审：[Architecture Contract Review 记录](../architecture-2.0/architecture-contract-review.md)
 > Phase 0.4 审批 / Phase 0.5 执行：[Architecture Contract Approval 记录](../architecture-2.0/architecture-contract-approval.md)
 

@@ -3,7 +3,8 @@
 > 阶段：Remediation Phase 0.5 — Owner Decision & Scope Resolution（输入缺失）
 > 状态：**DRAFT v0.3 / Owner Review Incomplete / 未冻结**
 > 评审日期：2026-12-28
-> 仓库基线：`main` @ `728600cf`（Phase 0.5 执行前，不修改产品实现）
+> Phase 0.5 执行基线：`main` @ `728600cf`（不修改产品实现）
+> Phase 0.5 结果提交：`2093e27d`
 > Owner 输入状态：`OWNER_DECISIONS_MISSING`
 > Phase 0.5 执行记录：[architecture-contract-approval.md](./architecture-contract-approval.md) §8
 > Phase 0.3 评审记录：[architecture-contract-review.md](./architecture-contract-review.md)
@@ -17,7 +18,7 @@
 - 本草案以已恢复且证据等级为 `E1` 的 **Q240–Q253（14 条）** 为直接依据；Q240-A 保留原始选择，其与 Q246-B 的澄清关系按证据纳入 §3.2。
 - Phase 0.3 将此前未归属的 **Q241–Q245** 分别归入 AC-9–AC-13（见 [architecture-contract-review.md](./architecture-contract-review.md)）；这 5 条与 AC-1–AC-8 的交叉关系只在草案中记录，尚未完成 Owner Review。Phase 0.4 已逐条记录 AC-1–AC-13 与派生解释的审阅建议及 Owner 暂缓结果。Phase 0.5 执行时未提供 Owner 裁决输入：`OWNER_DECISIONS_MISSING`，AC-1–AC-13、D-01–D-09 与五项 Scope Decisions 全部为 `Deferred`，未冻结（见 [architecture-contract-approval.md](./architecture-contract-approval.md) §8）。
 - Q1–Q239 在本阶段仍为 `Unknown`，不用于推导任何架构条款、性能数值、平台承诺、语言/库选型或实现顺序。
-- 本草案**不是实现批准**、不是已冻结架构、也不宣称任何实现状态。实现状态列在账本与矩阵中保持 `Not Audited`，后续必须由源码、测试、CI 和平台设备证据确认。
+- 本草案**不是实现批准**、不是已冻结架构，也不宣称任何实现状态。Implementation Evidence 在 Q1–Q253 全部保持 `Not Audited`；Implementation Status 在 Q1–Q239 保持 `Unknown`，在 Q240–Q253 保持 `Not Audited`。后续状态必须由源码、测试、CI 和平台设备证据确认。
 - 本草案不替代 1.x 文档的历史价值；依 Q247-D，1.x 文档保留为历史基线，与 2.0 方向冲突的旧非目标不再构成 2.0 规范性约束。
 - 所有具体技术机制、接口语法、阶段计划和数值阈值必须经过 Owner Review、ADR/PoC 与进一步证据，不能从本草案自行补全。
 
