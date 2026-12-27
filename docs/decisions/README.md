@@ -85,6 +85,7 @@ Phase 0.1 保留，但其「Q1–Q253 全部 Unknown」的结论已按 Phase 0.2
 - [Architecture Contract 草案](../architecture-2.0/architecture-contract-draft.md)
 - [Phase 0.3 Architecture Contract Review 记录](../architecture-2.0/architecture-contract-review.md)
 - [Phase 0.4 Architecture Contract Owner Review & Approval 记录](../architecture-2.0/architecture-contract-approval.md)
+- [Phase 0.5 Coding Agent Prompt](../architecture-2.0/phase-0.5-coding-agent-prompt.md)
 - [Remediation Phase 1–5 状态核对](../architecture-2.0/remediation-status.md)
 - [仓库基线审计 2026-12](../audits/2026-12.md)
 

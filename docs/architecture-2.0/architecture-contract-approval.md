@@ -6,6 +6,7 @@
 > 评审状态：**Owner Review Incomplete / 未冻结**
 > 契约草案：[architecture-contract-draft.md](./architecture-contract-draft.md)
 > Phase 0.3 评审记录：[architecture-contract-review.md](./architecture-contract-review.md)
+> Phase 0.5 执行提示词：[phase-0.5-coding-agent-prompt.md](./phase-0.5-coding-agent-prompt.md)
 > 决策证据：[phase-0.2-evidence.md](../decisions/phase-0.2-evidence.md)
 > 决策账本：[floom-2.0-decision-ledger.md](../decisions/floom-2.0-decision-ledger.md)
 > 差距矩阵：[decision-gap-matrix.md](./decision-gap-matrix.md)
@@ -79,6 +80,8 @@ Phase 0.4 逐条记录 AC-1–AC-13 及 Phase 0.3 标记的派生解释的 Owner
 架构契约继续保持 `DRAFT v0.3 / Owner Review Incomplete / 未冻结`。
 
 ## 6. Owner 后续动作与冻结条件
+
+> Phase 0.5 执行格式见 [phase-0.5-coding-agent-prompt.md](./phase-0.5-coding-agent-prompt.md)。
 
 Owner 需对下表逐项给出明确结论后，方可形成冻结决定：
 
