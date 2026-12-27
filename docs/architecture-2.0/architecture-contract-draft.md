@@ -1,10 +1,11 @@
 # Floom 2.0 Architecture Contract 草案
 
-> 阶段：Remediation Phase 0.3 — Architecture Contract Review & Reconciliation
-> 状态：**DRAFT v0.3 / Owner Review Ready / 未冻结**
+> 阶段：Remediation Phase 0.4 — Owner Review & Architecture Contract Approval
+> 状态：**DRAFT v0.3 / Owner Review Incomplete / 未冻结**
 > 评审日期：2026-12-28
-> 仓库基线：`main` @ `6da37c99`（文档修改，不修改产品实现）
-> 评审记录：[architecture-contract-review.md](./architecture-contract-review.md)
+> 仓库基线：`main` @ `cf0f3d99`（文档审阅记录，不修改产品实现）
+> Phase 0.3 评审记录：[architecture-contract-review.md](./architecture-contract-review.md)
+> Phase 0.4 审批记录：[architecture-contract-approval.md](./architecture-contract-approval.md)
 > 决策证据：[Phase 0.2 决策恢复证据](../decisions/phase-0.2-evidence.md)
 > 决策账本：[Floom 2.0 Owner Decision Ledger](../decisions/floom-2.0-decision-ledger.md)
 > 差距矩阵：[Decision Gap Matrix](./decision-gap-matrix.md)
@@ -12,7 +13,7 @@
 ## 1. 起草范围与效力
 
 - 本草案以已恢复且证据等级为 `E1` 的 **Q240–Q253（14 条）** 为直接依据；Q240-A 保留原始选择，其与 Q246-B 的澄清关系按证据纳入 §3.2。
-- Phase 0.3 将此前未归属的 **Q241–Q245** 分别归入 AC-9–AC-13（见 [architecture-contract-review.md](./architecture-contract-review.md)）；这 5 条与 AC-1–AC-8 的交叉关系只在草案中记录，尚未完成 Owner Review。
+- Phase 0.3 将此前未归属的 **Q241–Q245** 分别归入 AC-9–AC-13（见 [architecture-contract-review.md](./architecture-contract-review.md)）；这 5 条与 AC-1–AC-8 的交叉关系只在草案中记录，尚未完成 Owner Review。Phase 0.4 已逐条记录 AC-1–AC-13 与派生解释的审阅建议及 Owner 暂缓结果（见 [architecture-contract-approval.md](./architecture-contract-approval.md)）。
 - Q1–Q239 在本阶段仍为 `Unknown`，不用于推导任何架构条款、性能数值、平台承诺、语言/库选型或实现顺序。
 - 本草案**不是实现批准**、不是已冻结架构、也不宣称任何实现状态。实现状态列在账本与矩阵中保持 `Not Audited`，后续必须由源码、测试、CI 和平台设备证据确认。
 - 本草案不替代 1.x 文档的历史价值；依 Q247-D，1.x 文档保留为历史基线，与 2.0 方向冲突的旧非目标不再构成 2.0 规范性约束。
@@ -147,7 +148,7 @@
 | Q1–Q239 决策内容 | `Unknown` | 不得用推荐项、现有代码、文件名或路线图补全；涉及这些 Q 的实现规范不得以本草案名义推进 |
 | Q240–Q253 契约归属 | Phase 0.3 已归入 AC-1–AC-13（见评审记录） | 归属与边界仍待 Owner Review；不得把草案审批当成 Owner 已批准 |
 | Q241–Q245 新增条款 | AC-9–AC-13 | 只复述 Owner 选项范围；具体机制、阈值与实施计划未定 |
-| Owner Review / 架构冻结 | `Owner Review Pending` / `未冻结` | 未经 Owner 明确批准不得冻结、不得开始实现审计规划或产品实现 |
+| Owner Review / 架构冻结 | `Owner Review Incomplete / 未冻结`（Phase 0.4：AC-1–AC-13 与派生解释均暂缓） | 未经 Owner 逐条明确批准不得冻结、不得开始实现审计规划或产品实现 |
 | Web Renderer 机制 | 仅方向确定 | 需具体设计、语义/行为验收与 PoC |
 | Plugin IDL 语法与生成链 | 仅方向确定 | 需 ADR/PoC；不得宣称生成链已实现 |
 | 隔离执行域与信任分级 | 仅原则确定 | 需威胁建模、安全验证与平台能力证据 |
@@ -157,7 +158,7 @@
 
 ## 5. Owner Review 与冻结门槛
 
-本草案**尚未完成 Owner Review，尚未冻结**。Phase 0.3 评审记录给出了 Q241–Q245 的归属与 AC-1–AC-8 边界审阅意见，但 Owner 批准仍是独立门禁：
+本草案**尚未完成 Owner Review，尚未冻结**。Phase 0.3 评审记录给出了 Q241–Q245 的归属与 AC-1–AC-8 边界审阅意见；Phase 0.4 已记录 AC-1–AC-13 及 9 项派生解释的暂缓结果并决定不冻结，Owner 批准仍是独立门禁：
 
 1. Owner 审阅并确认 AC-1–AC-13 的语义、边界、Q240-A/Q246-B 的关系，以及评审记录中标记为待确认的派生措辞。
 2. 对需要技术验证的契约项形成 ADR/PoC 计划；未验证项保持 `待验证`，不得暗中写成已实现或已选型。
@@ -172,4 +173,5 @@
 - 决策账本：[floom-2.0-decision-ledger.md](../decisions/floom-2.0-decision-ledger.md)
 - 差距矩阵：[decision-gap-matrix.md](./decision-gap-matrix.md)
 - Phase 0.3 契约评审记录：[architecture-contract-review.md](./architecture-contract-review.md)
+- Phase 0.4 Owner Review & Approval 记录：[architecture-contract-approval.md](./architecture-contract-approval.md)
 - Phase 0.1 历史核对与 remediation 证据：[remediation-status.md](./remediation-status.md)

@@ -4,6 +4,7 @@
 > 评审日期：2026-12-28
 > 当前仓库基线：`main` @ `6da37c99`
 > 评审状态：**Owner Review Pending / 未冻结**
+> Phase 0.4 审批记录：[architecture-contract-approval.md](./architecture-contract-approval.md)（Owner 逐条裁决待提供，未冻结）
 > 契约草案：[architecture-contract-draft.md](./architecture-contract-draft.md)
 > 决策证据：[phase-0.2-evidence.md](../decisions/phase-0.2-evidence.md)
 > 决策账本：[floom-2.0-decision-ledger.md](../decisions/floom-2.0-decision-ledger.md)
