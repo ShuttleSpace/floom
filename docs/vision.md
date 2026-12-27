@@ -28,6 +28,10 @@
 | gpui/gpui-kit | hybrid immediate+retained、75+ 组件 | 保留模式 + 设计系统三套 | 有 |
 | rinf | 零拷贝、零隐藏线程 | 帧队列有界、无后台隐藏线程 | 有 |
 | [tessera](https://github.com/tessera-ui/tessera) | 文件与代码组织：`src/name.rs` 禁用 `mod.rs`、每层一个职责 crate、`AGENTS.md` + 随 CLI 分发的 skill、错误码各有文档、依赖版本策略写进 `Cargo.toml` 注释、`scripts/check-imports.rs` 拒跨设计系统引用 | 29 个 `mod.rs` 全部改成 `name.rs` + `just gate module-paths`；根 `AGENTS.md`；`Cargo.toml` 依赖策略注释；`floom skill` / `floom errors` 随 CLI 内嵌 | 组织/注释/技能/错误码均有 |
+| [CPUI](https://cpui.io/zh-cn/)|||
+| [gpui-fast](https://github.com/longbridge/gpui-fast)|||
+| [mygo](https://github.com/egoist/mygo)|||
+| [nsgo](https://github.com/nsgo-dev/nsgo)|||
 
 ## 当前状态（2026-12-18 1.0 收尾快照）
 
