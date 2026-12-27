@@ -1,8 +1,9 @@
 # Floom 2.0 决策索引
 
-> 阶段：Remediation Phase 0.2 — Decision Recovery & Architecture Contract Reconciliation  
-> 核对日期：2026-12-27  
-> 当前分支与提交：`main` @ `a5750069`（文档修订，不改产品实现）
+> 阶段：Remediation Phase 0.3 — Architecture Contract Review & Reconciliation
+> 核对日期：2026-12-28
+> 当前分支与提交：`main` @ `6da37c99`（文档修订，不改产品实现）
+> Phase 0.3 评审：[Architecture Contract Review 记录](../architecture-2.0/architecture-contract-review.md)
 
 ## 1. 证据声明（必须先读）
 
@@ -45,7 +46,7 @@ Phase 0.1 保留，但其「Q1–Q253 全部 Unknown」的结论已按 Phase 0.2
 |---|---|---|---|
 | Product Vision | Q247-D | Conversation-Recovered (E1) | 独立 Floom 2.0 Vision，旧文档为历史基线 |
 | Architecture Contract & MVP 范围 | Q240-A、Q246-B | Conversation-Recovered (E1) | Q246-B 澄清 Q240-A：契约优先，只实现 MVP 需要的能力；禁止空实现冒充支持 |
-| Runtime / 工程质量边界 | Q241–Q245 | Conversation-Recovered (E1) | 最小 Runtime、反馈目标、Native/Web 语义一致性、AI 安全边界、源码审计与选型 |
+| Runtime / 工程质量边界 | Q241–Q245 | Conversation-Recovered (E1) | 最小 Runtime、反馈目标、Native/Web 语义一致性、AI 安全边界、源码审计与选型；已归属 AC-9–AC-13（Owner Review Pending） |
 | Renderer | Q248-D | Conversation-Recovered (E1) | Web 语义 UI 主路径 DOM/CSS；Canvas/WebGPU 复杂绘制 |
 | Plugin / Security | Q249-D、Q250-D | Conversation-Recovered (E1) | IDL 契约来源；分级信任与分阶段隔离执行 |
 | Platform / Native Composition | Q251-D | Conversation-Recovered (E1) | 能力矩阵与真实 Provider 认证；缺失明确 Unsupported |
@@ -70,6 +71,8 @@ Phase 0.1 保留，但其「Q1–Q253 全部 Unknown」的结论已按 Phase 0.2
 | 恢复题目完整性（标题 + 4 选项 + Owner 回答） | 14 / 14 |
 | 实现证据已审计 | 0 / 253 |
 | Q240–Q253 实现状态 | `Not Audited`（14 / 14） |
+| Phase 0.3 契约条款覆盖 | Q240–Q253 → AC-1–AC-13（14 / 14；归属待 Owner Review，未冻结） |
+| 架构契约冻结 / 实施批准 | 未冻结 / 未批准（Owner Review Pending） |
 | Q1–Q239 决策/实现状态 | `Unknown`（239 / 239） |
 | 架构冻结 / 进入实施批准 | 未批准；先 Owner Review，再冻结 |
 
@@ -79,6 +82,7 @@ Phase 0.1 保留，但其「Q1–Q253 全部 Unknown」的结论已按 Phase 0.2
 - [Floom 2.0 决策账本](./floom-2.0-decision-ledger.md)
 - [Decision Gap Matrix](../architecture-2.0/decision-gap-matrix.md)
 - [Architecture Contract 草案](../architecture-2.0/architecture-contract-draft.md)
+- [Phase 0.3 Architecture Contract Review 记录](../architecture-2.0/architecture-contract-review.md)
 - [Remediation Phase 1–5 状态核对](../architecture-2.0/remediation-status.md)
 - [仓库基线审计 2026-12](../audits/2026-12.md)
 
