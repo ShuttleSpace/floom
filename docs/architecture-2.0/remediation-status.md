@@ -2,7 +2,7 @@
 
 > 阶段：Floom 2.0 Phase 0.1（证据复核部分）
 > 历史核对日期：2026-12-27
-> 阶段说明（2026-12-28，Phase 0.3 文档修订）：本文保留为 Phase 0.1 历史快照，不重写当时核对结论。后续 Phase 0.2 已从原始对话响应恢复 Q240–Q253（E1），Phase 0.3 已将其归属 AC-1–AC-13 并形成 [契约评审记录](./architecture-contract-review.md) 与草案；Q1–Q239 仍为 `Unknown`，架构契约裁决已记录，`G6 Freeze Authorization Pending / 未冻结`。Phase 0.4 已将 AC-1–AC-13 与 9 项派生解释记录为暂缓并决定不冻结；Phase 0.5 已记录 Owner Adjudication（2026-12-28）：AC-1–AC-13 为 9 Approved / 4 Modified，D-01–D-09 为 7 Approved / 2 Modified（D-04、D-05 移入 ADR/PoC），五项 Scope Decisions 均为 Approved；G6 FAIL（Owner Freeze Authorization Missing），仍未冻结（[审批记录](./architecture-contract-approval.md) §8）。当前状态以 [决策账本](../decisions/floom-2.0-decision-ledger.md)、[差距矩阵](./decision-gap-matrix.md)、[评审记录](./architecture-contract-review.md) 和 [审批记录](./architecture-contract-approval.md) 为准。
+> 阶段说明（2026-12-28，Phase 0.3 文档修订）：本文保留为 Phase 0.1 历史快照，不重写当时核对结论。后续 Phase 0.2 已从原始对话响应恢复 Q240–Q253（E1），Phase 0.3 已将其归属 AC-1–AC-13 并形成 [契约评审记录](./architecture-contract-review.md) 与草案；Q1–Q239 仍为 `Unknown`，Architecture Contract v1 已冻结（G6 PASS，范围限定）。Phase 0.4 记录为暂缓；Phase 0.5 记录 Owner Adjudication 并于 2026-12-28 获得独立冻结授权（“授权冻结。”）；Architecture Contract v1 已冻结（G6 PASS，范围限定），见 [冻结记录](./architecture-contract-freeze.md) 与 [审批记录](./architecture-contract-approval.md) §9。当前状态以 [决策账本](../decisions/floom-2.0-decision-ledger.md)、[差距矩阵](./decision-gap-matrix.md)、[冻结记录](./architecture-contract-freeze.md) 和 [审批记录](./architecture-contract-approval.md) 为准。
 > 历史记录：`docs/audits/2026-12.md`（文件共 540 行）
 > 当前仓库：`main` @ `a5750069`；跟踪分支 `github/main` 领先 13 个提交
 > 计数规则：本文只记录**本轮能够核对的状态**；“Implemented”指关键产物和提交仍存在且源码入口可定位，不代表本轮重新执行了全部测试或设备验证。
@@ -116,7 +116,7 @@
 - 未在当前 HEAD 重新运行 `scripts/gate.sh` 的 34 项门禁，也未重跑历史测试命令；当前 `docs/progress.md` 记录的是此前阶段的 34 passed，不能冒充本轮输出。
 - 未做真实设备/browser 交互验证；Phase 4/5 的旧手工验证结论仍按历史证据理解。
 - 工作区起始即有 `docs/vision.md` 修改和 `.memory/` 未跟踪目录，不属于本状态核对产物。
-- 最大的 Phase 0.1 阻塞是缺少 Owner 决策原文：在补齐前无法完成 Q1–Q253 的目标契约和实施状态审计。（后续修正：Phase 0.2 已恢复 Q240–Q253 的 E1 决策证据；Q1–Q239 仍缺；Phase 0.3 契约已评审，Phase 0.5 已记录 Owner Adjudication，但 G6 FAIL，契约仍未冻结。）
+- 最大的 Phase 0.1 阻塞是缺少 Owner 决策原文：在补齐前无法完成 Q1–Q253 的目标契约和实施状态审计。（后续修正：Phase 0.2 已恢复 Q240–Q253 的 E1 决策证据；Q1–Q239 仍缺；2026-12-28 Owner 授权冻结，Architecture Contract v1 Frozen（G6 PASS，范围限定）。）
 
 ## 6. 本轮新增文档校验结果（2026-12-27）
 

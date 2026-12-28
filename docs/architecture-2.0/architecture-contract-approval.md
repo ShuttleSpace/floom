@@ -5,8 +5,10 @@
 > Phase 0.5 执行基线：`main` @ `728600cf`
 > Phase 0.5 结果提交：`2093e27d`（初次缺失记录）；Owner 裁决更新：2026-12-28
 > Owner 输入状态：Owner Adjudication Recorded（2026-12-28）
-> 评审状态：**Owner Review Recorded / Not Frozen（G6 FAIL: Owner Freeze Authorization Missing）**
+> 评审状态：**Frozen（Architecture Contract v1 / G6 PASS）**
 > Phase 0.4 历史记录：本文件 §1–§7（保留原结论，不重写）
+> Phase 0.5 历史记录：本文件 §8（保留原记录，不重写）
+> 冻结记录：本文件 §9 + [architecture-contract-freeze.md](./architecture-contract-freeze.md)
 > 契约草案：[architecture-contract-draft.md](./architecture-contract-draft.md)
 > Phase 0.3 评审记录：[architecture-contract-review.md](./architecture-contract-review.md)
 > Phase 0.5 执行提示词：[phase-0.5-coding-agent-prompt.md](./phase-0.5-coding-agent-prompt.md)
@@ -216,3 +218,59 @@ Owner 已逐项确认五项 Scope Decisions；`Source Status` 均为 `Provided`�
 ### 8.7 后续输入要求
 
 Owner 已提供 AC-1–AC-13、D-01–D-09 与五项 Scope Decisions 的裁决；后续只需单独提供明确的 Architecture Contract Freeze 授权，方可重新执行 G6 并冻结契约。产品实现授权仍需单独取得；契约冻结后可以另行启动只读源码与依赖审计，产品代码修改仍需单独授权。Q1–Q239 保持 `Unknown`，排除在本版本契约范围之外，不阻止限定范围契约独立冻结；后续恢复时走正式修订流程。
+
+## 9. Architecture Contract v1 Freeze Authorization（G6 PASS）
+
+> 记录日期：2026-12-28
+> Owner 授权日期：2026-12-28
+> Owner 原始授权文字（逐字）：`授权冻结。`
+> 来源位置：当前对话（2026-12-28），Owner 对 Architecture Contract Freeze Authorization 请求的直接回复。
+> 冻结决定：**Frozen（Architecture Contract v1）**
+
+### 9.1 冻结对象
+
+| 项 | 值 |
+|---|---|
+| Contract | Floom 2.0 Architecture Contract v1 |
+| Contract file | [architecture-contract-draft.md](./architecture-contract-draft.md) |
+| Contract SHA-256 | `a73de27b41ef2584310aa9a79c1392d2574411cf8ff6d0eb3549e373571d9bfa` |
+| Contract baseline commit | `a47f2654` |
+| Clauses | AC-1–AC-13 |
+| Decision evidence | Q240–Q253（E1） |
+| Derived interpretations | D-01–D-09，按已批准的最终处置结果（D-01/03/06/07/08/09 Approve into clause；D-02/04/05 Move to ADR/PoC） |
+| Scope Decisions | 5 项全部按已批准结果执行 |
+| Excluded | Q1–Q239（Unknown，排除在 v1 外，后续恢复走正式修订流程） |
+
+### 9.2 明确排除 / 不构成授权
+
+- 不构成产品实现授权。
+- 不构成 Runtime / Renderer / Plugin / Platform 重构授权。
+- 不自动批准具体技术机制（ADR/PoC 未决项仍需 PoC/ADR/Owner 批准）。
+- 不宣称任何尚未验证的平台能力或性能指标已经达标。
+
+### 9.3 G1–G8 最终核对
+
+| Gate | Result | Evidence |
+|---|---|---|
+| G1 | PASS | AC-1–AC-13 全部有 Owner 明确裁决（9 Approved / 4 Modified）；见 §8.2。 |
+| G2 | PASS | AC-1/3/4/6 Modified 最终文字已同步到契约；D-01/D-07 同步；见 §8.2/§8.3。 |
+| G3 | PASS | D-01–D-09 全部处置（7 Approve into clause，2 Move to ADR/PoC）；见 §8.3。 |
+| G4 | PASS | 五项 Scope Decisions 全部 Approved；见 §8.4。 |
+| G5 | PASS | Q1–Q239 Decision Evidence/Implementation Status = Unknown；Q240–Q253 Decision Evidence = Conversation-Recovered，Implementation Status = Not Audited；Q1–Q253 Implementation Evidence = Not Audited；无实现批准/性能/平台达标声明。 |
+| G6 | PASS | Owner 2026-12-28 独立授权：“授权冻结。”（本节）；未扩大为产品实现授权。 |
+| G7 | PASS | 文档/来源/链接/冻结产物完整；相对链接、表格列数、SHA-256、`git diff --check` 通过。 |
+| G8 | PASS | 仅文档变更；未修改 `crates/`/`examples/`/`tests/`/Cargo.toml/`.github/`/脚本/产品实现。 |
+
+### 9.4 状态维度（最终）
+
+| 维度 | Q1–Q239 | Q240–Q253 |
+|---|---|---|
+| Decision Evidence | Unknown | Conversation-Recovered (E1) |
+| Implementation Evidence | Not Audited | Not Audited |
+| Implementation Status | Unknown | Not Audited |
+
+### 9.5 后续边界
+
+- Architecture Contract v1 在已授权范围内正式进入 Frozen 状态（见 [architecture-contract-freeze.md](./architecture-contract-freeze.md)）。
+- 下一项独立工作可以是只读源码与依赖审计，输出 Keep / Refactor / Replace / Remove 台账；不得在该审计中修改产品代码。
+- 技术选型仍须通过 PoC、ADR 和 Owner 批准；产品代码修改继续需要独立授权。

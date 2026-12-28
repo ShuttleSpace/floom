@@ -1,14 +1,16 @@
-# Floom 2.0 Architecture Contract 草案
+# Floom 2.0 Architecture Contract v1（Frozen）
 
-> 阶段：Remediation Phase 0.5 — Owner Decision & Scope Resolution（Owner Adjudication Recorded）
-> 状态：**DRAFT v0.3 / Owner Adjudication Recorded / G6 Freeze Authorization Pending / 未冻结**
+> 阶段：Phase 0.5 完成后 — Architecture Contract Freeze Authorization Recorded
+> 状态：**FROZEN v1 / Architecture Contract v1 / G6 PASS**
 > 评审日期：2026-12-28
+> 冻结日期：2026-12-28
 > Phase 0.5 执行基线：`main` @ `728600cf`（不修改产品实现）
 > Phase 0.5 结果提交：`2093e27d`
-> Owner 输入状态：Owner Adjudication Recorded（2026-12-28）
+> Owner 输入状态：Owner Adjudication Recorded（2026-12-28）；Owner Freeze Authorization Recorded（2026-12-28，“授权冻结。”）
+> 冻结记录：[architecture-contract-freeze.md](./architecture-contract-freeze.md)
 > Phase 0.5 执行记录：[architecture-contract-approval.md](./architecture-contract-approval.md) §8
+> Phase 0.4 审批记录：[architecture-contract-approval.md](./architecture-contract-approval.md) §1–§7（历史）
 > Phase 0.3 评审记录：[architecture-contract-review.md](./architecture-contract-review.md)
-> Phase 0.4 审批记录：[architecture-contract-approval.md](./architecture-contract-approval.md)
 > 决策证据：[Phase 0.2 决策恢复证据](../decisions/phase-0.2-evidence.md)
 > 决策账本：[Floom 2.0 Owner Decision Ledger](../decisions/floom-2.0-decision-ledger.md)
 > 差距矩阵：[Decision Gap Matrix](./decision-gap-matrix.md)
@@ -16,9 +18,9 @@
 ## 1. 起草范围与效力
 
 - 本草案以已恢复且证据等级为 `E1` 的 **Q240–Q253（14 条）** 为直接依据；Q240-A 保留原始选择，其与 Q246-B 的澄清关系按证据纳入 §3.2。
-- Phase 0.3 将此前未归属的 **Q241–Q245** 分别归入 AC-9–AC-13（见 [architecture-contract-review.md](./architecture-contract-review.md)）；这 5 条与 AC-1–AC-8 的交叉关系只在草案中记录。Phase 0.4 已逐条记录 AC-1–AC-13 与派生解释的审阅建议及 Owner 暂缓结果。Phase 0.5 已记录 Owner Adjudication（2026-12-28）：AC-1–AC-13 为 9 Approved / 4 Modified，D-01–D-09 为 7 Approved / 2 Modified（D-04、D-05 移入 ADR/PoC），五项 Scope Decisions 均为 Approved；G6 FAIL（Owner Freeze Authorization Missing），契约未冻结（见 [architecture-contract-approval.md](./architecture-contract-approval.md) §8）。
+- Phase 0.3 将此前未归属的 **Q241–Q245** 分别归入 AC-9–AC-13（见 [architecture-contract-review.md](./architecture-contract-review.md)）；这 5 条与 AC-1–AC-8 的交叉关系只在草案中记录。Phase 0.4 已逐条记录 AC-1–AC-13 与派生解释的审阅建议及 Owner 暂缓结果。Phase 0.5 已记录 Owner Adjudication（2026-12-28）：AC-1–AC-13 为 9 Approved / 4 Modified，D-01–D-09 为 7 Approved / 2 Modified（D-04、D-05 移入 ADR/PoC），五项 Scope Decisions 均为 Approved。Owner 于 2026-12-28 单独授权冻结（“授权冻结。”），G6 PASS；本文件内容已成为 **Floom 2.0 Architecture Contract v1（Frozen）**（见 [architecture-contract-freeze.md](./architecture-contract-freeze.md) 与 [architecture-contract-approval.md](./architecture-contract-approval.md) §9）。
 - Q1–Q239 在本阶段仍为 `Unknown`，不用于推导任何架构条款、性能数值、平台承诺、语言/库选型或实现顺序。
-- 本草案**不是实现批准**、不是已冻结架构，也不宣称任何实现状态。Implementation Evidence 在 Q1–Q253 全部保持 `Not Audited`；Implementation Status 在 Q1–Q239 保持 `Unknown`，在 Q240–Q253 保持 `Not Audited`。后续状态必须由源码、测试、CI 和平台设备证据确认。
+- 本文件内容现为 **Floom 2.0 Architecture Contract v1（Frozen）**（仅限已授权冻结范围）。**冻结不构成实现批准**，不宣称任何实现状态。Implementation Evidence 在 Q1–Q253 全部保持 `Not Audited`；Implementation Status 在 Q1–Q239 保持 `Unknown`，在 Q240–Q253 保持 `Not Audited`。后续状态必须由源码、测试、CI 和平台设备证据确认。
 - 本草案不替代 1.x 文档的历史价值；依 Q247-D，1.x 文档保留为历史基线，与 2.0 方向冲突的旧非目标不再构成 2.0 规范性约束。
 - 所有具体技术机制、接口语法、阶段计划和数值阈值必须经过 Owner Review、ADR/PoC 与进一步证据，不能从本草案自行补全。
 
@@ -144,14 +146,14 @@
 4. 不得直接按现有技术栈重写、全量采用新技术栈或让 Coding Agent 自主选择关键选型。
 5. 本条是治理门槛，不是对现有实现、依赖或未来技术栈的已确认结论；审计与选型状态仍为 `Not Audited` / `Unknown`，Phase 1–5 历史 remediation 工作也不因此获得 Q 映射。
 
-## 4. 明确未冻结/阻塞事项
+## 4. 明确排除/阻塞事项（冻结范围之外）
 
 | 项目 | 当前处理 | 阻塞边界 |
 |---|---|---|
 | Q1–Q239 决策内容 | `Unknown`（排除在本版本契约范围之外，不阻止限定范围契约独立冻结） | 不得用推荐项、现有代码、文件名或路线图补全；涉及这些 Q 的实现规范不得以本草案名义推进；后续恢复时走正式修订流程 |
 | Q240–Q253 契约归属 | Phase 0.3 已归入 AC-1–AC-13；Owner 2026-12-28 已逐条裁决（9 Approved / 4 Modified），归属确认 | 尚未获得 Architecture Contract Freeze 授权；不得把 Owner 裁决当作契约冻结或产品实现批准 |
 | Q241–Q245 新增条款 | AC-9–AC-13 | 只复述 Owner 选项范围；具体机制、阈值与实施计划未定 |
-| Owner Review / 架构冻结 | `Owner Adjudication Recorded / 未冻结`（G6 FAIL：Owner Freeze Authorization Missing；AC 9 Approved / 4 Modified；D 7 Approved / 2 Modified；Scope 5 Approved） | Owner 已裁决条款，但未发出 Architecture Contract Freeze 授权；不得冻结、不得开始产品实现；契约冻结后可另行启动只读源码与依赖审计，产品代码修改仍需单独授权 |
+| Owner Review / 架构冻结 | `Frozen v1`（G6 PASS：Owner Freeze Authorization Recorded 2026-12-28，“授权冻结。”；AC 9 Approved / 4 Modified；D 7 Approved / 2 Modified；Scope 5 Approved） | 冻结仅限 AC-1–AC-13 / Q240–Q253(E1) / D-01–D-09 已批准处置 / 五项 Scope Decisions 已批准范围；Q1–Q239 排除在外仍 Unknown。不构成产品实现授权；契约冻结后可另行启动只读源码与依赖审计，产品代码修改仍需单独授权 |
 | Web Renderer 机制 | 仅方向确定；具体 Renderer 契约测试设计移入 ADR/PoC | 需具体设计、语义/行为验收与 PoC |
 | Plugin IDL 语法与生成链 | 仅方向确定；IDL 生成一致性验证机制移入 ADR/PoC | 需 ADR/PoC；不得宣称生成链已实现 |
 | 隔离执行域与信任分级 | 仅原则确定 | 需威胁建模、安全验证与平台能力证据 |
@@ -160,16 +162,16 @@
 | DevTools 统一协议/远程安全 | 仅推进顺序和边界确定 | 需认证方案、权限方案和生产禁用机制 |
 | 实现状态 | **全部 Not Audited** | 需源码、测试、CI、平台/设备证据后才能更新为 Implemented/Partial/Stub 等 |
 
-## 5. Owner Review 与冻结门槛
+## 5. Owner Review 与冻结门槛（完成记录）
 
-Owner 已于 2026-12-28 记录逐条裁决（[architecture-contract-approval.md](./architecture-contract-approval.md) §8）：AC-1–AC-13 为 9 Approved / 4 Modified，D-01–D-09 为 7 Approved / 2 Modified（D-04、D-05 移入 ADR/PoC），五项 Scope Decisions 均为 Approved。当前仍未冻结：G6 FAIL（Owner Freeze Authorization Missing）。
+Owner 已于 2026-12-28 记录逐条裁决（[architecture-contract-approval.md](./architecture-contract-approval.md) §8），并于 2026-12-28 单独授权冻结（“授权冻结。”）。Architecture Contract v1 已冻结（G6 PASS），见 [architecture-contract-freeze.md](./architecture-contract-freeze.md)。
 
 1. Owner 已确认 AC-1–AC-13 的语义、边界与 Q240-A/Q246-B 的关系；修改条款的最终文字已同步到 §3.1、§3.3、§3.4、§3.6，D-01 与 D-07 同步。
-2. D-04、D-05 的机制移入 ADR/PoC；AC-9–AC-13 与其他未批准机制仍须经 ADR/PoC 和后续证据，未验证项保持待验证，不得暗中写成已实现或已选型。
-3. Q1–Q239 保持 `Unknown`，排除在本版本契约范围之外，不阻止限定范围契约独立冻结；后续恢复时走正式修订流程。
+2. D-04、D-05 的机制移入 ADR/PoC；未批准机制仍须经 ADR/PoC 和后续证据，未验证项保持待验证，不得暗中写成已实现或已选型。
+3. Q1–Q239 保持 `Unknown`，排除在本版本契约范围之外；后续恢复时走正式修订流程。
 4. 依据源码、测试、CI 和设备证据建立实现状态基线；在此之前不得把任何条款标成 `Implemented`。
-5. 冻结前必须另行取得 Owner 明确的 Architecture Contract Freeze 授权，并重新执行 G6；截至本草案仍未获得该授权。
-6. 契约冻结后可另行启动只读源码与依赖审计；产品代码修改仍需单独授权。当前不授予产品实现授权，也不授予 Runtime/Renderer/Plugin/Platform 实现批准。
+5. 冻结授权已记录（G6 PASS）；冻结不构成产品实现授权，也不授予 Runtime/Renderer/Plugin/Platform 实现批准。
+6. 契约冻结后可另行启动只读源码与依赖审计；产品代码修改仍需单独授权。
 ## 6. 追溯关系
 
 - 决策证据：[phase-0.2-evidence.md](../decisions/phase-0.2-evidence.md)
