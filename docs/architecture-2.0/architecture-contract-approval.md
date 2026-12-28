@@ -3,9 +3,9 @@
 > 阶段：Remediation Phase 0.5 — Owner Decision & Scope Resolution
 > 记录日期：2026-12-28
 > Phase 0.5 执行基线：`main` @ `728600cf`
-> Phase 0.5 结果提交：`2093e27d`
-> Owner 输入状态：`OWNER_DECISIONS_MISSING`
-> 评审状态：**Owner Review Incomplete / 未冻结**
+> Phase 0.5 结果提交：`2093e27d`（初次缺失记录）；Owner 裁决更新：2026-12-28
+> Owner 输入状态：Owner Adjudication Recorded（2026-12-28）
+> 评审状态：**Owner Review Recorded / Not Frozen（G6 FAIL: Owner Freeze Authorization Missing）**
 > Phase 0.4 历史记录：本文件 §1–§7（保留原结论，不重写）
 > 契约草案：[architecture-contract-draft.md](./architecture-contract-draft.md)
 > Phase 0.3 评审记录：[architecture-contract-review.md](./architecture-contract-review.md)
@@ -104,93 +104,93 @@ Owner 需对下表逐项给出明确结论后，方可形成冻结决定：
 
 ---
 
-## 8. Phase 0.5 — Owner Decision & Scope Resolution（输入缺失）
+## 8. Phase 0.5 — Owner Decision & Scope Resolution（Owner Adjudication Recorded）
 
 > 执行日期：2026-12-28
 > Phase 0.5 执行基线：`main` @ `728600cf`
-> Phase 0.5 结果提交：`2093e27d`
-> 输入状态：`OWNER_DECISIONS_MISSING`
-> 最终冻结决定：**Not Frozen**
+> Phase 0.5 结果提交：`2093e27d`（初次缺失记录）；Owner 裁决更新：2026-12-28
+> 输入状态：Owner Adjudication Recorded（2026-12-28）
+> 最终冻结决定：**Not Frozen（G6 FAIL：Owner Freeze Authorization Missing）**
 > 本阶段未修改任何产品实现；未将 Phase 0.5.1 Prompt 修订或任何 Agent/审阅建议视为 Owner 批准。
 
 ### 8.1 输入与执行结论
 
-本轮没有收到 Owner 对 AC-1–AC-13、D-01–D-09 或五项 Scope Decisions 的逐条明确裁决，也没有提供可追溯的 Owner 裁决输入。按 [phase-0.5-coding-agent-prompt.md](./phase-0.5-coding-agent-prompt.md) §1–§3：
+Owner 于 2026-12-28 提供逐条裁决（Owner Adjudication），并在随后对确认清单回复“确认”；该对话输入作为本次正式 Owner 裁决来源。裁决摘要：
 
-- `OWNER_DECISIONS_MISSING`：Owner 裁决输入缺失。
-- AC-1–AC-13：`Deferred`（13 / 13）。
-- D-01–D-09：`Deferred`（9 / 9）。
-- 五项 Scope Decisions：`Deferred`（5 / 5）。
-- 冻结决定：`Not Frozen`。
-- 未启动实现审计规划或产品实现批准。
+- AC-1–AC-13：`Approved` 9 项（AC-2、AC-5、AC-7–AC-13）；`Modified` 4 项（AC-1、AC-3、AC-4、AC-6）；`Deferred` 0 项。
+- D-01–D-09：`Approved` 7 项（D-02、D-03、D-04、D-05、D-06、D-08、D-09）；`Modified` 2 项（D-01、D-07）；`Deferred` 0 项；处置为 `Approve into clause` 7 项、`Move to ADR/PoC` 2 项（D-04、D-05）。
+- 五项 Scope Decisions：全部 `Approved`（AC scope、MVP boundary、Deferred mechanisms、Historical decisions、Implementation boundary）。
+- 独立 Architecture Contract Freeze 授权：未提供；产品实现授权：未授予。
+- 最终冻结决定：**Not Frozen**（G6 FAIL）。未创建 `architecture-contract-freeze.md`。
 
 ### 8.2 AC-1–AC-13 Owner Verdict
 
 | Item | Evidence | Owner Verdict | Approved/Modified Text | Reason / Boundary | Source Status | Source Reference |
 |---|---|---|---|---|---|---|
-| AC-1 | Q247-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-1 裁决）；unblock criteria: Owner 提供可追溯的 AC-1 裁决 | Missing | — |
-| AC-2 | Q240-A；Q246-B（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-2 裁决）；unblock criteria: Owner 提供可追溯的 AC-2 裁决 | Missing | — |
-| AC-3 | Q248-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-3 裁决）；unblock criteria: Owner 提供可追溯的 AC-3 裁决 | Missing | — |
-| AC-4 | Q249-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-4 裁决）；unblock criteria: Owner 提供可追溯的 AC-4 裁决 | Missing | — |
-| AC-5 | Q250-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-5 裁决）；unblock criteria: Owner 提供可追溯的 AC-5 裁决 | Missing | — |
-| AC-6 | Q251-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-6 裁决）；unblock criteria: Owner 提供可追溯的 AC-6 裁决 | Missing | — |
-| AC-7 | Q252-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-7 裁决）；unblock criteria: Owner 提供可追溯的 AC-7 裁决 | Missing | — |
-| AC-8 | Q253-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-8 裁决）；unblock criteria: Owner 提供可追溯的 AC-8 裁决 | Missing | — |
-| AC-9 | Q241-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-9 裁决）；unblock criteria: Owner 提供可追溯的 AC-9 裁决 | Missing | — |
-| AC-10 | Q242-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-10 裁决）；unblock criteria: Owner 提供可追溯的 AC-10 裁决 | Missing | — |
-| AC-11 | Q243-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-11 裁决）；unblock criteria: Owner 提供可追溯的 AC-11 裁决 | Missing | — |
-| AC-12 | Q244-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-12 裁决）；unblock criteria: Owner 提供可追溯的 AC-12 裁决 | Missing | — |
-| AC-13 | Q245-D（E1） | Deferred | —（Deferred） | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC-13 裁决）；unblock criteria: Owner 提供可追溯的 AC-13 裁决 | Missing | — |
+| AC-1 | Q247-D（E1） | Modified | 具体目标调整须由 Owner 批准；ADR 不得自行修改 Owner 确定的目标（AC-1 第 4 条） | Owner 2026-12-28 修改目标变更治理边界：目标变更由 Owner 批准，ADR 不得自行修改 Owner 确定的目标。 | Provided | Owner 对话 2026-12-28：“AC-1：Modified，按建议修改目标变更治理边界。”；确认回复：“确认” |
+| AC-2 | Q240-A；Q246-B（E1） | Approved | 按草案现行文字批准 | Owner 2026-12-28 按草案现行文字批准。 | Provided | Owner 对话 2026-12-28：“AC-2：Approved，按草案现行文字。”；确认回复：“确认” |
+| AC-3 | Q248-D（E1） | Modified | 具体 Renderer 契约测试设计移入 ADR/PoC（AC-3 第 4 条） | Owner 2026-12-28 修改：具体 Renderer 契约测试设计移入 ADR/PoC；D-04 同步移入 ADR/PoC。 | Provided | Owner 对话 2026-12-28：“AC-3：Modified，具体 Renderer 契约测试设计移入 ADR/PoC。”；确认回复：“确认” |
+| AC-4 | Q249-D（E1） | Modified | IDL 生成一致性验证机制移入 ADR/PoC（AC-4 第 4 条） | Owner 2026-12-28 修改：IDL 生成一致性验证机制移入 ADR/PoC；D-05 同步移入 ADR/PoC。 | Provided | Owner 对话 2026-12-28：“AC-4：Modified，IDL 生成一致性验证机制移入 ADR/PoC。”；确认回复：“确认” |
+| AC-5 | Q250-D（E1） | Approved | 按草案现行文字批准 | Owner 2026-12-28 按草案现行文字批准。 | Provided | Owner 对话 2026-12-28：“AC-5：Approved，按草案现行文字。”；确认回复：“确认” |
+| AC-6 | Q251-D（E1） | Modified | 按平台、Provider 和可追溯验证证据记录认证，不预先定义验证等级（AC-6 第 2 条） | Owner 2026-12-28 修改：认证按平台、Provider 和可追溯验证证据记录，不预先定义验证等级；D-07 同步修订。 | Provided | Owner 对话 2026-12-28：“AC-6：Modified，按平台、Provider 和可追溯验证证据记录认证，不预先定义验证等级。”；确认回复：“确认” |
+| AC-7 | Q252-D（E1） | Approved | 按草案现行文字批准 | Owner 2026-12-28 按草案现行文字批准。 | Provided | Owner 对话 2026-12-28：“AC-7：Approved，按草案现行文字。”；确认回复：“确认” |
+| AC-8 | Q253-D（E1） | Approved | 按草案现行文字批准 | Owner 2026-12-28 按草案现行文字批准。 | Provided | Owner 对话 2026-12-28：“AC-8：Approved，按草案现行文字。”；确认回复：“确认” |
+| AC-9 | Q241-D（E1） | Approved | 按草案现行文字批准 | Owner 2026-12-28 按草案现行文字批准。 | Provided | Owner 对话 2026-12-28：“AC-9：Approved，按草案现行文字。”；确认回复：“确认” |
+| AC-10 | Q242-D（E1） | Approved | 按草案现行文字批准 | Owner 2026-12-28 按草案现行文字批准。 | Provided | Owner 对话 2026-12-28：“AC-10：Approved，按草案现行文字。”；确认回复：“确认” |
+| AC-11 | Q243-D（E1） | Approved | 按草案现行文字批准 | Owner 2026-12-28 按草案现行文字批准。 | Provided | Owner 对话 2026-12-28：“AC-11：Approved，按草案现行文字。”；确认回复：“确认” |
+| AC-12 | Q244-D（E1） | Approved | 按草案现行文字批准 | Owner 2026-12-28 按草案现行文字批准。 | Provided | Owner 对话 2026-12-28：“AC-12：Approved，按草案现行文字。”；确认回复：“确认” |
+| AC-13 | Q245-D（E1） | Approved | 按草案现行文字批准 | Owner 2026-12-28 按草案现行文字批准。 | Provided | Owner 对话 2026-12-28：“AC-13：Approved，按草案现行文字。”；确认回复：“确认” |
 
 ### 8.3 D-01–D-09 处置与 Owner Verdict
 
 | Item | Related AC | Derived content (Phase 0.4) | Disposition | Final Text / Destination | Owner Verdict | Source Status | Source Reference |
 |---|---|---|---|---|---|---|---|
-| D-01 | AC-1 | 具体目标调整须待后续 Owner 决策或 ADR | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-01 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
-| D-02 | AC-2 | `Supported/Implemented` 声明必须有真实实现与验收证据 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-02 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
-| D-03 | AC-3 | 保留 Canvas Backend 不得等同于已交付 Web 主路径 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-03 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
-| D-04 | AC-3 | Web Renderer 契约测试围绕语义、可访问性、状态和交互证据设计 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-04 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
-| D-05 | AC-4 | 避免手写多地漂移的契约并进行生成一致性验证 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-05 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
-| D-06 | AC-5 | 隔离执行域分阶段实现，不得提前承诺尚未落地隔离 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-06 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
-| D-07 | AC-6 | 认证需覆盖平台、实现证据和验证等级 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-07 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
-| D-08 | AC-7 | 现有重启式 `--watch` 不得等同于状态保留热重载 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-08 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
-| D-09 | AC-8 | 不得自行发明默认端口、令牌流程或权限列表 | Deferred | blocking reason: OWNER_DECISIONS_MISSING（未提供 D-09 处置）；unblock criteria: Owner 明确处置与最终文字/去向 | Deferred | Missing | — |
+| D-01 | AC-1 | 具体目标调整须待后续 Owner 决策或 ADR | Approve into clause | 具体目标调整须由 Owner 批准；ADR 不得自行修改 Owner 确定的目标（纳入 AC-1 第 4 条） | Modified | Provided | Owner 对话 2026-12-28：“D-01：Modified，Owner 批准目标变更；ADR 不得自行修改 Owner 确定的目标。”；确认回复：“确认” |
+| D-02 | AC-2 | `Supported/Implemented` 声明必须有真实实现与验收证据 | Approve into clause | 保留在 AC-2（草案现行文字） | Approved | Provided | Owner 对话 2026-12-28：“D-02：Approved，保留在 AC-2。”；确认回复：“确认” |
+| D-03 | AC-3 | 保留 Canvas Backend 不得等同于已交付 Web 主路径 | Approve into clause | 保留在 AC-3（草案现行文字） | Approved | Provided | Owner 对话 2026-12-28：“D-03：Approved，保留在 AC-3。”；确认回复：“确认” |
+| D-04 | AC-3 | Web Renderer 契约测试围绕语义、可访问性、状态和交互证据设计 | Move to ADR/PoC | 移入 ADR/PoC：Web Renderer 契约测试设计（语义、可访问性、状态与交互证据） | Approved | Provided | Owner 对话 2026-12-28：“D-04：Approved，处置为移入 ADR/PoC。”；确认回复：“确认” |
+| D-05 | AC-4 | 避免手写多地漂移的契约并进行生成一致性验证 | Move to ADR/PoC | 移入 ADR/PoC：IDL 生成一致性验证机制（生成器、IDL 语法与校验方式） | Approved | Provided | Owner 对话 2026-12-28：“D-05：Approved，处置为移入 ADR/PoC。”；确认回复：“确认” |
+| D-06 | AC-5 | 隔离执行域分阶段实现，不得提前承诺尚未落地隔离 | Approve into clause | 保留在 AC-5（草案现行文字） | Approved | Provided | Owner 对话 2026-12-28：“D-06：Approved，保留在 AC-5。”；确认回复：“确认” |
+| D-07 | AC-6 | 认证需覆盖平台、实现证据和验证等级 | Approve into clause | 认证按平台、Provider 和可追溯验证证据记录，不预先定义验证等级（纳入 AC-6 第 2 条） | Modified | Provided | Owner 对话 2026-12-28：“D-07：Modified，采用平台、Provider 和可追溯验证证据，不预设验证等级。”；确认回复：“确认” |
+| D-08 | AC-7 | 现有重启式 `--watch` 不得等同于状态保留热重载 | Approve into clause | 保留在 AC-7（草案现行文字） | Approved | Provided | Owner 对话 2026-12-28：“D-08：Approved，保留在 AC-7。”；确认回复：“确认” |
+| D-09 | AC-8 | 不得自行发明默认端口、令牌流程或权限列表 | Approve into clause | 保留在 AC-8（草案现行文字） | Approved | Provided | Owner 对话 2026-12-28：“D-09：Approved，保留在 AC-8。”；确认回复：“确认” |
 
 ### 8.4 Scope Decisions
 
 | Scope Item | Required fixed content | Owner Decision | Boundary / Out of Scope | Source Status | Source Reference | Blocker / Unblock Criteria |
 |---|---|---|---|---|---|---|
-| `AC scope` | AC-1–AC-13 是否全部纳入本次契约范围；每项与 Q240–Q253 的映射是否有效 | Deferred | Not specified — Owner input missing | Missing | — | blocking reason: OWNER_DECISIONS_MISSING（未提供 AC scope 裁决）；unblock criteria: Owner 确认 AC 范围与映射 |
-| `MVP boundary` | 依 Q246-B：完整架构与公共契约先定义；MVP 只实现真实需要的能力；禁止空实现/占位/虚假支持 | Deferred | Not specified — Owner input missing | Missing | — | blocking reason: OWNER_DECISIONS_MISSING（未提供 MVP boundary 裁决）；unblock criteria: Owner 确认 MVP 边界 |
-| `Deferred mechanisms` | AC-9–AC-13 的机制细节、D-04/D-05/D-07 等仍待 ADR/PoC 的内容，列出未批准机制清单 | Deferred | Not specified — Owner input missing | Missing | — | blocking reason: OWNER_DECISIONS_MISSING（未提供 Deferred mechanisms 裁决）；unblock criteria: Owner 确认暂缓机制清单 |
-| `Historical decisions` | Q1–Q239 的 Decision Evidence 与 Implementation Status 继续保持 `Unknown`；不得用作契约依据，也不得因本阶段文档工作被补写 | Deferred | Not specified — Owner input missing | Missing | — | blocking reason: OWNER_DECISIONS_MISSING（未提供 Historical decisions 范围裁决）；unblock criteria: Owner 确认该历史决策边界 |
-| `Implementation boundary` | Implementation Evidence 在 Q1–Q253 全部保持 `Not Audited`；Implementation Status 在 Q1–Q239 保持 `Unknown`、Q240–Q253 保持 `Not Audited`；本阶段不批准任何 Runtime/Renderer/Plugin/Platform 实现 | Deferred | Not specified — Owner input missing | Missing | — | blocking reason: OWNER_DECISIONS_MISSING（未提供 Implementation boundary 范围裁决）；unblock criteria: Owner 确认该实现边界 |
+| `AC scope` | AC-1–AC-13 是否全部纳入本次契约范围；每项与 Q240–Q253 的映射是否有效 | Approved | AC-1–AC-13 构成当前限定范围的 Architecture Contract v1，依据 Q240–Q253。 | Provided | Owner 对话 2026-12-28：“1. AC scope：Approved。AC-1–AC-13 构成当前限定范围的 Architecture Contract v1，依据 Q240–Q253。”；确认回复：“确认” | — |
+| `MVP boundary` | 依 Q246-B：完整架构与公共契约先定义；MVP 只实现真实需要的能力；禁止空实现/占位/虚假支持 | Approved | 契约完整，MVP 只实现真实场景所需能力，禁止空实现和虚假支持。 | Provided | Owner 对话 2026-12-28：“2. MVP boundary：Approved。契约完整，MVP 只实现真实场景所需能力，禁止空实现和虚假支持。”；确认回复：“确认” | — |
+| `Deferred mechanisms` | AC-9–AC-13 的机制细节、D-04/D-05/D-07 等仍待 ADR/PoC 的内容，列出未批准机制清单 | Approved | 未决技术机制移入 ADR/PoC，未批准机制不得视为冻结的实现要求。 | Provided | Owner 对话 2026-12-28：“3. Deferred mechanisms：Approved。未决技术机制移入 ADR/PoC，未批准机制不得视为冻结的实现要求。”；确认回复：“确认” | — |
+| `Historical decisions` | Q1–Q239 的 Decision Evidence 与 Implementation Status 继续保持 `Unknown`；不得用作契约依据，也不得因本阶段文档工作被补写 | Approved | Q1–Q239 保持 Unknown，排除在本版本契约范围之外，不阻止限定范围契约独立冻结；后续恢复时走正式修订流程。 | Provided | Owner 对话 2026-12-28：“4. Historical decisions：Approved。Q1–Q239 保持 Unknown，排除在本版本契约范围之外，不阻止限定范围契约独立冻结；后续恢复时走正式修订流程。”；确认回复：“确认” | — |
+| `Implementation boundary` | Implementation Evidence 在 Q1–Q253 全部保持 `Not Audited`；Implementation Status 在 Q1–Q239 保持 `Unknown`、Q240–Q253 保持 `Not Audited`；本阶段不批准任何 Runtime/Renderer/Plugin/Platform 实现 | Approved | 当前不授权产品实现；契约冻结后可以另行启动只读源码与依赖审计，产品代码修改仍需单独授权。 | Provided | Owner 对话 2026-12-28：“5. Implementation boundary：Approved。当前不授权产品实现；契约冻结后可以另行启动只读源码与依赖审计，产品代码修改仍需单独授权。”；确认回复：“确认” | — |
 
-缺少 Owner 输入时，`Boundary / Out of Scope` 记录为 `Not specified — Owner input missing`，不将阻塞原因或解锁条件当作已确认范围；阻塞原因与解锁条件单独记录在 `Blocker / Unblock Criteria`。AC 与 D 表格的来源拆分为 `Source Status` 与 `Source Reference`，其中 `Missing` / `—` 表示没有 Owner 裁决来源，并非伪造来源引用。
+Owner 已逐项确认五项 Scope Decisions；`Source Status` 均为 `Provided`，`Blocker / Unblock Criteria` 为 `—`。`Boundary / Out of Scope` 记录 Owner 确认的范围边界，不再使用缺失占位。AC 与 D 表格的 `Source Status` / `Source Reference` 记录 Owner 对话原文与确认。
 
 ### 8.5 冻结验收结果
 
 | Gate | Result | Evidence / Blocker |
 |---|---|---|
-| G1 | FAIL | AC-1–AC-13 全为 `Deferred`，无 Owner 明确的 `Approved` / `Modified` 裁决及 `Source Status` / `Source Reference` |
-| G2 | PASS | 无 `Modified` 项，无待确认最终文字；不抵消 G1 FAIL |
-| G3 | FAIL | D-01–D-09 全为 `Deferred`，无 Owner 明确处置及条款/ADR/PoC/删除去向 |
-| G4 | FAIL | 五项 Scope Decisions 均为 `Deferred`，`Boundary / Out of Scope` 为 `Not specified — Owner input missing`，`Source Status` 为 `Missing`，不能由 Agent 推断确认 |
-| G5 | PASS | Decision Evidence / Implementation Evidence / Implementation Status 口径未改写，见 §8.6 |
-| G6 | FAIL | 未提供 Owner 明确冻结授权 |
-| G7 | PASS | 文档链接目标存在、Markdown 表格列数一致、`git diff --check` 通过 |
-| G8 | PASS | 仅修改文档；未修改 `crates/`、`examples/`、`tests/`、`Cargo.toml`、CI 或脚本 |
+| G1 | PASS | AC-1–AC-13 全部有 Owner 明确 `Approved` / `Modified` 裁决及可追溯 `Source Status` / `Source Reference`（9 Approved / 4 Modified）。 |
+| G2 | PASS | AC-1、AC-3、AC-4、AC-6 的修改最终文字已获 Owner 确认并同步到 `architecture-contract-draft.md` §3.1/§3.3/§3.4/§3.6；D-01、D-07 同步。 |
+| G3 | PASS | D-01–D-09 全部有明确处置：7 项 `Approve into clause`、2 项 `Move to ADR/PoC`（D-04、D-05）；Owner Verdict 为 7 Approved / 2 Modified；已反映为条款文字或 ADR/PoC 去向。 |
+| G4 | PASS | 五项 Scope Decisions 均为 `Approved`，`Boundary / Out of Scope` 与 `Source` 完整，且与 Q240–Q253 证据无冲突。 |
+| G5 | PASS | Q1–Q239 Decision Evidence 与 Implementation Status 保持 `Unknown`；Q240–Q253 Decision Evidence 保持 `Conversation-Recovered`、Implementation Status 保持 `Not Audited`；Q1–Q253 Implementation Evidence 保持 `Not Audited`；未产生实现批准或性能/平台承诺。 |
+| G6 | FAIL | Owner 明确未授权冻结：“以上裁决仅表示批准上述条款、派生解释处置和范围边界，不表示已经发出 Architecture Contract Freeze 授权，也不授予产品实现授权。” |
+| G7 | PASS | 相对链接目标存在、Markdown 表格列数一致、`git diff --check` 通过。 |
+| G8 | PASS | 仅修改文档；未修改 `crates/`、`examples/`、`tests/`、`Cargo.toml`、`.github/`、脚本或产品实现。 |
 
-**硬门禁结果**：G1、G3、G4、G6 为 `FAIL`，最终必须为 `Not Frozen`。
+**硬门禁结果**：G1、G2、G3、G4、G5、G7、G8 为 `PASS`；G6 为 `FAIL`，最终必须为 `Not Frozen`。
 
 ### 8.6 状态维度与最终决定
 
 **冻结决定：Not Frozen。**
 
-- 阻塞码：`OWNER_DECISIONS_MISSING`。
-- 阻塞原因：缺少 Owner 对 AC-1–AC-13、D-01–D-09 与五项 Scope Decisions 的逐条裁决及来源，且无 Owner 冻结授权。
+- 阻塞门禁：`G6`（Owner Freeze Authorization Missing）。
+- 阻塞原因：Owner 已记录 AC/D/Scope 裁决，但没有发出 Architecture Contract Freeze 授权；产品实现授权也未授予。
 - 契约状态保持：`DRAFT v0.3 / Owner Review Incomplete / 未冻结`。
 - 未创建 `architecture-contract-freeze.md`；未产生实现批准。
+- 实现证据与状态：Implementation Evidence 在 Q1–Q253 全部保持 `Not Audited`；Implementation Status 在 Q1–Q239 保持 `Unknown`，在 Q240–Q253 保持 `Not Audited`。
 
 | 维度 | Q1–Q239 | Q240–Q253 |
 |---|---|---|
@@ -200,4 +200,4 @@ Owner 需对下表逐项给出明确结论后，方可形成冻结决定：
 
 ### 8.7 后续输入要求
 
-Owner 必须提供可追溯的逐条裁决后才能重新执行冻结验收：AC-1–AC-13 的 `Approved` / `Modified` / `Deferred` 及 `Source Status` / `Source Reference`，D-01–D-09 的 `Disposition` / `Owner Verdict` 及 `Source Status` / `Source Reference`，五项 Scope Decisions 的 `Owner Decision` / `Boundary / Out of Scope` / `Source Status` / `Source Reference`，以及单独的冻结授权。Phase 0.5.1 Prompt 修订本身不构成任何 AC 批准。
+Owner 已提供 AC-1–AC-13、D-01–D-09 与五项 Scope Decisions 的裁决；后续只需单独提供明确的 Architecture Contract Freeze 授权，方可重新执行 G6 并冻结契约。产品实现授权仍需单独取得；契约冻结后可以另行启动只读源码与依赖审计，产品代码修改仍需单独授权。Q1–Q239 保持 `Unknown`，排除在本版本契约范围之外，不阻止限定范围契约独立冻结；后续恢复时走正式修订流程。

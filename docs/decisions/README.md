@@ -1,6 +1,6 @@
 # Floom 2.0 决策索引
 
-> 阶段：Remediation Phase 0.5 — Owner Decision & Scope Resolution（`OWNER_DECISIONS_MISSING`）
+> 阶段：Remediation Phase 0.5 — Owner Decision & Scope Resolution（Owner Adjudication Recorded）
 > 核对日期：2026-12-28
 > Phase 0.5 执行基线：`main` @ `728600cf`
 > Phase 0.5 结果提交：`2093e27d`
@@ -48,7 +48,7 @@ Phase 0.1 保留，但其「Q1–Q253 全部 Unknown」的结论已按 Phase 0.2
 |---|---|---|---|
 | Product Vision | Q247-D | Conversation-Recovered (E1) | 独立 Floom 2.0 Vision，旧文档为历史基线 |
 | Architecture Contract & MVP 范围 | Q240-A、Q246-B | Conversation-Recovered (E1) | Q246-B 澄清 Q240-A：契约优先，只实现 MVP 需要的能力；禁止空实现冒充支持 |
-| Runtime / 工程质量边界 | Q241–Q245 | Conversation-Recovered (E1) | 最小 Runtime、反馈目标、Native/Web 语义一致性、AI 安全边界、源码审计与选型；已归属 AC-9–AC-13（Phase 0.5 Deferred（`OWNER_DECISIONS_MISSING`），未冻结） |
+| Runtime / 工程质量边界 | Q241–Q245 | Conversation-Recovered (E1) | 最小 Runtime、反馈目标、Native/Web 语义一致性、AI 安全边界、源码审计与选型；已归属 AC-9–AC-13（Owner 裁决 9 Approved / 4 Modified；未冻结，G6） |
 | Renderer | Q248-D | Conversation-Recovered (E1) | Web 语义 UI 主路径 DOM/CSS；Canvas/WebGPU 复杂绘制 |
 | Plugin / Security | Q249-D、Q250-D | Conversation-Recovered (E1) | IDL 契约来源；分级信任与分阶段隔离执行 |
 | Platform / Native Composition | Q251-D | Conversation-Recovered (E1) | 能力矩阵与真实 Provider 认证；缺失明确 Unsupported |
@@ -61,7 +61,7 @@ Phase 0.1 保留，但其「Q1–Q253 全部 Unknown」的结论已按 Phase 0.2
 - `Q240-A`：Owner 原始选择 `A`（「提前实现全部抽象」），保留为原始记录。
 - `Q246-B`：对 Q240-A 的**后轮澄清**。Q246 明确问「你选择 Q240-A，希望采用哪种实施策略？」，Owner 选择 B「契约优先：提前定义完整架构与公共契约，但只实现 MVP 所需能力，不允许空实现冒充支持」。因此 Q240-A 不得再解释为「立即实现全部基础设施」。
 - `Q247-D`：独立的 Floom 2.0 Vision；旧文档保留为历史基线。
-- `Q248–Q253`：Round 43 的六项衔接决策，全部为 D；本阶段据此形成 [Architecture Contract 草案](../architecture-2.0/architecture-contract-draft.md)。Phase 0.4 已逐条记录 Owner Review 为暂缓；Phase 0.5 执行时未提供 Owner 裁决输入，记录 `OWNER_DECISIONS_MISSING`，AC/D/Scope Decisions 全部 `Deferred`，**未冻结**。
+- `Q248–Q253`：Round 43 的六项衔接决策，全部为 D；本阶段据此形成 [Architecture Contract 草案](../architecture-2.0/architecture-contract-draft.md)。Phase 0.4 已逐条记录 Owner Review 为暂缓；Phase 0.5 已记录 Owner Adjudication（2026-12-28）：AC 9 Approved / 4 Modified，D 7 Approved / 2 Modified（D-04、D-05 移入 ADR/PoC），五项 Scope Decisions 均为 Approved；G6 FAIL（Owner Freeze Authorization Missing），**未冻结**。
 
 ## 5. 覆盖与门禁
 
@@ -73,11 +73,11 @@ Phase 0.1 保留，但其「Q1–Q253 全部 Unknown」的结论已按 Phase 0.2
 | 恢复题目完整性（标题 + 4 选项 + Owner 回答） | 14 / 14 |
 | 实现证据已审计 | 0 / 253 |
 | Q240–Q253 实现状态 | `Not Audited`（14 / 14） |
-| Phase 0.3 契约条款覆盖 | Q240–Q253 → AC-1–AC-13（14 / 14；归属待 Owner Review，未冻结） |
-| Phase 0.5 Owner 裁决输入 | `OWNER_DECISIONS_MISSING`（AC 13 / D 9 / Scope Decisions 5 全部 `Deferred`） |
-| 架构契约冻结 / 实施批准 | 未冻结 / 未批准（Phase 0.5：`OWNER_DECISIONS_MISSING`；全部 `Deferred`） |
+| Phase 0.3 契约条款覆盖 | Q240–Q253 → AC-1–AC-13（14 / 14；Owner 已裁决 9 Approved / 4 Modified；未冻结，G6） |
+| Phase 0.5 Owner 裁决输入 | Owner Adjudication Recorded（2026-12-28）：AC 9 Approved / 4 Modified / 0 Deferred；D 7 Approved / 2 Modified（7 Approve into clause，2 Move to ADR/PoC）；Scope Decisions 5 Approved |
+| 架构契约冻结 / 实施批准 | 未冻结（G6 FAIL：Owner Freeze Authorization Missing）/ 未批准（当前不授权产品实现；契约冻结后可另行启动只读源码与依赖审计，产品代码修改仍需单独授权） |
 | Q1–Q239 决策/实现状态 | `Unknown`（239 / 239） |
-| 架构冻结 / 进入实施批准 | 未批准；先 Owner Review，再冻结 |
+| 架构冻结 / 进入实施批准 | Owner Review 已记录；冻结未批准（G6 FAIL）；产品实现未批准 |
 
 ## 6. 相关文档
 

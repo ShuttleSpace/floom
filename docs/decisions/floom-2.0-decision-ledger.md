@@ -1,5 +1,5 @@
 # Floom 2.0 Owner Decision Ledger
-> 阶段：Remediation Phase 0.5 — Owner Decision & Scope Resolution（`OWNER_DECISIONS_MISSING`）
+> 阶段：Remediation Phase 0.5 — Owner Decision & Scope Resolution（Owner Adjudication Recorded）
 > 核对日期：2026-12-28
 > Phase 0.5 执行基线：`main` @ `728600cf`
 > Phase 0.5 结果提交：`2093e27d`
@@ -29,22 +29,22 @@ Phase 0.2 的决策恢复结论保留不变；Phase 0.3 将 Q241–Q245 归属�
 
 | Q | 契约条款 | 归属审阅状态 |
 |---|---|---|
-| Q240 | AC-2 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
-| Q241 | AC-9 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
-| Q242 | AC-10 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
-| Q243 | AC-11 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
-| Q244 | AC-12 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
-| Q245 | AC-13 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
-| Q246 | AC-2 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
-| Q247 | AC-1 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
-| Q248 | AC-3 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
-| Q249 | AC-4 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
-| Q250 | AC-5 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
-| Q251 | AC-6 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
-| Q252 | AC-7 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
-| Q253 | AC-8 | Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）；未冻结 |
+| Q240 | AC-2 | Owner Verdict: Approved；Not Frozen（G6） |
+| Q241 | AC-9 | Owner Verdict: Approved；Not Frozen（G6） |
+| Q242 | AC-10 | Owner Verdict: Approved；Not Frozen（G6） |
+| Q243 | AC-11 | Owner Verdict: Approved；Not Frozen（G6） |
+| Q244 | AC-12 | Owner Verdict: Approved；Not Frozen（G6） |
+| Q245 | AC-13 | Owner Verdict: Approved；Not Frozen（G6） |
+| Q246 | AC-2 | Owner Verdict: Approved；Not Frozen（G6） |
+| Q247 | AC-1 | Owner Verdict: Modified；Not Frozen（G6） |
+| Q248 | AC-3 | Owner Verdict: Modified；Not Frozen（G6） |
+| Q249 | AC-4 | Owner Verdict: Modified；Not Frozen（G6） |
+| Q250 | AC-5 | Owner Verdict: Approved；Not Frozen（G6） |
+| Q251 | AC-6 | Owner Verdict: Modified；Not Frozen（G6） |
+| Q252 | AC-7 | Owner Verdict: Approved；Not Frozen（G6） |
+| Q253 | AC-8 | Owner Verdict: Approved；Not Frozen（G6） |
 
-Phase 0.4 已将 AC-1–AC-13 及 9 项派生解释的 Owner 审批结果记录为暂缓（Owner 未逐条裁决），决定不冻结；详见 [architecture-contract-approval.md](../architecture-2.0/architecture-contract-approval.md)。Phase 0.5 执行（2026-12-28）没有收到 Owner 对 AC-1–AC-13、D-01–D-09 或五项 Scope Decisions 的逐条裁决，记录 `OWNER_DECISIONS_MISSING`；上述归属状态全部为 `Deferred`，未冻结，详见该记录 §8。
+Phase 0.4 已将 AC-1–AC-13 及 9 项派生解释的 Owner 审批结果记录为暂缓（Owner 未逐条裁决），决定不冻结；详见 [architecture-contract-approval.md](../architecture-2.0/architecture-contract-approval.md)。Phase 0.5（2026-12-28）已记录 Owner Adjudication：AC-1–AC-13 为 9 Approved / 4 Modified，D-01–D-09 为 7 Approved / 2 Modified（D-04、D-05 移入 ADR/PoC），五项 Scope Decisions 均为 Approved；G6 FAIL（Owner Freeze Authorization Missing），仍未冻结，详见该记录 §8。
 
 ## 字段约定
 - `Round`：已恢复的对话轮次；未知记录记为 `未提供`。
@@ -319,20 +319,20 @@ Phase 0.4 已将 AC-1–AC-13 及 9 项派生解释的 Owner 审批结果记录�
 | Q237 | 未提供 | 未提供（待原文确认） | Unknown（Owner 原文未提供） | 未提供 | 未提供 | 未提供 | 未提供 | 未提供（待原文确认） | Unknown（无 Owner 目标契约；不得据此判定实现状态） |
 | Q238 | 未提供 | 未提供（待原文确认） | Unknown（Owner 原文未提供） | 未提供 | 未提供 | 未提供 | 未提供 | 未提供（待原文确认） | Unknown（无 Owner 目标契约；不得据此判定实现状态） |
 | Q239 | 未提供 | 未提供（待原文确认） | Unknown（Owner 原文未提供） | 未提供 | 未提供 | 未提供 | 未提供 | 未提供（待原文确认） | Unknown（无 Owner 目标契约；不得据此判定实现状态） |
-| Q240 | Round 40 | 长期架构与 MVP 实现范围 | A | 提前实现全部抽象 | 原始选择保留；按后轮 Q246-B 限定实施策略，不得解释为立即实现全部基础设施 | Q246-B；Q248–Q252（后续契约） | Q246-B 是对 Q240-A 实施策略的明确澄清；Q248–Q252 为后续主题契约 | Architecture Contract / MVP Scope；契约条款 AC-2（Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited |
-| Q241 | Round 40 | 统一 Runtime 与轻量化冲突 | D | 最小 Runtime 按需组合服务；以 Feature Graph、二进制和运行时成本验证无隐性依赖 | 不得强制全部服务进入每个应用；不得以平台裁剪代替无隐性依赖验证 | 无（待后续核对） | Unknown | Runtime / Binary Size；契约条款 AC-9（Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited |
-| Q242 | Round 40 | 开发反馈 <2s 目标 | D | 区分 UI、资源、逻辑和原生代码变更；定义参考环境与场景，保留原目标并如实报告未达标项 | 不得把 <2s 强加给所有 Rust 修改；不得隐藏未达标项 | 无（待后续核对） | Unknown | Developer Experience / Performance；契约条款 AC-10（Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited |
-| Q243 | Round 40 | Native 与 Web 的一致性边界 | D | 共享应用语义、状态与契约；允许平台原生表现差异，以行为和语义测试为主 | 不要求像素完全一致；不允许平台各自独立设计业务逻辑 | Q248-D（Web Renderer）；Q251-D（Native Composition） | 两者同属跨平台语义与能力边界；具体条款衔接见后续架构契约 | Semantics / Cross-platform / Accessibility；契约条款 AC-11（Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited |
-| Q244 | Round 40 | AI-first 与安全边界 | D | 提供可机器读取的项目模型、诊断与验证工具；写入和执行受权限、范围、审批及审计约束 | 不是 Agent 只能读，也不是所有操作均需人工确认；权限/范围/审批/审计必须生效 | Q253-D（DevTools 安全）；Q240–Q246 契约纪律 | 共享权限、范围与安全边界；具体权限模型待安全 PoC | AI-first / Architecture Governance / DevTools；契约条款 AC-12（Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited |
-| Q245 | Round 40 | 源码审计与技术选型冻结 | D | 先审计现有实现和依赖，建立 Keep/Refactor/Replace/Remove 台账；关键选型经 PoC、ADR 和 Owner 批准 | 不得直接沿用旧技术栈、全换新栈或让 Agent 自主选型 | Q246-B（契约优先）；Q240-A | 先审计/ADR/Owner 批准与契约优先相容 | Architecture Governance / Dependencies；契约条款 AC-13（Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited |
-| Q246 | Round 41 | 架构完整性与实现范围（对 Q240-A 的澄清） | B | 题目明确以“你选择 Q240-A”为前提；选择契约优先：提前定义完整架构与公共契约，但只实现 MVP 所需能力，不允许空实现冒充支持 | 不要求先实现全部抽象或基础设施；不得空实现、占位接口或虚假能力声明；完整契约可以提前存在 | Q240、Q240-A | 后轮明确澄清并限定 Q240-A 的实施策略：保留契约完整性，限定实现范围 | Architecture Contract / MVP Scope / Plugin / Platform；契约条款 AC-2（Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited |
-| Q247 | Round 42 | 1.x Vision 与 2.0 Vision 的继承关系 | D | 建立独立的 Floom 2.0 Vision：继承性能、低资源、开发体验、AI-first、正确性、安全和无障碍目标；明确废止与 2.0 方向冲突的 1.x 非目标，旧文档保留为历史基线 | 不得整体废弃既有质量目标；不得把 1.x 非目标自动带入 2.0；具体目标值待后续证据 | Q240–Q246（架构/工程边界）；Q248–Q253（具体主题） | 作为 2.0 顶层 Vision 草案依据；不覆盖 Q248–Q253 的具体选择 | Product Vision；契约条款 AC-1（Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited |
-| Q248 | Round 43 | Web Renderer 主路径迁移 | D | DOM/CSS 作为语义 UI 主路径，Canvas/WebGPU 负责复杂绘制；保留现有 Canvas Backend 作为过渡和特定场景实现 | 不得以保留 Canvas Backend 宣称完成 Web 语义主路径；具体实现分层与 API 待 ADR/PoC | Q243-D（跨平台一致性）；Q247-D（2.0 Vision） | 同属跨平台语义与渲染架构；Web 主路径需符合 Q243 的语义/行为测试边界 | Web Renderer / UI；契约条款 AC-3（Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited |
-| Q249 | Round 43 | 现有 C ABI 与 Plugin IDL 的关系 | D | IDL 成为契约事实来源，生成 C ABI、语言绑定及隔离域协议；现有 C ABI 作为一种 Backend 逐步迁移 | 不得永久把 C ABI 作为唯一契约；不得只生成 Rust 绑定；具体 IDL 语法/生成器待 ADR/PoC | Q250-D（隔离域协议）；Q246-B（契约完整性） | IDL 是契约完整性的一部分；隔离域协议与 Q250 分级执行衔接 | Plugin / ABI / Codegen；契约条款 AC-4（Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited |
-| Q250 | Round 43 | 现有 Capability Plugin 的执行模型 | D | 按信任和风险分级；MVP 先验证可信 Provider 闭环；隔离执行域按平台能力分阶段实现；禁止把静态链接误称为沙箱 | 不得全部继续静态链接进程内，不得立即全部独立进程或统一 WASM；不得把静态链接称作沙箱 | Q249-D（隔离域协议）；Q251-D（平台能力与认证）；Q246-B（MVP 范围） | 共享 Provider 认证、隔离协议与 MVP 范围；具体分级待威胁建模 | Plugin / Security / Runtime；契约条款 AC-5（Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited |
-| Q251 | Round 43 | WebView 与 Native Composition 的平台缺口 | D | 建立 WebView/Native Composition 能力矩阵；按真实 Provider 认证开放；缺失时明确 Unsupported；不影响其他平台交付 | 不得用空实现模拟支持；不得因一个平台缺口阻塞其他平台已有真实 Provider 交付 | Q243-D（Native/Web 语义）；Q250-D（Provider 认证）；Q247-D（Vision） | 作为平台能力边界与 Provider 认证的上位决策；具体矩阵待证据审计 | Platform / Native Composition；契约条款 AC-6（Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited |
-| Q252 | Round 43 | 热重载的首个真实交付边界 | D | 优先实现 UI/资源更新和状态保留；逻辑代码按可证明的安全边界分类；原生代码仍允许重建或重启 | 不得把现有重启式 watch 当作状态保留热重载；不得优先承诺任意 Rust 逻辑热替换 | Q241-D（最小 Runtime）；Q253-D（开发体验工具） | 均属开发反馈与 Runtime 质量边界；热更新机制待 PoC/ADR | Developer Experience / Runtime；契约条款 AC-7（Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited |
-| Q253 | Round 43 | DevTools 跨平台推进顺序 | D | 先稳定统一协议和桌面端，再按设备认证扩展移动与 Web；远程访问始终有认证、权限和生产禁用边界 | 不得要求所有平台立即完全一致；不得每个平台独立协议；远程边界的具体实现待安全 PoC | Q244-D（AI/安全边界）；Q251-D（平台认证）；Q252-D（开发体验） | 共享安全/认证与平台推进纪律；具体协议、权限、禁用机制待 ADR | Developer Tools / Security；契约条款 AC-8（Phase 0.5 Deferred（OWNER_DECISIONS_MISSING）） | Not Audited |
+| Q240 | Round 40 | 长期架构与 MVP 实现范围 | A | 提前实现全部抽象 | 原始选择保留；按后轮 Q246-B 限定实施策略，不得解释为立即实现全部基础设施 | Q246-B；Q248–Q252（后续契约） | Q246-B 是对 Q240-A 实施策略的明确澄清；Q248–Q252 为后续主题契约 | Architecture Contract / MVP Scope；契约条款 AC-2（Owner Verdict: Approved；Not Frozen（G6）） | Not Audited |
+| Q241 | Round 40 | 统一 Runtime 与轻量化冲突 | D | 最小 Runtime 按需组合服务；以 Feature Graph、二进制和运行时成本验证无隐性依赖 | 不得强制全部服务进入每个应用；不得以平台裁剪代替无隐性依赖验证 | 无（待后续核对） | Unknown | Runtime / Binary Size；契约条款 AC-9（Owner Verdict: Approved；Not Frozen（G6）） | Not Audited |
+| Q242 | Round 40 | 开发反馈 <2s 目标 | D | 区分 UI、资源、逻辑和原生代码变更；定义参考环境与场景，保留原目标并如实报告未达标项 | 不得把 <2s 强加给所有 Rust 修改；不得隐藏未达标项 | 无（待后续核对） | Unknown | Developer Experience / Performance；契约条款 AC-10（Owner Verdict: Approved；Not Frozen（G6）） | Not Audited |
+| Q243 | Round 40 | Native 与 Web 的一致性边界 | D | 共享应用语义、状态与契约；允许平台原生表现差异，以行为和语义测试为主 | 不要求像素完全一致；不允许平台各自独立设计业务逻辑 | Q248-D（Web Renderer）；Q251-D（Native Composition） | 两者同属跨平台语义与能力边界；具体条款衔接见后续架构契约 | Semantics / Cross-platform / Accessibility；契约条款 AC-11（Owner Verdict: Approved；Not Frozen（G6）） | Not Audited |
+| Q244 | Round 40 | AI-first 与安全边界 | D | 提供可机器读取的项目模型、诊断与验证工具；写入和执行受权限、范围、审批及审计约束 | 不是 Agent 只能读，也不是所有操作均需人工确认；权限/范围/审批/审计必须生效 | Q253-D（DevTools 安全）；Q240–Q246 契约纪律 | 共享权限、范围与安全边界；具体权限模型待安全 PoC | AI-first / Architecture Governance / DevTools；契约条款 AC-12（Owner Verdict: Approved；Not Frozen（G6）） | Not Audited |
+| Q245 | Round 40 | 源码审计与技术选型冻结 | D | 先审计现有实现和依赖，建立 Keep/Refactor/Replace/Remove 台账；关键选型经 PoC、ADR 和 Owner 批准 | 不得直接沿用旧技术栈、全换新栈或让 Agent 自主选型 | Q246-B（契约优先）；Q240-A | 先审计/ADR/Owner 批准与契约优先相容 | Architecture Governance / Dependencies；契约条款 AC-13（Owner Verdict: Approved；Not Frozen（G6）） | Not Audited |
+| Q246 | Round 41 | 架构完整性与实现范围（对 Q240-A 的澄清） | B | 题目明确以“你选择 Q240-A”为前提；选择契约优先：提前定义完整架构与公共契约，但只实现 MVP 所需能力，不允许空实现冒充支持 | 不要求先实现全部抽象或基础设施；不得空实现、占位接口或虚假能力声明；完整契约可以提前存在 | Q240、Q240-A | 后轮明确澄清并限定 Q240-A 的实施策略：保留契约完整性，限定实现范围 | Architecture Contract / MVP Scope / Plugin / Platform；契约条款 AC-2（Owner Verdict: Approved；Not Frozen（G6）） | Not Audited |
+| Q247 | Round 42 | 1.x Vision 与 2.0 Vision 的继承关系 | D | 建立独立的 Floom 2.0 Vision：继承性能、低资源、开发体验、AI-first、正确性、安全和无障碍目标；明确废止与 2.0 方向冲突的 1.x 非目标，旧文档保留为历史基线 | 不得整体废弃既有质量目标；不得把 1.x 非目标自动带入 2.0；具体目标值待后续证据 | Q240–Q246（架构/工程边界）；Q248–Q253（具体主题） | 作为 2.0 顶层 Vision 草案依据；不覆盖 Q248–Q253 的具体选择 | Product Vision；契约条款 AC-1（Owner Verdict: Modified；Not Frozen（G6）） | Not Audited |
+| Q248 | Round 43 | Web Renderer 主路径迁移 | D | DOM/CSS 作为语义 UI 主路径，Canvas/WebGPU 负责复杂绘制；保留现有 Canvas Backend 作为过渡和特定场景实现 | 不得以保留 Canvas Backend 宣称完成 Web 语义主路径；具体实现分层与 API 待 ADR/PoC | Q243-D（跨平台一致性）；Q247-D（2.0 Vision） | 同属跨平台语义与渲染架构；Web 主路径需符合 Q243 的语义/行为测试边界 | Web Renderer / UI；契约条款 AC-3（Owner Verdict: Modified；Not Frozen（G6）） | Not Audited |
+| Q249 | Round 43 | 现有 C ABI 与 Plugin IDL 的关系 | D | IDL 成为契约事实来源，生成 C ABI、语言绑定及隔离域协议；现有 C ABI 作为一种 Backend 逐步迁移 | 不得永久把 C ABI 作为唯一契约；不得只生成 Rust 绑定；具体 IDL 语法/生成器待 ADR/PoC | Q250-D（隔离域协议）；Q246-B（契约完整性） | IDL 是契约完整性的一部分；隔离域协议与 Q250 分级执行衔接 | Plugin / ABI / Codegen；契约条款 AC-4（Owner Verdict: Modified；Not Frozen（G6）） | Not Audited |
+| Q250 | Round 43 | 现有 Capability Plugin 的执行模型 | D | 按信任和风险分级；MVP 先验证可信 Provider 闭环；隔离执行域按平台能力分阶段实现；禁止把静态链接误称为沙箱 | 不得全部继续静态链接进程内，不得立即全部独立进程或统一 WASM；不得把静态链接称作沙箱 | Q249-D（隔离域协议）；Q251-D（平台能力与认证）；Q246-B（MVP 范围） | 共享 Provider 认证、隔离协议与 MVP 范围；具体分级待威胁建模 | Plugin / Security / Runtime；契约条款 AC-5（Owner Verdict: Approved；Not Frozen（G6）） | Not Audited |
+| Q251 | Round 43 | WebView 与 Native Composition 的平台缺口 | D | 建立 WebView/Native Composition 能力矩阵；按真实 Provider 认证开放；缺失时明确 Unsupported；不影响其他平台交付 | 不得用空实现模拟支持；不得因一个平台缺口阻塞其他平台已有真实 Provider 交付 | Q243-D（Native/Web 语义）；Q250-D（Provider 认证）；Q247-D（Vision） | 作为平台能力边界与 Provider 认证的上位决策；具体矩阵待证据审计 | Platform / Native Composition；契约条款 AC-6（Owner Verdict: Modified；Not Frozen（G6）） | Not Audited |
+| Q252 | Round 43 | 热重载的首个真实交付边界 | D | 优先实现 UI/资源更新和状态保留；逻辑代码按可证明的安全边界分类；原生代码仍允许重建或重启 | 不得把现有重启式 watch 当作状态保留热重载；不得优先承诺任意 Rust 逻辑热替换 | Q241-D（最小 Runtime）；Q253-D（开发体验工具） | 均属开发反馈与 Runtime 质量边界；热更新机制待 PoC/ADR | Developer Experience / Runtime；契约条款 AC-7（Owner Verdict: Approved；Not Frozen（G6）） | Not Audited |
+| Q253 | Round 43 | DevTools 跨平台推进顺序 | D | 先稳定统一协议和桌面端，再按设备认证扩展移动与 Web；远程访问始终有认证、权限和生产禁用边界 | 不得要求所有平台立即完全一致；不得每个平台独立协议；远程边界的具体实现待安全 PoC | Q244-D（AI/安全边界）；Q251-D（平台认证）；Q252-D（开发体验） | 共享安全/认证与平台推进纪律；具体协议、权限、禁用机制待 ADR | Developer Tools / Security；契约条款 AC-8（Owner Verdict: Approved；Not Frozen（G6）） | Not Audited |
 
 ## 已恢复决策的证据等级与完整性
 
