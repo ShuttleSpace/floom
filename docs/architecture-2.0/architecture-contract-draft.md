@@ -1,7 +1,7 @@
 # Floom 2.0 Architecture Contract 草案
 
 > 阶段：Remediation Phase 0.5 — Owner Decision & Scope Resolution（Owner Adjudication Recorded）
-> 状态：**DRAFT v0.3 / Owner Review Incomplete / 未冻结**
+> 状态：**DRAFT v0.3 / Owner Adjudication Recorded / G6 Freeze Authorization Pending / 未冻结**
 > 评审日期：2026-12-28
 > Phase 0.5 执行基线：`main` @ `728600cf`（不修改产品实现）
 > Phase 0.5 结果提交：`2093e27d`

@@ -75,23 +75,38 @@ Phase 0.4 逐条记录 AC-1–AC-13 及 Phase 0.3 标记的派生解释的 Owner
 
 依据：
 
-1. AC-1–AC-13 的 Owner 逐条审批结果全部为 `暂缓（待 Owner 明确裁决）`，不存在 Owner 对契约的批准。
-2. 9 项派生解释均未获得 Owner 明确确认；其中 D-04、D-05、D-07 审阅建议修改或移出条款。
+1. Owner Adjudication（2026-12-28）已记录：AC-1–AC-13 为 9 Approved / 4 Modified，D-01–D-09 为 7 Approved / 2 Modified（D-04、D-05 移入 ADR/PoC），五项 Scope Decisions 均为 Approved。
+2. 但 Owner 未发出独立的 Architecture Contract Freeze 授权（G6 FAIL）；Owner 同时未授予产品实现授权。
 3. Q1–Q239 仍为 `Unknown`，全部实现状态仍为 `Not Audited`。
-4. 根据 Phase 0.3 评审门槛，Owner 批准是冻结前置条件；本记录不构成冻结，也不构成实现批准。
+4. 冻结前置条件缺少 G6；本记录不构成冻结，也不构成实现批准。
 
-架构契约继续保持 `DRAFT v0.3 / Owner Review Incomplete / 未冻结`。
+架构契约继续保持 `DRAFT v0.3 / Owner Adjudication Recorded / G6 Freeze Authorization Pending / 未冻结`。
 
 ## 6. Owner 后续动作与冻结条件
 
 > Phase 0.5 执行格式见 [phase-0.5-coding-agent-prompt.md](./phase-0.5-coding-agent-prompt.md)。
 
-Owner 需对下表逐项给出明确结论后，方可形成冻结决定：
+Owner 裁决（AC/D/Scope）已记录。本阶段唯一待处理项为 **G6：Architecture Contract Freeze Authorization**（待 Owner 明确授权）。
 
-- 对 AC-1–AC-13 逐条选择：`批准` / `修改（附修改文字）` / `暂缓（附解锁条件）`。
-- 对 D-01–D-09 逐条选择：`批准` / `修改（附修改文字）` / `暂缓（附解锁条件）`。
-- 若同意冻结，另行记录冻结日期、契约版本、批准范围及剩余暂缓项；若任一条款仍为暂缓，契约保持未冻结。
-- 冻结前不启动 Q240–Q253 的实现审计规划，也不把草案当作实现批准。
+### 待 Owner 明确授权（G6）
+
+**Architecture Contract Freeze Authorization**：待 Owner 明确授权
+
+拟冻结范围
+- 契约版本：Architecture Contract v1
+- 条款：AC-1–AC-13
+- 决策依据：Q240–Q253（E1）
+- 派生解释：按已批准的 D-01–D-09 处置结果
+- 范围：五项 Scope Decisions 已批准的限定范围
+- Q1–Q239：排除在本版本之外，继续 Unknown
+
+冻结不包含：
+- 产品源码修改授权
+- Runtime / Renderer / Plugin / Platform 重构授权
+- 具体技术机制的自动批准
+- 性能或平台能力已经达标的声明
+
+冻结授权通过后，根据已批准的 Implementation Boundary，再进入只读源码与依赖审计。审计结果形成 Keep / Refactor / Replace / Remove 台账；技术选型仍须通过 PoC、ADR 和 Owner 批准。产品代码修改继续需要独立授权。
 
 ## 7. 追溯关系
 
@@ -188,7 +203,7 @@ Owner 已逐项确认五项 Scope Decisions；`Source Status` 均为 `Provided`�
 
 - 阻塞门禁：`G6`（Owner Freeze Authorization Missing）。
 - 阻塞原因：Owner 已记录 AC/D/Scope 裁决，但没有发出 Architecture Contract Freeze 授权；产品实现授权也未授予。
-- 契约状态保持：`DRAFT v0.3 / Owner Review Incomplete / 未冻结`。
+- 契约状态保持：`DRAFT v0.3 / Owner Adjudication Recorded / G6 Freeze Authorization Pending / 未冻结`。
 - 未创建 `architecture-contract-freeze.md`；未产生实现批准。
 - 实现证据与状态：Implementation Evidence 在 Q1–Q253 全部保持 `Not Audited`；Implementation Status 在 Q1–Q239 保持 `Unknown`，在 Q240–Q253 保持 `Not Audited`。
 
