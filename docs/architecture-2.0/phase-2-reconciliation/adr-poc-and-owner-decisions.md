@@ -1,6 +1,8 @@
 # Phase 2 — 待 ADR / PoC 问题与待 Owner 裁定事项
 
-> 性质：**问题清单与决策请求**，不是决定、不是实施授权、不是技术选型。Phase 2 不替 Owner 回答本文件中的任何问题，也不把审计建议自动转化为 ADR 结论或产品实现。
+> Owner 状态更新（2026-12-30）：OD-01–OD-10 已 **Adjudicated**，Phase 2 已 **CLOSED**；最终裁定与授权边界见 [`owner-closure.md`](./owner-closure.md)。以下问题清单作为 Phase 2 历史分析基线保留，不再是待 Owner 回答的开放请求。
+>
+> 性质：**问题清单与决策请求（历史分析基线）**，不是决定、不是实施授权、不是技术选型。Phase 2 不替 Owner 回答本文件中的任何问题，也不把审计建议自动转化为 ADR 结论或产品实现。
 > 依据：`docs/architecture-2.0/architecture-contract-draft.md`（冻结 v1）、`docs/architecture-2.0/phase-1-audit/`（尤其 `keep-refactor-replace-remove-ledger.md` 的 ADR 关联表）、`ac-reconciliation-matrix.md`、`capability-classification.md`、`gap-register.md`、`adjustment-proposals.md`。
 > 状态标记约定：
 > - **Owner decision required**：必须由 Owner 明确裁定范围/政策/风险接受，审计与 ADR 均不能代替。

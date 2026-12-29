@@ -6,6 +6,7 @@
 > 输入：`docs/architecture-2.0/phase-1-audit/` 五份文档
 > 阶段性质：**只读架构对账与方案形成**；不实现产品能力、不做技术选型、不修改源码/Cargo/CI/测试、不执行 build/test/bench/设备验证。
 > 决策状态：Q1–Q239 仍 `Unknown`；Q240–Q253 仍 `E1`（Conversation-Recovered）；本阶段所有分类、建议、差距和 ADR/PoC 问题均不构成 Owner 决定或实施授权。
+> Owner Review（2026-12-30）：**ACCEPTED**；Phase 2：**CLOSED**；OD-01–OD-10：**Adjudicated**；G2-1–G2-7：**Owner Reviewed / Accepted as documentation gates**。详见 [`owner-closure.md`](./owner-closure.md)。Implementation Evidence：**unchanged**；Product Implementation：**Not Authorized**。
 
 ## 1. 本阶段边界（来自 Owner 指令）
 
@@ -62,7 +63,7 @@
 5. **迁移成本集中在四条高风险主线**：Web DOM/CSS+Canvas 合成与真实 a11y；插件 IDL/绑定/隔离域与 22 插件构建链；统一协议的安全/权限/审批/审计与生产禁用；平台×能力×Provider 认证与跨平台语义测试。核心 Runtime/Widgets/设计系统/渲染/文本资产的迁移成本相对局部，主要是边界治理与回归证据，不是推倒重写。
 6. **Owner 裁定不可省略**：MVP 能力/平台范围、Web/热重载/安全交付优先级、公共 feature 兼容策略、供应链风险接受、WebView/插件支持边界、独立 Vision 与 `<2s` 参考场景等，必须由 Owner 在 ADR/PoC 前或并行裁定；Phase 2 只提出问题，不替 Owner 作答。
 
-## 5. Phase 2 交付门槛（作者自检结果，待 Owner 确认）
+## 5. Phase 2 交付门槛（作者自检结果；Owner 于 2026-12-30 审阅接受为文档门槛）
 
 | 门槛 | 作者自检 | 说明 |
 |---|---|---|
@@ -74,7 +75,7 @@
 | G2-6 不修改源码/Cargo/CI/测试，不进行技术选型 | 自检满足 | 仅新增本目录 Markdown 文档；未运行 build/test |
 | G2-7 不把静态证据当运行通过，不补写 Q1–Q239 | 自检满足 | 全篇沿用证据限制声明 |
 
-> 注：G2-1–G2-7 是文档作者自检结果，**不是** Owner 验收或 Phase 2 关闭批准；正式关闭 Phase 2 需 Owner 独立确认。自检通过不替代 Owner 审阅与 OD-01–OD-10 裁定。
+> 注：G2-1–G2-7 是文档作者自检结果，不是运行测试通过。Owner 已于 2026-12-30 将 G2-1–G2-7 审阅接受为文档门槛并关闭 Phase 2；该接受不表示 AC-1–AC-13 已实现，也不表示任何测试已运行通过。详见 [`owner-closure.md`](./owner-closure.md)。
 
 ## 6. 验证与限制
 
@@ -84,4 +85,14 @@
 - Phase 1 报告在 `DEP-01` 等少量表述上的不一致已在 `gap-register.md` GAP-20 记录，本阶段不修改 Phase 1 已提交文档；后续应通过单独受控修订/ADR 统一。
 - Q1–Q239 保持 `Unknown`，Q240–Q253 保持 `E1`；本阶段不修改决策证据等级或实现状态为 Implemented。
 - ID 维护约定：AC/GAP/ADR/P/OD/ledger 均使用稳定 ID；GAP 与 AC/ADR/OD/ledger 的多对多关联保持双向交叉引用，后续变更时需同步更新，且不自行裁定 `DEP-01` 等未决处置。
-- 本阶段输出是**分析基线**，不是 Owner 批准、技术选型、ADR 结论或下一阶段实施授权。下一步若获授权，应先按 `adr-poc-and-owner-decisions.md` 中 Owner 裁定结果确定 ADR/PoC 范围与门槛。
+- 本阶段输出是**分析基线**，不是技术选型或 ADR 结论。Owner 已于 2026-12-30 接受 Phase 2 交付物并关闭 Phase 2（见 [`owner-closure.md`](./owner-closure.md)）；关闭不等于 AC-1–AC-13 已实现，后续 PoC 与产品实现仍未授权。
+
+## 7. Owner Closure Record
+
+- 2026-12-30 Owner Review：`ACCEPTED`
+- Phase 2：`CLOSED`
+- OD-01–OD-10：`Adjudicated`
+- G2-1–G2-7：`Owner Reviewed / Accepted as documentation gates`（不是运行测试通过）
+- Implementation Evidence：`unchanged`
+- Product Implementation：`Not Authorized`
+- 完整记录与有限授权边界：[`owner-closure.md`](./owner-closure.md)
