@@ -4,7 +4,7 @@
 |---|---|
 | ADR | ADR-06（Draft） |
 | 状态 | **DRAFT REVISED** |
-| Owner Review Status | **DRAFT REVISED / PENDING OWNER REVIEW** |
+| Owner Review Status | **OWNER REVIEW** |
 | 日期 | 2026-12-30 |
 | 授权依据 | Owner 2026-12-30 OD-10；Owner 2026-12-30 审阅跟进：仅授权修订 ADR-06 状态语义，PoC 与产品实现均未授权 |
 | 关联合同条款 | AC-2（实施真实性）、AC-6（WebView / Native Composition 能力矩阵与认证）；关联 AC-1、AC-3、AC-4、AC-5、AC-11 |
@@ -239,7 +239,7 @@ Owner 审阅决定（2026-12-30）：ADR-06 需要修订，明确把 **Implement
 
 ## Acceptance / Exit Criteria
 
-1. **Owner 批准**：Owner 审阅并接受本修订版的双维度状态模型（两个枚举及定义）、组合/转换规则、认证门槛、`Pending`/`Unsupported`/`Stub` 处理与 PoC 证据要求；当前 `DRAFT REVISED / PENDING OWNER REVIEW`，不得自行改为 Accepted。
+1. **Owner 批准**：Owner 审阅并接受本修订版的双维度状态模型（两个枚举及定义）、组合/转换规则、认证门槛、`Pending`/`Unsupported`/`Stub` 处理与 PoC 证据要求；当前 `OWNER REVIEW`，不得自行改为 Accepted。
 2. **PoC 通过**（另行授权后）：`PoC-CAP-01` 覆盖双维度正例、负例、状态转换留痕、skip/占位边界、漂移检测与跨平台缺口隔离，结果可重复且诚实报告失败/未测项。
 3. **双维度事实模型可执行**：接受后的 ADR 可产生逐项可追溯的 Platform × Capability × Provider × Evidence 记录；每条记录同时具备合法 `Implementation Evidence` 与 `Certification Status`、证据来源及审阅记录；每条 `Supported` 都有真实 Provider + 实际行为 + 平台验收证据。
 4. **无证据不推断**：矩阵不把 `Unknown`/`Not Audited` 写成 `Absent` 或永久 `Unsupported`；不把源码存在/测试源码存在直接写为通过或 `Supported`；`SKIP`/占位/历史记录不产生 `Supported`。
@@ -259,6 +259,8 @@ Owner 审阅决定（2026-12-30）：ADR-06 需要修订，明确把 **Implement
 - 产品源码/测试/CI/Cargo/脚本变更（当前 Not Authorized）；Phase 1 台账处置变更（保持未批准提案）。
 - 与 ADR-04/05、ADR-03/07/08/09 等未完成 ADR 的细节接口；仅保留一致性约束。
 
-## Owner Review Status: DRAFT REVISED / PENDING OWNER REVIEW
+## Owner Review Status: OWNER REVIEW
 
-本 ADR 按 Owner 2026-12-30 审阅跟进仅修订 ADR-06 状态语义（Implementation Evidence 与 Certification Status 独立维度及一致性表述），等待 Owner 审阅。未运行任何 PoC 或平台测试，未修改任何产品实现、测试、依赖、CI、其他文档或 Phase 1 历史；未决定任何平台/Provider 状态，未宣称任何能力已实现或 `Supported`。PoC Authorization: **NOT GRANTED**；Product Implementation Authorization: **NOT GRANTED**。
+Owner 于 2026-12-30 裁定：ADR-06 本轮文档修订通过审阅，可以进入 Owner Review；本轮无需追加整改。该裁定不等同于正式批准 ADR-06，ADR-06 仍处于 `OWNER REVIEW`，不得自行改为 Accepted。
+
+本 ADR 按 Owner 2026-12-30 审阅跟进仅修订 ADR-06 状态语义（Implementation Evidence 与 Certification Status 独立维度及一致性表述）；未运行任何 PoC 或平台测试，未修改任何产品实现、测试、依赖、CI、其他文档或 Phase 1 历史；未决定任何平台/Provider 状态，未宣称任何能力已实现或 `Supported`。PoC Authorization: **NOT GRANTED**；Product Implementation Authorization: **NOT GRANTED**。
