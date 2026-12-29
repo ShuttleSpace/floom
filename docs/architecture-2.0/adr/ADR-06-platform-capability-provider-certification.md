@@ -2,17 +2,18 @@
 
 | 项 | 值 |
 |---|---|
-| ADR | ADR-06（Draft） |
-| 状态 | **DRAFT REVISED / PENDING FINAL OWNER APPROVAL** |
-| Owner Review Status | **REVISED — READY FOR FINAL OWNER REVIEW** |
+| ADR | ADR-06（Approved） |
+| 状态 | **APPROVED** |
+| Owner Review Status | **APPROVED** |
 | 日期 | 2026-12-30 |
+| 正式批准日期 | 2026-12-30 |
 | 授权依据 | Owner 2026-12-30 OD-10；Owner 2026-12-30 审阅跟进及最终审批前限定修订：仅授权修订 ADR-06，PoC 与产品实现均未授权 |
 | 关联合同条款 | AC-2（实施真实性）、AC-6（WebView / Native Composition 能力矩阵与认证）；关联 AC-1、AC-3、AC-4、AC-5、AC-11 |
 | 关联 Phase 2 项 | GAP-02、GAP-03、GAP-05、GAP-08、GAP-09、GAP-19（并关联 GAP-04、GAP-07、GAP-16） |
 | 关联 Phase 1 项 | `CAP-01`、`PLAT-03`、`TEST-02`、`WEB-04`、`PLG-02`、`PLG-01`、`WEB-03` |
 | 关闭记录 | [`owner-closure.md`](../phase-2-reconciliation/owner-closure.md) |
 
-> 本文件为 Owner 审阅后的 Draft 修订版，当前为最终审批前限定修订；不构成已接受或已批准 ADR、PoC 授权、技术选型或产品实现授权。不得把任何选项、状态默认值、平台承诺或 Provider 结论视为已选或已认证。
+> 本文件已于 2026-12-30 由 Owner 正式批准（APPROVED）。审批范围：本 ADR 的双维度认证状态模型、内部认证流程状态与对外能力声明规则、认证矩阵权威来源待 PoC/Owner 决定，以及对应的约束、风险、PoC 证据要求与退出门槛。本批准不构成 PoC 授权、技术选型或产品实现授权；PoC Authorization: **NOT GRANTED**；Product Implementation Authorization: **NOT GRANTED**。不得把任何选项、状态默认值、平台承诺或 Provider 结论视为已选或已认证。
 
 ## Context / Problem
 
@@ -126,7 +127,7 @@ Owner 审阅决定（2026-12-30）：ADR-06 需要修订，明确把 **Implement
 - **Owner OD-02（APPROVED，2026-12-30）**：能力优先、平台分别认证；暂不承诺所有平台同时 Supported；Supported 必须具备真实 Provider、行为和平台证据；skip、占位和历史测试记录不能作为通过证据。
 - **Owner OD-04（APPROVED，2026-12-30）**：MVP 允许可信静态 Provider；保留 22 插件和现有 C ABI；IDL 长期迁移；静态链接不得称 sandbox；未认证 WebView/Provider 不得宣称 Supported。
 - **Owner OD-03（APPROVED）**：DOM/CSS 为 Web 语义主路径，Canvas 保留；未真实验证不得宣称 DOM/CSS 主路径完成。
-- **Owner OD-10**：仅授权 ADR Draft；不授权 PoC/产品实现。Owner 2026-12-30 审阅决定：ADR-06 Requires Revision，仅修订状态语义；PoC Authorization: NOT GRANTED；Product Implementation Authorization: NOT GRANTED。
+- **Owner OD-10**：仅授权 ADR Draft；不授权 PoC/产品实现。Owner 2026-12-30 审阅决定：ADR-06 Requires Revision，仅修订状态语义；PoC Authorization: NOT GRANTED；Product Implementation Authorization: NOT GRANTED。（该授权阶段记录之后，Owner 于 2026-12-30 正式批准 ADR-06；PoC/产品实现授权仍为 NOT GRANTED。）
 
 ### 证据边界
 
@@ -172,7 +173,7 @@ Owner 审阅决定（2026-12-30）：ADR-06 需要修订，明确把 **Implement
 15. **语义与表现分离**：认证以行为和语义为主，允许平台原生表现差异，不要求像素一致（AC-11）；像素/截图可作辅助非充分证据。
 16. **可追溯与版本性**：每条记录需要平台/Provider/能力/证据来源/版本/环境/日期/结果/缺口与审阅记录；历史结论按 `Needs Recheck` 处理，不自动延续。
 17. **不预选技术/等级**：本 ADR 不指定技术栈、平台清单、验证等级名或数值阈值；具体认证方法/门槛需 Owner Review 与后续证据。
-18. **Owner 边界**：当前为 `DRAFT REVISED / PENDING FINAL OWNER APPROVAL`；PoC 与实现均单独授权。
+18. **Owner 边界**：本 ADR 已于 2026-12-30 正式批准（`APPROVED`）；PoC 与产品实现均需单独授权，当前均为 `NOT GRANTED`。
 
 ## Options and Trade-offs
 
@@ -214,7 +215,7 @@ Owner 审阅决定（2026-12-30）：ADR-06 需要修订，明确把 **Implement
   - 优点：最强真实性保障。
   - 代价：兼容/迁移风险大，超出本阶段授权；可能违反保留资产/OD 方向，必须逐项批准。
 
-**决策延迟**：上述选项与组合由 Owner 在 PoC/ADR Review 后决定；本 Draft 不写“选择 A”等结论。
+**决策延迟**：上述选项与组合由 Owner 在 PoC/ADR Review 后决定；本 ADR 不写“选择 A”等结论。
 
 ## Risks
 
@@ -259,7 +260,7 @@ Owner 审阅决定（2026-12-30）：ADR-06 需要修订，明确把 **Implement
 
 ## Acceptance / Exit Criteria
 
-1. **Owner 批准**：Owner 审阅并接受本修订版的双维度状态模型（两个枚举及定义）、组合/转换规则、认证门槛、`Pending`/`Unsupported`/`Stub` 处理、内部状态与对外能力声明双层规则及 PoC 证据要求；当前 `DRAFT REVISED / PENDING FINAL OWNER APPROVAL`，不得自行改为 Accepted 或 Approved。
+1. **Owner 批准（已完成）**：Owner 于 2026-12-30 正式批准本 ADR，接受其双维度状态模型（两个枚举及定义）、组合/转换规则、认证门槛、`Pending`/`Unsupported`/`Stub` 处理、内部状态与对外能力声明双层规则及 PoC 证据要求；审批范围见文末 `Owner Review Status: APPROVED`。
 2. **PoC 通过**（另行授权后）：`PoC-CAP-01` 覆盖双维度正例、负例、状态转换留痕、skip/占位边界、漂移检测与跨平台缺口隔离，结果可重复且诚实报告失败/未测项。
 3. **双维度事实模型可执行**：接受后的 ADR 可产生逐项可追溯的 Platform × Capability × Provider × Evidence 记录；每条记录同时具备合法 `Implementation Evidence` 与 `Certification Status`、证据来源及审阅记录；每条 `Supported` 都有真实 Provider + 实际行为 + 平台验收证据。
 4. **无证据不推断**：矩阵不把 `Unknown`/`Not Audited` 写成 `Absent` 或永久 `Unsupported`；不把源码存在/测试源码存在直接写为通过或 `Supported`；`SKIP`/占位/历史记录不产生 `Supported`。
@@ -280,8 +281,12 @@ Owner 审阅决定（2026-12-30）：ADR-06 需要修订，明确把 **Implement
 - 产品源码/测试/CI/Cargo/脚本变更（当前 Not Authorized）；Phase 1 台账处置变更（保持未批准提案）。
 - 与 ADR-04/05、ADR-03/07/08/09 等未完成 ADR 的细节接口；仅保留一致性约束。
 
-## Owner Review Status: REVISED — READY FOR FINAL OWNER REVIEW
+## Owner Review Status: APPROVED
 
-Owner 于 2026-12-30 裁定：ADR-06 本轮文档修订通过审阅，可以进入 Owner Review；本轮无需追加整改。该裁定不等同于正式批准 ADR-06。本次按 Owner 最终审批前限定修订更新状态；ADR-06 当前为 `DRAFT REVISED / PENDING FINAL OWNER APPROVAL`，不得自行改为 Accepted 或 Approved。
+Owner 于 2026-12-30 正式批准 ADR-06（`APPROVED`）。
 
-本 ADR 按 Owner 2026-12-30 最终审批前限定修订仅修改 ADR-06：明确内部认证流程状态与对外能力声明双层语义，并澄清认证矩阵权威来源待 PoC/Owner 决定；未运行任何 PoC、构建或平台测试，未修改任何产品实现、测试、依赖、CI、其他文档或 Phase 1 历史；未决定任何平台/Provider 状态，未宣称任何能力已实现或 `Supported`。PoC Authorization: **NOT GRANTED**；Product Implementation Authorization: **NOT GRANTED**。
+- 审批日期：2026-12-30
+- 审批范围：本 ADR 的双维度认证状态模型（Implementation Evidence 与 Certification Status 分离）、内部认证流程状态与对外能力声明双层规则，以及 Constraints、Options、Risks、Required PoC Evidence、Acceptance / Exit Criteria 中关于认证矩阵权威来源待 PoC/Owner 决定、当前不预选权威来源或具体技术方案的约束。
+- 边界：本次批准不修改冻结 Architecture Contract v1、OD-01–OD-10、Phase 1 历史证据或 Phase 2 关闭记录；不授权任何 PoC 或产品实现；不宣称任何平台或 Provider 能力已获 `Supported` 或 `Implemented`。
+- PoC Authorization: **NOT GRANTED**
+- Product Implementation Authorization: **NOT GRANTED**
