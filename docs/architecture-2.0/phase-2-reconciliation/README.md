@@ -62,17 +62,19 @@
 5. **迁移成本集中在四条高风险主线**：Web DOM/CSS+Canvas 合成与真实 a11y；插件 IDL/绑定/隔离域与 22 插件构建链；统一协议的安全/权限/审批/审计与生产禁用；平台×能力×Provider 认证与跨平台语义测试。核心 Runtime/Widgets/设计系统/渲染/文本资产的迁移成本相对局部，主要是边界治理与回归证据，不是推倒重写。
 6. **Owner 裁定不可省略**：MVP 能力/平台范围、Web/热重载/安全交付优先级、公共 feature 兼容策略、供应链风险接受、WebView/插件支持边界、独立 Vision 与 `<2s` 参考场景等，必须由 Owner 在 ADR/PoC 前或并行裁定；Phase 2 只提出问题，不替 Owner 作答。
 
-## 5. Phase 2 交付门槛（本阶段自检）
+## 5. Phase 2 交付门槛（作者自检结果，待 Owner 确认）
 
-| 门槛 | 状态 | 说明 |
+| 门槛 | 作者自检 | 说明 |
 |---|---|---|
-| G2-1 所有 AC-1–AC-13 有 Phase 1 证据映射 | 满足 | `ac-reconciliation-matrix.md` 逐条映射 |
-| G2-2 能力分类区分 Existing/Partial/Stub/Missing/Evidence-Gap | 满足 | `capability-classification.md` |
-| G2-3 偏差、差距、过渡差距分离，标明依赖约束与迁移成本 | 满足 | `gap-register.md` + matrix |
-| G2-4 差距均有建议/ADR/PoC 或 Owner 归属 | 满足 | `gap-register.md` / `adjustment-proposals.md` |
-| G2-5 Owner 决定与 ADR/PoC 问题分开，不自动决策 | 满足 | `adr-poc-and-owner-decisions.md` |
-| G2-6 不修改源码/Cargo/CI/测试，不进行技术选型 | 满足 | 仅新增本目录 Markdown 文档；未运行 build/test |
-| G2-7 不把静态证据当运行通过，不补写 Q1–Q239 | 满足 | 全篇沿用证据限制声明 |
+| G2-1 所有 AC-1–AC-13 有 Phase 1 证据映射 | 自检满足 | `ac-reconciliation-matrix.md` 逐条映射 |
+| G2-2 能力分类区分 Existing/Partial/Stub/Missing/Evidence-Gap | 自检满足 | `capability-classification.md` |
+| G2-3 偏差、差距、过渡差距分离，标明依赖约束与迁移成本 | 自检满足 | `gap-register.md` + matrix |
+| G2-4 差距均有建议/ADR/PoC 或 Owner 归属 | 自检满足 | `gap-register.md` / `adjustment-proposals.md` |
+| G2-5 Owner 决定与 ADR/PoC 问题分开，不自动决策 | 自检满足 | `adr-poc-and-owner-decisions.md` |
+| G2-6 不修改源码/Cargo/CI/测试，不进行技术选型 | 自检满足 | 仅新增本目录 Markdown 文档；未运行 build/test |
+| G2-7 不把静态证据当运行通过，不补写 Q1–Q239 | 自检满足 | 全篇沿用证据限制声明 |
+
+> 注：G2-1–G2-7 是文档作者自检结果，**不是** Owner 验收或 Phase 2 关闭批准；正式关闭 Phase 2 需 Owner 独立确认。自检通过不替代 Owner 审阅与 OD-01–OD-10 裁定。
 
 ## 6. 验证与限制
 
@@ -81,4 +83,5 @@
 - 迁移成本为定性分析，不含工期承诺；来源是 Phase 1 的静态盘点（crate 数、测试文件数、依赖/目标覆盖、跨 workspace 耦合与公共边界）。
 - Phase 1 报告在 `DEP-01` 等少量表述上的不一致已在 `gap-register.md` GAP-20 记录，本阶段不修改 Phase 1 已提交文档；后续应通过单独受控修订/ADR 统一。
 - Q1–Q239 保持 `Unknown`，Q240–Q253 保持 `E1`；本阶段不修改决策证据等级或实现状态为 Implemented。
+- ID 维护约定：AC/GAP/ADR/P/OD/ledger 均使用稳定 ID；GAP 与 AC/ADR/OD/ledger 的多对多关联保持双向交叉引用，后续变更时需同步更新，且不自行裁定 `DEP-01` 等未决处置。
 - 本阶段输出是**分析基线**，不是 Owner 批准、技术选型、ADR 结论或下一阶段实施授权。下一步若获授权，应先按 `adr-poc-and-owner-decisions.md` 中 Owner 裁定结果确定 ADR/PoC 范围与门槛。

@@ -19,7 +19,7 @@
 | AC-9 | Runtime 按需组合与成本证据 | `implementation-evidence.md` AC-9；`feature_graph.rs:51-146`；`floom/Cargo.toml:115,123`；`floom-tsx/Cargo.toml:20-22` | Feature Graph/预算 `Partial`；服务注册/按需组合 `Missing`；`DEP-01` 默认依赖泄漏 `Deviation candidate` | `Deviation candidate`（scoped default dependency closure 违反无隐性依赖目标） | `Medium`（DEP-01 边界）→`High`（Runtime 服务组合） | `ADR-09` + feature/cost PoC；`DEP-01`；`OD-05` |
 | AC-10 | 开发反馈测量与 `<2s` 诚实报告 | `implementation-evidence.md` AC-10；`developer-experience.md:16,30-40,128`；`run_app.rs:220-261`；`docs/performance.md` | 目标/日志 `Partial`；变化分类/参考环境/自动测量 `Missing` | `Transitional gap`（目标存在但未度量）；不能把热点日志当验收 | `Medium`（测量协议+参考环境） | `ADR-07`；`DEV-01`；`OD-06` |
 | AC-11 | 跨平台共享语义/状态与行为测试 | `implementation-evidence.md` AC-11；`floom-accessibility/src/lib.rs:2-22`；host semantics 测试；各平台 tests | 共享 core/semantics/testkit `Existing`；统一跨平台行为/语义套件 `Missing`；平台能力漂移 `Evidence-Gap` | `Transitional gap` + `Evidence-Gap`（不要求像素相等） | `Medium–High`（矩阵/设备/容差策略） | `ADR-11` + PoC；`SEM-01`；`CAP-01` |
-| AC-12 | AI-first 权限/范围/审批/审计 | `implementation-evidence.md` AC-12；`mcp/src/lib.rs`；`verify --host`；`devtools/transport.rs` | 机器接口/CLI 验证 `Partial/Existing`；权限/范围/审批/审计/生产禁用 `Missing` | `Deviation/Coverage gap`（合同尚未满足；不等同已有安全模型） | `High`（跨多个入口与生命周期） | `ADR-05` + 安全 PoC；`SEC-01`；`OD-07` |
+| AC-12 | AI-first 权限/范围/审批/审计 | `implementation-evidence.md` AC-12；`mcp/src/lib.rs`；`verify --host`；`devtools/transport.rs` | 机器接口/CLI 验证 `Partial/Existing`；权限/范围/审批/审计/生产禁用 `Missing` | `Coverage gap`（能力状态：安全能力缺失；未发现冒充完整安全模型的证据，若后续发现过宽宣称则升为 `Deviation candidate`） | `High`（跨多个入口与生命周期） | `ADR-05` + 安全 PoC；`SEC-01`；`OD-07` |
 | AC-13 | 源码审计与选型治理 | `implementation-evidence.md` AC-13；`phase-1-audit/*`；`architecture-contract-freeze.md` | 审计交付/账本 `Existing`（文档治理资产）；处置实施 `Missing`；治理一致性 `Governance gap` | `Governance gap`（证据账本存在少量 ID/处置不一致；未批准不实施） | `Low–Medium`（文档治理） | Phase 2 Owner 审阅；`GAP-20`；后续 ADR/PoC 受控 |
 
 ---
@@ -182,7 +182,7 @@
   - 安全缺口：全仓未找到 permission/scope/approval/audit 枚举或执行门；未找到生产构建强制禁用 devtools/agent/drive 的编译期或配置开关；CLI `create/run/package/drive` 无审批/权限分级；MCP tool call 直接转 Command（`Missing`/风险）。
   - `floom-accuracy` 有 benchmark/evaluation/gallery，可作为验证工具基础（`Source/Test`）。
 - **能力分类**：机器可读接口/CLI 验证/agent benchmark `Partial/Existing`；权限/范围/审批/审计/生产禁用 `Missing`；安全策略 `Unverifiable in Phase 2`（需 PoC）。
-- **合同匹配/偏差**：`Deviation/Coverage gap`——AC-12 明确要求写入/执行受权限、范围、审批、审计约束，当前未找到；不能把 loopback token/origin 当完整模型。是否相关工具已面向外部/生产暴露需后续确认，本阶段不做产品声明推断。
+- **合同匹配/偏差**：`Coverage gap`——能力状态上，机器接口/CLI 验证为 `Partial/Existing`，权限/范围/审批/审计/生产禁用为 `Missing`；合同匹配上，AC-12 明确要求的安全能力尚未覆盖，未发现冒充完整安全模型的证据（若后续发现过宽宣称则改列 `Deviation candidate`）；不能把 loopback token/origin 当完整模型。是否相关工具已面向外部/生产暴露需后续确认，本阶段不做产品声明推断。
 - **依赖/架构约束**：DevTools/Drive/Agent/MCP/CLI 多入口；生命周期/权限模型需跨桌面/移动/Web；与 AC-8 安全/生产禁用同一威胁模型；与 AC-5 插件权限/隔离、AC-13 选型治理相关但不能互相替代。
 - **迁移成本**：`High`（多入口统一策略、权限/审批/审计基础设施、生产禁用与跨平台验证；但现有协议/工具资产保留）。
 - **下一步**：`ADR-05` + 安全 PoC；`SEC-01`；`OD-07` 确定 Owner 风险接受/审批政策与 MVP 远程/写入边界；本阶段不选权限模型/加密/协议细节。
