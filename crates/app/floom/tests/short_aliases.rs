@@ -7,7 +7,6 @@ use floom::animation as _;
 use floom::app as _;
 use floom::core as _;
 use floom::dsl as _;
-use floom::editor as _;
 use floom::inspector as _;
 use floom::layout as _;
 use floom::native as _;
@@ -22,6 +21,31 @@ use floom::types as _;
 use floom::r#virtual as _;
 use floom::widgets as _;
 use floom::widgets_data as _;
+
+#[cfg(feature = "editor")]
+use floom::editor as _;
+
+#[cfg(feature = "editor")]
+#[test]
+fn editor_feature_exposes_public_api_paths() {
+    use floom::editor::{
+        core::xi_rope::Rope, Document, Editor, EditorState, EditorStyle, SimpleStyling, Styling,
+        TextDocument, TextEditor,
+    };
+
+    fn assert_document<T: Document>() {}
+    fn assert_styling<T: Styling>() {}
+
+    assert_document::<TextDocument>();
+    assert_styling::<SimpleStyling>();
+    let _ = (
+        std::any::type_name::<Rope>(),
+        std::any::type_name::<TextEditor>(),
+        std::any::type_name::<Editor>(),
+        std::any::type_name::<EditorState>(),
+        std::any::type_name::<EditorStyle>(),
+    );
+}
 
 #[cfg(feature = "tsx")]
 #[test]

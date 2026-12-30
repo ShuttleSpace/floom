@@ -56,6 +56,9 @@ devtools = ["dep:floom-devtools", "dep:floom-hot-reload"]
 # Explicit compatibility opt-in: `floom::tsx` and its SWC-backed API stay
 # reachable without placing floom-tsx/SWC in the default runtime closure.
 tsx = ["dep:floom-tsx"]
+# Explicit compatibility opt-in: keep the editor crate and its public API, but
+# do not place the editor dependency closure in the default Runtime closure.
+editor = ["dep:floom-editor"]
 # The three L8 tooling crates that reach the software renderer. They cannot be
 # default facade deps: `tests/feature_graph.rs` asserts the default build links
 # no renderer backend. `full` is the opt-in that hangs *every* workspace crate
@@ -115,7 +118,8 @@ floom-hot-reload = { workspace = true, optional = true }
 # so it cannot be re-exported and is deliberately absent.
 floom-accessibility = { workspace = true }
 floom-dsl = { workspace = true }
-floom-editor = { workspace = true }
+# Explicit compatibility opt-in; excluded from the default Runtime closure.
+floom-editor = { workspace = true, optional = true }
 floom-inspector = { workspace = true }
 floom-native = { workspace = true }
 floom-native-ffi = { workspace = true }

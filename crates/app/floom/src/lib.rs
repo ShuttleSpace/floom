@@ -78,6 +78,7 @@ pub use floom_widgets as widgets;
 
 pub use floom_accessibility as accessibility;
 pub use floom_dsl as dsl;
+#[cfg(feature = "editor")]
 pub use floom_editor as editor;
 pub use floom_inspector as inspector;
 pub use floom_native as native;

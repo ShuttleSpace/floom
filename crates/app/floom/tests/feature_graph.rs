@@ -81,6 +81,19 @@ fn default_features_are_headless_and_backend_free() {
     ] {
         assert_absent(&graph, excluded);
     }
+    // The editor closure stays behind the explicit `editor` opt-in. Only its
+    // unique dependencies are listed here: bitflags, serde and memchr are also
+    // reached by other default dependencies.
+    for excluded in [
+        "floom-editor",
+        "itertools",
+        "lapce-xi-rope",
+        "strum",
+        "strum_macros",
+        "ui-events",
+    ] {
+        assert_absent(&graph, excluded);
+    }
     // The facade must not depend on itself through the monolith path.
     //
     // Matched by *path*, not by package name. The package-name form of this
@@ -179,5 +192,34 @@ fn tsx_bundle_adds_tsx_and_swc() {
         "swc_ecma_parser",
     ] {
         assert_present(&graph, required);
+    }
+    assert_absent(&graph, "floom-editor");
+}
+
+#[test]
+fn editor_bundle_adds_editor_without_tsx() {
+    let graph = cargo_tree(&["--features", "editor"]);
+
+    assert_present(&graph, "floom-editor");
+    for present in ["lapce-xi-rope", "strum", "strum_macros", "itertools"] {
+        assert_present(&graph, present);
+    }
+    for excluded in ["floom-tsx", "swc_common", "swc_ecma_ast", "swc_ecma_parser"] {
+        assert_absent(&graph, excluded);
+    }
+}
+
+#[test]
+fn editor_and_tsx_bundles_are_independent() {
+    let graph = cargo_tree(&["--features", "editor,tsx"]);
+
+    for present in [
+        "floom-editor",
+        "floom-tsx",
+        "swc_common",
+        "swc_ecma_ast",
+        "swc_ecma_parser",
+    ] {
+        assert_present(&graph, present);
     }
 }
