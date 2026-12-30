@@ -161,7 +161,7 @@ Phase 1/2 仅静态对账与文档证据；未运行 `cargo metadata`/feature gr
 > 以下为未来 `PoC-DEP-01`（另需 Owner 授权；当前未授权、未执行）的最低证据要求：
 
 1. **依赖与 Feature Graph 证据**：在指定提交/环境上，用可重复命令输出根 workspace及涉及的卫星/独立 lock 的依赖图、feature 组合与默认闭包；至少展示 `floom-editor`、`floom-tsx`、`swc_ecma_parser`/`swc_ecma_ast`/`swc_common` 是否进入默认 facade/runtime 组合及其路径/feature 条件。
-2. **现状验证与冲突复现**：验证 Phase 1 关于 `crates/app/floom/Cargo.toml:115,123` 默认依赖、`floom-tsx/Cargo.toml:20-22` 普通依赖与 `src/lib.rs:1-12` 注释冲突、`feature_graph.rs` 未断言 swc/editor 的发现；记录实际命令与原始结果（不修改源码）。
+2. **现状验证与冲突复现**：验证 Phase 1 关于 `crates/app/floom/Cargo.toml:115,123` 默认依赖、`crates/frontend/floom-tsx/Cargo.toml:20-22` 普通依赖与 `crates/frontend/floom-tsx/src/lib.rs:4` 注释冲突、`crates/app/floom/tests/feature_graph.rs:51` 未断言 swc/editor 的发现；记录实际命令与原始结果（不修改源码）。
 3. **成本测量**：二进制大小（按平台/target/组合，记录工具/版本/构建方式/编译选项）与运行时成本（如相关负载的启动/内存/帧/资源使用，明确测量方法与边界）；区分默认组合与按需组合。
 4. **无隐性依赖判定**：给出 Feature Graph + 大小 + 运行时成本三类证据，说明是否存在隐性依赖/不必要闭包；不得仅用平台裁剪或单个数字下结论。
 5. **正例/候选对比（不预设选择）**：至少比较现状与一个或多个候选组合/依赖边界的可行性、兼容影响、成本差异与未测项；候选仅为 PoC 评估，不代表技术选型或 DEP-01 处置批准。
