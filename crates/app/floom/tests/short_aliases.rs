@@ -18,11 +18,20 @@ use floom::scene as _;
 use floom::signal as _;
 use floom::style as _;
 use floom::text as _;
-use floom::tsx as _;
 use floom::types as _;
 use floom::r#virtual as _;
 use floom::widgets as _;
 use floom::widgets_data as _;
+
+#[cfg(feature = "tsx")]
+#[test]
+fn tsx_feature_exposes_public_compile_api() {
+    let _: fn(&str) -> floom::tsx::Result<floom::dsl::ui_ir::UiDocument> = floom::tsx::compile;
+    let _: fn(&std::path::Path) -> floom::tsx::Result<floom::dsl::ui_ir::UiDocument> =
+        floom::tsx::compile_file;
+    let _: fn(&[std::path::PathBuf]) -> floom::tsx::Result<floom::dsl::ui_ir::UiDocument> =
+        floom::tsx::compile_project;
+}
 
 #[test]
 fn default_short_aliases_resolve() {
@@ -43,6 +52,8 @@ fn full_short_aliases_resolve() {
 
 // Feature-gated backend aliases: each mirrors its `dep:` entry in Cargo.toml.
 // `--all-features` compiles this whole block, so no alias can silently rot.
+#[cfg(feature = "tsx")]
+use floom::tsx as _;
 #[cfg(feature = "devtools")]
 use floom::hot_reload as _;
 #[cfg(feature = "mobile")]

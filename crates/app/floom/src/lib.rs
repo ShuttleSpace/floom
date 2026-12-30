@@ -86,7 +86,6 @@ pub use floom_renderer as renderer;
 pub use floom_runtime_core as runtime_core;
 pub use floom_style as style;
 pub use floom_text as text;
-pub use floom_tsx as tsx;
 // `virtual` is a reserved keyword, so the short name is a raw identifier:
 // callers write `floom::r#virtual`. The full `floom::floom_virtual` still works.
 pub use floom_virtual as r#virtual;
@@ -95,6 +94,8 @@ pub use floom_widgets_data as widgets_data;
 // Optional crates: aliased under the same feature that links them. An alias for
 // an unlinked optional crate would not compile, so `#[cfg]` here mirrors the
 // `dep:` entries in Cargo.toml. `--all-features` exposes every one.
+#[cfg(feature = "tsx")]
+pub use floom_tsx as tsx;
 #[cfg(feature = "devtools")]
 pub use floom_hot_reload as hot_reload;
 #[cfg(feature = "mobile")]

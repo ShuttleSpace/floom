@@ -72,6 +72,15 @@ fn default_features_are_headless_and_backend_free() {
     ] {
         assert_absent(&graph, backend);
     }
+    // TSX/SWC stay behind the explicit `tsx` opt-in, not in the default Runtime closure.
+    for excluded in [
+        "floom-tsx",
+        "swc_common",
+        "swc_ecma_ast",
+        "swc_ecma_parser",
+    ] {
+        assert_absent(&graph, excluded);
+    }
     // The facade must not depend on itself through the monolith path.
     //
     // Matched by *path*, not by package name. The package-name form of this
@@ -156,5 +165,19 @@ fn devtools_bundle_adds_the_tooling_tier() {
         "winit",
     ] {
         assert_absent(&graph, backend);
+    }
+}
+
+#[test]
+fn tsx_bundle_adds_tsx_and_swc() {
+    let graph = cargo_tree(&["--features", "tsx"]);
+
+    for required in [
+        "floom-tsx",
+        "swc_common",
+        "swc_ecma_ast",
+        "swc_ecma_parser",
+    ] {
+        assert_present(&graph, required);
     }
 }
