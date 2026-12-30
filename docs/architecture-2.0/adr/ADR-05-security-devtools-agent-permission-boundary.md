@@ -2,17 +2,18 @@
 
 | 项 | 值 |
 |---|---|
-| ADR | ADR-05（Draft） |
-| 状态 | **DRAFT REVISED / PENDING FINAL OWNER REVIEW** |
-| Owner Review Status | **DRAFT REVISED / PENDING FINAL OWNER REVIEW** |
+| ADR | ADR-05（Approved） |
+| ADR Status | **APPROVED** |
+| Owner Review Status | **APPROVED** |
+| Owner Approval Date | 2026-12-30 |
 | 日期 | 2026-12-30 |
-| 授权依据 | Owner 2026-12-30 裁定 OD-10：仅授权 ADR-05 Draft 编写；PoC 与产品实现均未授权 |
+| 授权依据 | Owner 2026-12-30 裁定 OD-10：仅授权 ADR-05 Draft 编写；其后 Owner 于 2026-12-30 对提交 `1b87363b` 正式批准 ADR-05；PoC 与产品实现均未授权 |
 | 关联合同条款 | AC-8、AC-12（关联 AC-2 的诚实声明约束、AC-5 的信任边界但不决定插件隔离） |
 | 关联 Phase 2 项 | GAP-12、GAP-17（关联 GAP-07）；P-05、P-07；OD-07 |
 | 关联 Phase 1 项 | `SEC-01`、`APP-01`、`DEV-02`、`CLI-01`（`SEC-01` 为 Needs ADR/PoC） |
 | 关闭记录 | [`owner-closure.md`](../phase-2-reconciliation/owner-closure.md) |
 
-> 本文件为 Owner 审阅后的 DRAFT REVISED 修订稿，等待 Owner 最终审阅；不构成已接受/已批准 ADR、PoC 授权、技术选型或产品实现授权；不得将任何选项视为已选方案。
+> 本文件已于 2026-12-30 由 Owner 正式批准（APPROVED）；审批依据为 Owner 对提交 `1b87363b` 的 ADR-05 最终审阅裁定。ADR-05 获得正式批准不构成 PoC 授权、技术实现授权或产品实现授权；PoC Authorization: NOT GRANTED；Product Implementation Authorization: NOT GRANTED。不得将任何选项或未选定事项视为已选方案。
 
 ## Context / Problem
 
@@ -192,7 +193,7 @@ Floom 1.x 已有多个本地开发/自动化入口，且部分入口可以驱动
 
 ## Acceptance / Exit Criteria
 
-1. **Owner 批准**：Owner 明确接受本 ADR 的安全政策方向、边界不变量、待决问题与 PoC 门槛；当前状态保持 `DRAFT REVISED / PENDING FINAL OWNER REVIEW`，不得自行改为 Accepted/Approved。
+1. **Owner 批准（已完成）**：Owner 于 2026-12-30 正式批准本 ADR，接受其安全政策方向、边界不变量、待决问题与 PoC 门槛；审批范围见文末 `Owner Review Status: APPROVED`。
 2. **PoC 证据通过**（在另行授权后）：`PoC-SEC-01` 完成上述正向、负向、一致性、审计、审计失败、高风险执行行为与基线回归证据，且失败/未覆盖项显式记录而非隐藏。
 3. **无未经批准的技术锁定**：ADR/PoC 不预选认证协议、权限框架、token 格式、端口或角色细节；若提出具体建议，必须标明为待 Owner 选择并说明证据。
 4. **边界可执行**：接受后的 ADR 能把 Drive/DevTools/Agent/MCP/CLI 的权限、范围、审批、审计与生产禁用要求映射到可验证的验收项；任何缺口保持开放而非宣称完成。
@@ -211,6 +212,27 @@ Floom 1.x 已有多个本地开发/自动化入口，且部分入口可以驱动
 - 任何产品实现、测试、Cargo/feature、CI、脚本或部署变更；当前均 **Not Authorized**。
 - 具体的 `Supported/Implemented` 声明与证据状态更新；保持未验证/未实现表述。
 
-## Owner Review Status: DRAFT REVISED / PENDING FINAL OWNER REVIEW
+## Owner Review Status: APPROVED
 
-本 ADR 按 Owner 2026-12-30 OD-10 授权形成 Draft，并在最终审阅前完成 R1–R3 限定修订：澄清 AC-8 完整远程访问生产禁用边界、补充审计失败与高风险执行行为 PoC 证据要求、明确 Options 维度 2 方案可组合关系。当前等待 Owner 最终审阅；不构成已批准 ADR。未运行任何 PoC，未修改任何产品实现或依赖，未宣称任何安全能力已实现或 `Supported`。PoC Authorization: **NOT GRANTED**；Product Implementation Authorization: **NOT GRANTED**。
+Owner 于 2026-12-30 正式批准 ADR-05 — Security / DevTools / Agent Permission Boundary。审批依据：Owner 对提交 `1b87363b` 的 ADR-05 最终审阅裁定。
+
+- ADR Status: APPROVED
+- Owner Review Status: APPROVED
+- Owner Approval Date: 2026-12-30
+- 审批范围：
+  1. Drive / DevTools / Agent / MCP / CLI 共享安全边界。
+  2. 认证、权限、范围、显式审批和审计原则。
+  3. AC-8 完整远程访问生产默认禁用约束。
+  4. 高风险操作不得仅凭 loopback token 放行。
+  5. 审计失败时高风险操作失败关闭原则。
+  6. 高风险执行生命周期可追溯和失败关闭要求。
+  7. Options 维度 2 的 A/B/C 可组合原则。
+- 尚未选择的事项：
+  - 具体认证协议、Token 格式及权限框架。
+  - 安全边界的具体组织与执行架构。
+  - 权限策略组合、优先级和冲突处理机制。
+  - 具体审批生命周期与审计存储实现。
+- PoC Authorization: NOT GRANTED
+- Product Implementation Authorization: NOT GRANTED
+
+ADR-05 获得正式批准不构成 PoC 授权、技术实现授权或产品实现授权。未运行任何 PoC、构建或平台测试，未修改任何产品实现、测试、依赖、CI 或 Phase 1 历史文件，未把任何具体技术方案标记为已批准。
