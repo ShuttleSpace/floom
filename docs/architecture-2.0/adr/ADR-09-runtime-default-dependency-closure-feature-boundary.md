@@ -3,8 +3,8 @@
 | 项 | 值 |
 |---|---|
 | ADR | ADR-09（Draft） |
-| 状态 | **DRAFT** |
-| Owner Review Status | **DRAFT / PENDING** |
+| 状态 | **DRAFT REVISED / PENDING FINAL OWNER REVIEW** |
+| Owner Review Status | **DRAFT REVISED / PENDING FINAL OWNER REVIEW** |
 | 日期 | 2026-12-30 |
 | 授权依据 | Owner 2026-12-30 裁定 OD-10：仅授权 ADR-09 Draft 编写；PoC 与产品实现均未授权 |
 | 关联合同条款 | AC-9（Runtime 按需组合与成本证据）、AC-2（实施真实性）；关联 AC-7/AC-10（开发反馈与热重载边界）、AC-13（审计与选型治理） |
@@ -19,8 +19,8 @@
 Floom 2.0 合同 AC-9 要求最小 Runtime 按需组合服务，以 Feature Graph、二进制大小与运行时成本证据验证无隐性依赖；按平台裁剪不能替代该验证。Phase 1/Phase 2 只读对账发现：
 
 - `crates/app/floom/Cargo.toml:115` 默认依赖含 `floom-editor`，`:123` 默认依赖含 `floom-tsx`；
-- `crates/tsx/floom-tsx/Cargo.toml:20-22` 的普通依赖声明 `swc_ecma_parser = "=43.0.0"`、`swc_ecma_ast = "=27.0.0"`、`swc_common = "=24.0.0"`，与其 `src/lib.rs:1-12` 的 “build-time only — it never ships” 注释存在冲突；
-- `crates/app/floom-app/tests/feature_graph.rs`（`:51` 相关）未对 `swc`/`editor` 的默认闭包做断言；
+- `crates/frontend/floom-tsx/Cargo.toml:20-22` 的普通依赖声明 `swc_ecma_parser = "=43.0.0"`、`swc_ecma_ast = "=27.0.0"`、`swc_common = "=24.0.0"`，与 `crates/frontend/floom-tsx/src/lib.rs:4` 的 “build-time only — it never ships” 注释存在静态依赖配置与声明冲突（已确认的是普通依赖存在；`swc` 是否实际进入最终二进制及成本影响仍待 PoC 验证）；
+- `crates/app/floom/tests/feature_graph.rs:51`（`default_features_are_headless_and_backend_free`）未对 `swc`/`editor` 的默认闭包做断言；
 - Phase 2 GAP-15 将其列为 **DEP-01 偏差候选**；Phase 1 `implementation-evidence.md` 曾写 `DEP-01 Refactor`，而 ledger `DEP-01` 记为 `Remove`（GAP-20 记录），Owner 明确保留此冲突、不修改 Phase 1 历史；OD-05 仅批准原则、具体处置 Pending；
 - 供应链治理另有缺口：`deny.toml` 仅覆盖根图，不覆盖 plugins/floom-ui/floom-editor 独立 workspace/lock；36 个重复包名、4 个 advisory ignore、22 插件 `build.rs`/`cc` 构建链与多平台原生 SDK 条件依赖（GAP-21；OD-08/OD-09 已给治理方向，细节属 ADR-08/后续）。
 
@@ -50,7 +50,7 @@ Floom 2.0 合同 AC-9 要求最小 Runtime 按需组合服务，以 Feature Grap
 - [`keep-refactor-replace-remove-ledger.md`](../phase-1-audit/keep-refactor-replace-remove-ledger.md)：
   - `DEP-01`：默认依赖闭包（`floom-editor`/`floom-tsx`/`swc`）处置冲突：ledger 为 **Remove**（历史记录勿改），AC-9 证据为 **Refactor**；Phase 2 GAP-15/GAP-20 记录需 Owner+ADR，Pending。
   - `EDIT-01`/`FRONT-02`：编辑器/TSX 资产 `Keep`（不删除）；`CORE-02`/`APP-02` 为 runtime/feature 组合边界；`DEP-02`/`BLD-01` 为持续治理与构建耦合项；`VND-01` vendor fork `Keep`。
-- 关键路径/行号：`crates/app/floom/Cargo.toml:115,123`；`crates/tsx/floom-tsx/Cargo.toml:20-22` 与 `crates/tsx/floom-tsx/src/lib.rs:1-12`；`crates/app/floom-app/tests/feature_graph.rs`（`:51` 附近）；`docs/architecture-2.0/phase-1-audit/dependency-audit.md` 汇总表。
+- 关键路径/行号：`crates/app/floom/Cargo.toml:115,123`；`crates/frontend/floom-tsx/Cargo.toml:20-22` 与 `crates/frontend/floom-tsx/src/lib.rs:4`；`crates/app/floom/tests/feature_graph.rs:51`；`docs/architecture-2.0/phase-1-audit/dependency-audit.md` 汇总表。
 
 ### Phase 2 证据与 Owner 裁定
 
@@ -115,19 +115,21 @@ Phase 1/2 仅静态对账与文档证据；未运行 `cargo metadata`/feature gr
   - 优点：边界清晰、可独立测量与演进。
   - 代价：结构/API/发布/文档迁移成本较高；具体分层待 PoC，且需保留现有公共 API 兼容。
 
-### 选项维度 2：`floom-tsx` 与 `swc` 依赖冲突的处理，以及 DEP-01 候选
+### 选项维度 2：默认依赖边（`floom-editor` / `floom-tsx` / `swc`）的评估分支，以及 DEP-01 候选
 
-- **A. Refactor 方向（候选）**：保留 `floom-tsx` 与 API，调整依赖/构建方式/边界或按需组合，使声明与实际依赖一致；不删除 crate/API。
+> 本维度中的“Refactor/Remove 评估分支”只是 `PoC-DEP-01` 的假设性评估标签，不是 `DEP-01` 处置决定；覆盖范围包括 `floom-editor` 与 `floom-tsx` 的默认依赖边，以及 `floom-tsx` 的 `swc_*` 普通依赖冲突。
+
+- **A. 边界保持 / Refactor 评估分支（候选，不是已选处置）**：保留 `floom-editor`、`floom-tsx` crate 与公共 API，评估通过依赖边界/按需组合使声明与实际依赖一致；不删除 crate/API。
   - 优点：与 OD-05 保留资产/API 方向一致，可能同时解决「build-time only」与实际普通依赖冲突。
   - 代价：需 PoC 证明可构建、兼容、成本与跨平台可行；具体方案未定（如是否移动依赖位置/边界，不在此预选）。
-- **B. Remove 方向（候选）**：仅移除默认闭包中不必要依赖/路径，或移除特定依赖耦合（注意：Phase 1 ledger `DEP-01` 原记 Remove；不预设移除 crate 或公共 API）。
+- **B. 默认边移除 / Remove 评估分支（候选，不是已选处置）**：仅评估移除默认闭包中不必要的依赖边/耦合（包括 `floom-editor` 与 `floom-tsx` 的默认边；注意：Phase 1 ledger `DEP-01` 原记 Remove；不预设移除 crate 或公共 API）。
   - 优点：若证据显示某依赖闭包是纯隐性/不必要，可能最大幅降低默认成本。
   - 代价：兼容/能力风险最高；必须逐项 Owner 批准；与保留 crate/API 原则可能冲突，需明确边界。
 - **C. 暂不改变依赖/结构，仅补证据与门禁**：先补 Feature Graph/成本测量/一致性校验，再决定后续处置。
   - 优点：最低风险、符合“证据先于决策”，不预选；可作为 PoC 前提。
   - 代价：短期不解决默认闭包问题；需明确临时公开声明/风险接受与后续门槛。
 
-> 注意：选项 B 中的“Remove”不意味着本 ADR 批准删除 `floom-editor`/`floom-tsx` 或公共 API；OD-05 已明确保留。DEP-01 的 Remove/Refactor 分歧仍由 Owner 在 PoC 证据后裁定。
+> 注意：选项维度 2 的 A/B 标签仅是假设性评估分支，不代表 Owner 已选择 `DEP-01` 的 Refactor/Remove 处置；其中“Remove”仅指依赖边/耦合评估，不意味着本 ADR 批准删除 `floom-editor`/`floom-tsx` crate 或公共 API。OD-05 已明确保留 crate 与公共 API；DEP-01 的 Remove/Refactor 分歧仍由 Owner 在 PoC 证据后裁定。
 
 ### 选项维度 3：Feature Graph / 成本证据的组织
 
@@ -170,7 +172,7 @@ Phase 1/2 仅静态对账与文档证据；未运行 `cargo metadata`/feature gr
 
 ## Acceptance / Exit Criteria
 
-1. **Owner 批准**：Owner 接受本 ADR 的边界原则、约束、DEP-01 问题框架与 PoC 证据要求，并明确决定（或授权后续）`DEP-01` 的 `Refactor/Remove` 处置；当前 `DRAFT / PENDING`，不得自行 Accepted。
+1. **Owner 批准**：Owner 接受本 ADR 的边界原则、约束、DEP-01 问题框架与 PoC 证据要求，并明确决定（或授权后续）`DEP-01` 的 `Refactor/Remove` 处置；当前 `DRAFT REVISED / PENDING FINAL OWNER REVIEW`，不得自行 Accepted/Approved。
 2. **PoC 通过**（另行授权后）：`PoC-DEP-01` 提供 Feature Graph、大小、运行时成本、兼容与负例证据，能够支持 Owner 对 DEP-01 与默认闭包边界作出知情决定；未测/失败项显式保留。
 3. **不违反保留原则**：在不删除 `floom-editor`/`floom-tsx` crate 与现有公共 API 的前提下提出可执行边界/migration 建议；如需破坏性变更，必须单列并另行批准。
 4. **不预选技术**：不锁定 feature 名、依赖替代品、构建工具、阈值或架构实现；若给出建议，标为待 Owner 选择并说明证据。
@@ -189,6 +191,6 @@ Phase 1/2 仅静态对账与文档证据；未运行 `cargo metadata`/feature gr
 - 供应链治理细节（`deny.toml` 覆盖范围、advisory ignore 记录/复核、重复依赖、vendor 同步、插件构建失败策略）由 ADR-08/OD-08/OD-09 后续处理，本 ADR 只引用边界。
 - 产品实现的 `Supported/Implemented` 声明更新；在证据前不得宣称 AC-9 或最小 Runtime 已实现。
 
-## Owner Review Status: DRAFT / PENDING
+## Owner Review Status: DRAFT REVISED / PENDING FINAL OWNER REVIEW
 
-本 ADR 仅按 Owner 2026-12-30 OD-10 授权形成 Draft，等待 Owner 审阅。未运行任何 PoC、构建、基准或依赖操作，未修改任何产品源码/测试/Cargo/feature/API/CI，未决定 DEP-01 处置，未宣称任何能力已实现或 `Supported`。PoC Authorization: **NOT GRANTED**；Product Implementation Authorization: **NOT GRANTED**。
+本 ADR 仅按 Owner 2026-12-30 OD-10 授权形成 Draft，并完成一次限定文档修订：修正源码证据路径与行号、区分静态依赖配置事实与待 PoC 验证的最终产物成本影响、澄清选项维度 2 的评估标签与覆盖范围。当前等待 Owner 最终审阅；不构成已批准 ADR。未运行任何 PoC、构建、基准或依赖操作，未修改任何产品源码/测试/Cargo/feature/API/CI，未决定 DEP-01 处置，未宣称任何能力已实现或 `Supported`。PoC Authorization: **NOT GRANTED**；Product Implementation Authorization: **NOT GRANTED**。
