@@ -265,3 +265,74 @@ DEP-01B/C 可以引用相关证据，但不得重复关闭供应链治理事项�
 - **DEP-01: PARTIALLY COMPLETED / OPEN**。
 
 本节仅追加交接状态，不修改第 7、8 节原有归属裁定、技术限制和授权边界，也不将 DEP-01 整体标记为 COMPLETED。第 8 节记录的是当次归属裁定的时点状态；其中第 8.2 条第 8 项所述后续正式接收由本次 Owner 授权完成的跨轨道交接承接。
+
+## 10. DEP-01C2 Feature Unification Verification and Owner Acceptance (2026-12-31)
+
+### 10.1 验证环境
+
+- Cargo 版本：1.99.1。
+- Editor workspace：`crates/ecosystem/floom-editor/Cargo.toml`，resolver = `"3"`。
+- 验证在基于基线 HEAD `2049e5741ca812e64685544c9f064a53aea57580` 的临时 detached worktree 中执行。
+- 使用 `cargo generate-lockfile --offline` 生成临时 `Cargo.lock`；输出报告 374 packages locked，metadata 统计 378 个 package entries（包括 4 个 Editor workspace 成员 package）。
+- 临时 worktree 已清理；主工作区 HEAD 与 `Cargo.lock` 未变化。
+
+### 10.2 A–E 验证结果
+
+- **A — `floom-editor` 单独默认依赖图**：`floom-editor` 的 features 为 `default,serde`；不引入 `floom` facade 的 desktop / GPU 栈。A 的默认 `cargo tree` 会显示 `floom-editor` 的 dev-dependencies；这些属于开发依赖，不是正常运行时依赖，且排除 dev-dependencies 后关键共享依赖的 feature 集合不变。
+- **B — `examples/editor`**：`floom` 启用 `desktop,renderer-gpu`，`floom-editor` 启用 `default,serde`。
+- **C — `examples/syntax-editor`**：关键 feature 集合与 B 一致；额外根 package 为 `syntax-editor`。
+- **D — `examples/ide`**：关键 feature 集合与 B 一致；`floom-renderer-software` 来自 IDE 示例的依赖。
+- **E — Editor workspace 全成员**：共享依赖 feature 集合与 B/C/D 一致，没有额外的 workspace-wide 合并差异。
+
+关键 feature 集合：
+
+- `floom`（B/C/D/E）：`desktop,renderer-gpu`。
+- `floom-editor`（A–E）：`default,serde`。
+- `floom-platform-desktop`（B/C/D/E）：`default,winit`。
+- `floom-renderer-vello`（B/C/D/E）：`default,gpu`。
+- `floom-core`、`floom-text`、`floom-types`、`floom-widgets`：依赖请求 `default`，没有额外显式 feature。
+- `ui-events`：`default,kurbo,std`。
+- `bitflags 2.13.2`：`std`；`bitflags 1.3.2`：B/C/D/E 中为 `default`。
+- `serde`：`alloc,default,derive,serde_derive,std`。
+- `serde_core`：`alloc,result,std`。
+- `itertools`：`default,use_alloc,use_std`。
+- `strum`：`default,derive,std,strum_macros`。
+- `lapce-xi-rope`：`default`。
+- `memchr`：`alloc,default,std`。
+
+### 10.3 Owner 验收决定
+
+**DEP-01C2 Feature Unification Evidence Gap: RESOLVED / VERIFIED**
+
+理由：五种解析上下文均已完成离线 Cargo feature graph 验证，没有发现未解释的 feature 冲突或意外合并。该验证范围仅限 Cargo dependency feature resolution，不代表 build、test 或运行时能力通过。
+
+### 10.4 非阻塞观察
+
+- 26 个 package name 存在多版本。
+- `bitflags` 存在 `1.3.2` / `2.13.2`。
+- `syn` 存在 `2` / `3`。
+- `dpi 0.1.2` 存在 path 和 registry 两种 package identity，feature 独立解析。
+
+这些观察不构成 DEP-01C2 失败，也不授权依赖升级、删除、统一或 patch 修改；相关治理工作按现有 BLD-01 / VND-01 / DEP-03 等轨道分别处理。
+
+### 10.5 验证限制
+
+- 未执行 build、check、test 或 benchmark。
+- 未验证平台实际编译、运行时行为或构建成本。
+- 离线解析结果不代表在线最新解析结果。
+- 本次没有修改任何源码或依赖配置。
+
+### 10.6 DEP-01 状态更新
+
+| 项目 | 状态 |
+|---|---|
+| DEP-01A | COMPLETED |
+| DEP-01B1 | COMPLETED |
+| DEP-01B2 | ACCEPTED |
+| DEP-01B3 | DEFERRED |
+| DEP-01C1 | KEEP / ACCEPTED WITH RECORD |
+| DEP-01C2 | RESOLVED / VERIFIED |
+| DEP-01C3 Evidence Handoff | COMPLETED |
+| DEP-01C3 Findings / Remediation | OPEN / NOT STARTED |
+
+DEP-01 整体状态仍为：`PARTIALLY COMPLETED / OPEN`。不得将 DEP-01 标记为 COMPLETED。
