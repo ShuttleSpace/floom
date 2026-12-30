@@ -6,12 +6,12 @@
 | 日期 | 2026-12-31 |
 | 基线 HEAD | `28884e1fb42cf5fc8270306d886b4302f36a4dc1` |
 | 分支 | `main` |
-| 轨道状态 | **ACTIVE — STAGE 1 AUTHORIZED** |
-| 当前授权 | Stage 1：范围与 Owner 决策冻结；创建 ADR-02 Draft |
-| 未授权 | Stage 2、Stage 3、PoC、产品实现、技术验证、配置修改 |
-| 关联记录 | [ADR-02 Draft](adr/ADR-02-build-workspace-and-lock-governance.md)、[DEP-01 Final Disposition Review](dep-01-final-disposition-review.md)、[C3 Cross-track Evidence Intake](c3-cross-track-evidence-intake.md) |
+| 轨道状态 | **ACTIVE — STAGE 3 PARTIALLY COMPLETED; BLD-01 OPEN** |
+| 当前授权 | Stage 3 最小整改（ADR-02 已批准）；等待 Stage 4 Owner 验收 |
+| 未授权 | 完整 build/test、workspace 重构、依赖升级、vendor fork 更新、供应链政策变更、远端推送 |
+| 关联记录 | [ADR-02 — APPROVED](adr/ADR-02-build-workspace-and-lock-governance.md)、[DEP-01 Final Disposition Review](dep-01-final-disposition-review.md)、[C3 Cross-track Evidence Intake](c3-cross-track-evidence-intake.md) |
 
-> 本记录是 Owner 对 BLD-01 Stage 1 的范围冻结记录。它确认了治理范围和证据输入，不代表技术整改已经开始或完成，也不代表 ADR-02 的任何选项已经批准或实施。
+> 本记录是 Owner 对 BLD-01 Stage 1 的范围冻结记录。它确认了治理范围和证据输入，不代表技术整改已经开始或完成，也不代表 ADR-02 的任何选项已经批准或实施。上述为 Stage 1 历史状态；后续 Owner 已批准 ADR-02 并授权 Stage 3 最小整改，当前状态与实施结果见 §11。
 
 ## 1. 正式启动状态
 
@@ -235,3 +235,34 @@ V3 仅做静态读取，未运行 CI、build、test 或平台构建，也不声�
 - VND-01：继续暂缓。
 - GAP-21 / DEP-03：保持原有状态。
 - DEP-01：`PARTIALLY COMPLETED / OPEN`。
+
+
+## 11. Stage 3 Owner Authorization and Implementation Record (2026-12-31)
+
+### 11.1 Owner 授权与 ADR-02 批准
+
+- Owner 已批准 ADR-02 为 **APPROVED / OWNER REVIEW APPROVED**，并接受 Stage 2A 证据。
+- Owner 保留以下限制：V1 UI 离线验证因缓存缺失为 **NOT VERIFIED**；V2 真实 TSX 生成流程未验证；不得把 Stage 2A feature resolution 或静态覆盖矩阵扩大为 build/test 结论。
+- Owner 授权 Stage 3 最小整改，范围仅包括：Editor `Cargo.lock` 纳入 Git；多处 patch 声明自动 parity 检查；受控 workspace 正式 CI/gate 使用 `--locked`；Generated TSX manifest 生成后 parity 检查接入。
+- 本次授权不包含 workspace 重构、依赖升级、vendor fork 更新、供应链政策变更、完整 build/test 或远端推送；Phase 1 / Phase 2 原始记录未修改。
+
+### 11.2 实施结果
+
+| 子项 | 结果 | 验证 |
+|---|---|---|
+| ADR-02 状态 | APPROVED / OWNER REVIEW APPROVED | 文档记录 |
+| Editor `Cargo.lock` | 移除 `.gitignore` 中 `/Cargo.lock`；离线生成并纳入 Git | Cargo 1.99.1；`cargo generate-lockfile --offline`；`cargo metadata --offline --locked` 通过（374 locked packages；metadata 378 packages / 4 members；3787 行） |
+| Patch parity 检查器 | 新增 `scripts/check-patch-parity.py` 及 `scripts/tests/test_check_patch_parity.py` + fixtures | 9 项正负例通过；当前仓库 `ok: patch parity matches root across root, editor, ui` |
+| Generated TSX 生成后检查 | `crates/app/floom-cli/src/run_app.rs` 在生成 manifest 后调用正式检查器 | **NOT VERIFIED / OPEN**：本次未授权完整 build，无现成 CLI 可执行文件，未执行真实生成链 |
+| CI / gate | `scripts/gate.sh` 增加 `patch-parity` 并增加 `--locked`；`scripts/gate-ci-map.txt` 映射；`ci-core.yml` 增加 parity step 与 `--locked`；`ci-plugins.yml` 增加 `--locked` | `gate --list` / `gate patch-parity` / `check-gate-parity.sh` 通过；workflow 静态解析通过；未运行完整 CI |
+| UI V1 离线验证 | 仍为 NOT VERIFIED（缺少 `yeslogic-fontconfig-sys v6.0.1` 缓存） | 未修改 UI `Cargo.lock` |
+| 未修改边界 | 未修改 Root/UI/Plugins `Cargo.lock`、manifest、vendor、plugin build.rs、deny.toml、advisory/许可证配置；未修改 ADR-08、GAP-21、VND-01、DEP-03 | `git diff --name-only` 检查 |
+
+### 11.3 状态
+
+- **ADR-02：APPROVED / OWNER REVIEW APPROVED。**
+- **BLD-01 Stage 3：PARTIALLY COMPLETED**（真实 TSX 生成后检查未执行验证；其余授权子项已完成并通过允许的检查）。
+- **BLD-01 Overall：OPEN**，等待 Stage 4 Owner 验收。
+- **VND-01：暂缓。**
+- **GAP-21 / DEP-03：保持原有状态。**
+- **DEP-01：PARTIALLY COMPLETED / OPEN。**

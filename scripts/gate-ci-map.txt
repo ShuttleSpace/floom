@@ -17,6 +17,7 @@ rustdoc-examples    local                                    facade all-features
 arch                CI core (Architecture boundaries)         layering is a test, not a review comment
 governance          CI core (Architecture boundaries)         repository metadata, license and package coverage are structural invariants
 dependencies        local                                    default graph and design-system edges are structural invariants
+patch-parity        CI core (Architecture dependency boundaries)   root/editor/ui/generated TSX patch declarations cannot drift
 probe               CI platform (macOS window job)            a probe that stopped compiling is not evidence
 plugins             CI plugins (satellite tests)              capability plugins on the host
 plugin-template     CI plugins (satellite tests)              the template is the contract new plugins copy

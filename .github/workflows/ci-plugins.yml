@@ -66,16 +66,16 @@ jobs:
           save-if: ${{ github.event_name != 'merge_group' }}
 
       - name: Fetch dependencies
-        run: cargo fetch
+        run: cargo fetch --locked
 
       - name: Check formatting
         run: cargo fmt --all --check
 
       - name: Run tests
-        run: cargo test --workspace --no-fail-fast
+        run: cargo test --locked --workspace --no-fail-fast
 
       - name: Clippy
-        run: cargo clippy --workspace --all-targets --all-features -- --deny warnings
+        run: cargo clippy --locked --workspace --all-targets --all-features -- --deny warnings
 
   # Every satellite workspace under `crates/ecosystem/`, derived from the
   # manifests rather than listed: a satellite is a `Cargo.toml` there that opens
@@ -141,9 +141,9 @@ jobs:
             # run. Other satellites keep their default features: the plugins'
             # gated AppKit native tests cannot run in this environment.
             if [ "$dir" = "crates/ecosystem/floom-ui" ]; then
-              (cd "$dir" && cargo test --workspace --all-features --no-fail-fast) || status=1
+              (cd "$dir" && cargo test --locked --workspace --all-features --no-fail-fast) || status=1
             else
-              (cd "$dir" && cargo test --workspace --no-fail-fast) || status=1
+              (cd "$dir" && cargo test --locked --workspace --no-fail-fast) || status=1
             fi
             echo "::endgroup::"
           done
@@ -157,9 +157,9 @@ jobs:
           for dir in crates/ecosystem/floom-ui crates/ecosystem/floom-editor; do
             echo "::group::clippy $dir"
             if [ "$dir" = "crates/ecosystem/floom-ui" ]; then
-              (cd "$dir" && cargo clippy --workspace --all-targets --all-features -- --deny warnings) || status=1
+              (cd "$dir" && cargo clippy --locked --workspace --all-targets --all-features -- --deny warnings) || status=1
             else
-              (cd "$dir" && cargo clippy --workspace --all-targets -- --deny warnings) || status=1
+              (cd "$dir" && cargo clippy --locked --workspace --all-targets -- --deny warnings) || status=1
             fi
             echo "::endgroup::"
           done

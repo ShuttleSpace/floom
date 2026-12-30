@@ -112,6 +112,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let crate_dir = app_dir.join(".floom").join("run");
 
     write_project(&crate_dir, &app, &crates, &opts.features, &patches)?;
+    check_generated_patch_parity(&floom_root, &crate_dir.join("Cargo.toml"))?;
 
     // The target directory the generated crate builds into: reuse the enclosing
     // workspace's `target/` when there is one, so the first run does not have to
@@ -725,6 +726,35 @@ fn write_project(
     write_if_changed(&dir.join("build.rs"), &build_rs)?;
     write_if_changed(&dir.join("src").join("main.rs"), main_rs)?;
     Ok(())
+}
+
+fn check_generated_patch_parity(root: &Path, manifest: &Path) -> Result<(), String> {
+    let script = root.join("scripts").join("check-patch-parity.py");
+    let root_manifest = root.join("Cargo.toml");
+    let output = Command::new("python3")
+        .arg(&script)
+        .arg("--root-manifest")
+        .arg(&root_manifest)
+        .arg("--generated-manifest")
+        .arg(manifest)
+        .arg("--skip-workspaces")
+        .output()
+        .map_err(|e| format!("cannot run {}: {e}", script.display()))?;
+    if output.status.success() {
+        return Ok(());
+    }
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    Err(format!(
+        "generated TSX manifest failed patch parity check ({}): {}{}",
+        manifest.display(),
+        stderr.trim(),
+        if stdout.trim().is_empty() {
+            String::new()
+        } else {
+            format!(" {}", stdout.trim())
+        }
+    ))
 }
 
 fn write_if_changed(path: &Path, content: &str) -> Result<(), String> {

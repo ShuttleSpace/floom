@@ -93,7 +93,7 @@ jobs:
           save-if: ${{ github.event_name != 'merge_group' }}
 
       - name: Fetch dependencies
-        run: cargo fetch
+        run: cargo fetch --locked
 
       # No formatting, test or doctest step here: `cargo fmt --all` is the `fmt`
       # job, and `cargo nextest run --workspace` plus `cargo test --doc` are the
@@ -106,7 +106,7 @@ jobs:
       # only place where its wiring is executed rather than merely compiled.
       - name: Test the desktop bundle on macOS
         if: runner.os == 'macOS'
-        run: cargo test -p floom --features desktop --no-fail-fast
+        run: cargo test --locked -p floom --features desktop --no-fail-fast
 
       # Structural, so it needs no toolchain: a module is a `src/name.rs`, and
       # a `mod.rs` creeping back is the one thing the compiler cannot object to.
@@ -125,7 +125,7 @@ jobs:
         # `--self-check` exits once the chain is proved; without it the example
         # keeps its window up for a human, and the job waits forever.
         run: >
-          cargo run
+          cargo run --locked
           --manifest-path crates/ecosystem/plugins/Cargo.toml
           -p floom-plugin-webview --example native_view -- --self-check
 
@@ -179,10 +179,10 @@ jobs:
           tool: cargo-nextest
 
       - name: Fetch dependencies
-        run: cargo fetch
+        run: cargo fetch --locked
 
       - name: Run tests
-        run: cargo nextest run --workspace --no-fail-fast
+        run: cargo nextest run --locked --workspace --no-fail-fast
 
       # `--workspace` builds this crate with its default features, and the
       # clipboard lives behind `winit` because that is its only caller. Without
@@ -190,12 +190,12 @@ jobs:
       # the all-features MSRV job.
       - name: Test the session clipboard
         if: runner.os != 'macOS'
-        run: cargo test -p floom-platform-desktop --features winit --no-fail-fast -- --nocapture
+        run: cargo test --locked -p floom-platform-desktop --features winit --no-fail-fast -- --nocapture
 
       - name: Run doc tests
         # Only run doctests on macOS to improve CI times - macOS is currently the fastest runner
         if: startsWith(matrix.os, 'macos')
-        run: cargo test --doc --no-fail-fast
+        run: cargo test --locked --doc --no-fail-fast
 
   bundles:
     name: Floom bundles on ubuntu-24.04
@@ -223,7 +223,7 @@ jobs:
         with:
           key: bundles
       - name: Fetch dependencies
-        run: cargo fetch
+        run: cargo fetch --locked
       # The 3-OS job runs the facade with no backend compiled (default features
       # are empty). That leaves every bundle's *runtime* wiring — which platform
       # wins the cascade, what the backend reports about its capabilities, what
@@ -234,13 +234,13 @@ jobs:
           set -e
           for bundle in desktop tui full; do
             echo "::group::cargo test -p floom --features $bundle"
-            cargo test -p floom --features "$bundle" --no-fail-fast
+            cargo test --locked -p floom --features "$bundle" --no-fail-fast
             echo "::endgroup::"
           done
       - name: Test the TUI platform and its example
         run: |
-          cargo test -p floom-platform-tui --no-fail-fast
-          cargo test -p floom-platform-tui --example hello
+          cargo test --locked -p floom-platform-tui --no-fail-fast
+          cargo test --locked -p floom-platform-tui --example hello
 
   wasm:
     name: Web platform on wasm32
@@ -259,13 +259,13 @@ jobs:
         with:
           key: wasm
       - name: Fetch dependencies
-        run: cargo fetch
+        run: cargo fetch --locked
       - name: Check the web crates for wasm32
         run: |
-          cargo check -p floom-platform-web --target wasm32-unknown-unknown
-          cargo check -p floom-renderer-web --target wasm32-unknown-unknown
+          cargo check --locked -p floom-platform-web --target wasm32-unknown-unknown
+          cargo check --locked -p floom-renderer-web --target wasm32-unknown-unknown
       - name: Test the web platform on the host
-        run: cargo test -p floom-platform-web --no-fail-fast
+        run: cargo test --locked -p floom-platform-web --no-fail-fast
 
   gpu-pixels:
     # The pixel tests are the only evidence that a clip, a shadow or a filter
@@ -289,9 +289,9 @@ jobs:
         with:
           key: gpu-pixels
       - name: Fetch dependencies
-        run: cargo fetch
+        run: cargo fetch --locked
       - name: Run the pixel tests
-        run: cargo test -p floom-renderer-vello --features gpu -- --ignored --test-threads=1
+        run: cargo test --locked -p floom-renderer-vello --features gpu -- --ignored --test-threads=1
 
   architecture-deps:
     name: Architecture dependency boundaries
@@ -311,6 +311,9 @@ jobs:
 
       - name: Check workspace governance
         run: ./scripts/check-workspace-governance.py
+
+      - name: Check patch parity
+        run: ./scripts/check-patch-parity.py
 
   fmt:
     name: Rustfmt
@@ -389,13 +392,13 @@ jobs:
           save-if: ${{ github.event_name != 'merge_group' }}
 
       - name: Fetch dependencies
-        run: cargo fetch
+        run: cargo fetch --locked
 
       - name: Run clippy
         # `--all-targets` matches `scripts/gate.sh clippy`: linting only the
         # libraries leaves every test file unlinted, which is where the dead
         # helpers and stray `use`s were living.
-        run: cargo clippy --all-targets --all-features -- --deny warnings
+        run: cargo clippy --locked --all-targets --all-features -- --deny warnings
 
   # Scans tracked files for known misspellings. Config lives in `.typos.toml`;
   # the vendored upstream trees are excluded there -- their code is not ours to
@@ -484,14 +487,14 @@ jobs:
           save-if: ${{ github.event_name != 'merge_group' }}
 
       - name: Fetch dependencies
-        run: rustup run "$MSRV_TOOLCHAIN" cargo fetch
+        run: rustup run "$MSRV_TOOLCHAIN" cargo fetch --locked
 
       - name: Check at the declared MSRV
         # `rustup run` selects the declared toolchain over the
         # `rust-toolchain.toml` pin. Whole workspace, examples included;
         # `--all-features` because feature-gated code is where MSRV breakage
         # hides.
-        run: rustup run "$MSRV_TOOLCHAIN" cargo check --workspace --all-features
+        run: rustup run "$MSRV_TOOLCHAIN" cargo check --locked --workspace --all-features
 
   # G11 with teeth: the size budgets were a local check because the numbers are
   # host-specific. This runner has its own baseline, so the comparison is

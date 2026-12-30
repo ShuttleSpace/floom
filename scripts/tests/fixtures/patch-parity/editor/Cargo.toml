@@ -1,0 +1,9 @@
+[package]
+name = "fixture"
+version = "0.1.0"
+edition = "2021"
+
+[patch."https://github.com/lapce/winit"]
+floem-winit = { path = "../vendor/floem-winit/winit" }
+floem-winit-core = { path = "../vendor/floem-winit/winit-core" }
+dpi = { path = "../vendor/floem-winit/dpi" }

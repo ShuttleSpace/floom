@@ -359,6 +359,7 @@ gpu        the device probe's GPU readback, on a host with an adapter
 arch       scripts/check-architecture-deps.sh
 governance workspace metadata, license, package coverage and satellite CI rules
 dependencies default app graph excludes tooling; design systems stay on public layers
+patch-parity root/editor/ui/generated TSX patch declarations match
 probe      the device probe compiles with `--features real`
 plugins    the capability plugins compile on the host
 plugin-template  every plugin carries the documented template files
@@ -432,7 +433,7 @@ clippy_check() {
   # called and a `use` it left unused, `scale_ink.rs` a binding it never read,
   # and `floom-cli` a test module followed by more items. None of that is
   # visible to `cargo clippy` without it.
-  cargo clippy "${FLOOM2_PACKAGES[@]}" --all-features --all-targets -- --deny warnings
+  cargo clippy --locked "${FLOOM2_PACKAGES[@]}" --all-features --all-targets -- --deny warnings
 }
 has_check clippy && run_check clippy "" clippy_check
 
@@ -441,7 +442,7 @@ has_check clippy && run_check clippy "" clippy_check
 # `--exclude floom-platform` because that crate's tests need a live display and
 # a window; everything else runs headless.
 test_check() {
-  cargo test --workspace --exclude floom-platform
+  cargo test --locked --workspace --exclude floom-platform
 }
 has_check test && run_check test "" test_check
 
@@ -481,17 +482,17 @@ ecosystem_check() {
   local ws status=0
   for ws in "${SATELLITE_WORKSPACES[@]}"; do
     if [ "$ws" = "crates/ecosystem/floom-ui" ]; then
-      (cd "$ws" && cargo test --workspace --all-features --no-fail-fast) || status=1
+      (cd "$ws" && cargo test --locked --workspace --all-features --no-fail-fast) || status=1
     else
-      (cd "$ws" && cargo test --workspace --no-fail-fast) || status=1
+      (cd "$ws" && cargo test --locked --workspace --no-fail-fast) || status=1
     fi
     # The plugins workspace has its own `plugins` gate; the other satellites
     # had no lint coverage at all. Keep the feature flag scoped like tests.
     if [ "$ws" != "crates/ecosystem/plugins" ]; then
       if [ "$ws" = "crates/ecosystem/floom-ui" ]; then
-        (cd "$ws" && cargo clippy --workspace --all-targets --all-features -- --deny warnings) || status=1
+        (cd "$ws" && cargo clippy --locked --workspace --all-targets --all-features -- --deny warnings) || status=1
       else
-        (cd "$ws" && cargo clippy --workspace --all-targets -- --deny warnings) || status=1
+        (cd "$ws" && cargo clippy --locked --workspace --all-targets -- --deny warnings) || status=1
       fi
     fi
   done
@@ -500,7 +501,7 @@ ecosystem_check() {
 has_check ecosystem && run_check ecosystem "" ecosystem_check
 
 doc_check() {
-  cargo test --doc --no-fail-fast
+  cargo test --locked --doc --no-fail-fast
 }
 has_check doc && run_check doc "" doc_check
 has_check rustdoc-examples && run_check rustdoc-examples "" ./scripts/check-rustdoc-examples.sh
@@ -529,10 +530,10 @@ has_check rustdoc-examples && run_check rustdoc-examples "" ./scripts/check-rust
 # Set FLOOM_REQUIRE_GPU=1 (what a machine with a GPU should do for a release
 # check) to turn a missing adapter into a red check rather than a skip.
 gpu_check() {
-  cargo test -p floom-renderer-vello --features gpu --no-run || return 1
+  cargo test --locked -p floom-renderer-vello --features gpu --no-run || return 1
 
   local out status
-  out=$(cargo test -p floom-renderer-vello --features gpu --test gpu_pixels \
+  out=$(cargo test --locked -p floom-renderer-vello --features gpu --test gpu_pixels \
     -- --ignored --test-threads=1 2>&1)
   status=$?
   local skipped ran
@@ -562,6 +563,7 @@ has_check gpu && run_check gpu "" gpu_check
 has_check arch && run_check arch "" ./scripts/check-architecture-deps.sh
 has_check governance && run_check governance "" ./scripts/check-workspace-governance.py
 has_check dependencies && run_check dependencies "" ./scripts/check-dependency-policy.py
+has_check patch-parity && run_check patch-parity "" ./scripts/check-patch-parity.py
 
 # --- the probe --------------------------------------------------------------
 #
@@ -569,7 +571,7 @@ has_check dependencies && run_check dependencies "" ./scripts/check-dependency-p
 # check would skip exactly the arms most likely to rot.
 if [ "$(uname -s)" = "Darwin" ]; then
   probe_check() {
-    cargo check -p floom-probe --features real
+    cargo check --locked -p floom-probe --features real
   }
   has_check probe && run_check probe "" probe_check
 else
@@ -585,7 +587,7 @@ fi
 plugin_manifest_check() {
   local missing
   missing=$(comm -23 \
-    <(cargo metadata --manifest-path "$PLUGIN_MANIFEST" --no-deps \
+    <(cargo metadata --locked --manifest-path "$PLUGIN_MANIFEST" --no-deps \
         --format-version 1 \
       | grep -o '"name":"floom-plugin-[a-z-]*"' \
       | sed 's/.*"\(floom-plugin-[a-z-]*\)"$/\1/' | sort -u) \
@@ -603,7 +605,7 @@ plugin_manifest_check() {
 plugins_check() {
   plugin_manifest_check || return 1
   ( cd "$PLUGIN_WORKSPACE" &&
-    cargo clippy --workspace --all-targets --all-features -- --deny warnings )
+    cargo clippy --locked --workspace --all-targets --all-features -- --deny warnings )
 }
 has_check plugins && run_check plugins "" plugins_check
 
@@ -630,10 +632,10 @@ has_check plugin-facades && run_check plugin-facades "" plugin_facades_check
 # other half of the same story: a plugin calls into the platform's JNI bridge.
 android_check() {
   local p
-  cargo check --target aarch64-linux-android \
+  cargo check --locked --target aarch64-linux-android \
     -p floom-platform-android || return 1
   for p in "${MOBILE_CAPABILITY_PLUGINS[@]}"; do
-    cargo check --manifest-path "$PLUGIN_MANIFEST" \
+    cargo check --locked --manifest-path "$PLUGIN_MANIFEST" \
       --target aarch64-linux-android -p "$p" || return 1
   done
 }
@@ -645,9 +647,9 @@ ios_check() {
   local p
   # The iOS backend itself: a UIKit staticlib whose C ABI seam compiles for the
   # device target. `check` does not link, so the Xcode SDK is not needed here.
-  cargo check --target aarch64-apple-ios -p floom-platform-ios || return 1
+  cargo check --locked --target aarch64-apple-ios -p floom-platform-ios || return 1
   for p in "${MOBILE_CAPABILITY_PLUGINS[@]}"; do
-    cargo check --manifest-path "$PLUGIN_MANIFEST" \
+    cargo check --locked --manifest-path "$PLUGIN_MANIFEST" \
       --target aarch64-apple-ios -p "$p" || return 1
   done
 }
@@ -660,7 +662,7 @@ run_cross_check ios aarch64-apple-ios ios_check
 windows_check() {
   local p
   for p in "${WINDOWS_CAPABILITY_PLUGINS[@]}"; do
-    cargo check --manifest-path "$PLUGIN_MANIFEST" \
+    cargo check --locked --manifest-path "$PLUGIN_MANIFEST" \
       --target x86_64-pc-windows-msvc -p "$p" || return 1
   done
 }
@@ -672,7 +674,7 @@ run_cross_check windows x86_64-pc-windows-msvc windows_check
 # `mut` nothing mutated and an `a11y_version` never read — all in the Linux arms,
 # while `gate clippy` on macOS was green. Lint them from here too.
 linux_lint() {
-  cargo clippy --target x86_64-unknown-linux-gnu \
+  cargo clippy --locked --target x86_64-unknown-linux-gnu \
     -p floom-platform --package=floom-platform-desktop \
     --all-targets --all-features -- --deny warnings
 }
@@ -686,9 +688,9 @@ ohos_check() {
   # The HarmonyOS backend itself: the `ohos-rs`-style N-API cdylib. Its
   # `#[cfg(target_env = "ohos")]` NDK arm only compiles for this target, so it
   # belongs in this check; `check` does not link, so no SDK sysroot is needed.
-  cargo check --target aarch64-unknown-linux-ohos -p floom-platform-harmony || return 1
+  cargo check --locked --target aarch64-unknown-linux-ohos -p floom-platform-harmony || return 1
   for p in "${OHOS_CAPABILITY_PLUGINS[@]}"; do
-    cargo check --manifest-path "$PLUGIN_MANIFEST" \
+    cargo check --locked --manifest-path "$PLUGIN_MANIFEST" \
       --target aarch64-unknown-linux-ohos -p "$p" || return 1
   done
 }

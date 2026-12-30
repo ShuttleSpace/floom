@@ -2,17 +2,18 @@
 
 | 项 | 值 |
 |---|---|
-| ADR | ADR-02（Draft） |
-| Status | **DRAFT / OWNER DIRECTIONS ACCEPTED / PENDING STAGE 2A EVIDENCE AND FINAL OWNER APPROVAL** |
-| Owner Review Status | **POLICY DIRECTIONS ACCEPTED; FINAL APPROVAL PENDING** |
+| ADR | ADR-02 |
+| Status | **APPROVED / OWNER REVIEW APPROVED** |
+| Owner Review Status | **APPROVED — STAGE 2A ACCEPTED; STAGE 3 AUTHORIZED** |
 | 日期 | 2026-12-31 |
 | Draft 创建基线 | `28884e1fb42cf5fc8270306d886b4302f36a4dc1` |
 | Owner Review / Stage 2A 验证基线 | `fad44adb508af8fe86a1f66d30845ee23f5e1ae7` |
-| 授权依据 | Owner 已批准本 ADR 的主要政策方向，并授权 Stage 2A V1–V3 隔离技术验证；Stage 3 配置整改尚未授权 |
+| Owner 批准 / Stage 3 授权基线 | `d2ea758ccecc4d3149b71752ed07dd9d804f3497` |
+| 授权依据 | Owner 已批准本 ADR，并授权 Stage 3 最小整改；范围与实施结果见 §15，不包含 workspace 重构、依赖升级、vendor fork 更新或供应链政策变更 |
 | 关联 Phase 1 项 | `BLD-01`、`VND-01`、`DEP-03`、`DEP-02`、`ADR-08`（相关提案） |
 | 关联记录 | [BLD-01 Scope & Owner Decision](../bld-01-scope-and-owner-decision.md)（含 Stage 2A 结果）、[DEP-01 Final Disposition Review](../dep-01-final-disposition-review.md)、[C3 Cross-track Evidence Intake](../c3-cross-track-evidence-intake.md)、[GAP-21 C3 Evidence Intake](../gap-21-c3-evidence-intake.md) |
 
-> **状态声明**：本文件仍为 **DRAFT**，不是最终批准版本。Owner 已接受下列“已批准政策方向”，但 Stage 2A 证据仍需审阅，ADR-02 最终批准尚未发生；Stage 3 配置整改、产品实现、PoC 与远端推送均未授权。已接受的政策方向不表示任何 `.gitignore`、`Cargo.lock`、manifest、patch、CI、gate、deny 或源码已经修改。
+> **状态声明**：Owner 已将本 ADR 更新为 **APPROVED / OWNER REVIEW APPROVED**，并接受 Stage 2A 证据，同时保留 V1 UI 离线验证阻塞和 V2 真实 TSX 生成流程未验证的限制。Stage 3 最小整改已授权，实施结果见 §15；ADR-02 批准不等于所有技术实现已完成。Phase 1 / Phase 2 原始记录保持不修改。
 
 ## 证据标记
 
@@ -167,7 +168,7 @@ V1 结论为 **PARTIALLY VERIFIED**：Root / Plugins / Editor 的隔离 metadata
   4. 重复或多余声明；
   5. 有意批准的例外（必须由 Owner 单独记录，不能静默排除）。
 - 不能静默排除生成型 manifest；如果确有例外，必须有 Owner 记录的适用范围、理由和复核条件。
-- 检查的正式实现位置、语言、接入 gate/CI 的入口和失败策略属于未选定的实施机制（§11），当前未授权实施。
+- 检查的正式实现位置、语言、接入 gate/CI 的入口和失败策略属于 Stage 2A 时未选定的实施机制（§11）；已在 Stage 3 授权实施，结果见 §15。
 
 ### 6.2 Stage 2A V2 隔离验证结果【Stage 2A 证据】
 
@@ -279,7 +280,9 @@ V3 只做静态检查，未运行 CI、build、test 或平台构建。完整矩�
 | Resolver / feature | 不重开 DEP-01C2；ADR-09 持有 Runtime feature 边界；ADR-02 记录变更影响评估 |
 | Vendor / 供应链 | Vendor fork 与同步归 VND-01；ADR-08/GAP-21 负责 deny/advisory/许可证与风险接受；VND-01 继续暂缓 |
 
-### 11.2 尚未选定（未授权实施机制）
+### 11.2 Stage 2A 时点未选定机制（已由 Stage 3 授权收敛）
+
+以下为 Stage 2A 时点尚未选定的问题；Owner 已在 Stage 3 授权中选定最小实施范围，实施结果见 §15。
 
 - Stage 3 是否以及何时修改 Editor `.gitignore` 并提交其 `Cargo.lock` 跟踪变更。
 - parity 检查的正式脚本位置、实现语言、数据模型、生成型 TSX 生成后检查的接入点与失败策略。
@@ -289,18 +292,20 @@ V3 只做静态检查，未运行 CI、build、test 或平台构建。完整矩�
 - UI 离线缓存缺失的补充验证方式，以及是否需要在获得授权后补齐。
 - 风险接受记录的具体范围、理由、责任人和复核条件（如涉及供应链风险则转 ADR-08 / GAP-21）。
 
-## 12. Open Owner Decisions
+## 12. Owner Decisions (Resolved)
 
-以下问题仍为 **OPEN**；Stage 2A 已把此前政策方向从“待选”收敛为“已批准方向”，但最终批准与实施授权尚未完成：
+以下 Stage 2A 时点问题已由 Owner 裁定并记录；实施结果见 §15：
 
-1. Stage 2A 的 V1–V3 证据是否满足政策要求（包括 UI 离线缓存阻塞、V2 生成流程未验证、V3 覆盖缺口的接受或补充要求）？
-2. 是否正式批准 ADR-02 从 Draft 进入最终批准状态？
-3. 是否授权 Stage 3 配置整改；若授权，精确允许修改哪些文件（例如 Editor `.gitignore` / `Cargo.lock`、parity 检查脚本、CI/gate 接线）以及验证方式？
-4. 是否因 V1–V3 新发现需要 Owner 重新决定其他政策事项（例如 UI 离线验证补充、Windows 插件 CI 覆盖、Vendor OHOS 独立检查、生成型 TSX 生成后检查的验收边界）？
+1. Stage 2A 的 V1–V3 证据 **ACCEPTED**，但保留限制：UI V1 离线解析因缺少缓存 **NOT VERIFIED**；V2 真实 TSX 生成流程未验证，生成后 parity 检查须在临时输出目录执行且不得覆盖用户数据或主仓库文件；V3 覆盖缺口不因本 ADR 自动修复。
+2. ADR-02 已从 Draft 变更为 **APPROVED / OWNER REVIEW APPROVED**。
+3. Stage 3 最小整改已授权：Editor `Cargo.lock` 纳入 Git 跟踪；多处 patch 声明自动 parity 检查；受控 workspace 的正式 CI/gate 使用 `--locked`；Generated TSX manifest 生成后 parity 检查接入。未授权 workspace 重构、依赖升级、vendor fork 更新、供应链政策变更或全局 `--offline`。
+4. V3 覆盖缺口、UI 离线验证补充、Windows 插件 CI 覆盖、Vendor OHOS 独立检查保留为后续治理输入；不改变 VND-01 / GAP-21 / DEP-03 状态。
 
 ## 13. Acceptance Criteria
 
 ### 13.1 ADR-02 本身的接受条件
+
+**Owner 裁定：已满足并批准（见 §12、§15）。** 以下条件作为记录保留：
 
 - Owner 完成对 Stage 2A 证据的审阅，并对 §12 的剩余事项作出明确裁定；
 - 已确认事实、历史政策、已批准政策方向、Stage 2A 证据、未验证事项和未授权实施机制保持可区分；
@@ -329,7 +334,23 @@ V3 只做静态检查，未运行 CI、build、test 或平台构建。完整矩�
 - **若保留独立构建入口**：需要维护覆盖矩阵并明确缺口；若未来增加统一入口或路径触发，需另行决策并评估 CI 成本。
 - **若扩展 `--locked` 要求**：可能增加 CI 时间和 lock 更新维护；锁文件更新应与依赖/补丁变更审批联动。
 - **与 VND-01 / ADR-08 的接口**：本 ADR 只定义边界和证据输入；vendor fork 更新、advisory 风险接受、deny 扩展不在本 ADR 自动生效。
-- **当前无迁移动作**：Stage 2A 仅完成隔离验证与文档更新；Stage 3 未授权；没有修改 `.gitignore`、manifest、patch、CI、gate、deny 或源码。
+- **Stage 3 迁移结果**：Owner 已授权并记录的最小整改见 §15；未改变 workspace 成员、resolver、vendor fork、依赖版本、deny 配置或 22 个 plugin 原生构建链。UI V1 离线验证限制保留。
+
+## 15. Stage 3 Owner Authorization and Implementation Record
+
+**授权基线**：`d2ea758ccecc4d3149b71752ed07dd9d804f3497`（`main`，工作区干净）。**记录日期**：2026-12-31。
+
+**Owner 授权范围（仅限）**：ADR-02 批准与 BLD-01 Stage 3 记录；Editor `Cargo.lock` 纳入 Git 跟踪；patch parity 检查器与正负例；Generated TSX manifest 生成后检查接入；`scripts/gate.sh`、`scripts/gate-ci-map.txt`、`.github/workflows/ci-core.yml`、`.github/workflows/ci-plugins.yml` 的 `--locked` 与 parity 接线。不包含 workspace 重构、依赖升级、vendor fork 更新、供应链政策变更、完整 build/test 或远端推送。
+
+**实施结果**：
+
+- **ADR-02 状态**：APPROVED / OWNER REVIEW APPROVED；Stage 2A 证据已验收，V1 UI 离线阻塞与 V2 真实 TSX 生成流程未验证限制保留。
+- **Editor Cargo.lock**：已从 `crates/ecosystem/floom-editor/.gitignore` 移除 `/Cargo.lock`；在当前 manifest 基线上以 `cargo generate-lockfile --offline` 生成（Cargo 1.99.1，锁定 374 packages，lock 3787 行，4 workspace members）；`cargo metadata --offline --locked` 通过（metadata 378 packages / 4 members）。
+- **Patch parity 检查器**：新增 `scripts/check-patch-parity.py`，覆盖 Root / Editor / UI / generated manifest 的缺失、路径漂移、package identity、重复/无效声明、多余声明与显式 Owner 例外；`python3 scripts/tests/test_check_patch_parity.py` 9 项正负例通过。
+- **Generated TSX 检查**：`crates/app/floom-cli/src/run_app.rs` 在写入生成 manifest 后调用正式 parity 检查器；本次未授权完整 build，仓库无现成 CLI 可执行文件，因此真实 TSX 生成链验证保持 **NOT VERIFIED / OPEN**，不得声称已通过真实生成链。
+- **CI / gate**：`scripts/gate.sh` 增加 `patch-parity` 检查并将现有正式 Cargo 验收命令增加 `--locked`；`scripts/gate-ci-map.txt` 将 `patch-parity` 映射到 `CI core (Architecture dependency boundaries)`；`ci-core.yml` 增加 patch parity step 并为现有 Cargo 验收命令增加 `--locked`；`ci-plugins.yml` 为现有 Cargo 命令增加 `--locked`。未使用全局 `--offline`，未修改 deny.toml、advisory ignore 或 UI/Plugins/Root Cargo.lock。
+- **保留限制**：UI V1 离线解析因缺少 `yeslogic-fontconfig-sys v6.0.1` 保持 **NOT VERIFIED**，未修改 UI lock；真实 TSX 生成链未验证；V3 覆盖缺口仍归 GAP-21 / ADR-08。
+- **状态**：BLD-01 Stage 3 **PARTIALLY COMPLETED**；BLD-01 Overall **OPEN**（等待 Stage 4 Owner 验收）；VND-01 仍暂缓；GAP-21 / DEP-03 保持原状态；DEP-01 保持 PARTIALLY COMPLETED / OPEN。
 
 ## 证据来源
 
