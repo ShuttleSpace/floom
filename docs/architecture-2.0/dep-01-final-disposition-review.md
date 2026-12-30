@@ -224,3 +224,29 @@ DEP-01B/C 可以引用相关证据，但不得重复关闭供应链治理事项�
 - New PoC: **NOT GRANTED**
 - Product Implementation: **NOT GRANTED**
 - Remote Push: **NOT AUTHORIZED**
+
+## 8. DEP-01C3 Owner Governance Assignment Record (2026-12-31)
+
+本节记录 Owner 对 DEP-01C3 发现的治理轨道分配裁定，不改变任何治理事项的原有状态。
+
+### 8.1 Owner 治理分配矩阵
+
+| C3 发现 | 主责轨道 | 关联轨道 |
+|---|---|---|
+| 独立 workspace / lock 边界 | GAP-21 | BLD-01、未来 ADR-08 / ADR-02 |
+| Editor lock 过期、不可按 --locked 复现 | BLD-01 | GAP-21 |
+| 重复 patch 声明及 parity 缺口 | BLD-01 | VND-01 |
+| 根 / Editor 跨 lock 版本差异 | GAP-21 | DEP-03 |
+| deny / 供应链检查覆盖缺口 | GAP-21 | DEP-03、BLD-01 |
+| C3 证据来源与交接状态 | DEP-01C3 | 上述治理轨道 |
+
+### 8.2 归属裁定说明
+
+1. 主责与关联轨道分配是治理归属裁定，不代表治理事项已经完成或关闭。
+2. lock 过期、重复包名和跨 lock 版本差异不能单独证明依赖缺陷。
+3. 当前 patch 路径一致，但缺少 parity 检查，不等于已建立一致性治理。
+4. GAP-21 仍为 OPEN。
+5. ADR-08 和 ADR-02 当前不存在，创建它们需要单独的 Owner 授权。
+6. OD-08 / OD-09 的批准不等于 ADR-08 已建立。
+7. PoC-SUP-01 尚未获授权。
+8. C3 证据需要后续由目标治理轨道正式接收；本次只确定归属，不声称已完成交接。
