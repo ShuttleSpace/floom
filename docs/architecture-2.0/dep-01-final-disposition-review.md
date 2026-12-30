@@ -62,6 +62,8 @@ DEP-01 不再作为单一处置项记录；按以下三个范围互不重叠的�
 | Disposition | **PENDING** |
 | Status | **OPEN** |
 
+> 后续 Owner Decision（2026-12-31）：DEP-01C 只读审查完成，整体继续保持 `OPEN`；原 2026-12-30 的 `PENDING / OPEN` 记录保留为历史。见 §7。
+
 保留待解决的问题：
 
 - `floom-editor` 内部依赖闭包。
@@ -157,6 +159,65 @@ DEP-01B/C 可以引用相关证据，但不得重复关闭供应链治理事项�
 - Architecture Contract v1。
 - ADR-05、ADR-06、ADR-09 原始审批记录。
 - TSX Stage B1 已批准的 Owner Clarification。
+
+授权状态保持：
+
+- New PoC: **NOT GRANTED**
+- Product Implementation: **NOT GRANTED**
+- Remote Push: **NOT AUTHORIZED**
+
+
+## 7. DEP-01C Owner Decision Record (2026-12-31)
+
+> **Owner Decision Date**: 2026-12-31
+> 本节为新的 Owner Decision 记录；§2 中 2026-12-30 的 DEP-01C `PENDING / OPEN` 记录保留为历史，当前状态以本节为准。
+
+### 7.1 DEP-01C 裁定
+
+| 项 | 状态 |
+|---|---|
+| DEP-01C Read-only Review | **COMPLETED** |
+| DEP-01C Overall | **OPEN** |
+| DEP-01C1 — Editor Internal Dependency Boundary | **KEEP / ACCEPTED WITH RECORD** |
+| DEP-01C2 — Feature Unification | **OPEN**（证据缺口） |
+| DEP-01C3 — Independent Workspace / Patch Drift | **OPEN**（治理发现） |
+
+### 7.2 正式决策
+
+1. 保留 `floom-editor` crate 及其全部公共 API；不进行 Editor 内部重构、拆分或删除。
+2. 记录内部依赖边界事实：`core` 模型层未发现 `floom_*` import，但通过 `pub use lapce_xi_rope as xi_rope` 及公共签名暴露 rope 公共依赖；视图层依赖 `floom-core` / `floom-text` / `floom-types` / `floom-widgets`。因此不得声称 core 已脱离 rope 公共依赖或 editor 依赖闭包已最小化。
+3. Feature Unification 未确认功能性缺陷或 feature 冲突，但存在证据缺口：editor workspace 的示例同时启用 facade `desktop` 与 `renderer-gpu`，根 facade 的 feature graph 测试未覆盖 editor workspace 组合；且 editor lock 已过期，无法用当前 lock 验证解析。此项保持 **OPEN**，不启动构建或成本测量。
+4. 独立 workspace / Patch 漂移是真实治理发现：根 workspace 排除 `crates/ecosystem`，editor 使用独立 `Cargo.lock` 并重复声明同一组 `[patch]`；当前 patch 物理路径一致但缺少 parity 检查，editor lock 已过期，根/editor 两套 lock 存在跨 lock 版本差异和 deny 覆盖缺口。仅记录并交由 ADR-08 / GAP-21 及 ADR-02 / BLD-01 / VND-01 / DEP-03 治理，不在 DEP-01C 中修复。
+5. 不合并 workspace、不同步或刷新 lock、不修改 `[patch]`、不删除或升级依赖、不替换 vendor fork、不新增 deny 配置。
+6. DEP-01 整体继续保持 `OPEN`；DEP-01C 不启动后续 PoC、产品或内部实现工作。
+
+### 7.3 必须明确的限制
+
+- 不得声称 Editor 内部依赖闭包已经解决、最小化或完成重构。
+- 不得声称 Feature Unification 已经验证通过，或构建成本已测量。
+- 不得声称 editor `Cargo.lock` 已同步或当前解析可按 `--locked` 复现。
+- 不得声称 ADR-08 / GAP-21 已关闭，或供应链治理问题已在本裁定中完成。
+- 本次为静态只读审查；未执行 build / test / benchmark / PoC，未修改代码、Cargo 文件、CI 或其他架构文件。
+- `ui-events` 仅记录为“未发现源码直接引用”，因未做构建验证，不判定其可删除。
+
+### 7.4 证据交叉引用
+
+- 基线：`HEAD = 1de22064c17aa28eef762d2137dda875015bc78a`；只读审查期间工作区保持干净。
+- Editor workspace 与 patch 声明：`crates/ecosystem/floom-editor/Cargo.toml:1-3`、`:15`、`:32-44`。
+- Editor 依赖与默认 feature：`crates/ecosystem/floom-editor/floom-editor/Cargo.toml:12-36`。
+- Editor 公共 API 与 rope 边界：`crates/ecosystem/floom-editor/floom-editor/src/lib.rs:51-62`、`src/core.rs:19`、`src/document.rs:23-38,73`、`src/text_editor.rs:59,103`、`src/editor.rs:39-49`。
+- 根 workspace 排除与 patch：`Cargo.toml:8-10`、`:213-216`。
+- Facade feature graph 测试：`crates/app/floom/tests/feature_graph.rs`（当前只断言 facade feature 组合，不含 editor workspace 组合）。
+- 只读解析检查：`crates/ecosystem/floom-editor` 下执行 `cargo tree --locked --offline -p floom-editor -e features` 与 `-p editor -e features`，两者均因 editor `Cargo.lock` 过期而失败；未产生文件变更。
+- 供应链交叉治理边界：ADR-08 / GAP-21 继续独立管理；本裁定不重复关闭供应链治理事项，也不改变 ADR-08 / GAP-21 当前状态。
+
+### 7.5 历史与授权边界
+
+不修改：
+
+- ADR-08、GAP-21 或任何供应链治理状态记录。
+- Cargo 文件、lock 文件、源码、Feature、测试或 CI。
+- Phase 1 历史证据、Phase 2 关闭记录、Architecture Contract v1、ADR-05 / ADR-06 / ADR-09 原始审批记录。
 
 授权状态保持：
 
