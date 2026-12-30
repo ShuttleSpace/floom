@@ -3,15 +3,16 @@
 | 项 | 值 |
 |---|---|
 | ADR | ADR-02（Draft） |
-| Status | **DRAFT / PENDING OWNER REVIEW** |
-| Owner Review Status | **PENDING** |
+| Status | **DRAFT / OWNER DIRECTIONS ACCEPTED / PENDING STAGE 2A EVIDENCE AND FINAL OWNER APPROVAL** |
+| Owner Review Status | **POLICY DIRECTIONS ACCEPTED; FINAL APPROVAL PENDING** |
 | 日期 | 2026-12-31 |
-| 基线 HEAD | `28884e1fb42cf5fc8270306d886b4302f36a4dc1` |
-| 授权依据 | Owner 2026-12-31 启动 BLD-01 独立治理轨道，授权 Stage 1 范围冻结及创建 ADR-02 Draft；未授权 Stage 2、Stage 3、PoC 或产品实现 |
+| Draft 创建基线 | `28884e1fb42cf5fc8270306d886b4302f36a4dc1` |
+| Owner Review / Stage 2A 验证基线 | `fad44adb508af8fe86a1f66d30845ee23f5e1ae7` |
+| 授权依据 | Owner 已批准本 ADR 的主要政策方向，并授权 Stage 2A V1–V3 隔离技术验证；Stage 3 配置整改尚未授权 |
 | 关联 Phase 1 项 | `BLD-01`、`VND-01`、`DEP-03`、`DEP-02`、`ADR-08`（相关提案） |
-| 关联记录 | [BLD-01 Scope & Owner Decision](../bld-01-scope-and-owner-decision.md)、[DEP-01 Final Disposition Review](../dep-01-final-disposition-review.md)、[C3 Cross-track Evidence Intake](../c3-cross-track-evidence-intake.md)、[GAP-21 C3 Evidence Intake](../gap-21-c3-evidence-intake.md) |
+| 关联记录 | [BLD-01 Scope & Owner Decision](../bld-01-scope-and-owner-decision.md)（含 Stage 2A 结果）、[DEP-01 Final Disposition Review](../dep-01-final-disposition-review.md)、[C3 Cross-track Evidence Intake](../c3-cross-track-evidence-intake.md)、[GAP-21 C3 Evidence Intake](../gap-21-c3-evidence-intake.md) |
 
-> **状态声明**：本文件为 **DRAFT / PENDING OWNER REVIEW**。文中所有选项均为待决方案，不代表已选定、已批准或已实施。本文不授权 lock 生成或刷新、workspace/patch/CI/deny 修改、技术验证、PoC 或产品实现。Stage 2 尚未授权。
+> **状态声明**：本文件仍为 **DRAFT**，不是最终批准版本。Owner 已接受下列“已批准政策方向”，但 Stage 2A 证据仍需审阅，ADR-02 最终批准尚未发生；Stage 3 配置整改、产品实现、PoC 与远端推送均未授权。已接受的政策方向不表示任何 `.gitignore`、`Cargo.lock`、manifest、patch、CI、gate、deny 或源码已经修改。
 
 ## 证据标记
 
@@ -19,8 +20,10 @@
 
 - **【已确认事实】**：来自当前仓库 manifest、CI 配置或已提交治理记录的静态事实。
 - **【已批准历史政策】**：此前 Owner 已批准的原则或方向，不等于 BLD-01 已完成。
-- **【待 Owner 决策】**：本 ADR 中保留的开放选项，尚无选定方案。
-- **【待技术验证】**：未来需要 Stage 2 或单独授权验证才能确认的事项。
+- **【已批准政策方向】**：Owner 在 Stage 2A 授权时明确冻结的政策方向；不是 Stage 3 实施授权。
+- **【Stage 2A 证据】**：在临时 detached worktree / 临时文件中获得的验证结果；不等同于 build、test 或运行时证据。
+- **【待 Owner 决策】**：本 ADR 中仍开放的最终批准或 Stage 3 授权事项。
+- **【待技术验证 / 未验证】**：尚未通过所需验证，或受环境/授权限制未能确认的事项。
 
 ## 1. Context and Problem Statement
 
@@ -42,7 +45,7 @@
   - `crates/ecosystem/floom-editor/Cargo.toml:41-44`
   - `crates/ecosystem/floom-ui/Cargo.toml:78-81`
 - 三处当前物理路径一致，均指向 `crates/vendor/floem-winit` 下的同一组 package；当前未发现自动 patch parity 检查脚本或测试。
-- 生成型 TSX 应用 manifest 会生成包含绝对路径的同类 patch；该 manifest 不被 Git 跟踪，其生成结果与受控 manifest 的一致性尚无自动检查。
+- 生成型 TSX 应用 manifest 会生成包含绝对路径的同类 patch；该 manifest 不被 Git 跟踪，其生成结果与受控 manifest 的一致性尚无自动检查。生成来源为 `crates/app/floom-cli/src/run_app.rs:535-580` 的 `forwarded_patches`，其中将根 manifest 的 patch 路径转为绝对路径。
 - Plugin workspace 中有 22 个 `build.rs` / `cc` 原生构建链；它们属于既有资产，不是本 ADR 要删除或重写的对象。
 - CI 当前存在分散的多 workspace 入口：`ci-plugins.yml` 包含 plugins 矩阵（macOS/Linux）及 `ecosystem-check`（UI/Editor 测试与 lint）；`ci-core.yml` 的 `cargo-deny` 仅以根图为范围；`scripts/gate.sh` 也包含 ecosystem 与 plugin 检查。当前没有单一入口覆盖所有 workspace、所有平台和所有供应链检查。
 - `deny.toml` 明确声明其范围为根 workspace graph，不包含 `crates/vendor/*`、`crates/ecosystem/*`。
@@ -60,16 +63,16 @@ BLD-01 的治理对象是构建可复现性与多 workspace 边界，而不是�
 6. resolver/feature 解析结果在后续变更中如何保护；
 7. BLD-01 与 ADR-08、VND-01、DEP-03、GAP-21 的职责如何避免重叠。
 
-【已批准历史政策】OD-08/OD-09 已批准供应链可见性与 vendor/plugin 资产治理方向；Phase 1 ledger 将 BLD-01 标为 Refactor，要求 Owner + ADR。它们提供政策方向，但尚未形成 ADR-02 政策或 BLD-01 关闭结论。
+【已批准历史政策】OD-08/OD-09 已批准供应链可见性与 vendor/plugin 资产治理方向；Phase 1 ledger 将 BLD-01 标为 Refactor，要求 Owner + ADR。它们提供政策方向，但尚未形成 BLD-01 关闭结论。
 
 ## 2. Goals / Non-goals
 
 ### Goals
 
 1. 定义多 workspace 的构建拓扑、所有权边界和构建入口治理框架。
-2. 为每个 workspace 的 `Cargo.lock` 生命周期提供可比较的选项和验收要求。
-3. 定义 lock 新鲜度、`--locked` 可复现性和离线解析的候选政策边界。
-4. 为重复 patch 声明定义 parity 治理选项，避免静默漂移。
+2. 为每个 workspace 的 `Cargo.lock` 生命周期提供明确政策与验收要求。
+3. 定义 lock 新鲜度、`--locked` 可复现性和离线解析的政策边界。
+4. 为重复 patch 声明定义自动 parity 治理要求，避免静默漂移。
 5. 建立多 workspace 构建、CI 和 gate 覆盖的记录边界，识别缺口而不伪造覆盖。
 6. 记录 resolver / feature resolution 约束，避免后续构建政策变更引入未解释的 feature 合并。
 7. 明确 ADR-02 与 ADR-08、VND-01、DEP-03、GAP-21、BLD-01 的分界。
@@ -82,8 +85,8 @@ BLD-01 的治理对象是构建可复现性与多 workspace 边界，而不是�
 - 不升级、删除或统一重复依赖。
 - 不修改 `deny.toml`、advisory ignore、许可证政策或风险接受政策。
 - 不重做 DEP-01C2 feature graph 验证，不把 feature 解析结果当作 build/test 证据。
-- 不执行 Stage 2、Stage 3、PoC、build、check、test、benchmark 或 `cargo tree` / `cargo metadata`。
-- 不生成、刷新或修改任何 `Cargo.lock`、manifest、`.gitignore`、patch、CI、gate 或源码。
+- 不执行 Stage 3 配置整改、产品实现、PoC、build、test 或 benchmark。
+- 不生成、刷新或修改任何 tracked `Cargo.lock`、manifest、`.gitignore`、patch、CI、gate 或源码。
 - 不在本 ADR 中决定 VND-01 的上游同步、补丁维护或 fork 替换政策。
 
 ## 3. Workspace Topology and Ownership
@@ -94,7 +97,7 @@ BLD-01 的治理对象是构建可复现性与多 workspace 边界，而不是�
 |---|---|---|---|
 | Root | `Cargo.toml`，resolver `"3"`；排除 vendor/ecosystem 等 | `Cargo.lock` 受 Git 跟踪 | SDK、核心 crate 与根 examples 的构建 |
 | Editor | `crates/ecosystem/floom-editor/Cargo.toml:1-3`，resolver `"3"`；含 3 个 examples | `Cargo.lock` 被 `.gitignore` 忽略；本地可能存在 | 独立编辑器 workspace 与 examples |
-| UI | `crates/ecosystem/floom-ui/Cargo.toml`，独立 workspace | `Cargo.lock` 受 Git 跟踪 | 设计系统 kits 与 galleries |
+| UI | `crates/ecosystem/floom-ui/Cargo.toml`，resolver `"2"`，独立 workspace | `Cargo.lock` 受 Git 跟踪 | 设计系统 kits 与 galleries |
 | Plugins | `crates/ecosystem/plugins/Cargo.toml`，resolver `"3"` | `Cargo.lock` 受 Git 跟踪；部分示例 lock 被忽略 | 能力插件与平台原生链 |
 | Vendor fork | `crates/vendor/floem-winit/Cargo.toml:1-4`，resolver `"2"` | 未发现受控 `Cargo.lock`；相邻 `floom-winit-ohos` lock 被忽略 | 上游 fork 资产，受 VND-01 管理 |
 | Generated / example workspaces | 插件示例、生成型 TSX 应用等独立 manifest | 多数被忽略或为生成文件 | 示例/消费者构建，需单独声明边界 |
@@ -108,150 +111,131 @@ BLD-01 的治理对象是构建可复现性与多 workspace 边界，而不是�
 - **DEP-03**：持有重复依赖、版本差异与 advisory 治理。
 - **PLG / ADR-04（关联）**：持有插件构建与 IDL 兼容边界；ADR-02 不替代其决策。
 
-【待 Owner 决策】是否保持现有“根 + 独立 satellite + vendor workspace”拓扑不变；是否要求一个统一构建入口，还是保留多个入口但建立强制覆盖矩阵；是否将插件示例/生成型 workspace 纳入正式构建政策。
+【已批准政策方向】保留现有“根 + 独立 satellite + vendor workspace”拓扑，不合并或拆分为统一 workspace；各 workspace 保留独立构建入口，并建立统一覆盖矩阵（见 §7）。
 
-## 4. Cargo.lock Lifecycle Options
+## 4. Cargo.lock Lifecycle Policy
 
-### 4.1 按 workspace 评估的决策矩阵
+### 4.1 已批准的各 workspace 政策矩阵【已批准政策方向】
 
-【待 Owner 决策】不假设所有 workspace 采用同一策略。
-
-| Workspace | 当前事实 | 待决问题 |
+| Workspace | 已批准方向 | 证据 / 实施边界 |
 |---|---|---|
-| Root | lock 受 Git 跟踪 | 是否保持跟踪；CI/验收是否要求 `--locked --offline`；离线解析是否正式要求 |
-| Editor | lock 被 `.gitignore` 忽略；本地旧 lock 可能导致 `--locked` 失败；干净检出可能无 lock | 是否改为跟踪 lock；是否由消费者/构建入口生成；如何定义干净检出验收；是否要求离线生成/解析 |
-| UI | lock 受 Git 跟踪 | 是否保持跟踪；是否与根使用同一验收规则；是否要求 `--locked --offline` |
-| Plugins | workspace lock 受跟踪；插件示例 lock 被忽略 | workspace 与示例是否分别定义生命周期；CI 是否要求 `--locked`；示例生成如何保证可复现 |
-| Vendor | 独立 workspace；未发现受控 lock；相邻 `floom-winit-ohos` lock 被忽略 | 是否由 Floom 锁定，还是视为上游/调用方责任；如何在边界测试中证明一致 |
+| Root | `Cargo.lock` 保持 Git 跟踪 | 当前事实；V1 受控 lock 离线 `--locked` 解析通过 |
+| Editor | 目标为 Git 跟踪 `Cargo.lock`；实施前必须通过 V1 | V1 在临时干净 worktree 中生成 lock 后可通过 `--locked --offline` metadata；实际修改 `.gitignore` 与跟踪 lock 需要另外的 Stage 3 授权 |
+| UI | `Cargo.lock` 保持 Git 跟踪 | 当前事实；V1 离线解析受缓存缺失阻塞，见 §5.2 |
+| Plugins | `Cargo.lock` 保持 Git 跟踪 | 当前事实；V1 受控 lock 离线 `--locked` 解析通过 |
+| Vendor | 独立交由 VND-01，不纳入 Floom 统一 lock 生命周期 | ADR-02 仅管理调用方 `[patch]` 引用与 parity；不修改 vendor lock 策略 |
+| Generated / Examples | 建立独立 manifest 清单，按生成与消费者角色定义；不自动套用主要 workspace 策略 | 清单与角色分类记录于 §7 矩阵；实际纳入检查/生成后检查属于后续授权事项 |
 
-### 4.2 候选方案【待 Owner 决策】
+### 4.2 实施边界
 
-**方案 A：每个需要可复现构建的 workspace 跟踪自己的 lock**
-
-- 优点：干净 checkout 的解析和 `--locked` 行为明确；审计对象可见。
-- 代价：每次依赖或 workspace 变更可能产生多 lock 更新；需要管理重复 patch 与跨 lock 版本差异；可能增加 CI/提交流程成本。
-- 未决：是否适用于 Editor、Plugins 示例、vendor；是否需要刷新策略与变更审批。
-
-**方案 B：允许有意忽略 lock，由消费者或构建入口生成**
-
-- 优点：适合作为库发布的 satellite，减少受控 lock 的维护负担；保持消费者按自身解析选择版本。
-- 代价：干净 checkout 的解析可能随时间变化，`--locked` 不成立；需要定义生成入口、离线依赖与验收方式；更难证明构建可复现。
-- 未决：哪些 workspace 属于此类；生成是否必须在 CI/发布前执行；如何防止本地 stale lock 被误用。
-
-**方案 C：混合策略，按 workspace 角色明确例外**
-
-- 优点：根/应用型 workspace 与库型 satellite 可采用不同生命周期，避免“一刀切”。
-- 代价：必须有清晰的覆盖矩阵、例外记录和验收规则；否则容易退化为默认忽略或责任不清。
-- 未决：每个 workspace 的角色分类、允许的例外、CI 校验边界。
-
-**方案 D：其他方案**
-
-- 需明确适用 workspace、lock 生成/跟踪责任、`--locked` 行为和失败处理；在 Owner 批准前不纳入。
-
-### 4.3 当前政策状态
-
-以上方案均**未选定**。特别是 Editor lock 的处理必须先于具体“刷新/生成 lock”动作决策；不得把本地 ignored lock 的过期误写为仓库受控 lock 的过期。任何 lock 文件或 `.gitignore` 修改都需要 Owner 单独授权。
+上述政策方向是 Owner 已冻结的方向，不是已经执行的配置修改。当前仍不修改 Editor `.gitignore`、不新增或提交 Editor `Cargo.lock`、不修改插件示例或生成型 manifest 的 lock 行为。V1 的临时 lock 只存在于临时 detached worktree，验证后删除，不复制回主工作区。
 
 ## 5. Multi-workspace `--locked` Reproducibility
 
-### 5.1 已确认事实与限制
+### 5.1 已批准政策方向【已批准政策方向】
 
-- 【已确认事实】Editor 当前没有受 Git 跟踪的 `Cargo.lock`；此前审计发现的 `--locked --offline` 失败发生在本机存在 ignored lock 的情境。干净 checkout 与本地环境行为可能不同。
-- 【已确认事实】根、UI、Plugins 有受控 lock，但本轮只读审查没有验证它们在干净 checkout 中的当前 `--locked` 状态。
-- 【已确认事实】多 workspace 各自解析，根 workspace 的 lock 不会自动约束 satellite；patch 声明也必须在每个声明它的 workspace 内一致。
-- 【待技术验证】不同 workspace 在目标环境中的 `--locked --offline` 结论、missing lock 与 stale lock 的具体失败模式，需要 Stage 2 的 V1 验证后才能确定。
+- Root / UI / Plugins / Editor 的正式 CI 与验收使用 `--locked`。
+- 专门的离线可复现性验证使用 `--locked --offline`。
+- 不要求所有日常开发和普通 CI 作业离线。
+- 缺失或过期的受控 lock 不允许由正式验证任务静默更新；验证必须失败并报告，而不是自动刷新 lock。
+- 所有验证必须区分：依赖解析、`--locked` 检查、`--offline` 检查、build、test 与运行时行为；不得把其中一项扩大解释为其他项。
 
-### 5.2 候选政策【待 Owner 决策】
+### 5.2 Stage 2A V1 隔离验证结果【Stage 2A 证据】
 
-1. **强制 `--locked --offline`**：对所有纳入构建验收的 workspace 要求受控 lock 且可离线锁定解析。
-2. **按 workspace 分类要求**：应用/发布入口强制 `--locked --offline`；库型 workspace 允许生成 lock，但必须记录生成与验证方法。
-3. **仅在线/生成式验证**：不强制 `--locked`，仅记录解析结果；需要说明如何满足可复现性要求及其风险。
-4. **其他**：必须说明适用边界和证据。
+V1 在基于 `fad44adb508af8fe86a1f66d30845ee23f5e1ae7` 的临时 detached worktree 中执行；未使用网络，未刷新主工作区或任何 tracked lock，未运行 build/test。
 
-无论选择哪种政策，未来验收都必须明确区分：
+| 对象 | 命令 / 条件 | 结果 | 限制 |
+|---|---|---|---|
+| Root | `cargo metadata --offline --locked --manifest-path Cargo.toml` | 通过（exit 0）；497 packages / 51 workspace members | 仅 metadata 解析；不证明 build/test |
+| UI | `cargo metadata --offline --locked --manifest-path crates/ecosystem/floom-ui/Cargo.toml` | 阻塞（exit 101）：`failed to download 'yeslogic-fontconfig-sys v6.0.1'`，`attempting to make an HTTP request, but --offline was specified` | 缓存缺失导致无法完成离线解析；未改为在线模式，不能判定受控 lock 本身失败或通过 |
+| Plugins | `cargo metadata --offline --locked --manifest-path crates/ecosystem/plugins/Cargo.toml` | 通过（exit 0）；271 packages / 22 workspace members | 仅 metadata 解析；不证明 build/test |
+| Editor | 干净 worktree 初始无 lock；`cargo generate-lockfile --offline --manifest-path crates/ecosystem/floom-editor/Cargo.toml`，随后 `cargo metadata --offline --locked --manifest-path crates/ecosystem/floom-editor/Cargo.toml` | 离线生成 374 packages（lock 3787 行，临时文件），随后 metadata 通过（exit 0）；378 packages / 4 workspace members | 证明临时 lock 可生成并在临时 worktree 中 `--locked` 解析；不证明实际跟踪变更已获授权，也不证明 build/test |
+| Vendor | 临时 worktree 中检查 vendor 目录 | `crates/vendor/floem-winit/Cargo.lock` 与 `crates/vendor/floom-winit-ohos/Cargo.lock` 均不存在；未执行 Floom 统一 lock 生命周期测试 | 保持 VND-01 独立边界 |
 
-- “能够解析当前工作区的 lock”与“能够从干净 checkout 复现解析”；
-- 离线解析与在线解析；
-- 依赖解析、build、test 和运行时行为。
+V1 结论为 **PARTIALLY VERIFIED**：Root / Plugins / Editor 的隔离 metadata 验证通过，UI 因离线缓存缺失未验证；Vendor 不做统一 lock 验证。UI 的 blocker 是环境缓存，不是已确认的 lock 缺陷；不得将该结果写成 UI 通过，也不得据此自动在线下载或修改 lock。
 
-### 5.3 与 CI 的关系
+## 6. Patch Integration and Parity Policy
 
-CI 是否使用 `--locked`、是否在每个 workspace 执行、是否允许生成 lock，均属于【待 Owner 决策】。现有 CI 覆盖不等于政策已经决定；不得从现有 workflow 反推所有 workspace 已满足 `--locked` 要求。
+### 6.1 已批准政策方向【已批准政策方向】
 
-## 6. Patch Integration and Parity Options
+- 批准“多处声明 + 自动 parity 检查”，不要求引入单一事实来源生成机制。
+- parity 检查范围：Root、Editor、UI，以及生成型 TSX manifest 的生成后检查。
+- 必须能够区分并报告：
+  1. 声明缺失；
+  2. 目标路径漂移；
+  3. 目标 package identity 不一致；
+  4. 重复或多余声明；
+  5. 有意批准的例外（必须由 Owner 单独记录，不能静默排除）。
+- 不能静默排除生成型 manifest；如果确有例外，必须有 Owner 记录的适用范围、理由和复核条件。
+- 检查的正式实现位置、语言、接入 gate/CI 的入口和失败策略属于未选定的实施机制（§11），当前未授权实施。
 
-### 6.1 已确认事实
+### 6.2 Stage 2A V2 隔离验证结果【Stage 2A 证据】
 
-- 【已确认事实】根、Editor、UI 三处重复声明同一组 `[patch."https://github.com/lapce/winit"]`，当前物理路径一致。
-- 【已确认事实】当前没有自动 patch parity 检查或测试。
-- 【已确认事实】生成型 TSX manifest 也会生成绝对路径的同类 patch，且不被 Git 跟踪；它可能成为未纳入 parity 的漂移入口。
-- 【已批准历史政策】OD-09：保留 vendor fork 与相关构建资产；VND-01 继续负责 fork 资产本身。
-- 【待技术验证】V2 需要验证 parity 检查对缺失、路径漂移、重复声明和解析到不同 package identity 的检测能力；不要求通过完整 build 证明。
+V2 使用 `/tmp` 中的一次性 Python 检查脚本与临时 fixtures，未保存到正式仓库、未接入 CI/gate。正例使用当前 Root/Editor/UI manifest 及现有生成型 TSX manifest 的副本；负例在临时副本上构造。未运行真实 TSX 生成器或 build。
 
-### 6.2 候选方案【待 Owner 决策】
+| 用例 | 观察结果 |
+|---|---|
+| 正例：Root / Editor / UI | 无问题；三处 `[patch."https://github.com/lapce/winit"]` 规范化后指向相同 vendor 目标，package identity 一致（`floem-winit`、`floem-winit-core`、`dpi`） |
+| 正例：生成型 TSX manifest 副本 | 无问题；绝对路径规范化后与受控 vendor 目标一致 |
+| 负例：删除 Editor 声明 | 检测到 3 个缺失声明 |
+| 负例：UI 路径改为其他 vendor 目录 | 检测到目标路径漂移与 package identity 不一致 |
+| 负例：合成错误 package identity 的 dpi 目标 | 检测到路径漂移与 package identity 不一致 |
+| 负例：增加多余声明 | 检测到多余声明 |
+| 负例：重复声明 key | TOML 解析失败被报告为重复/无效声明 |
+| 负例：生成型 manifest 绝对路径漂移 | 检测到目标路径差异与 package identity 不一致 |
+| 例外机制测试 | 显式批准的例外被单独报告，不混同为静默通过 |
 
-**方案 A：单一事实来源**
-
-- 由一个受控源生成或统一管理 patch 声明，各 workspace 消费同一来源。
-- 优点：从结构上减少漂移；缺点：需要引入生成机制或维护入口，可能与 Cargo workspace 独立解析、生成型 manifest 和发布打包流程产生耦合；需定义生成物是否受控及失败模式。
-
-**方案 B：多处声明 + 自动 parity 检查**
-
-- 保留根/Editor/UI 各自声明，增加自动检查比较规范化路径、package key、目标 package 与一致性。
-- 优点：改动较小，不改变现有 workspace 边界；缺点：仍需维护重复声明，检查必须覆盖生成型 manifest 或明确其边界，且检查接入 gate/CI 需要授权。
-
-**方案 C：按 workspace 边界定义有限例外**
-
-- 对某些生成型或消费者 workspace 明确不纳入 parity，但记录适用边界、验证责任与失败处理。
-- 优点：避免为生成物引入不必要约束；缺点：如果边界定义不清，可能成为漂移盲区。
-
-**方案 D：其他方案**
-
-- 必须说明适用范围、单一事实来源或校验方式、CI/gate 接入点、失败行为和验收证据；在 Owner 批准前不实施。
-
-### 6.3 当前政策状态
-
-以上方案均**未选定**。本次不修改 patch 路径，不创建检查脚本，不将生成型 TSX manifest 纳入或排除；所有决定留在本 Draft 的 Open Owner Decisions 中。
+V2 证明该检查逻辑能区分上述五类问题；**未证明**真实 TSX 生成流程已接入检查，也未证明正式仓库存在 parity 检查脚本或 CI/gate 接线。生成型 manifest 目前仅有来源静态检查（`run_app.rs` 的 `forwarded_patches`）与临时 fixture 验证，真实生成后检查仍为【待技术验证 / 未验证】。
 
 ## 7. Build Entry and CI Coverage Boundaries
 
-### 7.1 已确认事实
+### 7.1 已批准政策方向【已批准政策方向】
 
-- 【已确认事实】根 workspace 不包含 `crates/ecosystem` 与 `crates/vendor`。
-- 【已确认事实】`ci-plugins.yml` 包含 plugins 矩阵（macOS、Linux）与 `ecosystem-check`（UI/Editor 测试、clippy）；`scripts/gate.sh` 也包含 ecosystem 与 plugin 检查。
-- 【已确认事实】`ci-core.yml` 的 `cargo-deny` 当前对根 workspace 执行；`deny.toml` 声明的范围仅是根图。
-- 【已确认事实】现有 CI 和 gate 已覆盖部分多 workspace 测试/lint，因此不能声称“完全没有多 workspace CI”；但覆盖入口分散，且不覆盖所有 workspace、平台或供应链检查。
-- 【已确认事实】当前没有单一命令或单一记录证明“所有 workspace 的 build/test/lint/lock/deny 覆盖矩阵”。
-- 【待技术验证】V3 应静态建立该覆盖矩阵；若未来要声称某平台或某 workspace 的构建已覆盖，需要对应证据，不能用其他平台或根 workspace 结果替代。
+- 保留各 workspace 独立构建入口。
+- 建立统一的构建、测试、lint、lock、平台与供应链覆盖矩阵，用于记录已覆盖和未覆盖事项。
+- 不引入统一 wrapper 或基于变更路径的自动触发机制。
+- 覆盖矩阵是治理记录，不能用“某个 job 绿色”替代对未覆盖 workspace/平台/check 的明确声明。
 
-### 7.2 候选入口政策【待 Owner 决策】
+### 7.2 Stage 2A V3 静态覆盖矩阵【Stage 2A 证据】
 
-1. **保留独立入口 + 强制覆盖矩阵**：各 workspace 继续在各自入口构建/测试，但以受控矩阵记录命令、平台、checks 与缺口。
-2. **增加统一聚合入口**：提供一个 wrapper 聚合各 workspace 检查，但不合并 workspace 本身；需要定义失败聚合、超时、平台矩阵和 CI 成本。
-3. **按变更路径触发**：根据改动路径触发相关 workspace 检查；需要解决路径与依赖关系维护、默认分支合并队列覆盖问题。
-4. **其他**：需说明覆盖定义和验收证据。
+V3 只做静态检查，未运行 CI、build、test 或平台构建。完整矩阵记录在 [BLD-01 Scope & Owner Decision](../bld-01-scope-and-owner-decision.md) 的 Stage 2A 章节；关键结论如下：
 
-### 7.3 边界
+| 范围 | 当前 CI / gate 覆盖 | 明确缺口 |
+|---|---|---|
+| Root workspace | `ci-core.yml` 的 3-OS fmt/clippy/build/test、MSRV、bundles、wasm、GPU、cargo-deny；`scripts/gate.sh` 的 fmt/clippy/test/doc/platform/gpu 等 | 除 `ios-simulator-smoke` 的 `cargo build --package=floom-cli --locked` 外，主要 Root 验证未使用 `--locked`；未使用 `--offline`；deny 仅根图 |
+| Editor workspace | `ci-plugins.yml` ecosystem-check 的 macOS 测试/clippy；fmt job 与 gate 覆盖 fmt；gate ecosystem 测试/clippy | CI 功能测试/clippy 仅 macOS；无 `--locked`/`--offline`；未纳入 cargo-deny |
+| UI workspace | `ci-plugins.yml` ecosystem-check 的 macOS 全 feature 测试/clippy；fmt；gate ecosystem 测试/clippy | CI 功能验证仅 macOS；无 `--locked`/`--offline`；未纳入 cargo-deny |
+| Plugins workspace | `ci-plugins.yml` plugins 的 macOS/Linux fmt/test/clippy；`ci-platform.yml` 的 Android/iOS/OHOS 交叉检查；gate plugins 与 Android/iOS/Windows/OHOS 交叉检查 | 无 `--locked`/`--offline`；未纳入 cargo-deny；Windows 插件臂在 CI 无对应 cross job（仅本地 gate 覆盖）；插件示例未构建/测试 |
+| Vendor `floem-winit` workspace | 作为 Root patch 目标被 Root 构建间接编译；无独立 workspace 命令 | 无独立 fmt/clippy/test/check；无受控 lock；deny 范围不含独立 vendor workspace；归 VND-01 边界 |
+| Vendor `floom-winit-ohos` | `ci-platform.yml` OHOS job 对 `crates/vendor/floom-winit-ohos/Cargo.toml` 执行 `cargo check --target aarch64-unknown-linux-ohos` | 无 `--locked`/`--offline`；无 gate 对应独立检查？静态检查显示 gate 未调用该 vendor manifest；lock 被忽略；未纳入 cargo-deny |
+| Plugin examples（22 个 `example/Cargo.toml`） | `plugin-template` 检查要求 manifest 与 `src/main.rs` 存在；部分示例有 ignored lock | 未作为 workspace 构建/测试/lint；无 `--locked`/`--offline`；无独立 CI 覆盖率；不自动套用主 workspace lock 政策 |
+| Plugin demo（`examples/floom-plugin-demo` 及 `demo`） | 根 workspace exclude；未发现 CI/gate 构建或测试引用 | 未构建/测试；无 lock 政策；无 `--locked`/`--offline`；deny 未覆盖 |
+| Generated TSX app（`examples/floom-tsx-app/.floom/run`） | 根 exclude；`.floom/` ignored；现有生成 manifest 的 patch 路径有来源代码检查与 V2 fixture 验证 | 未作为正式 workspace 构建/测试；无生成后 parity 接线；无 `--locked`/`--offline`；无 deny 覆盖 |
+| Test fixtures（CLI / DSL） | 由对应测试运行时使用；被 `.gitignore` 忽略的生成/测试支持目录 | 非产品 workspace；不纳入统一构建/CI/deny 矩阵 |
 
-- CI 覆盖政策属于 ADR-02 / BLD-01；deny/advisory 覆盖范围属于 ADR-08 / GAP-21，不能由 ADR-02 自行扩展。
-- 不要求在本 ADR 中新增或修改任何 CI 文件；未来任何配置改动都需要 Stage 3 的单独授权。
-- 对现有 CI 缺口（例如 plugins 矩阵当前仅 macOS/Linux）只记录为【待 Owner 决策】/【待技术验证】，不在本 Draft 中宣布补齐。
+### 7.3 边界说明
+
+- 现有 CI/gate 已覆盖部分多 workspace 的功能与交叉检查，因此不能声称“完全没有多 workspace CI”；但当前没有单一命令或单一记录证明所有 workspace、平台与供应链检查均已覆盖。
+- `deny.toml` 的根图范围以及其未覆盖 satellite/vendor 的事实是 GAP-21 / ADR-08 的治理对象，不在本 ADR 中直接修改；本 ADR 不新增 advisory ignore、不修改许可证政策。
+- 矩阵中的缺口均为后续 Stage 3 或 ADR-08 轨道的输入，不代表已授权修复。
 
 ## 8. Resolver / Feature Resolution Constraints
 
-### 8.1 已确认事实
+### 8.1 已确认事实与约束
 
-- 【已确认事实】根、Editor、UI、Plugins 当前使用 resolver `"3"`；vendor workspace 使用 resolver `"2"`。
+- 【已确认事实】根、Editor、UI、Plugins 当前使用 resolver `"3"`（UI 为 `"2"`，vendor workspace 为 `"2"`）；具体以各 manifest 当前值为准。
 - 【已确认事实】DEP-01C2 曾在隔离环境中验证 Editor workspace 五种解析上下文（A–E）的 Cargo dependency feature resolution，Owner 接受结论为 `RESOLVED / VERIFIED`；验证范围仅限 feature resolution，不代表 build/test/运行时通过。
 - 【已确认事实】C2 报告记录共享依赖关键 feature 集合在 B–E 中一致、没有额外 workspace-wide 合并差异；非阻塞观察包含多版本 package、`bitflags` 1.3.2/2.13.2、`syn` 2/3 与 `dpi 0.1.2` 的双 package identity。
-- 【已确认事实】这些观察不授权升级、删除、统一依赖或修改 patch；它们属于 GAP-21 / DEP-03 / VND-01 的后续治理输入。
+- 【已批准政策方向】[ADR-09](ADR-09-runtime-default-dependency-closure-feature-boundary.md) 已 **APPROVED**，持有 Runtime 默认依赖闭包、TSX / Editor feature 边界；ADR-02 不重新决定 Runtime feature 边界，只记录 workspace、lock、patch 变更对该边界的影响评估。
+- 【已确认事实】上述 C2 观察不授权升级、删除、统一依赖或修改 patch；它们属于 GAP-21 / DEP-03 / VND-01 的后续治理输入。
 
-### 8.2 约束与变更保护【待 Owner 决策】
+### 8.2 变更保护
 
-- 不重开 DEP-01C2 审计；后续任何改变 workspace 成员、resolver、patch 集成、lock 生命周期或 feature 边界的行动，必须评估是否需要新的 feature graph 证据。
-- 后续政策不得把“feature resolution 无冲突”扩大解释为“build/test/运行时已验证”。
-- 若更改 lock 政策或 workspace 结构，验收至少应说明是否影响共享依赖 feature 集合；如需重新验证，必须单独授权，不能默认包含在 Stage 2 或 Stage 3。
-- 不把重复依赖或双 package identity 当作 BLD-01 的修复目标；如涉及依赖政策，转交 DEP-03 / GAP-21。
+- 不重开或重做 DEP-01C2；其状态保持 `RESOLVED / VERIFIED`。
+- 未来任何改变 workspace 成员、resolver、patch 集成、lock 生命周期或 feature 边界的行动，必须先做是否可能改变共享 feature 集合的影响评估。
+- 实际重新验证需要另行授权，不能默认包含在 ADR-02 或 Stage 3 中。
+- 若更改 lock 政策或 workspace 结构，验收至少应说明是否影响共享依赖 feature 集合；不得把“feature resolution 无冲突”扩大解释为“build/test/运行时已验证”。
+- 不把重复依赖或双 package identity 当作 BLD-01 的修复目标；如涉及依赖政策，转交 DEP-03 / GAP-21 / VND-01。
 
 ## 9. Security and Supply-chain Boundary with ADR-08
 
@@ -267,6 +251,7 @@ CI 是否使用 `--locked`、是否在每个 workspace 执行、是否允许生�
 - 【已批准历史政策】OD-09：保留 vendor fork 与 22 个 plugin 原生构建链；建立上游同步、补丁记录、兼容验证和构建失败策略；无兼容证据前不替换、合并或删除。
 - 【已确认事实】ADR-08 当前不存在；OD-08/OD-09 的批准不等于 ADR-08 已建立；创建 ADR-08 需要单独 Owner 授权。
 - 【已确认事实】当前 `deny.toml` 范围是根图，不覆盖独立 satellite/vendor；这是 GAP-21 / ADR-08 的治理对象，不是 ADR-02 可以直接修改的配置。
+- 【Stage 2A 证据】V3 静态矩阵记录了 deny/advisory 当前仅覆盖 Root graph；该缺口未在 Stage 2A 修复，仍归 GAP-21 / ADR-08。
 
 ### 9.3 边界约束
 
@@ -275,61 +260,62 @@ CI 是否使用 `--locked`、是否在每个 workspace 执行、是否允许生�
 ## 10. Vendor Boundary with VND-01
 
 - 【已确认事实】`crates/vendor/floem-winit` 是独立 workspace（resolver `"2"`），通过多处 `[patch]` 被根、Editor、UI 引用；当前未发现该 workspace 的受控 lock。
-- 【已批准历史政策】VND-01 为 **Keep**：保留 vendor fork 与相关资产；其上游同步、补丁记录、兼容验证与替换政策由 VND-01 负责。
+- 【已确认事实】邻近的 `crates/vendor/floom-winit-ohos` 是独立 package manifest，当前存在被 `.gitignore` 忽略的本地 `Cargo.lock`；`ci-platform.yml` 仅对其执行 OHOS cross `cargo check`。
+- 【已批准历史政策】Phase 1 `VND-01` 为 **Keep**：保留 vendor fork 与相关资产；其上游同步、补丁记录、兼容验证与替换政策由 VND-01 负责。该历史文本语义保持不变，不修改 Phase 1 Ledger。
 - 【已确认事实】C3 证据 X-02 已同时登记为 BLD-01 / VND-01 输入；证据接收不代表 patch parity 或 vendor 治理已完成。
-- 【待 Owner 决策】ADR-02 是否仅定义“调用方如何一致引用 vendor fork”，还是也定义 vendor workspace 的 lock/验收边界；VND-01 的上游同步与 fork 更新是否继续保持延后。
+- 【已批准政策方向】Vendor fork、上游同步、补丁更新和替换属于 VND-01；ADR-02 只管理调用方的 `[patch]` 引用与 parity。VND-01 上游同步与 fork 更新继续暂缓，不因 ADR-02 的 Stage 2A 验证而启动。
+- 边界：ADR-02 不修改 vendor fork、不决定上游同步节奏、不替换或删除 fork；BLD-01 只验证/记录 patch 引用一致性及构建可复现性要求。vendor 的 lock 生命周期不纳入 Floom 统一 lock 政策。
 
-边界：ADR-02 不修改 vendor fork，不决定上游同步节奏，不替换或删除 fork；BLD-01 只验证/记录 patch 引用一致性及构建可复现性要求。
+## 11. Selected Policy Directions vs Unselected Mechanisms
 
-## 11. Options and Trade-offs
+### 11.1 已选定（已批准政策方向）
 
-下表汇总主要开放选项；**均未选定**。
+| 议题 | 已批准方向 |
+|---|---|
+| Lock 生命周期 | Root / UI / Plugins 保持受控；Editor 目标为受控，实施前需通过 V1 且实际变更需 Stage 3 授权；Vendor 交 VND-01；Generated / Examples 建立独立清单，不自动套用主要策略 |
+| 锁定解析 | 正式 CI/验收使用 `--locked`；专门离线验证使用 `--locked --offline`；不要求所有日常工作离线；缺失/过期受控 lock 不得静默更新 |
+| Patch parity | 多处声明 + 自动 parity 检查；范围含 Root/Editor/UI 与生成型 TSX 生成后检查；必须区分缺失、路径漂移、package identity、重复/多余、Owner 例外 |
+| 构建入口 | 保留各 workspace 独立入口；建立统一覆盖矩阵；不引入统一 wrapper 或路径触发机制 |
+| Resolver / feature | 不重开 DEP-01C2；ADR-09 持有 Runtime feature 边界；ADR-02 记录变更影响评估 |
+| Vendor / 供应链 | Vendor fork 与同步归 VND-01；ADR-08/GAP-21 负责 deny/advisory/许可证与风险接受；VND-01 继续暂缓 |
 
-| 议题 | 候选方向 | 主要收益 | 主要代价/风险 |
-|---|---|---|---|
-| Lock 生命周期 | 全部跟踪 / 允许忽略并生成 / 按角色混合 | 明确性、低维护或灵活性的不同组合 | 多 lock 维护、干净检出不可复现或例外管理复杂 |
-| `--locked` 复现 | 强制所有 / 按 workspace 分类 / 仅记录解析 | 可复现保证强度不同 | CI 成本、库型 workspace 适用性、离线依赖要求 |
-| Patch parity | 单一来源 / 重复声明+检查 / 有限例外 | 结构上防漂移或不改现有 workspace | 生成机制耦合、检查维护、例外盲区 |
-| 构建/CI 入口 | 独立入口+矩阵 / 统一 wrapper / 路径触发 | 低侵入或使用体验更好 | 覆盖碎片化、CI 成本、维护复杂度 |
-| Vendor 边界 | 调用方锁定 / vendor workspace 纳入验收 / 独立资产边界 | 清晰划分 VND-01 与 BLD-01 | 边界不清可能重复治理或留下解析盲区 |
-| 变更保护 | 仅 policy 记录 / 变更时按需验证 / 固定验证门槛 | 成本与保证强度不同 | 过重流程或证据漂移 |
+### 11.2 尚未选定（未授权实施机制）
 
-任何选择都需要 Owner 明确授权，并说明验收证据、失败模式、适用边界和不做什么。
+- Stage 3 是否以及何时修改 Editor `.gitignore` 并提交其 `Cargo.lock` 跟踪变更。
+- parity 检查的正式脚本位置、实现语言、数据模型、生成型 TSX 生成后检查的接入点与失败策略。
+- 生成型/示例 manifest 的具体清单格式、角色分类和例外审批表单。
+- 覆盖矩阵的维护方式、更新入口，以及是否将任何缺口转为 CI/gate 修复。
+- CI/验收引入 `--locked` 的具体文件与作业改造；专门离线验证作业的接线。
+- UI 离线缓存缺失的补充验证方式，以及是否需要在获得授权后补齐。
+- 风险接受记录的具体范围、理由、责任人和复核条件（如涉及供应链风险则转 ADR-08 / GAP-21）。
 
 ## 12. Open Owner Decisions
 
-以下问题均为 **OPEN**，尚无选定答案：
+以下问题仍为 **OPEN**；Stage 2A 已把此前政策方向从“待选”收敛为“已批准方向”，但最终批准与实施授权尚未完成：
 
-1. 是否接受 ADR-02 的职责边界，并继续以 BLD-01 作为执行轨道？
-2. 根、Editor、UI、Plugins、vendor workspace 各自采用哪种 lock 生命周期？是否允许不同策略？
-3. Editor `Cargo.lock` 应改为跟踪、由消费者/构建入口生成，还是继续忽略？如继续忽略，如何定义干净 checkout 的可复现性与验收？
-4. 哪些 workspace 必须使用 `--locked`？离线解析是否为正式验收要求？如何处理缺失 lock 与 stale lock？
-5. Patch parity 采用单一事实来源、多处声明 + 自动检查、有限例外还是其他方案？生成型 TSX manifest 是否纳入检查？
-6. 是否将 parity 检查接入 gate / CI？若接入，使用哪个入口和失败策略？
-7. 多 workspace 构建入口采用独立入口 + 覆盖矩阵、统一 wrapper、路径触发还是其他？是否补齐当前 CI 覆盖缺口？
-8. 是否将 vendor workspace 纳入 Floom 的 lock/验收边界，还是保持为 VND-01 独立资产、由调用方锁定？
-9. ADR-08 / GAP-21 需要从 BLD-01 接收哪些证据？是否授权扩展 deny 覆盖（需另行授权，不在本 ADR 决定）？
-10. VND-01 的后续上游同步与 fork 更新是否继续延后，直至 ADR-02 边界冻结？
-11. 是否授权 Stage 2 的 V1–V3 验证？最低验证集合是否接受为 V1 lock 复现性、V2 patch parity 正负例、V3 覆盖矩阵？
-12. 是否批准本 ADR-02 在后续阶段定稿；Draft 当前不授权任何实施或配置修改。
+1. Stage 2A 的 V1–V3 证据是否满足政策要求（包括 UI 离线缓存阻塞、V2 生成流程未验证、V3 覆盖缺口的接受或补充要求）？
+2. 是否正式批准 ADR-02 从 Draft 进入最终批准状态？
+3. 是否授权 Stage 3 配置整改；若授权，精确允许修改哪些文件（例如 Editor `.gitignore` / `Cargo.lock`、parity 检查脚本、CI/gate 接线）以及验证方式？
+4. 是否因 V1–V3 新发现需要 Owner 重新决定其他政策事项（例如 UI 离线验证补充、Windows 插件 CI 覆盖、Vendor OHOS 独立检查、生成型 TSX 生成后检查的验收边界）？
 
 ## 13. Acceptance Criteria
 
 ### 13.1 ADR-02 本身的接受条件
 
-- Owner 明确审阅并选择 Open Owner Decisions 中的政策选项；
-- 已确认事实、历史政策、待决选项和待验证事项保持可区分；
+- Owner 完成对 Stage 2A 证据的审阅，并对 §12 的剩余事项作出明确裁定；
+- 已确认事实、历史政策、已批准政策方向、Stage 2A 证据、未验证事项和未授权实施机制保持可区分；
 - 职责边界获得批准，未复制或替代 ADR-08 / VND-01 / DEP-03 / GAP-21；
-- 状态从 `DRAFT / PENDING OWNER REVIEW` 变更为正式批准只能由 Owner 明确裁定；
-- 不把本 Draft 中任何选项描述成已实施。
+- 状态从 `DRAFT / OWNER DIRECTIONS ACCEPTED / PENDING STAGE 2A EVIDENCE AND FINAL OWNER APPROVAL` 变更为正式批准只能由 Owner 明确裁定；
+- 不把本 Draft 中任何未选定机制描述成已实施；
+- 证据载体至少包括：Owner 决策记录（本 ADR 与 BLD-01 记录）、V1–V3 验证报告（BLD-01 Stage 2A 章节）、必要的实际 CI/gate 输出（若后续授权实施）、风险接受记录（范围、理由、责任人、复核条件；供应链风险由 ADR-08/GAP-21 持有）。
 
 ### 13.2 未来 BLD-01 关闭的前置条件【待 Owner 决定】
 
 若 Owner 未来要求关闭 BLD-01，至少应满足：
 
 1. 每个纳入范围的 workspace 的 lock 生命周期已有明确决定并记录；
-2. 若需要 `--locked --offline`，有对应 Stage 2 验证证据且明确干净 checkout 与已有本地 ignored lock 的区别；
-3. patch parity 方案已选定并通过正例/负例验证，或残余风险被正式接受；
+2. 若需要 `--locked --offline`，有对应验证证据且明确干净 checkout 与已有本地 ignored lock 的区别；UI 的未验证项已有补充证据或被明确接受/记录；
+3. patch parity 方案已选定并通过正例/负例验证，真实生成型 TSX 的生成后检查已落地或残余风险被正式接受；
 4. 多 workspace 构建入口、CI/gate 与 deny 覆盖矩阵已记录，缺口已归属对应治理轨道；
 5. 未改变 22 个 plugin 原生构建链、vendor fork、依赖版本或 supply-chain 风险接受，除非另有单独授权；
 6. 未把 feature resolution 验证扩大为 build/test/runtime 结论；
@@ -337,22 +323,23 @@ CI 是否使用 `--locked`、是否在每个 workspace 执行、是否允许生�
 
 ## 14. Consequences and Migration Considerations
 
-- **若 Editor lock 改为受控**：需要单独批准 `.gitignore` 与 lock 文件变更；干净 checkout 行为、CI `--locked` 行为和相关发布流程会改变；不得在未授权时生成或提交 lock。
-- **若 Editor lock 继续忽略**：需要定义生成入口、离线依赖、CI 与验收规则；否则本地 stale lock 与干净 checkout 的差异仍会造成不可复现。
-- **若采用 patch parity 检查**：可能新增脚本、测试或 gate/CI 接线；需评估检查是否覆盖面生成型 TSX manifest，以及失败时如何阻断。
-- **若保留独立构建入口**：需要维护覆盖矩阵并明确缺口；若增加统一入口，需管理失败聚合和 CI 成本。
+- **若 Stage 3 将 Editor lock 改为受控**：需要单独批准 `.gitignore` 与 lock 文件变更；干净 checkout 行为、CI `--locked` 行为和相关发布流程会改变；在授权前不得生成或提交 lock。
+- **若 UI 离线解析需要补充验证**：在缓存可用或获准的隔离环境中继续使用 `--locked --offline`；不得以在线解析替代并宣称离线验证通过。
+- **若实施 patch parity 检查**：可能新增脚本、测试或 gate/CI 接线；需评估生成型 TSX 的生成后检查、例外记录与失败阻断方式。
+- **若保留独立构建入口**：需要维护覆盖矩阵并明确缺口；若未来增加统一入口或路径触发，需另行决策并评估 CI 成本。
 - **若扩展 `--locked` 要求**：可能增加 CI 时间和 lock 更新维护；锁文件更新应与依赖/补丁变更审批联动。
 - **与 VND-01 / ADR-08 的接口**：本 ADR 只定义边界和证据输入；vendor fork 更新、advisory 风险接受、deny 扩展不在本 ADR 自动生效。
-- **当前无迁移动作**：Stage 1 仅创建本 Draft 与 BLD-01 范围记录；Stage 2 未授权，Stage 3 未授权；没有 lock、manifest、patch、CI、gate、deny 或源码变更。
+- **当前无迁移动作**：Stage 2A 仅完成隔离验证与文档更新；Stage 3 未授权；没有修改 `.gitignore`、manifest、patch、CI、gate、deny 或源码。
 
 ## 证据来源
 
-- [BLD-01 Scope & Owner Decision](../bld-01-scope-and-owner-decision.md)
+- [BLD-01 Scope & Owner Decision](../bld-01-scope-and-owner-decision.md)（Stage 1 范围 + Stage 2A 验证结果）
 - [DEP-01 Final Disposition Review](../dep-01-final-disposition-review.md)
 - [C3 Cross-track Evidence Intake](../c3-cross-track-evidence-intake.md)
 - [GAP-21 C3 Evidence Intake](../gap-21-c3-evidence-intake.md)
+- [ADR-09 — Runtime Default Dependency Closure / Feature Boundary](ADR-09-runtime-default-dependency-closure-feature-boundary.md)
 - [Phase 1 Ledger](../phase-1-audit/keep-refactor-replace-remove-ledger.md)
 - [Phase 1 Dependency Audit](../phase-1-audit/dependency-audit.md)
 - [Phase 2 Owner Closure](../phase-2-reconciliation/owner-closure.md)
 - [Phase 2 Adjustment Proposals](../phase-2-reconciliation/adjustment-proposals.md)
-- 当前仓库静态配置：`Cargo.toml`、`crates/ecosystem/floom-editor/Cargo.toml`、`crates/ecosystem/floom-editor/.gitignore`、`crates/ecosystem/floom-ui/Cargo.toml`、`crates/ecosystem/plugins/Cargo.toml`、`crates/vendor/floem-winit/Cargo.toml`、`deny.toml`、`.github/workflows/ci-core.yml`、`.github/workflows/ci-plugins.yml`、`scripts/gate.sh`
+- 当前仓库静态配置：`Cargo.toml`、`crates/ecosystem/floom-editor/Cargo.toml`、`crates/ecosystem/floom-editor/.gitignore`、`crates/ecosystem/floom-ui/Cargo.toml`、`crates/ecosystem/plugins/Cargo.toml`、`crates/vendor/floem-winit/Cargo.toml`、`crates/vendor/floom-winit-ohos/Cargo.toml`、`crates/app/floom-cli/src/run_app.rs`、`deny.toml`、`.github/workflows/ci-core.yml`、`.github/workflows/ci-plugins.yml`、`.github/workflows/ci-platform.yml`、`scripts/gate.sh`

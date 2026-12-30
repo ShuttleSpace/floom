@@ -134,3 +134,104 @@ ADR-02 不得复制或替代 ADR-08、VND-01、DEP-03 或 GAP-21 的治理职责
 - DEP-01C3 Findings / Remediation：`OPEN / NOT STARTED`。
 - GAP-21、DEP-03、VND-01：本次未改变其状态。
 - 本记录不构成 Stage 2、Stage 3、PoC、产品实现、lock 刷新、patch 修改、CI 修改或远端推送的授权。
+
+## 10. Stage 2A — Owner 政策方向冻结与隔离验证结果
+
+> 本节为 Stage 1 之后的追加记录。§8 的“Stage 2 尚未授权”是当时的真实历史状态；Owner 随后在 `fad44adb508af8fe86a1f66d30845ee23f5e1ae7` 基线上批准 ADR-02 主要政策方向并授权 Stage 2A V1–V3 隔离技术验证。本节记录该次授权及结果，不删除或改写 §8 的历史状态。
+
+### 10.1 授权与验证基线
+
+- 基线：`fad44adb508af8fe86a1f66d30845ee23f5e1ae7`（`main`，工作区干净）。
+- 授权范围：更新本记录与 ADR-02 Draft；在临时 detached worktree 中执行 V1–V3；使用临时文件、临时 lock 与临时检查脚本；一次本地文档提交。
+- 未授权：Stage 3 产品或配置整改、修改 `.gitignore`/受控 lock/manifest/patch/CI/gate/deny/源码、PoC、build、test、benchmark、远端推送。
+- 环境：Cargo 1.99.1，Python 3.14.10；未使用网络或在线 registry fallback。
+
+### 10.2 Owner 已冻结的政策方向
+
+| 议题 | Owner 已批准方向 |
+|---|---|
+| Cargo.lock | Root / UI / Plugins 保持 Git 跟踪；Editor 目标为 Git 跟踪但实施前须通过 V1，实际修改 `.gitignore` 与 lock 需另获 Stage 3 授权；Vendor 交 VND-01，不纳入统一 lock 生命周期；Generated / Examples 建立独立 manifest 清单，按生成与消费者角色定义，不自动套用主要 workspace 策略 |
+| 锁定解析 | Root / UI / Plugins / Editor 的正式 CI 与验收使用 `--locked`；专门离线可复现性验证使用 `--locked --offline`；不要求所有日常开发与普通 CI 作业离线；缺失或过期受控 lock 不得由正式验证任务静默更新 |
+| Patch parity | 批准“多处声明 + 自动 parity 检查”，范围包括 Root、Editor、UI 及生成型 TSX 的生成后检查；必须区分声明缺失、目标路径漂移、package identity 不一致、重复/多余声明和 Owner 单独记录的例外；不得静默排除生成型 manifest |
+| 构建及 CI | 保留各 workspace 独立入口，建立统一覆盖矩阵；不引入统一 wrapper 或路径触发机制 |
+| Resolver / feature boundary | DEP-01C2 保持 `RESOLVED / VERIFIED`，不重做验证；ADR-09 持有 Runtime 默认依赖闭包与 TSX/Editor feature 边界；ADR-02 只记录 workspace、lock、patch 变更的影响评估，未来可能改变共享 feature 集合的变更先做影响评估，实际重新验证另行授权 |
+| Vendor 与供应链 | Vendor fork、上游同步、补丁更新和替换属于 VND-01；ADR-02 只管调用方 patch 引用与 parity；ADR-08/GAP-21 负责 deny、advisory、许可证与风险接受；VND-01 上游同步与 fork 更新继续暂缓 |
+
+以上为政策方向，不代表配置已经修改。ADR-02 仍为 Draft，最终批准待 Stage 2A 结果审阅。
+
+### 10.3 V1 — Lock 生命周期与锁定解析
+
+V1 在临时 detached worktree 中执行，仅生成临时 lock 与做 metadata 解析，未复制 lock 回主工作区，未刷新任何受控 lock，未运行 build/test。
+
+| 对象 | 验证操作 | 结果 | 限制 |
+|---|---|---|---|
+| Root | `cargo metadata --offline --locked --manifest-path Cargo.toml` | **通过**（exit 0）；497 packages / 51 workspace members | 仅依赖解析；不证明 build/test |
+| UI | `cargo metadata --offline --locked --manifest-path crates/ecosystem/floom-ui/Cargo.toml` | **阻塞**（exit 101）：`failed to download 'yeslogic-fontconfig-sys v6.0.1'`；`attempting to make an HTTP request, but --offline was specified` | 缓存缺失，未转在线模式；既不能判定通过，也不能判定受控 lock 本身失败 |
+| Plugins | `cargo metadata --offline --locked --manifest-path crates/ecosystem/plugins/Cargo.toml` | **通过**（exit 0）；271 packages / 22 workspace members | 仅依赖解析；不证明 build/test |
+| Editor | 干净 worktree 初始无 lock；`cargo generate-lockfile --offline --manifest-path crates/ecosystem/floom-editor/Cargo.toml`，随后 `cargo metadata --offline --locked --manifest-path crates/ecosystem/floom-editor/Cargo.toml` | 离线生成 374 packages（临时 lock 3787 行）；随后 metadata **通过**（exit 0）；378 packages / 4 workspace members | 证明在干净临时 worktree 中可生成并锁定解析；不证明跟踪修改已授权，也不证明 build/test |
+| Vendor | 干净 worktree 中检查 vendor 目录 | `crates/vendor/floem-winit/Cargo.lock` 与 `crates/vendor/floom-winit-ohos/Cargo.lock` 均不存在；未执行 Floom 统一 lock 生命周期测试 | 保持 VND-01 独立边界 |
+
+**V1 结论：PARTIALLY VERIFIED。** Root / Plugins 的受控 lock 与 Editor 的临时生成 lock 均通过离线锁定 metadata 解析；UI 因离线缓存缺失未验证；Vendor 不做统一 lock 验证。Editor `.gitignore:2` 仍忽略 `/Cargo.lock`，未提交 Editor lock。
+
+### 10.4 V2 — Patch parity 正例 / 负例
+
+V2 使用 `/tmp` 中的一次性 Python 检查和临时 fixture，未保存到仓库、未接线 CI/gate。正例采用当前 Root / Editor / UI manifest 与现有生成型 TSX manifest 的副本；负例在临时副本中构造。未运行真实 TSX 生成器或 build。
+
+| 用例 | 结果 |
+|---|---|
+| 正例：Root / Editor / UI | **通过**；三处 `patch."https://github.com/lapce/winit"` 规范化后指向相同 vendor 目标，package identity 一致（`floem-winit`、`floem-winit-core`、`dpi`） |
+| 正例：生成型 TSX manifest 副本 | **通过**；绝对路径规范化后与受控 vendor 目标一致 |
+| 负例：删除 Editor 声明 | **检测到** 3 个缺失声明 |
+| 负例：UI 路径改为其他 vendor 目录 | **检测到** 目标路径漂移与 package identity 不一致 |
+| 负例：合成错误 package identity 的 dpi 目标 | **检测到** 路径漂移与 package identity 不一致 |
+| 负例：增加多余声明 | **检测到** 多余声明 |
+| 负例：重复声明 key | **检测到** TOML 解析失败并报告为重复/无效声明 |
+| 负例：生成型 manifest 绝对路径漂移 | **检测到** 目标路径差异与 package identity 不一致 |
+| 例外机制测试 | **通过**；显式 Owner 例外被单独报告，不混同为静默通过 |
+
+**V2 结论：检查逻辑已验证，正式接线未验证。** 检查逻辑能区分五类问题及显式例外；但真实 TSX 生成流程未执行，生成后检查未接入正式仓库或 CI/gate。当前仅能静态确认生成来源 `crates/app/floom-cli/src/run_app.rs:535-580` 的 `forwarded_patches` 会写入绝对路径；不得宣称真实生成流程已通过。
+
+### 10.5 V3 — Workspace / CI / Gate / Deny 静态覆盖矩阵
+
+V3 仅做静态读取，未运行 CI、build、test 或平台构建，也不声称平台构建成功。仓库中静态发现 62 个 workspace manifests（含主 workspace、示例、fixture 与 vendor）。
+
+| 范围 | Manifest / 角色 | Resolver | Cargo.lock 状态 | 现有 build/check/test/lint 入口 | CI / gate / 平台覆盖 | `--locked` / offline | deny / advisory | 未覆盖事项 |
+|---|---|---|---|---|---|---|---|---|
+| Root | `Cargo.toml`；51 members | `3` | tracked | 根 workspace 的 fmt/clippy/test/build/doc；`ci-core.yml`、`ci-platform.yml`、`scripts/gate.sh` | CI：`ci-core.yml` 3-OS fmt/clippy/nextest/doc/bundles/wasm/MSRV/GPU/architecture/size；`ci-platform.yml` Android/iOS/OHOS checks、桌面 smoke、ios simulator smoke；gate：fmt/clippy/test/doc/platform/gpu/架构等 | 仅 `ci-platform.yml:250` ios simulator smoke 使用 `--locked`；其余无 `--locked`；无 `--offline` | `ci-core.yml` cargo-deny 根图；gate dependencies 检查；不覆盖 satellite/vendor | 主要 Root CI 未 `--locked`/`--offline`；供应链范围缺口归 GAP-21/ADR-08 |
+| Editor | `crates/ecosystem/floom-editor/Cargo.toml`；4 members（3 examples） | `3` | 被 `.gitignore:2` 忽略；本地存在但非 tracked | `ci-plugins.yml` ecosystem-check 测试/clippy；`ci-core.yml` fmt；gate fmt/ecosystem test/clippy | CI 功能测试与 clippy 仅 macOS；fmt 覆盖 3 OS；gate 覆盖 ecosystem 与 fmt | 无 `--locked`；无 `--offline` | 不在 cargo-deny 根图范围 | lock 未跟踪；无 locked/offline 验证；非 macOS CI 功能测试缺口；未纳入 deny |
+| UI | `crates/ecosystem/floom-ui/Cargo.toml`；9 members | `2` | tracked | 同 Editor 的 ecosystem-check 测试（all-features）/clippy；fmt；gate ecosystem test/clippy | CI 功能测试与 clippy 仅 macOS；fmt 覆盖 3 OS；gate 覆盖 ecosystem 与 fmt | 无 `--locked`；无 `--offline` | 不在 cargo-deny 根图范围 | V1 离线解析被缓存阻塞；无 locked/offline；非 macOS 功能 CI 缺口；未纳入 deny |
+| Plugins | `crates/ecosystem/plugins/Cargo.toml`；22 members | `3` | tracked；部分示例 lock 被忽略 | `ci-plugins.yml` plugins 测试/clippy/fmt；platform 交叉 check；gate plugins/template/facades 及交叉检查 | CI：macOS/Linux 原生 fmt/test/clippy；Android/iOS/OHOS cross check；gate：plugins、Android/iOS/Windows/OHOS cross；Windows 插件臂仅本地 gate 有交叉检查 | 无 `--locked`；无 `--offline` | 不在 cargo-deny 根图范围 | 无 Windows CI 插件臂；无 locked/offline；示例未构建/测试；未纳入 deny |
+| Vendor `floem-winit` | `crates/vendor/floem-winit/Cargo.toml`；独立 workspace | `2` | 未发现受控 lock；clean worktree 无 lock | 无独立命令；作为 Root `[patch]` 目标被间接编译 | 无独立 CI/gate 作业；经 Root 目标间接覆盖 | 无 `--locked`；无 `--offline` | 独立 vendor workspace 不在 deny 范围 | 无独立 fmt/clippy/test/check；无 lock；归 VND-01 边界 |
+| Vendor `floom-winit-ohos` | `crates/vendor/floom-winit-ohos/Cargo.toml`；独立 package manifest（非 workspace） | N/A | 本地 `Cargo.lock` 存在但被忽略；clean worktree 无 | 无独立测试/lint 入口 | `ci-platform.yml` OHOS 对 manifest 执行 `cargo check --target aarch64-unknown-linux-ohos`；gate 未调用该 manifest | 无 `--locked`；无 `--offline` | 不在 deny 范围 | 无 gate 对应独立检查；lock 未跟踪；无 deny；归 VND-01 |
+| Plugin examples（22 个） | `crates/ecosystem/plugins/floom-plugin-*/example/Cargo.toml`；empty workspace，22 manifests | N/A | 多数无 lock；其中一个本地 ignored lock | `scripts/check-plugin-templates.sh` 仅检查存在性与 manifest/path | 无 CI/gate 构建、测试或 lint | 无 `--locked`；无 `--offline` | 不在 deny 范围 | 未构建/测试/lint；需独立 manifest 清单与角色定义 |
+| Plugin demo | `examples/floom-plugin-demo/Cargo.toml` 及 `demo`；empty workspace | N/A | 无 lock | 根 workspace exclude；未发现 CI/gate 构建或测试调用 | 无 CI/gate | 无 `--locked`；无 `--offline` | 不在 deny 范围 | 未构建/测试；无 lock 政策；需独立清单 |
+| Generated TSX app | `examples/floom-tsx-app/.floom/run/Cargo.toml`；生成型 empty workspace | N/A | 生成 lock 位于 ignored `.floom/run` | 根 exclude；未作为正式 workspace 构建/测试 | 无 CI/gate 构建/测试；V2 仅临时 fixture 验证 | 无 `--locked`；无 `--offline` | 不在 deny 范围 | 无真实生成后 parity 接线；无构建/测试；需独立生成/消费者清单 |
+| Test fixtures（CLI 14 cases、DSL 4） | 被忽略的测试支持 workspace，非产品 workspace | N/A | 部分本地 ignored lock | 由对应测试运行时使用 | 不进入统一构建/CI/gate 矩阵 | 无 `--locked`；无 `--offline` | 不在 deny 范围 | 测试支持目录，不纳入产品 workspace 治理 |
+
+补充事实：
+
+- `deny.toml` 明确其 scope 为根 `Cargo.toml` graph，不覆盖 `crates/vendor/*` 与 `crates/ecosystem/*`；当前 advisory ignore 与许可证/bans 设置未修改。
+- 当前 CI/gate 已有多 workspace 的部分覆盖，因此不能宣称“没有任何多 workspace CI”；但不存在单一命令或记录证明所有 workspace、平台、lock 与供应链检查均已覆盖。
+- `ci-platform.yml` 对插件子集（19 packages）的 cross check 不等同于全 plugins workspace 构建或运行时验证。
+- V3 中的覆盖缺口是 Stage 3 或 ADR-08/GAP-21 的输入，未在 Stage 2A 修复。
+
+### 10.6 未完成项与验证限制
+
+- **UI 离线解析未验证**：离线缓存缺少 `yeslogic-fontconfig-sys v6.0.1`；未改为在线模式，因此不能声称 UI 受控 lock 已通过或失败。
+- **Editor lock 跟踪未实施**：仅在临时 worktree 生成并验证；`.gitignore` 与实际 lock 跟踪变更需 Stage 3 授权。
+- **V2 正式 parity 检查未实施**：一次性脚本未保存到仓库；真实生成型 TSX 的生成后检查与 CI/gate 接线未验证。
+- **V3 仅静态覆盖**：未运行 CI、build、test、平台构建或运行时验证；不能据此声称任何平台构建成功。
+- **未执行 Stage 3**：未修改任何技术配置、源码、lock、patch、CI、gate 或 deny。
+- **未启动 VND-01、GAP-21、DEP-03 整改**：相关状态保持原有记录。
+- **未执行 Stage 2 之外的新验证授权**：未做 build/test/benchmark/PoC。
+- 临时 worktree、临时 lock 与临时检查脚本在验证完成后删除；V2 曾临时创建后删除的 `crates/vendor/fake-dpi` 未进入仓库。
+
+### 10.7 状态更新（记录时点）
+
+- BLD-01 Stage 1：`COMPLETED / ACCEPTED`。
+- BLD-01 Stage 2A：`COMPLETED / PARTIALLY VERIFIED`（V1 部分通过并受阻、V2 逻辑验证完成、V3 静态矩阵完成）。
+- ADR-02：`DRAFT / OWNER DIRECTIONS ACCEPTED / PENDING STAGE 2A EVIDENCE AND FINAL OWNER APPROVAL`。
+- Stage 3：`NOT AUTHORIZED`。
+- VND-01：继续暂缓。
+- GAP-21 / DEP-03：保持原有状态。
+- DEP-01：`PARTIALLY COMPLETED / OPEN`。
