@@ -246,3 +246,35 @@ ADR-09 原批准中的公共 API 保留要求，包含 API 定义、模块路径
 - 此变化必须在迁移说明中明确披露。
 
 本补充说明不删除或重写 ADR-09 原有审批记录，不修改 Architecture Contract v1、AC、Phase 1 历史记录或其他 ADR。ADR-09 继续保持 **APPROVED**。迁移说明见 [`migrations/tsx-facade-feature.md`](../migrations/tsx-facade-feature.md)。
+
+## Post-Approval Owner Clarification — Editor Runtime Dependency Boundary
+
+| 项 | 值 |
+|---|---|
+| Owner Decision Date | 2026-12-30 |
+| Decision Status | **APPROVED** |
+| Evidence | PoC-DEP-01 Stage A / A.1 / B2 |
+| B2 实验分支 | `poc/dep-01-stage-b2-editor-facade-isolation` |
+| Selected Option | **B — Facade opt-in feature** |
+
+Owner 于 2026-12-30 正式批准 `DEP-01 — floom-editor Default Dependency Boundary: Option B`，作为当前 Floom 2.0 主线规则：
+
+1. 保留 `floom-editor` crate。
+2. 保留全部 Editor 公共 API 和类型定义。
+3. 将 `floom-editor` 改为 facade optional dependency。
+4. 新增显式 `editor` Feature，默认关闭。
+5. 原有 `floom::editor` 路径在启用 Feature 后保持。
+6. 正式接受 Default-access breaking change。
+7. Editor 与 TSX Feature 独立组合。
+8. Editor Examples / Showcase 保持现有直接 crate 依赖方式。
+
+ADR-09 原批准中的公共 API 保留要求，包含 API 定义、模块路径、函数签名、类型路径及显式兼容入口保留，但不要求这些 API 在默认 Feature 关闭时无条件暴露。
+
+本次明确接受：
+
+- 默认 `floom::editor` 不再暴露。
+- 启用 `floom` 的 `editor` Feature 后恢复原有 facade 入口。
+- 旧消费者若不启用 Feature，将遭遇 Default-access breaking change。
+- 此变化必须在迁移说明中明确披露。
+
+本补充说明不删除或重写 ADR-09 原有审批记录，不修改 Architecture Contract v1、AC、Phase 1 历史记录或其他 ADR。ADR-09 继续保持 **APPROVED**。迁移说明见 [`migrations/editor-facade-feature.md`](../migrations/editor-facade-feature.md)。
