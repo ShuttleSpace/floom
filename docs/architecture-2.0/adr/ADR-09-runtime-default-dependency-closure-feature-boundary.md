@@ -2,17 +2,18 @@
 
 | 项 | 值 |
 |---|---|
-| ADR | ADR-09（Draft） |
-| 状态 | **DRAFT REVISED / PENDING FINAL OWNER REVIEW** |
-| Owner Review Status | **DRAFT REVISED / PENDING FINAL OWNER REVIEW** |
+| ADR | ADR-09（Approved） |
+| ADR Status | **APPROVED** |
+| Owner Review Status | **APPROVED** |
+| Owner Approval Date | 2026-12-30 |
 | 日期 | 2026-12-30 |
-| 授权依据 | Owner 2026-12-30 裁定 OD-10：仅授权 ADR-09 Draft 编写；PoC 与产品实现均未授权 |
+| 授权依据 | Owner 2026-12-30 裁定 OD-10：仅授权 ADR-09 Draft 编写；其后 Owner 于 2026-12-30 对提交 `ea348a99365e0a3a229751690712dedcb74c3c84` 最终审阅并正式批准 ADR-09；PoC 与产品实现均未授权 |
 | 关联合同条款 | AC-9（Runtime 按需组合与成本证据）、AC-2（实施真实性）；关联 AC-7/AC-10（开发反馈与热重载边界）、AC-13（审计与选型治理） |
 | 关联 Phase 2 项 | GAP-13、GAP-15（DEP-01 偏差候选，处置 Pending）、GAP-21（可由 ADR-08 补充） |
 | 关联 Phase 1 项 | `DEP-01`、`CORE-02`、`APP-02`、`FRONT-02`、`EDIT-01`、`DEP-02`、`BLD-01` |
 | 关闭记录 | [`owner-closure.md`](../phase-2-reconciliation/owner-closure.md) |
 
-> 本文件仅为 Draft。它不构成已接受 ADR、PoC 授权、技术选型或产品实现授权；不得将任何选项视为已选方案。特别是 `DEP-01` 的 `Remove/Refactor` 处置继续 **Pending**，本 ADR 不替代 Phase 1 台账修订。
+> 本文件已于 2026-12-30 由 Owner 正式批准（APPROVED），审批依据为 Owner 对提交 `ea348a99365e0a3a229751690712dedcb74c3c84` 的最终审阅裁定。ADR-09 的正式批准仅代表其架构原则、约束和 PoC 证据要求获得 Owner 批准，不构成 DEP-01 的 Remove/Refactor 决定，也不构成 PoC、技术选型或产品实现授权；不得将任何选项视为已选方案。特别是 `DEP-01` 的 `Remove/Refactor` 处置继续 **Pending**，本 ADR 不替代 Phase 1 台账修订。
 
 ## Context / Problem
 
@@ -172,7 +173,7 @@ Phase 1/2 仅静态对账与文档证据；未运行 `cargo metadata`/feature gr
 
 ## Acceptance / Exit Criteria
 
-1. **Owner 批准**：Owner 接受本 ADR 的边界原则、约束、DEP-01 问题框架与 PoC 证据要求，并明确决定（或授权后续）`DEP-01` 的 `Refactor/Remove` 处置；当前 `DRAFT REVISED / PENDING FINAL OWNER REVIEW`，不得自行 Accepted/Approved。
+1. **Owner 批准（已完成）**：Owner 于 2026-12-30 正式批准本 ADR，接受其架构原则、约束、DEP-01 问题框架与 PoC 证据要求；`DEP-01` 的 `Refactor/Remove` 最终处置仍为 PENDING，正式审批记录见文末 `Owner Review Status: APPROVED`。
 2. **PoC 通过**（另行授权后）：`PoC-DEP-01` 提供 Feature Graph、大小、运行时成本、兼容与负例证据，能够支持 Owner 对 DEP-01 与默认闭包边界作出知情决定；未测/失败项显式保留。
 3. **不违反保留原则**：在不删除 `floom-editor`/`floom-tsx` crate 与现有公共 API 的前提下提出可执行边界/migration 建议；如需破坏性变更，必须单列并另行批准。
 4. **不预选技术**：不锁定 feature 名、依赖替代品、构建工具、阈值或架构实现；若给出建议，标为待 Owner 选择并说明证据。
@@ -191,6 +192,27 @@ Phase 1/2 仅静态对账与文档证据；未运行 `cargo metadata`/feature gr
 - 供应链治理细节（`deny.toml` 覆盖范围、advisory ignore 记录/复核、重复依赖、vendor 同步、插件构建失败策略）由 ADR-08/OD-08/OD-09 后续处理，本 ADR 只引用边界。
 - 产品实现的 `Supported/Implemented` 声明更新；在证据前不得宣称 AC-9 或最小 Runtime 已实现。
 
-## Owner Review Status: DRAFT REVISED / PENDING FINAL OWNER REVIEW
+## Owner Review Status: APPROVED
 
-本 ADR 仅按 Owner 2026-12-30 OD-10 授权形成 Draft，并完成一次限定文档修订：修正源码证据路径与行号、区分静态依赖配置事实与待 PoC 验证的最终产物成本影响、澄清选项维度 2 的评估标签与覆盖范围。当前等待 Owner 最终审阅；不构成已批准 ADR。未运行任何 PoC、构建、基准或依赖操作，未修改任何产品源码/测试/Cargo/feature/API/CI，未决定 DEP-01 处置，未宣称任何能力已实现或 `Supported`。PoC Authorization: **NOT GRANTED**；Product Implementation Authorization: **NOT GRANTED**。
+Owner 于 2026-12-30 正式批准 ADR-09 — Runtime Default Dependency Closure / Feature Boundary。审批依据：Owner 对提交 `ea348a99365e0a3a229751690712dedcb74c3c84` 的最终审阅裁定；该版本已完成源码路径和行号归一化，最终审阅结论为 APPROVED。
+
+- ADR Status: APPROVED
+- Owner Review Status: APPROVED
+- Owner Approval Date: 2026-12-30
+- 审批范围：
+  1. Runtime 默认依赖闭包精简、能力按需组合原则。
+  2. Feature Graph、二进制大小和运行时成本的证据要求。
+  3. 保留 floom-editor、floom-tsx crate 和现有公共 API。
+  4. 静态依赖事实与最终二进制实测的区分。
+  5. Options 各维度作为待评估方案，不构成技术选型。
+  6. DEP-01 的问题框架和未来 PoC 证据要求。
+- 必须保留的未决事项：
+  - DEP-01 Remove / Refactor 最终处置：PENDING。
+  - Cargo Feature 架构：NOT SELECTED。
+  - 依赖替代方案：NOT SELECTED。
+  - Runtime 模块拆分方案：NOT SELECTED。
+  - SWC 最终二进制影响：NOT MEASURED。
+  - PoC Authorization: NOT GRANTED。
+  - Product Implementation Authorization: NOT GRANTED。
+
+ADR-09 的正式批准仅代表其架构原则、约束和 PoC 证据要求获得 Owner 批准，不构成 DEP-01 的 Remove/Refactor 决定，也不构成 PoC、技术选型或产品实现授权。未运行任何 PoC、构建、测试、性能测量或依赖操作，未修改任何产品源码/测试/Cargo/feature/API/CI，未删除或重构 crate，未变更公共 API，未宣称任何能力已实现或 `Supported`。
