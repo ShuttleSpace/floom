@@ -74,3 +74,7 @@
 - 以及 **OD-10**：后续 ADR/PoC 的授权范围、批准人与阶段门槛（所有 GAP）。
 
 > 边界提醒：GAP 关闭需要 Owner 授权 +（按需）ADR/PoC + 证据复核；本文件不授权任何 Replace/Remove/实施，也不将静态审计结果转化为技术选型。
+
+## 6. Post-Phase-2 Evidence References
+
+- **GAP-21 / DEP-01C3**：后续证据交接记录见 [`gap-21-c3-evidence-intake.md`](../gap-21-c3-evidence-intake.md)。此链接仅用于追溯后续证据，不改变 GAP-21 的原始问题定义、分类、下一步门槛或状态，也不代表 GAP-21 已解决或关闭。
