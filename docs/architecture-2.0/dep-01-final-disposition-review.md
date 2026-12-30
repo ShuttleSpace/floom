@@ -250,3 +250,18 @@ DEP-01B/C 可以引用相关证据，但不得重复关闭供应链治理事项�
 6. OD-08 / OD-09 的批准不等于 ADR-08 已建立。
 7. PoC-SUP-01 尚未获授权。
 8. C3 证据需要后续由目标治理轨道正式接收；本次只确定归属，不声称已完成交接。
+
+## 9. DEP-01C3 Cross-track Evidence Handoff Status (2026-12-31)
+
+- **DEP-01C3 Evidence Handoff: COMPLETED** — 依据为 `docs/architecture-2.0/c3-cross-track-evidence-intake.md` 及此前 `docs/architecture-2.0/gap-21-c3-evidence-intake.md` 的 GAP-21 接收记录。
+- **E-01 / E-02 / E-03**：已由 GAP-21 接收。
+- **X-01**：已登记为 BLD-01 证据输入。
+- **X-02**：已登记为 BLD-01 / VND-01 证据输入。
+- **X-03**：已登记为 DEP-03 关联证据。
+- 所有接收仅代表证据进入相应治理范围，不代表技术问题已解决、验证已通过、修复已开始或目标轨道已关闭。
+- 后续目标治理轨道可以引用本交接记录，不需要重复复制 C3 审计内容。
+- **DEP-01C3 Findings / Remediation: OPEN / NOT STARTED**。
+- **C2 Feature Unification: OPEN**。
+- **DEP-01: PARTIALLY COMPLETED / OPEN**。
+
+本节仅追加交接状态，不修改第 7、8 节原有归属裁定、技术限制和授权边界，也不将 DEP-01 整体标记为 COMPLETED。第 8 节记录的是当次归属裁定的时点状态；其中第 8.2 条第 8 项所述后续正式接收由本次 Owner 授权完成的跨轨道交接承接。
