@@ -3,24 +3,26 @@
 | 项 | 值 |
 |---|---|
 | ADR | ADR-08 |
-| Status | **DRAFT / PENDING OWNER REVIEW** |
-| Owner Review Status | **DRAFT / PENDING** |
+| Status | **APPROVED** |
+| Owner Review Status | **APPROVED** |
+| Owner Approval Date | 2026-12-31 |
 | 日期 | 2026-12-31 |
 | 创建基线 | `c172fec3966079f723480a51b0ac58333f132a5e` |
-| 授权依据 | Owner `AUTHORIZED — ADR-08 DOCUMENT DRAFTING ONLY`（2026-12-31） |
-| 授权范围 | 仅起草本 ADR 草案；不构成 ADR-08 Approval，不授权 PoC-SUP-01、产品实现、供应链技术整改或其他治理轨道启动 |
+| 授权依据 | Owner `AUTHORIZED — ADR-08 DOCUMENT DRAFTING ONLY`（2026-12-31）；Final Owner Approval：`APPROVED — ADR-08 SUPPLY-CHAIN GOVERNANCE`（2026-12-31） |
+| 授权范围 | 起草与最终批准范围见 §8；不授权 PoC-SUP-01、产品实现、供应链技术整改或其他治理轨道启动 |
 | 关联 Phase 1 项 | `GAP-21`（供应链）、`VND-01`、`DEP-03`、`BLD-01`、`DEP-01` |
-| 关联 Owner 决策 | `OD-08`、`OD-09`、`OD-10`（APPROVED） |
+| 关联 Owner 决策 | `OD-08`、`OD-09`（已批准供应链治理原则）；`OD-10`（已批准阶段授权与授权门禁） |
 | 关联记录 | [Gap Register](../phase-2-reconciliation/gap-register.md)、[Owner Closure](../phase-2-reconciliation/owner-closure.md)、[ADR/PoC & Owner Decisions](../phase-2-reconciliation/adr-poc-and-owner-decisions.md)、[Adjustment Proposals](../phase-2-reconciliation/adjustment-proposals.md)、[GAP-21 C3 Evidence Intake](../gap-21-c3-evidence-intake.md)、[C3 Cross-track Evidence Intake](../c3-cross-track-evidence-intake.md)、[ADR-02](./ADR-02-build-workspace-and-lock-governance.md)、[BLD-01 Final Closeout](../bld-01-final-closeout-review.md)、[DEP-01 Final Disposition](../dep-01-final-disposition-review.md) |
 
-> **状态声明**：本文是 **ADR-08 草案**，不是已批准政策。`OD-08`、`OD-09`、`OD-10` 的批准仅提供已确认的原则方向；本草案中的具体规则凡未获 Owner 明确裁定者，均标记为 `PENDING OWNER DECISION`。本草案不关闭 `GAP-21`，不授权 `PoC-SUP-01`，不启动 `VND-01` 或 `DEP-03`，不改变现有构建链、依赖、锁文件、`deny.toml`、CI 或产品代码。
+> **状态声明**：本文已由 Owner 于 2026-12-31 正式批准为 **`APPROVED — ADR-08 SUPPLY-CHAIN GOVERNANCE`**，批准范围为经 Independent Owner Review 和 Post-Revision Verification 的供应链治理原则及政策框架。文中标记为 `PENDING OWNER DECISION` 的事项仍未决定，不得解释为默认批准；本 ADR 的批准不关闭 `GAP-21`，不授权 `PoC-SUP-01`、技术实施、依赖变更、Vendor 更新或产品实现。`OD-08`、`OD-09` 提供已批准的供应链治理原则；`OD-10` 是阶段授权、批准边界以及 PoC / 产品实现 / `Replace` / `Remove` 的授权门禁，不是供应链实质政策原则。
 
 ## 证据标记
 
-- **【已批准原则】**：来自 `OD-08`、`OD-09`、`OD-10` 或既有 Owner 决策记录的已批准事项，不等同于本 ADR 已批准。
-- **【已接收证据】**：Owner 已接收、但未被本草案重新验证的证据条目。
+- **【已批准原则】**：来自 `OD-08`、`OD-09` 或既有 Owner 决策记录的已批准供应链治理原则，不等同于本 ADR 已批准。
+- **【授权边界依据】**：来自 `OD-10` 或同等 Owner 授权记录的阶段授权、批准边界，以及 PoC / 产品实现 / `Replace` / `Remove` 门禁；不是供应链实质政策原则。
+- **【已接收证据】**：Owner 已接收、但未被本 ADR 重新验证的证据条目。
 - **【现有仓库事实】**：来自当前仓库或历史只读审计记录的事实，不代替本轮验证。
-- **【待 Owner 决策】**：本草案中尚未批准的具体政策选择，统一标记为 `PENDING OWNER DECISION`。
+- **【待 Owner 决策】**：本 ADR 中尚未批准的具体政策选择，统一标记为 `PENDING OWNER DECISION`。
 - **【未验证】**：当前证据无法确认，或尚未执行技术验证的事项。
 - **【建议】**：供 Owner 审阅的候选方案或 PoC 范围，不是已批准政策，也不是执行授权。
 
@@ -43,7 +45,7 @@
 | `E-02` | Editor 独立 workspace 的 deny / 供应链工具覆盖缺口 | 直接接收（Owner accepted — GAP-21 scope） | 未运行 `cargo-deny`、advisory 或逐包许可证/安全检查 |
 | `E-03` | 根 / Editor 跨 lock 版本差异及证据限制 | 直接接收（Owner accepted — GAP-21 scope） | 未重新量化差异，也未验证实际解析结果 |
 
-`E-04`（Editor `Cargo.lock` 复现问题）主责为 `BLD-01`，`E-05`（重复 vendor patch 声明）主责为 `BLD-01` 并关联 `VND-01`；二者在 GAP-21 记录中仅为交叉引用，不作为本草案的独立技术验证结论。`GAP-21` 当前仍为 `OPEN`；`Remediation` 为 `NOT STARTED`；`Technical Validation` 为 `NOT PERFORMED`。
+`E-04`（Editor `Cargo.lock` 复现问题）主责为 `BLD-01`，`E-05`（重复 vendor patch 声明）主责为 `BLD-01` 并关联 `VND-01`；二者在 GAP-21 记录中仅为交叉引用，不作为本 ADR 的独立技术验证结论。`GAP-21` 当前仍为 `OPEN`；`Remediation` 为 `NOT STARTED`；`Technical Validation` 为 `NOT PERFORMED`。
 
 ### 1.2 政策目标
 
@@ -55,13 +57,13 @@ ADR-08 的目标是建立一套可追溯的供应链治理政策，回答：
 4. 哪些治理边界属于本 ADR，哪些继续由 `GAP-21`、`VND-01`、`DEP-03` 或其他 ADR 负责；
 5. 后续验证（包括是否以及何时授权 `PoC-SUP-01`）需要什么证据门槛。
 
-本草案不执行上述整改，不改变依赖或构建配置，也不将任何待决事项写成已批准政策。
+本 ADR 不执行上述整改，不改变依赖或构建配置，也不将任何待决事项写成已批准政策。
 
 ### 1.3 与其他治理事项的区分
 
 | 事项 | 治理对象 | 当前状态 / 边界 |
 |---|---|---|
-| **ADR-08**（本草案） | 供应链可见性范围、风险记录与接受、例外和复核政策 | `DRAFT / PENDING OWNER REVIEW`；仅起草，不授权实施 |
+| **ADR-08** | 供应链可见性范围、风险记录与接受、例外和复核政策 | `APPROVED`；不授权实施 |
 | **ADR-02 / BLD-01** | 构建 workspace、锁文件生命周期、`--locked`、patch parity 等构建治理 | `ADR-02` 已 `APPROVED / OWNER REVIEW APPROVED`；`BLD-01` 已 `CLOSED`（仅批准范围）；不重开 |
 | **GAP-21** | 供应链可见性与政策缺口 | `OPEN`；`Remediation NOT STARTED`；`Technical Validation NOT PERFORMED` |
 | **VND-01** | Vendor fork 保留、上游同步、补丁记录、兼容性和失败策略 | 保留 fork；当前暂缓 / 未启动；需独立 Owner 决策 |
@@ -76,7 +78,7 @@ ADR-08 的目标是建立一套可追溯的供应链治理政策，回答：
 |---|---|---|---|
 | **Root workspace** | 根 `Cargo.toml` 与根 `Cargo.lock`；根级 `deny.toml` 与 CI 根图检查存在 | 根图检查不代表 satellite、vendor 或插件构建链完整覆盖 | 根图作为强制入口的范围、失败阈值和与卫星 workspace 的统一报告方式（`PENDING OWNER DECISION`） |
 | **Satellite workspaces** | `floom-ui`、`floom-editor`、`floom-plugins` 各自独立 workspace / lock；Editor lock 已由 `BLD-01` Stage 3 纳入跟踪 | `E-01`/`E-02` 仅记录边界与覆盖缺口；尚无跨全部 satellite 的逐包、逐 lock 工具证据 | 哪些 satellite 与 lock 必须纳入统一供应链台账；Generator/example workspace 是否纳入（`PENDING OWNER DECISION`） |
-| **Vendor forks** | `crates/vendor/` 中的 winit fork 等是既有资产；`OD-09` 批准保留 vendor fork | 保留 fork 不等于上游同步、补丁维护或风险复核已完成 | `VND-01` 所需的上游同步、补丁记录、兼容验证与构建失败策略；ADR-08 只定义治理要求，不自动启动实施（`PENDING OWNER DECISION`） |
+| **Vendor forks** | `crates/vendor/` 中的 winit fork 等是既有资产；`OD-09` 批准保留 vendor fork | 保留 fork 不等于上游同步、补丁维护或风险复核已完成 | **已批准方向（OD-09）**：建立 Vendor 上游同步、补丁记录、兼容验证和构建失败策略。**仍待 Owner 决定（`PENDING OWNER DECISION`）**：具体执行规则、责任分工、同步频率和触发条件、兼容证据标准、失败处理细则及验收方式。OD-09 对治理方向的批准不构成 `VND-01` 实施启动授权，不授权自动更新、修改或替换 Vendor forks；ADR-08 只定义治理要求。 |
 | **22 个插件及原生构建链** | `crates/ecosystem/plugins` 下 22 个插件的 `build.rs` / `cc` 构建链；`OD-09` 批准保留这些链 | 多平台 SDK 与原生构建耦合缺少统一供应链治理和逐包证据 | 是否以及如何将原生构建链的依赖、工具链、许可证和构建输入纳入供应链台账；具体验证方式（`PENDING OWNER DECISION`） |
 | **独立 `Cargo.lock`** | 根、UI、Plugins 与 Editor 的受控 lock；vendor、示例或生成目录中存在被忽略或生成的 lock | 只检查根 lock 会误报“完整覆盖”；历史记录中的 lock 状态不等于当前所有子目录的可复现性已证明 | 受控 / 非受控 / 生成型 lock 的分类，生成型应用 lock 的复核责任，以及 lock 差异何时触发审查（`PENDING OWNER DECISION`） |
 | **`deny.toml`、advisory ignore、许可证与安全工具** | 根级 `deny.toml` 与 4 个 `RUSTSEC` ignore 的既有记录；许可证/安全工具尚未逐包运行 | 不能从根级配置推断全部 workspace 的 advisory、许可证或安全结论 | 覆盖哪些检查、工具输出如何归档、ignore 的审批与复核规则、许可证风险由谁接受（`PENDING OWNER DECISION`） |
@@ -91,18 +93,19 @@ ADR-08 的目标是建立一套可追溯的供应链治理政策，回答：
 
 1. **覆盖范围**：供应链可见性覆盖根 workspace、卫星 workspace、vendor、插件构建链和独立 lock。
 2. **可追溯性**：供应链信息应可追溯到具体的 workspace、lock、依赖或构建输入及其证据来源。
-3. **风险记录与复核**：advisory ignore 必须有风险记录和复核机制；风险接受不能只是无记录的配置项。
+3. **风险记录与复核**：advisory ignore 必须有风险记录和复核机制。
 4. **保留既有资产**：保留 vendor fork 和 22 个插件原生构建链；没有兼容证据前，不替换 fork、不合并 workspace、不删除构建链。
-5. **不自动改变依赖**：不自动删除重复依赖，不自动升级依赖；不因治理政策草案自动改变现有构建链。
-6. **明确责任**：风险接受、例外批准及后续整改必须由 Owner 或经 Owner 明确授权的角色记录，不由审计记录或工具输出自动视为批准。
-7. **先政策后实施**：本 ADR 只定义政策；任何技术验证、依赖变更、vendor 更新或实施都必须另行获得 Owner 授权。
+5. **建立 Vendor 治理机制（已批准方向）**：建立 Vendor 上游同步、补丁记录、兼容验证和构建失败策略；具体执行规则、责任分工、同步频率和触发条件、兼容证据标准、失败处理细则及验收方式仍待 Owner 决定。该方向批准不构成 `VND-01` 实施启动授权，不授权自动更新、修改或替换 Vendor forks。
+6. **不自动改变依赖**：不自动删除重复依赖，不自动升级依赖；不因治理政策自动改变现有构建链。
+7. **工具输出不构成批准**：工具输出本身不等于 Owner 风险接受或批准。
+8. **先政策后实施**：本 ADR 只定义政策；任何 PoC、实施性技术验证、依赖变更、Vendor 更新、`Replace` / `Remove` 或产品实现，均须依照适用的 Owner 授权边界另行获得明确授权。
 
 ### 3.2 尚未批准的政策规则
 
 以下规则未由现有记录确定为最终标准，均为 `PENDING OWNER DECISION`：
 
 - 供应链风险等级的具体分级标准、判定维度和严重度阈值；
-- 例外申请、批准、记录和撤销的责任角色；
+- 是否允许授权角色代行风险接受或例外审批；例外申请、批准、记录和撤销的责任角色、授权范围和责任边界；
 - advisory ignore 的必填记录字段、风险接受权限和复核周期；
 - 许可证风险的接受权限、允许/拒绝分类方式和例外流程；
 - 供应链证据的格式、保存位置、保留期限和审计频率；
@@ -117,7 +120,7 @@ ADR-08 的目标是建立一套可追溯的供应链治理政策，回答：
 | 轨道 / 决策 | 责任 | 与 ADR-08 的边界 |
 |---|---|---|
 | **ADR-02 / BLD-01** | 构建 workspace、lock 生命周期、`--locked` 可复现性、patch parity 等构建治理 | 已 `APPROVED` / `CLOSED`；ADR-08 不重开、不修改其政策，也不重复其检查项 |
-| **GAP-21** | 供应链可见性与政策缺口；本 ADR 的问题来源与政策承接方 | 本草案不改变 GAP-21 的 `OPEN` 状态；不宣告缺口已关闭 |
+| **GAP-21** | 供应链可见性与政策缺口；本 ADR 的问题来源与政策承接方 | 本 ADR 不改变 GAP-21 的 `OPEN` 状态；不宣告缺口已关闭 |
 | **VND-01** | Vendor fork 保留、上游同步、补丁记录、兼容验证和构建失败策略 | ADR-08 定义供应链治理要求；VND-01 负责后续 vendor 具体治理；不自动启动或授权 VND-01 实施 |
 | **DEP-03** | 重复依赖、版本差异、advisory、许可证与安全风险的后续处置 | ADR-08 提供政策边界；DEP-03 的 ADR/PoC 和技术整改仍需独立 Owner 授权，不因 ADR-08 起草而启动 |
 | **DEP-01** | 既有依赖闭包审计、DEP-01A/B/C 处置与跨轨道证据交接 | 已完成的审计和交接不重复执行；C3 剩余发现已登记至其他轨道，不通过 ADR-08 重开 DEP-01 |
@@ -217,7 +220,7 @@ ADR-08 的目标是建立一套可追溯的供应链治理政策，回答：
 
 - Owner 授权：`AUTHORIZED — ADR-08 DOCUMENT DRAFTING ONLY`，日期 2026-12-31；
 - 创建基线：`c172fec3966079f723480a51b0ac58333f132a5e`（`main`）；
-- 依据来源：`OD-08`、`OD-09`、`OD-10`，以及 `GAP-21`、`BLD-01`、`DEP-01`、`VND-01`、`DEP-03` 的现有治理记录。
+- 依据来源：`OD-08`、`OD-09`（供应链治理原则）；`OD-10`（阶段授权与授权门禁），以及 `GAP-21`、`BLD-01`、`DEP-01`、`VND-01`、`DEP-03` 的现有治理记录。
 
 ### 7.2 已确认原则
 
@@ -225,8 +228,9 @@ ADR-08 的目标是建立一套可追溯的供应链治理政策，回答：
 - advisory ignore 必须有风险记录和复核机制；
 - 不自动删除重复依赖，不自动升级依赖；
 - 保留 vendor fork 和 22 个插件原生构建链；
+- 建立 Vendor 上游同步、补丁记录、兼容验证和构建失败策略（已批准方向；具体执行规则、责任分工、同步频率和触发条件、兼容证据标准、失败处理细则及验收方式仍待 Owner 决定）；该批准不构成 `VND-01` 实施启动授权，不授权自动更新、修改或替换 Vendor forks；
 - 没有兼容证据前，不替换 fork、不合并 workspace、不删除构建链；
-- 风险接受和例外必须有明确记录与责任；
+- 工具输出本身不等于 Owner 风险接受或批准；
 - ADR-08 不自动授权其他轨道实施。
 
 ### 7.3 待 Owner 决策事项
@@ -235,15 +239,16 @@ ADR-08 的目标是建立一套可追溯的供应链治理政策，回答：
 
 1. 供应链覆盖的具体纳入/排除清单与生成型 workspace 处理；
 2. 风险分级、严重度和分类标准；
-3. 例外申请、批准、撤销的责任角色与权限；
+3. 是否允许授权角色代行风险接受或例外审批；例外申请、批准、撤销的责任角色、授权范围与责任边界；
 4. advisory ignore 和许可证风险接受的记录字段与审批权限；
 5. 工具、证据格式、保存位置、复核周期和失败处理；
 6. 是否以及何时授权 `PoC-SUP-01`；
-7. 多轨道交汇时的记录归属和升级机制。
+7. 多轨道交汇时的记录归属和升级机制；
+8. Vendor 上游同步、补丁记录、兼容验证和构建失败策略的具体执行规则、责任分工、同步频率与触发条件、兼容证据标准、失败处理细则和验收方式。
 
 ### 7.4 明确不授权事项
 
-本草案不授权：
+本 ADR 不授权：
 
 - ADR-08 的最终批准或 `APPROVED` 状态；
 - `PoC-SUP-01` 或任何其他 PoC / 技术验证；
@@ -253,7 +258,52 @@ ADR-08 的目标是建立一套可追溯的供应链治理政策，回答：
 - 启动 `VND-01`、`DEP-03` 或其他治理轨道；
 - 创建其他 ADR 或替代已批准 ADR。
 
-## 8. References
+## 8. Final Owner Approval Record
+
+| 项 | 值 |
+|---|---|
+| Owner Decision | **APPROVED — ADR-08 SUPPLY-CHAIN GOVERNANCE** |
+| Owner Approval Date | 2026-12-31 |
+| Approval Scope | 经 Independent Owner Review 和 Post-Revision Verification 的供应链治理原则及政策框架 |
+| ADR-08 Status | **APPROVED** |
+| Owner Review Status | **APPROVED** |
+
+### 8.1 Approved Principles
+
+正式确认：
+
+- `OD-08`：供应链可见性及既有 advisory ignore 风险记录与复核原则。
+- `OD-09`：Vendor fork 和插件构建链保留、上游同步、补丁记录、兼容验证及构建失败策略方向。
+- `OD-10`：阶段授权和实施门禁边界；`OD-10` 是授权边界依据，不是供应链实质政策原则。
+
+### 8.2 Deferred Decisions
+
+本次批准不代表以下事项已经决定，均继续标记为 `PENDING OWNER DECISION`，不得解释为默认批准：
+
+- 供应链具体覆盖清单及排除规则；
+- 风险等级、严重度和阈值；
+- 例外审批、风险接受和撤销责任；
+- Advisory Ignore 的记录字段、审批权限及复核周期；
+- License 风险接受规则；
+- 工具、证据格式、保存位置和保留期限；
+- 检查失败的阻断策略；
+- 跨轨道记录归属和升级机制。
+
+### 8.3 Authorization Boundary
+
+继续保持：
+
+- `GAP-21`: `OPEN`；
+- `Remediation`: `NOT STARTED`；
+- `Technical Validation`: `NOT PERFORMED`；
+- `PoC-SUP-01`: `NOT AUTHORIZED`；
+- `VND-01`: 无新的实施授权；
+- `DEP-03`: 无新的实施授权；
+- `BLD-01`: `CLOSED`，不重开。
+
+ADR-08 批准不构成 PoC、技术实施、依赖变更、Vendor 更新或产品实现授权。
+
+## 9. References
 
 - [Phase 2 Gap Register](../phase-2-reconciliation/gap-register.md)
 - [Phase 2 Owner Adjudication & Closure Record](../phase-2-reconciliation/owner-closure.md)
