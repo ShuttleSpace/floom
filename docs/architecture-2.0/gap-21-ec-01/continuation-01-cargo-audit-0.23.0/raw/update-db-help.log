@@ -1,0 +1,21 @@
+cwd=/tmp/floom-ec01-cargo-audit-0.23.0/work
+CARGO_HOME=/tmp/floom-ec01-cargo-audit-0.23.0/cargo-home
+which_cargo_audit=/tmp/floom-ec01-cargo-audit-0.23.0/install/bin/cargo-audit
+--- update-db help ---
+update the advisory database
+
+Usage: cargo audit update-db [OPTIONS]
+
+Options:
+  -d, --db <DB>    advisory database git repo path (default: ~/.cargo/advisory-db)
+  -u, --url <URL>  URL for advisory database git repo
+  -h, --help       Print help
+  -V, --version    Print version
+exit=0
+--- cargo-audit source vcs info ---
+{
+  "git": {
+    "sha1": "e3cf3703ed640854af152d019c976ae78211aa22"
+  },
+  "path_in_vcs": "cargo-audit"
+}

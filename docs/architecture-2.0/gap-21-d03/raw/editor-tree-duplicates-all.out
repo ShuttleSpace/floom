@@ -1,0 +1,759 @@
+bitflags v1.3.2
+└── png v0.17.16
+    └── vello v0.7.0
+        └── floom-renderer-vello v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer-vello)
+            └── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom)
+                ├── editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/examples/editor)
+                ├── ide v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/examples/ide)
+                └── syntax-editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/examples/syntax-editor)
+
+bitflags v2.13.2
+└── naga v27.0.3
+    [build-dependencies]
+    └── vello_shaders v0.7.0
+        └── vello v0.7.0 (*)
+
+bitflags v2.13.2
+├── android-activity v0.6.2
+│   └── floem-winit-android v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-android)
+│       └── floem-winit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit)
+│           └── floom-platform-desktop v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform-desktop)
+│               └── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom) (*)
+├── calloop v0.14.5
+│   ├── calloop-wayland-source v0.4.2
+│   │   └── smithay-client-toolkit v0.20.0
+│   │       ├── floem-winit-wayland v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-wayland)
+│   │       │   └── floem-winit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit) (*)
+│   │       └── sctk-adwaita v0.11.1
+│   │           └── floem-winit-wayland v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-wayland) (*)
+│   ├── floem-winit-wayland v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-wayland) (*)
+│   ├── floem-winit-x11 v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-x11)
+│   │   └── floem-winit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit) (*)
+│   └── smithay-client-toolkit v0.20.0 (*)
+├── core-graphics-types v0.2.0
+│   ├── metal v0.32.0
+│   │   ├── floom-renderer-vello v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer-vello) (*)
+│   │   └── wgpu-hal v27.0.4
+│   │       ├── wgpu v27.0.1
+│   │       │   └── vello v0.7.0 (*)
+│   │       ├── wgpu-core v27.0.3
+│   │       │   └── wgpu v27.0.1 (*)
+│   │       ├── wgpu-core-deps-apple v27.0.0
+│   │       │   └── wgpu-core v27.0.3 (*)
+│   │       ├── wgpu-core-deps-emscripten v27.0.0
+│   │       │   └── wgpu-core v27.0.3 (*)
+│   │       └── wgpu-core-deps-windows-linux-android v27.0.0
+│   │           └── wgpu-core v27.0.3 (*)
+│   └── wgpu-hal v27.0.4 (*)
+├── dispatch2 v0.3.1
+│   ├── floem-winit-appkit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-appkit)
+│   │   └── floem-winit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit) (*)
+│   └── floem-winit-uikit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-uikit)
+│       └── floem-winit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit) (*)
+├── floem-winit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit) (*)
+├── floem-winit-android v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-android) (*)
+├── floem-winit-appkit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-appkit) (*)
+├── floem-winit-core v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-core)
+│   ├── floem-winit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit) (*)
+│   ├── floem-winit-android v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-android) (*)
+│   ├── floem-winit-appkit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-appkit) (*)
+│   ├── floem-winit-common v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-common)
+│   │   ├── floem-winit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit) (*)
+│   │   ├── floem-winit-appkit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-appkit) (*)
+│   │   ├── floem-winit-uikit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-uikit) (*)
+│   │   ├── floem-winit-wayland v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-wayland) (*)
+│   │   └── floem-winit-x11 v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-x11) (*)
+│   ├── floem-winit-orbital v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-orbital)
+│   │   └── floem-winit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit) (*)
+│   ├── floem-winit-uikit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-uikit) (*)
+│   ├── floem-winit-wayland v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-wayland) (*)
+│   ├── floem-winit-web v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-web)
+│   │   └── floem-winit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit) (*)
+│   ├── floem-winit-win32 v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-win32)
+│   │   └── floem-winit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit) (*)
+│   └── floem-winit-x11 v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-x11) (*)
+├── floem-winit-orbital v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-orbital) (*)
+├── floem-winit-uikit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-uikit) (*)
+├── floem-winit-wayland v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-wayland) (*)
+├── floem-winit-web v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-web) (*)
+├── floem-winit-win32 v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-win32) (*)
+├── floem-winit-x11 v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-x11) (*)
+├── floom-accessibility v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-accessibility)
+│   ├── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom) (*)
+│   ├── floom-app v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom-app)
+│   │   └── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom) (*)
+│   │   [dev-dependencies]
+│   │   ├── floom-editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/floom-editor)
+│   │   │   ├── editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/examples/editor)
+│   │   │   ├── ide v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/examples/ide)
+│   │   │   └── syntax-editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/examples/syntax-editor)
+│   │   └── ide v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/examples/ide)
+│   ├── floom-platform v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform)
+│   │   ├── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom) (*)
+│   │   ├── floom-app v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom-app) (*)
+│   │   ├── floom-platform-desktop v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform-desktop) (*)
+│   │   └── ide v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/examples/ide)
+│   ├── floom-platform-desktop v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform-desktop) (*)
+│   ├── floom-widgets v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-widgets)
+│   │   ├── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom) (*)
+│   │   ├── floom-app v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom-app) (*)
+│   │   ├── floom-editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/floom-editor) (*)
+│   │   └── floom-widgets-data v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-widgets-data)
+│   │       └── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom) (*)
+│   └── floom-widgets-data v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-widgets-data) (*)
+├── floom-editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/floom-editor) (*)
+├── floom-platform v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform) (*)
+├── floom-runtime-core v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-runtime-core)
+│   ├── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom) (*)
+│   └── floom-app v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom-app) (*)
+├── floom-style v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-style)
+│   └── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom) (*)
+├── gpu-alloc v0.6.2
+│   └── wgpu-hal v27.0.4 (*)
+├── gpu-alloc-types v0.3.1
+│   └── gpu-alloc v0.6.2 (*)
+├── gpu-descriptor v0.3.2
+│   └── wgpu-hal v27.0.4 (*)
+├── gpu-descriptor-types v0.2.0
+│   └── gpu-descriptor v0.3.2 (*)
+├── harfrust v0.3.2
+│   └── parley v0.7.0
+│       └── floom-text v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-text)
+│           ├── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom) (*)
+│           ├── floom-app v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom-app) (*)
+│           ├── floom-editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/floom-editor) (*)
+│           ├── floom-renderer-software v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer-software)
+│           │   └── ide v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/examples/ide)
+│           ├── floom-renderer-vello v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer-vello) (*)
+│           ├── floom-scene v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-scene)
+│           │   ├── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom) (*)
+│           │   ├── floom-app v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom-app) (*)
+│           │   ├── floom-renderer v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer)
+│           │   │   ├── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom) (*)
+│           │   │   ├── floom-app v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom-app) (*)
+│           │   │   ├── floom-renderer-software v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer-software) (*)
+│           │   │   ├── floom-renderer-vello v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer-vello) (*)
+│           │   │   └── ide v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/examples/ide)
+│           │   ├── floom-renderer-software v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer-software) (*)
+│           │   ├── floom-renderer-vello v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer-vello) (*)
+│           │   └── floom-widgets v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-widgets) (*)
+│           │   [dev-dependencies]
+│           │   ├── floom-editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/floom-editor) (*)
+│           │   └── ide v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/examples/ide)
+│           ├── floom-widgets v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-widgets) (*)
+│           └── ide v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/examples/ide)
+├── keyboard-types v0.8.3
+│   ├── floem-winit-core v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-core) (*)
+│   └── ui-events v0.3.0
+│       └── floom-editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/floom-editor) (*)
+├── libredox v0.1.25
+│   └── orbclient v0.3.55
+│       └── floem-winit-orbital v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-orbital) (*)
+├── metal v0.32.0 (*)
+├── naga v27.0.3
+│   ├── wgpu-core v27.0.3 (*)
+│   └── wgpu-hal v27.0.4 (*)
+├── ndk v0.9.0
+│   ├── android-activity v0.6.2 (*)
+│   └── floem-winit-android v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-android) (*)
+├── objc2-app-kit v0.2.2
+│   └── accesskit_macos v0.26.3
+│       └── floom-platform-desktop v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform-desktop) (*)
+├── objc2-app-kit v0.3.2
+│   ├── floem-winit-appkit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-appkit) (*)
+│   └── floom-platform-desktop v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform-desktop) (*)
+├── objc2-core-foundation v0.3.2
+│   ├── floem-winit-appkit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-appkit) (*)
+│   ├── floem-winit-common v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-common) (*)
+│   ├── floem-winit-uikit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-uikit) (*)
+│   ├── fontique v0.7.0
+│   │   ├── floom-text v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-text) (*)
+│   │   └── parley v0.7.0 (*)
+│   ├── objc2-app-kit v0.3.2 (*)
+│   ├── objc2-core-graphics v0.3.2
+│   │   ├── floem-winit-appkit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-appkit) (*)
+│   │   └── objc2-core-video v0.3.2
+│   │       └── floem-winit-appkit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-appkit) (*)
+│   ├── objc2-core-text v0.3.2
+│   │   └── fontique v0.7.0 (*)
+│   ├── objc2-core-video v0.3.2 (*)
+│   ├── objc2-foundation v0.3.2
+│   │   ├── floem-winit-appkit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-appkit) (*)
+│   │   ├── floem-winit-uikit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-uikit) (*)
+│   │   ├── floom-platform-desktop v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform-desktop) (*)
+│   │   ├── fontique v0.7.0 (*)
+│   │   ├── objc2-app-kit v0.3.2 (*)
+│   │   └── objc2-ui-kit v0.3.2
+│   │       └── floem-winit-uikit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-uikit) (*)
+│   └── objc2-ui-kit v0.3.2 (*)
+├── objc2-core-graphics v0.3.2 (*)
+├── objc2-core-text v0.3.2 (*)
+├── objc2-core-video v0.3.2 (*)
+├── objc2-foundation v0.2.2
+│   ├── accesskit_macos v0.26.3 (*)
+│   └── objc2-app-kit v0.2.2 (*)
+├── objc2-foundation v0.3.2 (*)
+├── objc2-ui-kit v0.3.2 (*)
+├── png v0.18.1
+│   └── image v0.25.10
+│       └── floom-app v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom-app) (*)
+├── redox_syscall v0.5.18
+│   ├── floem-winit-orbital v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-orbital) (*)
+│   └── parking_lot_core v0.9.12
+│       └── parking_lot v0.12.5
+│           ├── floom-signal v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-signal)
+│           │   ├── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom) (*)
+│           │   ├── floom-runtime-core v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-runtime-core) (*)
+│           │   └── floom-widgets v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-widgets) (*)
+│           ├── futures-intrusive v0.5.0
+│           │   └── vello v0.7.0 (*)
+│           ├── wgpu v27.0.1 (*)
+│           ├── wgpu-core v27.0.3 (*)
+│           └── wgpu-hal v27.0.4 (*)
+├── redox_syscall v0.9.5
+│   └── libredox v0.1.25 (*)
+├── rustix v1.1.7
+│   ├── calloop v0.14.5 (*)
+│   ├── calloop-wayland-source v0.4.2 (*)
+│   ├── floem-winit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit) (*)
+│   ├── floem-winit-wayland v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-wayland) (*)
+│   ├── floem-winit-x11 v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-x11) (*)
+│   ├── gethostname v1.1.0
+│   │   └── x11rb v0.13.2
+│   │       └── floem-winit-x11 v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-x11) (*)
+│   ├── polling v3.12.0
+│   │   └── calloop v0.14.5 (*)
+│   ├── smithay-client-toolkit v0.20.0 (*)
+│   ├── wayland-backend v0.3.17
+│   │   ├── calloop-wayland-source v0.4.2 (*)
+│   │   ├── floem-winit-wayland v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-wayland) (*)
+│   │   ├── smithay-client-toolkit v0.20.0 (*)
+│   │   ├── wayland-client v0.31.15
+│   │   │   ├── calloop-wayland-source v0.4.2 (*)
+│   │   │   ├── floem-winit-wayland v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-wayland) (*)
+│   │   │   ├── smithay-client-toolkit v0.20.0 (*)
+│   │   │   ├── wayland-cursor v0.31.14
+│   │   │   │   └── smithay-client-toolkit v0.20.0 (*)
+│   │   │   ├── wayland-protocols v0.32.13
+│   │   │   │   ├── floem-winit-wayland v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-wayland) (*)
+│   │   │   │   ├── smithay-client-toolkit v0.20.0 (*)
+│   │   │   │   ├── wayland-protocols-experimental v20250721.0.1
+│   │   │   │   │   └── smithay-client-toolkit v0.20.0 (*)
+│   │   │   │   ├── wayland-protocols-misc v0.3.12
+│   │   │   │   │   └── smithay-client-toolkit v0.20.0 (*)
+│   │   │   │   ├── wayland-protocols-plasma v0.3.12
+│   │   │   │   │   └── floem-winit-wayland v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-wayland) (*)
+│   │   │   │   └── wayland-protocols-wlr v0.3.12
+│   │   │   │       └── smithay-client-toolkit v0.20.0 (*)
+│   │   │   ├── wayland-protocols-experimental v20250721.0.1 (*)
+│   │   │   ├── wayland-protocols-misc v0.3.12 (*)
+│   │   │   ├── wayland-protocols-plasma v0.3.12 (*)
+│   │   │   └── wayland-protocols-wlr v0.3.12 (*)
+│   │   ├── wayland-csd-frame v0.3.0
+│   │   │   └── smithay-client-toolkit v0.20.0 (*)
+│   │   ├── wayland-protocols v0.32.13 (*)
+│   │   ├── wayland-protocols-experimental v20250721.0.1 (*)
+│   │   ├── wayland-protocols-misc v0.3.12 (*)
+│   │   ├── wayland-protocols-plasma v0.3.12 (*)
+│   │   └── wayland-protocols-wlr v0.3.12 (*)
+│   ├── wayland-client v0.31.15 (*)
+│   ├── wayland-cursor v0.31.14 (*)
+│   └── x11rb v0.13.2 (*)
+├── smithay-client-toolkit v0.20.0 (*)
+├── spirv v0.3.0+sdk-1.3.268.0
+│   └── naga v27.0.3 (*)
+├── wayland-client v0.31.15 (*)
+├── wayland-csd-frame v0.3.0 (*)
+├── wayland-protocols v0.32.13 (*)
+├── wayland-protocols-experimental v20250721.0.1 (*)
+├── wayland-protocols-misc v0.3.12 (*)
+├── wayland-protocols-plasma v0.3.12 (*)
+├── wayland-protocols-wlr v0.3.12 (*)
+├── wgpu v27.0.1 (*)
+├── wgpu-core v27.0.3 (*)
+├── wgpu-hal v27.0.4 (*)
+├── wgpu-types v27.0.1
+│   ├── wgpu v27.0.1 (*)
+│   ├── wgpu-core v27.0.3 (*)
+│   └── wgpu-hal v27.0.4 (*)
+└── xkbcommon-dl v0.4.2
+    ├── floem-winit-common v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-common) (*)
+    └── floem-winit-x11 v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-x11) (*)
+
+dpi v0.1.2 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/dpi)
+├── floem-winit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit) (*)
+├── floem-winit-android v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-android) (*)
+├── floem-winit-appkit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-appkit) (*)
+├── floem-winit-core v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-core) (*)
+├── floem-winit-orbital v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-orbital) (*)
+├── floem-winit-uikit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-uikit) (*)
+├── floem-winit-wayland v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-wayland) (*)
+├── floem-winit-web v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-web) (*)
+├── floem-winit-win32 v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-win32) (*)
+└── floem-winit-x11 v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-x11) (*)
+
+dpi v0.1.2
+└── ui-events v0.3.0 (*)
+
+foldhash v0.1.5
+└── hashbrown v0.15.5
+    └── gpu-descriptor v0.3.2 (*)
+
+foldhash v0.2.0
+├── hashbrown v0.16.1
+│   ├── accesskit_consumer v0.38.0
+│   │   ├── accesskit_macos v0.26.3 (*)
+│   │   └── accesskit_windows v0.34.0
+│   │       └── floom-platform-desktop v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform-desktop) (*)
+│   ├── accesskit_macos v0.26.3 (*)
+│   ├── accesskit_windows v0.34.0 (*)
+│   ├── fontique v0.7.0 (*)
+│   ├── naga v27.0.3 (*)
+│   ├── parley v0.7.0 (*)
+│   ├── wgpu v27.0.1 (*)
+│   ├── wgpu-core v27.0.3 (*)
+│   └── wgpu-hal v27.0.4 (*)
+├── hashbrown v0.16.1
+│   └── naga v27.0.3 (*)
+└── read-fonts v0.47.0
+    └── skrifa v0.50.0
+        └── swash v0.2.11
+            ├── floom-renderer-software v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer-software) (*)
+            ├── floom-text v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-text) (*)
+            └── parley v0.7.0 (*)
+
+font-types v0.10.1
+└── read-fonts v0.35.0
+    ├── fontique v0.7.0 (*)
+    ├── harfrust v0.3.2 (*)
+    └── skrifa v0.37.0
+        └── parley v0.7.0 (*)
+
+font-types v0.11.3
+└── read-fonts v0.37.0
+    └── skrifa v0.40.0
+        ├── vello v0.7.0 (*)
+        └── vello_encoding v0.7.0
+            ├── vello v0.7.0 (*)
+            └── vello_shaders v0.7.0 (*)
+
+font-types v0.12.7
+└── read-fonts v0.47.0 (*)
+
+getrandom v0.4.4
+└── jobserver v0.1.36
+    └── cc v1.15.0
+        [build-dependencies]
+        ├── android-activity v0.6.2 (*)
+        └── wayland-backend v0.3.17 (*)
+
+getrandom v0.4.4
+└── ahash v0.8.17
+    └── floem-winit-wayland v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-wayland) (*)
+
+hashbrown v0.15.5 (*)
+
+hashbrown v0.16.1 (*)
+
+hashbrown v0.16.1 (*)
+
+hashbrown v0.17.2
+├── indexmap v2.15.0
+│   ├── naga v27.0.3 (*)
+│   └── wgpu-core v27.0.3 (*)
+└── indexmap v2.15.0
+    ├── naga v27.0.3 (*)
+    └── toml_edit v0.25.22+spec-1.1.0
+        └── proc-macro-crate v3.5.0
+            └── num_enum_derive v0.7.6 (proc-macro)
+                └── num_enum v0.7.6
+                    ├── android-activity v0.6.2 (*)
+                    └── ndk v0.9.0 (*)
+
+indexmap v2.15.0 (*)
+
+indexmap v2.15.0 (*)
+
+jni-sys v0.3.1
+├── ndk v0.9.0 (*)
+└── ndk-sys v0.6.0+11769913
+    ├── android-activity v0.6.2 (*)
+    ├── ndk v0.9.0 (*)
+    └── wgpu-hal v27.0.4 (*)
+
+jni-sys v0.4.1
+├── jni v0.22.5
+│   └── android-activity v0.6.2 (*)
+└── jni-sys v0.3.1 (*)
+
+miniz_oxide v0.8.9
+├── png v0.17.16 (*)
+└── png v0.18.1 (*)
+
+miniz_oxide v0.9.1
+└── flate2 v1.1.11
+    ├── png v0.17.16 (*)
+    └── png v0.18.1 (*)
+
+naga v27.0.3 (*)
+
+naga v27.0.3 (*)
+
+num-traits v0.2.19
+├── euclid v0.22.14
+│   └── guillotiere v0.6.2
+│       └── vello_encoding v0.7.0 (*)
+├── image v0.25.10 (*)
+├── moxcms v0.8.2
+│   └── image v0.25.10 (*)
+├── naga v27.0.3 (*)
+└── ordered-float v5.5.1
+    └── wgpu-hal v27.0.4 (*)
+
+num-traits v0.2.19
+├── half v2.7.1
+│   ├── naga v27.0.3 (*)
+│   └── naga v27.0.3 (*)
+└── naga v27.0.3 (*)
+
+objc2 v0.5.3
+├── accesskit_macos v0.26.3 (*)
+├── objc2-app-kit v0.2.2 (*)
+└── objc2-foundation v0.2.2 (*)
+
+objc2 v0.6.5
+├── block2 v0.6.2
+│   ├── floem-winit-appkit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-appkit) (*)
+│   ├── floem-winit-uikit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-uikit) (*)
+│   ├── objc2-core-foundation v0.3.2 (*)
+│   └── objc2-foundation v0.3.2 (*)
+├── dispatch2 v0.3.1 (*)
+├── floem-winit-appkit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-appkit) (*)
+├── floem-winit-common v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-common) (*)
+├── floem-winit-uikit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-uikit) (*)
+├── floom-platform-desktop v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform-desktop) (*)
+├── fontique v0.7.0 (*)
+├── objc2-app-kit v0.3.2 (*)
+├── objc2-core-foundation v0.3.2 (*)
+├── objc2-foundation v0.3.2 (*)
+└── objc2-ui-kit v0.3.2 (*)
+
+objc2-app-kit v0.2.2 (*)
+
+objc2-app-kit v0.3.2 (*)
+
+objc2-foundation v0.2.2 (*)
+
+objc2-foundation v0.3.2 (*)
+
+once_cell v1.21.4
+├── ahash v0.8.17 (*)
+├── naga v27.0.3 (*)
+├── read-fonts v0.47.0 (*)
+├── skrifa v0.50.0 (*)
+├── wayland-sys v0.31.11
+│   └── wayland-backend v0.3.17 (*)
+├── wgpu-core v27.0.3 (*)
+├── wgpu-hal v27.0.4 (*)
+├── x11-dl v2.21.0
+│   ├── floem-winit-common v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-common) (*)
+│   └── floem-winit-x11 v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-x11) (*)
+├── x11rb v0.13.2 (*)
+├── xkbcommon-dl v0.4.2 (*)
+└── yeslogic-fontconfig-sys v6.0.2
+    └── fontique v0.7.0 (*)
+
+once_cell v1.21.4
+└── naga v27.0.3 (*)
+
+png v0.17.16 (*)
+
+png v0.18.1 (*)
+
+read-fonts v0.35.0 (*)
+
+read-fonts v0.37.0 (*)
+
+read-fonts v0.47.0 (*)
+
+redox_syscall v0.5.18 (*)
+
+redox_syscall v0.9.5 (*)
+
+rustc-hash v1.1.0
+├── naga v27.0.3 (*)
+├── naga v27.0.3 (*)
+└── wgpu-core v27.0.3 (*)
+
+rustc-hash v2.1.5
+└── floom-text v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-text) (*)
+
+skrifa v0.37.0 (*)
+
+skrifa v0.40.0 (*)
+
+skrifa v0.50.0 (*)
+
+syn v2.0.119
+├── jni-sys-macros v0.4.1 (proc-macro)
+│   └── jni-sys v0.4.1 (*)
+├── num_enum_derive v0.7.6 (proc-macro) (*)
+├── strum_macros v0.28.0 (proc-macro)
+│   ├── floom-editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/floom-editor) (*)
+│   └── strum v0.28.0
+│       └── floom-editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/floom-editor) (*)
+├── thiserror-impl v1.0.69 (proc-macro)
+│   └── thiserror v1.0.69
+│       ├── gpu-allocator v0.27.0
+│       │   └── wgpu-hal v27.0.4 (*)
+│       └── ndk v0.9.0 (*)
+├── windows-implement v0.58.0 (proc-macro)
+│   └── windows-core v0.58.0
+│       ├── fontique v0.7.0 (*)
+│       ├── wgpu-hal v27.0.4 (*)
+│       └── windows v0.58.0
+│           ├── fontique v0.7.0 (*)
+│           ├── gpu-allocator v0.27.0 (*)
+│           └── wgpu-hal v27.0.4 (*)
+├── windows-implement v0.60.2 (proc-macro)
+│   └── windows-core v0.62.2
+│       ├── accesskit_windows v0.34.0 (*)
+│       ├── windows v0.62.2
+│       │   └── accesskit_windows v0.34.0 (*)
+│       ├── windows-collections v0.3.2
+│       │   └── windows v0.62.2 (*)
+│       ├── windows-future v0.3.2
+│       │   └── windows v0.62.2 (*)
+│       └── windows-numerics v0.3.1
+│           └── windows v0.62.2 (*)
+├── windows-interface v0.58.0 (proc-macro)
+│   └── windows-core v0.58.0 (*)
+├── windows-interface v0.59.3 (proc-macro)
+│   └── windows-core v0.62.2 (*)
+└── zerocopy-derive v0.8.66 (proc-macro)
+    └── zerocopy v0.8.66
+        ├── ahash v0.8.17 (*)
+        └── half v2.7.1 (*)
+
+syn v3.0.10
+├── bytemuck_derive v1.12.1 (proc-macro)
+│   └── bytemuck v1.25.2
+│       ├── floem-winit-x11 v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-x11) (*)
+│       ├── font-types v0.10.1 (*)
+│       ├── font-types v0.11.3 (*)
+│       ├── font-types v0.12.7 (*)
+│       ├── fontique v0.7.0 (*)
+│       ├── harfrust v0.3.2 (*)
+│       ├── image v0.25.10 (*)
+│       ├── read-fonts v0.35.0 (*)
+│       ├── read-fonts v0.37.0 (*)
+│       ├── read-fonts v0.47.0 (*)
+│       ├── skrifa v0.37.0 (*)
+│       ├── skrifa v0.40.0 (*)
+│       ├── skrifa v0.50.0 (*)
+│       ├── tiny-skia v0.12.0
+│       │   └── sctk-adwaita v0.11.1 (*)
+│       ├── tiny-skia-path v0.12.0
+│       │   └── tiny-skia v0.12.0 (*)
+│       ├── vello v0.7.0 (*)
+│       ├── vello_encoding v0.7.0 (*)
+│       ├── vello_shaders v0.7.0 (*)
+│       ├── wgpu-core v27.0.3 (*)
+│       ├── wgpu-hal v27.0.4 (*)
+│       └── wgpu-types v27.0.1 (*)
+├── displaydoc v0.2.7 (proc-macro)
+│   ├── icu_locale_core v2.4.0
+│   │   └── fontique v0.7.0 (*)
+│   └── tinystr v0.8.5
+│       └── icu_locale_core v2.4.0 (*)
+├── foreign-types-macros v0.2.4 (proc-macro)
+│   └── foreign-types v0.5.0
+│       └── metal v0.32.0 (*)
+├── jni-macros v0.22.5 (proc-macro)
+│   └── jni v0.22.5 (*)
+├── pin-project-internal v1.2.0 (proc-macro)
+│   └── pin-project v1.2.0
+│       └── floem-winit-web v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-web) (*)
+├── serde_derive v1.0.230 (proc-macro)
+│   ├── serde v1.0.230
+│   │   ├── color v0.3.3
+│   │   │   └── peniko v0.6.1
+│   │   │       ├── floom-renderer-software v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer-software) (*)
+│   │   │       ├── floom-text v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-text) (*)
+│   │   │       ├── vello v0.7.0 (*)
+│   │   │       └── vello_encoding v0.7.0 (*)
+│   │   ├── floom-dsl v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/frontend/floom-dsl)
+│   │   │   └── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom) (*)
+│   │   ├── floom-editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/floom-editor) (*)
+│   │   ├── floom-inspector v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/devtools/floom-inspector)
+│   │   │   └── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom) (*)
+│   │   ├── kurbo v0.13.2
+│   │   │   ├── peniko v0.6.1 (*)
+│   │   │   └── ui-events v0.3.0 (*)
+│   │   ├── linebender_resource_handle v0.1.1
+│   │   │   ├── fontique v0.7.0 (*)
+│   │   │   ├── parley v0.7.0 (*)
+│   │   │   └── peniko v0.6.1 (*)
+│   │   ├── peniko v0.6.1 (*)
+│   │   ├── serde_bytes v0.11.19
+│   │   │   └── linebender_resource_handle v0.1.1 (*)
+│   │   ├── serde_json v1.0.157
+│   │   │   ├── floom-dsl v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/frontend/floom-dsl) (*)
+│   │   │   └── floom-inspector v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/devtools/floom-inspector) (*)
+│   │   └── smallvec v1.16.7
+│   │       ├── floom-animation v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/system/floom-animation)
+│   │       │   ├── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom) (*)
+│   │       │   ├── floom-app v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom-app) (*)
+│   │       │   └── floom-widgets v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-widgets) (*)
+│   │       ├── floom-app v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom-app) (*)
+│   │       ├── floom-runtime-core v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-runtime-core) (*)
+│   │       ├── floom-scene v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-scene) (*)
+│   │       ├── floom-signal v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-signal) (*)
+│   │       ├── fontique v0.7.0 (*)
+│   │       ├── harfrust v0.3.2 (*)
+│   │       ├── kurbo v0.13.2 (*)
+│   │       ├── parking_lot_core v0.9.12 (*)
+│   │       ├── peniko v0.6.1 (*)
+│   │       ├── read-fonts v0.47.0 (*)
+│   │       ├── skrifa v0.50.0 (*)
+│   │       ├── vello_encoding v0.7.0 (*)
+│   │       ├── wayland-backend v0.3.17 (*)
+│   │       ├── wgpu v27.0.1 (*)
+│   │       ├── wgpu-core v27.0.3 (*)
+│   │       └── wgpu-hal v27.0.4 (*)
+│   └── serde_core v1.0.230
+│       ├── serde v1.0.230 (*)
+│       ├── serde_bytes v0.11.19 (*)
+│       └── serde_json v1.0.157 (*)
+├── synstructure v0.14.0
+│   ├── yoke-derive v0.8.4 (proc-macro)
+│   │   └── yoke v0.8.4
+│   │       ├── read-fonts v0.47.0 (*)
+│   │       └── skrifa v0.50.0 (*)
+│   └── zerofrom-derive v0.1.8 (proc-macro)
+│       └── zerofrom v0.1.8
+│           └── yoke v0.8.4 (*)
+├── thiserror-impl v2.0.21 (proc-macro)
+│   └── thiserror v2.0.21
+│       ├── android-activity v0.6.2 (*)
+│       ├── jni v0.22.5 (*)
+│       ├── naga v27.0.3 (*)
+│       ├── naga v27.0.3 (*)
+│       ├── smithay-client-toolkit v0.20.0 (*)
+│       ├── vello v0.7.0 (*)
+│       ├── wgpu-core v27.0.3 (*)
+│       ├── wgpu-hal v27.0.4 (*)
+│       └── wgpu-types v27.0.1 (*)
+│       [build-dependencies]
+│       └── vello_shaders v0.7.0 (*)
+├── wasm-bindgen-macro-support v0.2.130
+│   └── wasm-bindgen-macro v0.2.130 (proc-macro)
+│       └── wasm-bindgen v0.2.130
+│           ├── floem-winit-web v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-web) (*)
+│           ├── getrandom v0.4.4 (*)
+│           ├── glow v0.16.0
+│           │   └── wgpu-hal v27.0.4 (*)
+│           ├── js-sys v0.3.107
+│           │   ├── floem-winit-web v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-web) (*)
+│           │   ├── getrandom v0.4.4 (*)
+│           │   ├── glow v0.16.0 (*)
+│           │   ├── wasm-bindgen-futures v0.4.80
+│           │   │   ├── floem-winit-web v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-web) (*)
+│           │   │   └── wgpu v27.0.1 (*)
+│           │   ├── web-sys v0.3.107
+│           │   │   ├── floem-winit-web v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-web) (*)
+│           │   │   ├── glow v0.16.0 (*)
+│           │   │   ├── wgpu v27.0.1 (*)
+│           │   │   ├── wgpu-hal v27.0.4 (*)
+│           │   │   └── wgpu-types v27.0.1 (*)
+│           │   ├── web-time v1.1.0
+│           │   │   ├── floem-winit-core v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-core) (*)
+│           │   │   └── floem-winit-web v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-web) (*)
+│           │   ├── wgpu v27.0.1 (*)
+│           │   ├── wgpu-hal v27.0.4 (*)
+│           │   └── wgpu-types v27.0.1 (*)
+│           ├── wasm-bindgen-futures v0.4.80 (*)
+│           ├── web-sys v0.3.107 (*)
+│           ├── web-time v1.1.0 (*)
+│           ├── wgpu v27.0.1 (*)
+│           └── wgpu-hal v27.0.4 (*)
+├── yoke-derive v0.8.4 (proc-macro) (*)
+└── zerofrom-derive v0.1.8 (proc-macro) (*)
+
+thiserror v1.0.69 (*)
+
+thiserror v2.0.21 (*)
+
+thiserror-impl v1.0.69 (proc-macro) (*)
+
+thiserror-impl v2.0.21 (proc-macro) (*)
+
+windows v0.58.0 (*)
+
+windows v0.62.2 (*)
+
+windows-core v0.58.0 (*)
+
+windows-core v0.62.2 (*)
+
+windows-implement v0.58.0 (proc-macro) (*)
+
+windows-implement v0.60.2 (proc-macro) (*)
+
+windows-interface v0.58.0 (proc-macro) (*)
+
+windows-interface v0.59.3 (proc-macro) (*)
+
+windows-link v0.2.1
+├── gethostname v1.1.0 (*)
+├── libloading v0.8.9
+│   ├── ash v0.38.0+1.3.281
+│   │   └── wgpu-hal v27.0.4 (*)
+│   ├── dlib v0.5.3
+│   │   ├── wayland-sys v0.31.11 (*)
+│   │   ├── xkbcommon-dl v0.4.2 (*)
+│   │   └── yeslogic-fontconfig-sys v6.0.2 (*)
+│   ├── khronos-egl v6.0.0
+│   │   └── wgpu-hal v27.0.4 (*)
+│   ├── wgpu-hal v27.0.4 (*)
+│   └── x11rb v0.13.2 (*)
+├── parking_lot_core v0.9.12 (*)
+├── windows-core v0.62.2 (*)
+├── windows-future v0.3.2 (*)
+├── windows-numerics v0.3.1 (*)
+├── windows-result v0.4.1
+│   └── windows-core v0.62.2 (*)
+├── windows-strings v0.5.1
+│   └── windows-core v0.62.2 (*)
+├── windows-sys v0.61.2
+│   ├── errno v0.3.15
+│   │   └── rustix v1.1.7 (*)
+│   └── floom-platform-desktop v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform-desktop) (*)
+└── windows-threading v0.2.1
+    └── windows-future v0.3.2 (*)
+
+windows-link v0.100.0
+└── jni v0.22.5 (*)
+
+windows-link v0.101.0
+└── windows-sys v0.101.0
+    ├── polling v3.12.0 (*)
+    └── rustix v1.1.7 (*)
+
+windows-result v0.2.0
+├── windows-core v0.58.0 (*)
+└── windows-strings v0.1.0
+    └── windows-core v0.58.0 (*)
+
+windows-result v0.4.1 (*)
+
+windows-strings v0.1.0 (*)
+
+windows-strings v0.5.1 (*)
+
+windows-sys v0.59.0
+└── floem-winit-win32 v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-win32) (*)
+
+windows-sys v0.61.2 (*)
+
+windows-sys v0.101.0 (*)

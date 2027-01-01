@@ -1,0 +1,8 @@
+repository=https://github.com/EmbarkStudios/cargo-deny
+crate=cargo-deny 0.22.3
+registry=https://github.com/rust-lang/crates.io-index
+crate_file_sha256=39c10a2c29076ff15e0d74433ec96de99e81b24b8d96d1d45dd9cea2b6cfd506
+vcs_sha1=ad2e4bfa0993badcdc05f40041a967f181494886
+installed_with_rustc=rustc 1.100.1 (20ddd0171 2026-11-25)
+repo_precheck_toolchain=cargo/rustc 1.99.1 (pinned by rust-toolchain.toml)
+rust_version_min=1.95.0

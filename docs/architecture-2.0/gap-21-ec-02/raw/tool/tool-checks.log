@@ -1,0 +1,165 @@
+checked_utc=2026-12-31T15:00:07Z
+--- cargo deny --version ---
+warning: both `/Users/humphrey/.cargo/config` and `/Users/humphrey/.cargo/config.toml` exist. Using `/Users/humphrey/.cargo/config`
+cargo-deny 0.22.3
+exit=0
+--- cargo deny --help ---
+warning: both `/Users/humphrey/.cargo/config` and `/Users/humphrey/.cargo/config.toml` exist. Using `/Users/humphrey/.cargo/config`
+Cargo plugin to help you manage large dependency graphs
+
+Usage: cargo-deny [OPTIONS] <COMMAND>
+
+Commands:
+  check  Checks a project's crate graph
+  fetch  Fetches remote data
+  init   Creates a cargo-deny config from a template
+  list   Outputs a listing of all licenses and the crates that use them
+  help   Print this message or the help of the given subcommand(s)
+
+Options:
+  -L, --log-level <LOG_LEVEL>
+          The log level for messages.
+          
+          Only messages at or above the level will be emitted
+          
+          [default: warn]
+          [possible values: off, error, warn, info, debug, trace]
+
+  -f, --format <FORMAT>
+          The output format.
+          
+          [default: human]
+          [possible values: human, json, sarif]
+
+  -c, --color <COLOR>
+          Controls output coloring.
+          
+          [env: CARGO_TERM_COLOR=]
+          [default: auto]
+          [possible values: auto, always, never]
+
+      --manifest-path <MANIFEST_PATH>
+          The path of a Cargo.toml to use as the context for the operation.
+          
+          By default, the Cargo.toml in the current working directory is used.
+
+      --metadata-path <METADATA_PATH>
+          Path to cargo metadata json.
+          
+          By default we use `cargo metadata` to generate the metadata json, but you can override that behaviour by providing the path to the output of `cargo metadata`.
+
+      --config <CONFIG_PATH>
+          Path to the config to use.
+          
+          Defaults to <cwd>/deny.toml if not specified.
+
+      --workspace
+          If passed, all workspace packages are used as roots for the crate graph.
+          
+          Automatically assumed if the manifest path points to a virtual manifest.
+          
+          Normally, if you specify a manifest path that is a member of a workspace, that crate will be the sole root of the crate graph, meaning only other workspace members that are dependencies of that workspace crate will be included in the graph. This overrides that behavior to include all workspace members.
+
+      --exclude <CRATE>
+          One or more crates to exclude from the crate graph.
+          
+          NOTE: Unlike cargo, this does not have to be used with the `--workspace` flag.
+
+  -t, --target <CFG>
+          One or more platforms to filter crates by.
+          
+          If a dependency is target specific, it will be ignored if it does not match 1 or more of the specified targets. This option overrides the top-level `targets = []` configuration value.
+
+      --all-features
+          Activate all available features.
+
+      --no-default-features
+          Do not activate the `default` feature.
+
+      --features <FEATURES>
+          List of features to activate
+
+      --frozen
+          Equivalent to specifying both `--locked` and `--offline`.
+
+      --offline
+          Run without accessing the network.
+          
+exit=0
+--- cargo deny list --help ---
+warning: both `/Users/humphrey/.cargo/config` and `/Users/humphrey/.cargo/config.toml` exist. Using `/Users/humphrey/.cargo/config`
+Outputs a listing of all licenses and the crates that use them
+
+Usage: cargo-deny list [OPTIONS]
+
+Options:
+  -t, --threshold <THRESHOLD>
+          When determining the license from file contents, a confidence score is assigned according to how close the contents are to the canonical license text. If the confidence score is below this threshold, they license text will ignored, which might mean the crate is treated as unlicensed. This overrides the `licenses.confidence-threshold` configuration field.
+          
+          [possible values: 0.0 - 1.0]
+          
+          [default: 0.8]
+
+  -f, --format <FORMAT>
+          The format of the output.
+          
+          [default: human]
+          [possible values: human, json, tsv]
+
+  -l, --layout <LAYOUT>
+          The layout for the output, does not apply to TSV.
+          
+          [default: license]
+          [possible values: crate, license]
+
+  -h, --help
+          Print help (see a summary with '-h')
+exit=0
+--- cargo deny check licenses --help ---
+warning: both `/Users/humphrey/.cargo/config` and `/Users/humphrey/.cargo/config.toml` exist. Using `/Users/humphrey/.cargo/config`
+Checks a project's crate graph
+
+Usage: cargo-deny check [OPTIONS] [WHICH]...
+
+Arguments:
+  [WHICH]...
+          The check(s) to perform.
+          
+          [possible values: advisories, bans, licenses, sources, all]
+
+Options:
+  -g, --graph <GRAPH>
+          Path to graph output root directory.
+          
+          If set, a dotviz graph will be created for whenever multiple versions of the same crate are detected.
+          
+          Each file will be created at `<dir>/graph_output/<crate_name>.dot`. `<dir>/graph_output/*` is deleted and recreated each run.
+
+      --hide-inclusion-graph
+          Hide the inclusion graph when printing out info for a crate.
+
+      --audit-compatible-output
+          To ease transition from cargo-audit to cargo-deny, this flag will tell cargo-deny to output the exact same output as cargo-audit would, to `stdout` instead of `stderr`, just as with cargo-audit.
+          
+          Note that this flag only applies when the output format is JSON, and note that since cargo-deny supports multiple advisory databases, instead of a single JSON object, there will be 1 for each unique advisory database.
+
+  -s, --show-stats
+          Show stats for all the checks, regardless of the log-level.
+
+  -W, --warn <WARN>
+          Set lint warnings.
+
+  -A, --allow <ALLOW>
+          Set lint allowed.
+
+  -D, --deny <DENY>
+          Set lint denied.
+
+      --feature-depth <FEATURE_DEPTH>
+          Specifies the depth at which feature edges are added in inclusion graphs.
+
+  -h, --help
+          Print help (see a summary with '-h')
+exit=0
+--- binary sha256 ---
+d951f193d34840fc3b0955c4e14091b935daf952b95ee500a9d6752ef1b7b931  /tmp/floom-ec02-cargo-deny-0.22.3/install/bin/cargo-deny

@@ -1,0 +1,180 @@
+floom-plugin-background-work v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-background-work)
+[build-dependencies]
+└── cc v1.10.0
+    ├── find-msvc-tools v0.1.15
+    └── shlex v2.0.1
+
+floom-plugin-battery v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-battery)
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-camera v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-camera)
+├── floom-native-ffi v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/native/floom-native-ffi)
+│   ├── floom-native v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/native/floom-native)
+│   │   ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   │   └── floom-virtual v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-virtual)
+│   │       └── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   └── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+└── floom-platform v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform)
+    ├── bitflags v2.13.2
+    ├── floom-accessibility v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-accessibility)
+    │   ├── bitflags v2.13.2
+    │   └── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+    ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+    └── raw-window-handle v0.6.2
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-connectivity v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-connectivity)
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-device-info v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-device-info)
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-file-dialog v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-file-dialog)
+└── objc2 v0.6.5
+    └── objc2-encode v4.1.0
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-local-auth v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-local-auth)
+└── objc2 v0.6.5 (*)
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-location v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-location)
+├── objc2 v0.6.5 (*)
+└── objc2-core-location v0.3.2
+    ├── objc2 v0.6.5 (*)
+    └── objc2-foundation v0.3.2
+        ├── bitflags v2.13.2
+        ├── objc2 v0.6.5 (*)
+        └── objc2-core-foundation v0.3.2
+            ├── bitflags v2.13.2
+            └── objc2 v0.6.5 (*)
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-mdns v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-mdns)
+└── mdns-sd v0.21.7
+    ├── fastrand v2.5.0
+    ├── flume v0.12.0
+    │   ├── futures-core v0.3.34
+    │   ├── futures-sink v0.3.34
+    │   └── spin v0.9.9
+    │       └── lock_api v0.4.14
+    │           └── scopeguard v1.2.0
+    ├── if-addrs v0.15.0
+    │   └── libc v0.2.191
+    ├── log v0.4.35
+    ├── mio v1.2.4
+    │   ├── libc v0.2.191
+    │   └── log v0.4.35
+    ├── socket-pktinfo v0.4.1
+    │   ├── libc v0.2.191
+    │   └── socket2 v0.6.5
+    │       └── libc v0.2.191
+    └── socket2 v0.6.5 (*)
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-network-info v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-network-info)
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-notifications v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-notifications)
+├── block2 v0.6.2
+│   └── objc2 v0.6.5 (*)
+├── dispatch2 v0.3.1
+│   ├── bitflags v2.13.2
+│   └── block2 v0.6.2 (*)
+└── objc2 v0.6.5 (*)
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-open-url v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-open-url)
+└── objc2 v0.6.5 (*)
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-package-info v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-package-info)
+└── objc2 v0.6.5 (*)
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-paths v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-paths)
+├── dirs v6.0.0
+│   └── dirs-sys v0.5.0
+│       ├── libc v0.2.191
+│       └── option-ext v0.2.0
+└── objc2 v0.6.5 (*)
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-prefs v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-prefs)
+└── objc2 v0.6.5 (*)
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-secure-storage v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-secure-storage)
+└── security-framework v3.7.0
+    ├── bitflags v2.13.2
+    ├── core-foundation v0.10.1
+    │   ├── core-foundation-sys v0.8.7
+    │   └── libc v0.2.191
+    ├── core-foundation-sys v0.8.7
+    ├── libc v0.2.191
+    └── security-framework-sys v2.17.0
+        ├── core-foundation-sys v0.8.7
+        └── libc v0.2.191
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-sensors v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-sensors)
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-share v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-share)
+├── objc2 v0.6.5 (*)
+├── objc2-app-kit v0.3.2
+│   ├── bitflags v2.13.2
+│   ├── objc2 v0.6.5 (*)
+│   ├── objc2-core-foundation v0.3.2 (*)
+│   └── objc2-foundation v0.3.2 (*)
+└── objc2-foundation v0.3.2 (*)
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-tray v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-tray)
+├── objc2 v0.6.5 (*)
+├── objc2-app-kit v0.3.2 (*)
+└── objc2-foundation v0.3.2 (*)
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-vibration v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-vibration)
+└── floom-platform-android v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform-android)
+    ├── floom-accessibility v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-accessibility) (*)
+    ├── floom-native v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/native/floom-native) (*)
+    ├── floom-platform v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform) (*)
+    ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+    └── log v0.4.35
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-wakelock v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-wakelock)
+└── objc2 v0.6.5 (*)
+[build-dependencies]
+└── cc v1.10.0 (*)
+
+floom-plugin-webview v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-webview)
+├── floom-native-ffi v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/native/floom-native-ffi) (*)
+└── floom-platform v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform) (*)
+[build-dependencies]
+└── cc v1.10.0 (*)
+[dev-dependencies]
+├── objc2 v0.6.5 (*)
+├── objc2-app-kit v0.3.2 (*)
+└── objc2-foundation v0.3.2 (*)

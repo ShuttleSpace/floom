@@ -1,0 +1,242 @@
+{
+  "package": "OR-05",
+  "status": "PROPOSED_PENDING_OWNER_DECISION",
+  "baseline": {
+    "repository": "floom",
+    "branch": "main",
+    "head": "4bec0234eecf9409fd9121a37de61336c275375e",
+    "recorded_on": "2027-01-01"
+  },
+  "rules": {
+    "default_if_not_decided": "PENDING — no approval, no freeze, no implementation authorization",
+    "owner_decision_required": true,
+    "proposal_does_not_authorize_execution": true,
+    "separate_decisions_may_be_approved_or_rejected_independently": true
+  },
+  "decisions": [
+    {
+      "decision_id": "CAP-MAP-CORR",
+      "title": "Adopt capability mapping correction",
+      "background_and_evidence": [
+        "crates/platform/floom-platform/src/capabilities.rs:58 declares Capability: u32; constants at :60-81 define WINDOWING=0x0001, CLIPBOARD=0x0002, IME=0x0004, ACCESSIBILITY=0x0008, WEBGPU=0x0040, SOFTWARE_RENDER=0x0080, TOUCH=0x0100, NATIVE_VIEW=0x0400.",
+        "OR-04 identity-registry-proposal.md:16 labels Legacy bit (u16) and records webgpu=0x0010, software_render=0x0020, touch=0x0040, native_view=0x0080.",
+        "POC-ADR06-A-02 platform-identity-validation.md:9,28-42 records one failed check (8 capability ID-to-bitflag mappings match actual Capability constants) and confirms 0x0010 from_bits returns None.",
+        "OR-05 capability-mapping-correction.md proposes the complete eight-row correction without editing history or source."
+      ],
+      "options": [
+        {
+          "option": "ADOPT_CORRECTION",
+          "label": "Adopt the OR-05 correction record",
+          "description": "Use named constants and actual u32 values; update the proposal in a future governance edit; unknown bits fail closed; never generate records from bitflags."
+        },
+        {
+          "option": "REJECT",
+          "label": "Reject or defer the correction",
+          "description": "Keep the original OR-04 table as disputed; mapping remains inconsistent and D2/S1 cannot be treated as aligned."
+        },
+        {
+          "option": "REQUEST_NEW_VALIDATION",
+          "label": "Require a separate validation",
+          "description": "Keep pending and separately authorize a new bounded validation of the corrected mapping."
+        }
+      ],
+      "recommended_option": "ADOPT_CORRECTION",
+      "recommendation_rationale": "Named constants are the implementation authority; four existing values and the u16 type are demonstrably wrong. Adopting the record resolves the proposal-level discrepancy without modifying source or hiding the historical POC failure.",
+      "impact_if_approved": "Corrects D2 inputs and removes the proposal-level cause of POC check 15 failure; requires a future proposal edit; does not modify runtime code/tests, freeze Schema v1, or authorize C-03.",
+      "default_if_not_decided": "PENDING; OR-04 table remains inconsistent; D2/S1 conditions not met."
+    },
+    {
+      "decision_id": "D1",
+      "title": "Authority — Option A: single versioned declarative Certification Matrix",
+      "background_and_evidence": [
+        "OR-04 owner-decision-proposal.md:7-32 proposes D1 with Option A as recommendation.",
+        "OR-05 final-owner-decision-proposal.md:7-17 restates the scope and prohibition on runtime registry, auto-discovery, and bitflag-generated records.",
+        "C-01/C-02 implementation is present at crates/platform/floom-platform/src/certification.rs:14-250 (fact and lookup models)."
+      ],
+      "options": [
+        {
+          "option": "APPROVE_OPTION_A",
+          "label": "Approve Option A",
+          "description": "Adopt one versioned declarative matrix as certification authority; no runtime global Registry/database; C-01 fact model; C-02 exact query."
+        },
+        {
+          "option": "DEFER",
+          "label": "Defer authority decision",
+          "description": "Keep all authority proposals open and block matrix/C-03 work."
+        },
+        {
+          "option": "REJECT",
+          "label": "Reject Option A",
+          "description": "Do not adopt declarative matrix authority; no alternative is authorized by this package."
+        }
+      ],
+      "recommended_option": "APPROVE_OPTION_A",
+      "recommendation_rationale": "It preserves reviewable, traceable, versioned evidence and avoids adding an unrequested runtime registry while aligning with C-01/C-02.",
+      "impact_if_approved": "Establishes the authority model only; matrix path/content, Provider registration, loader, and C-03 remain separate and unauthorized.",
+      "default_if_not_decided": "PENDING; authority undecided; no matrix authorized."
+    },
+    {
+      "decision_id": "D2",
+      "title": "Canonical Identity — platforms, capabilities, Provider registration, and backend mapping",
+      "background_and_evidence": [
+        "OR-04 identity-registry-proposal.md:36-69 proposes nine platform IDs and per-OS desktop scope; :71-82 proposes Provider ID rules with no real IDs; :84-103 identity duplicates and fail-closed behavior.",
+        "OR-04 identity-registry-proposal.md:14-34 contains the capability table with four wrong values; OR-05 capability-mapping-correction.md gives the complete verified mapping.",
+        "Crates app/floom/src/platform.rs:91-130 defines PlatformBackend diagnostic name and capabilities; :151-232 selects backends; :239-1306 defines implementations.",
+        "OR-05 raw/source-mapping.json maps each backend explicitly by compile target and treats runtime numeric PlatformId as non-authoritative."
+      ],
+      "options": [
+        {
+          "option": "APPROVE_IDS_AND_MAPPING",
+          "label": "Approve proposed IDs and mapping with correction",
+          "description": "Approve nine platform IDs, eight corrected capability IDs, no real Provider IDs, per-OS desktop IDs, and explicit backend mapping; bare desktop and unknown IDs fail closed."
+        },
+        {
+          "option": "APPROVE_WITH_EDITS",
+          "label": "Approve with scoped edits",
+          "description": "Approve subset/edited scope only after Owner records exact changes, particularly desktop aggregate or Provider IDs."
+        },
+        {
+          "option": "DEFER",
+          "label": "Defer identity decision",
+          "description": "Keep identity rules pending; C-03 remains blocked."
+        },
+        {
+          "option": "REJECT",
+          "label": "Reject proposal",
+          "description": "No canonical identity set is authorized."
+        }
+      ],
+      "recommended_option": "APPROVE_IDS_AND_MAPPING",
+      "recommendation_rationale": "The set is explicit, fail-closed, matches actual named capability constants, separates Provider from Platform, and avoids treating diagnostic names or numeric runtime IDs as certification identity.",
+      "impact_if_approved": "Provides D2 canonical rules for future work, but registers no real Provider or certification record and changes no source behavior. PlatformBackend remains unchanged until a separately authorized adapter change.",
+      "default_if_not_decided": "PENDING; IDs not approved; bare desktop unsupported; no real Provider registered."
+    },
+    {
+      "decision_id": "D3",
+      "title": "Compatibility and Migration — dual-track opt-in policy",
+      "background_and_evidence": [
+        "OR-04 compatibility-and-migration-policy.md:5-31 keeps existing PlatformCapabilities/supports/require unchanged and defines opt-in external support.",
+        "OR-04 compatibility-and-migration-policy.md:39-55 defines adapter-layer SourceDrift and shadow→opt-in→Owner switch stages.",
+        "OR-05 final-owner-decision-proposal.md:67-80 records the same boundary, Deprecated tombstones, conservative Supported rule, and no legacy switch."
+      ],
+      "options": [
+        {
+          "option": "APPROVE_DUAL_TRACK",
+          "label": "Approve dual-track policy",
+          "description": "Keep legacy APIs unchanged; certification view opt-in; C-02 semantics unchanged; SourceDrift adapter-only; Deprecated tombstones; no implicit switch."
+        },
+        {
+          "option": "DEFER",
+          "label": "Defer compatibility decision",
+          "description": "No opt-in certification view authorized; C-03 blocked."
+        },
+        {
+          "option": "REJECT",
+          "label": "Reject policy",
+          "description": "Legacy behavior remains; no replacement policy is imposed."
+        }
+      ],
+      "recommended_option": "APPROVE_DUAL_TRACK",
+      "recommendation_rationale": "It protects existing consumers, prevents bitflag escalation, preserves C-01/C-02 semantics, and makes any migration reviewable and reversible before opt-in.",
+      "impact_if_approved": "No immediate API change, no default enforcement, no deprecation removal; implementation and legacy switch require separate authorization.",
+      "default_if_not_decided": "PENDING; legacy behavior remains, no opt-in certification implementation authorized."
+    },
+    {
+      "decision_id": "S1",
+      "title": "Schema v1 Freeze — 16-column TSV and lifecycle/evidence rules",
+      "background_and_evidence": [
+        "OR-04 certification-matrix-schema-v1-proposal.md:7-115 specifies grammar, 16 columns, revision/identity, events, evidence hash binding, and remaining conditions.",
+        "POC-ADR06-A-02 README.md:5-19 and final-recommendation.md:7-35 record FEASIBLE WITH CONDITIONS and 129/130 checks; sole failure is capability mapping corrected by OR-05.",
+        "OR-05 schema-v1-final-decision.md lists validated rules and unverified production items."
+      ],
+      "options": [
+        {
+          "option": "FREEZE_WITH_CONDITIONS",
+          "label": "Freeze Schema v1 with stated conditions",
+          "description": "Declare the 16-column v1 schema semantics frozen once mapping correction is adopted and unresolved Owner choices are recorded; implementation requires separate authorization."
+        },
+        {
+          "option": "DEFER",
+          "label": "Defer freeze",
+          "description": "Schema remains proposal; C-03 blocked."
+        },
+        {
+          "option": "REJECT",
+          "label": "Reject v1 freeze",
+          "description": "Schema remains unfrozen; design must be revised separately."
+        }
+      ],
+      "recommended_option": "FREEZE_WITH_CONDITIONS",
+      "recommendation_rationale": "The synthetic checks cover the core grammar/lifecycle/evidence/compatibility semantics; the sole failure is a proposal mapping issue resolved by the correction record, while real HTTPS/loader/real-record conditions remain explicit.",
+      "impact_if_approved": "Fixes the schema contract for future implementation but does not implement parser/loader or create records; real evidence and operational conditions remain unmet.",
+      "default_if_not_decided": "PENDING; Schema v1 not frozen; C-03 blocked."
+    },
+    {
+      "decision_id": "M-01",
+      "title": "Matrix Establishment authorization (bounded scope)",
+      "background_and_evidence": [
+        "OR-05 final-owner-decision-proposal.md:82-94 defines M-01 scope as creating/populating the authoritative matrix with at least one real reviewed initial record; excludes loader/C-03/runtime enforcement.",
+        "C-03 gate condition 4 requires at least one real reviewed initial certification record (c03-readiness-criteria.md:5-17).",
+        "No real Provider ID, matrix path, roles, or real evidence record currently exists (OR-04 unresolved-decisions.md; OR-05 unresolved-items.md)."
+      ],
+      "options": [
+        {
+          "option": "AUTHORIZE_CONDITIONALLY",
+          "label": "Authorize only after named prerequisites",
+          "description": "Permit a separate M-01 execution only after D1/D2/D3/S1 and mapping correction are approved, path/roles named, a real Provider ID approved, and real review evidence identified."
+        },
+        {
+          "option": "DO_NOT_AUTHORIZE",
+          "label": "Do not authorize M-01",
+          "description": "Keep matrix establishment pending; C-03 remains blocked."
+        },
+        {
+          "option": "AUTHORIZE_NOW",
+          "label": "Authorize now",
+          "description": "Not recommended: prerequisites and explicit real evidence/Provider/review inputs are missing."
+        }
+      ],
+      "recommended_option": "AUTHORIZE_CONDITIONALLY",
+      "recommendation_rationale": "A bounded conditional authorization lets a future separate execution establish the first real record without conflating it with C-03 implementation or waiving missing real-world inputs.",
+      "impact_if_approved": "No matrix is created by approval itself; a separate execution record is still required and must satisfy conditions; C-03 remains blocked.",
+      "default_if_not_decided": "NOT AUTHORIZED; no matrix creation."
+    },
+    {
+      "decision_id": "C03-G1",
+      "title": "C-03 Entry Gate — approve six minimum criteria",
+      "background_and_evidence": [
+        "OR-04 c03-readiness-criteria.md:5-41 lists six minimum conditions, additional blockers, and explicit non-authorization.",
+        "OR-05 c03-entry-gate.md maps each condition to current status; currently 0/6 are met at preparation time.",
+        "OR-05 final-owner-decision-proposal.md:96-104 recommends approving criteria only, with C-03 still blocked."
+      ],
+      "options": [
+        {
+          "option": "APPROVE_GATE_ONLY",
+          "label": "Approve gate criteria, keep C-03 blocked",
+          "description": "Adopt the six minimum conditions as the entry gate; no C-03 execution until all conditions and blockers are resolved and separately authorized."
+        },
+        {
+          "option": "DEFER",
+          "label": "Defer gate approval",
+          "description": "Keep gate proposal pending; C-03 blocked."
+        },
+        {
+          "option": "REJECT",
+          "label": "Reject gate criteria",
+          "description": "No entry gate is adopted; C-03 remains blocked."
+        }
+      ],
+      "recommended_option": "APPROVE_GATE_ONLY",
+      "recommendation_rationale": "Approving criteria separates governance readiness from implementation and prevents premature C-03 work while preserving measurable conditions.",
+      "impact_if_approved": "Adopts criteria only; D1/D2/D3/S1 approval may satisfy conditions 1-2 later, but roles (3), real record (4), consumer (5), API/test scope (6), and additional blockers remain unmet.",
+      "default_if_not_decided": "PENDING; C-03 blocked; no authorization to start implementation."
+    }
+  ],
+  "authorization_boundaries": [
+    "OR-05 itself creates no ADR amendment, Schema freeze, matrix, Provider registration, real certification record, loader, product implementation, or C-03 start.",
+    "Approval of D1/D2/D3/S1/CAP-MAP-CORR does not register any real Provider or create real evidence.",
+    "M-01 approval is conditional and requires a separate execution record; it does not authorize C-03.",
+    "C03-G1 approval is gate-only and does not authorize C-03.",
+    "No risk acceptance, finding closure, remediation, vendor sync, dependency update, commit, push, fetch, merge, or rebase is authorized by OR-05."
+  ]
+}

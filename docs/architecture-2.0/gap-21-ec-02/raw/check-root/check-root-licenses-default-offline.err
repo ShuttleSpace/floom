@@ -1,0 +1,90 @@
+2026-12-31 15:18:50 [ERROR] failed to fetch crates: warning: unused workspace dependency `floom-gallery`
+   --> Cargo.toml:141:1
+    |
+141 | floom-gallery = { path = "crates/devtools/floom-gallery", version = "0.2.0" }
+    | ^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `floom-gallery`
+warning: unused workspace dependency `floom-mcp`
+   --> Cargo.toml:134:1
+    |
+134 | floom-mcp = { path = "crates/app/floom-mcp", version = "0.2.0" }
+    | ^^^^^^^^^
+    |
+help: consider removing the workspace dependency `floom-mcp`
+warning: unused workspace dependency `imbl`
+   --> Cargo.toml:188:1
+    |
+188 | imbl = "7.0"
+    | ^^^^
+    |
+help: consider removing the workspace dependency `imbl`
+warning: unused workspace dependency `lapce-xi-rope`
+   --> Cargo.toml:183:1
+    |
+183 | lapce-xi-rope = "0.4.0"
+    | ^^^^^^^^^^^^^
+    |
+help: consider removing the workspace dependency `lapce-xi-rope`
+warning: unused workspace dependency `muda`
+   --> Cargo.toml:195:1
+    |
+195 | muda = { version = "0.17.1", default-features = false }
+    | ^^^^
+    |
+help: consider removing the workspace dependency `muda`
+warning: unused workspace dependency `resvg`
+   --> Cargo.toml:189:1
+    |
+189 | resvg = { version = "0.46" }
+    | ^^^^^
+    |
+help: consider removing the workspace dependency `resvg`
+warning: unused workspace dependency `strum`
+   --> Cargo.toml:184:1
+    |
+184 | strum = { version = "0.28", features = ["derive"] }
+    | ^^^^^
+    |
+help: consider removing the workspace dependency `strum`
+warning: unused workspace dependency `strum_macros`
+   --> Cargo.toml:185:1
+    |
+185 | strum_macros = { version = "0.28" }
+    | ^^^^^^^^^^^^
+    |
+help: consider removing the workspace dependency `strum_macros`
+warning: unused workspace dependency `unicode-segmentation`
+   --> Cargo.toml:191:1
+    |
+191 | unicode-segmentation = "1.10"
+    | ^^^^^^^^^^^^^^^^^^^^
+    |
+help: consider removing the workspace dependency `unicode-segmentation`
+warning: unused workspace dependency `wgpu`
+   --> Cargo.toml:192:1
+    |
+192 | wgpu = { version = "27.0" }
+    | ^^^^
+    |
+help: consider removing the workspace dependency `wgpu`
+warning: workspace (manifest) generated 10 warnings
+error: no matching package named `web-sys` found
+location searched: crates.io index
+required by package `floom-renderer-web v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer-web)`
+note: offline mode (via `--offline`) can sometimes cause surprising resolution failures
+help: if this error is too confusing you may wish to retry without `--offline`
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /Users/humphrey/Project/Rust/floom/floom/deny.toml:50:6
+   │
+50 │     "MPL-2.0",
+   │      ━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /Users/humphrey/Project/Rust/floom/floom/deny.toml:52:6
+   │
+52 │     "Unicode-DFS-2016",
+   │      ━━━━━━━━━━━━━━━━ unmatched license allowance
+

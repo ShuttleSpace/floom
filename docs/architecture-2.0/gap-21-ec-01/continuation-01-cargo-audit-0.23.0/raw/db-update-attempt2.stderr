@@ -1,0 +1,9 @@
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+error: couldn't fetch advisory database: git operation failed: Transport handshake failed
+Caused by:
+  -> Transport handshake failed
+  -> An IO error occurred when talking to the server
+  -> error sending request for url (https://github.com/RustSec/advisory-db.git/info/refs?service=git-upload-pack)
+  -> error sending request for url (https://github.com/RustSec/advisory-db.git/info/refs?service=git-upload-pack)
+  -> client error (Connect)
+  -> operation timed out

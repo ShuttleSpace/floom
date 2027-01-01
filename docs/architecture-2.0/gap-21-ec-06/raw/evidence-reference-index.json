@@ -1,0 +1,241 @@
+{
+  "schema_version": "1.0",
+  "task": "GAP-21 / EC-06 evidence reference index",
+  "note": "Key citations for EC-06 conclusions. Full historical input file hashes are in raw/evidence-manifest.sha256. Paths are relative to repository root.",
+  "references": [
+    {
+      "path": "docs/architecture-2.0/gap-21-d01-supply-chain-coverage-baseline.md",
+      "stage": "D-01",
+      "section": "§2 Baseline; §4 Approved Controlled Baseline; §5 Visibility; §6 Excluded Workspaces; §7 Ignored Locks; §8 Historical Reconciliation",
+      "supports": "86 members, 4 locks, 13 vendor, 22 plugin chains, 25 extra declarations, phase baseline de002"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-d02-supply-chain-risk-classification.md",
+      "stage": "D-02",
+      "section": "§4 Dimensions; §5 Severity; §6 Evidence Requirements; §7 Prioritization; §9 Owner Approval; §10 Risk Acceptance",
+      "supports": "Unknown≠Low, PX not Low, Owner-only acceptance, evidence-gap boundaries"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-d02-owner-decision-record.md",
+      "stage": "D-02",
+      "section": "§4 Approved Policies; §5 Reservations; §6 Open Issues; §8 Approval Block",
+      "supports": "D-02 approval 2026-12-31; approval does not authorize scans/remediation"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-d03/workspace-inventory.md",
+      "stage": "D-03",
+      "section": "workspace counts and source tables",
+      "supports": "metadata 497/133/378/271; lock 498/133/378/271; Root lock-only ohos reconciliation"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-d03/risk-register.md",
+      "stage": "D-03",
+      "section": "20 Finding rows",
+      "supports": "all 20 historical IDs, dimensions, Unknown/PX, NOT VERIFIED / Observed"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-d03/raw/analysis-summary.json",
+      "stage": "D-03",
+      "section": "summary counts per workspace",
+      "supports": "duplicate_names 35/5/26/8, build scripts 77/20/58/40, proc macros 32/5/23/18, workspace scripts 22"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-d04/finding-assessment.md",
+      "stage": "D-04",
+      "section": "§2 20-row assessment; §3 associations; §4 conclusion",
+      "supports": "20 findings assessed; 16 gaps +4 observations; 0 confirmed risks; no downgrade"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-d04/owner-decisions.md",
+      "stage": "D-04",
+      "section": "OD-01..OD-07",
+      "supports": "OD-01 pending; OD-02..07 pending/unauthorized recommendations"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-d04/risk-analysis.md",
+      "stage": "D-04",
+      "section": "8 cross-finding observations",
+      "supports": "Root lock-only ohos, 12 Git packages, paths, scripts, license expressions, UI patches"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-d04/evidence-gaps.md",
+      "stage": "D-04",
+      "section": "EG-SEC/LIC/SRC/BLD/DUP and OBS gaps",
+      "supports": "unresolved evidence gaps carried to EC-06"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-d04/remediation-candidates.md",
+      "stage": "D-04",
+      "section": "EC-01..EC-06 and RM-01 candidates",
+      "supports": "EC-06 declared candidate; no authorization for repair"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-01/README.md",
+      "stage": "EC-01 initial",
+      "section": "Status; Result summary; Acceptance state",
+      "supports": "initial blocker: 0/4 scanned; cargo-audit unavailable; historical only"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-01/continuation-01-cargo-audit-0.23.0/README.md",
+      "stage": "EC-01 continuation",
+      "section": "Status; workspace table; required next authorization; deliverables",
+      "supports": "EC-01 PARTIALLY VERIFIED; 4 scans; 8 vuln hits; yanked errors"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-01/continuation-01-cargo-audit-0.23.0/workspace-results.md",
+      "stage": "EC-01 continuation",
+      "section": "§3 workspace results; §4 SEC mapping",
+      "supports": "Root5 vulns/255 yanked; UI0/52; Editor0/202; Plugins3/121; SEC partial"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-01/continuation-01-cargo-audit-0.23.0/advisory-findings.md",
+      "stage": "EC-01 continuation",
+      "section": "advisory findings tables",
+      "supports": "8 RustSec IDs, packages/versions, severity, fixed versions, static reachability limits"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-01/continuation-01-cargo-audit-0.23.0/evidence-index.md",
+      "stage": "EC-01 continuation",
+      "section": "raw evidence index",
+      "supports": "67 raw files; audit root/ui/editor/plugins json/terminal; database evidence"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-02/README.md",
+      "stage": "EC-02",
+      "section": "§2 conclusions; §3 workspace table; §4 warnings; §6 changes",
+      "supports": "1,279 metadata; list 1080/1082; SPDX invalid 47; license compliance NOT VERIFIED"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-02/spdx-validation.md",
+      "stage": "EC-02",
+      "section": "metadata vs list SPDX tables; slash form list",
+      "supports": "metadata 47 invalid vs list39; list graph exclusions; no legalization"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-02/compliance-results.md",
+      "stage": "EC-02",
+      "section": "per-LIC finding results",
+      "supports": "all four LIC NOT VERIFIED (evidence enhanced); policy not approved"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-02/policy-configurations.md",
+      "stage": "EC-02",
+      "section": "Root/vendor/satellite policy findings",
+      "supports": "Root deny.toml SHA 7efa... unapproved baseline; no approved policy"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-02/license-files.md",
+      "stage": "EC-02",
+      "section": "per-workspace license file counts",
+      "supports": "378/119, 98/35, 304/74, 223/48 present/missing; license-file declaration gap"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-02/evidence-index.md",
+      "stage": "EC-02",
+      "section": "raw evidence and tool records",
+      "supports": "cargo-deny 0.22.3, 8 list runs, Root check timeout/incomplete, locks unchanged"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-03/README.md",
+      "stage": "EC-03",
+      "section": "status, scope, source totals, completion report",
+      "supports": "unique 799/1,280 entries; 5 VERIFIED findings, 2 partial, 1 not, 1 mismatch"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-03/findings.md",
+      "stage": "EC-03",
+      "section": "EC03-F-01..F-09",
+      "supports": "Registry/Git/Path/Vendor integrity, F-07 clean VCS unverified, F-08 mismatch, F-09 local delta"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-03/coverage-matrix.md",
+      "stage": "EC-03",
+      "section": "category coverage tables; finding counts",
+      "supports": "688 Registry/12 Git/86 nonvendor Path/13 Vendor; per-workspace verified/partial; limitations"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-03/raw/repository-baseline.json",
+      "stage": "EC-03",
+      "section": "baseline",
+      "supports": "main@4bec; recorded 2026-12-31T15:45:48Z; lock hashes 498/133/378/271"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-03/raw/source-counts.json",
+      "stage": "EC-03",
+      "section": "source counts",
+      "supports": "unique and per-workspace source counts used for D-03 reconciliation"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-03/raw/vendor-verification.json",
+      "stage": "EC-03",
+      "section": "vendor comparisons",
+      "supports": "floem-winit 12 diff; ohos 0.4.11 crate/Git comparison; F-08/F-09 evidence"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-04/README.md",
+      "stage": "EC-04",
+      "section": "baseline/scope/key results/limitations",
+      "supports": "142 scripts, 52 proc macros, host checks, plugin native SDK gaps"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-04/findings.md",
+      "stage": "EC-04",
+      "section": "EC04-F-01..F-05; BLD mapping",
+      "supports": "inventory/static/host checks partial; camera/webview native SDK not verified; Unknown/PX"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-04/build-dependency-analysis.md",
+      "stage": "EC-04",
+      "section": "declared vs resolved edges and closure",
+      "supports": "declared92/resolved87; Root30/28 UI3/3 Editor23/21 Plugins36/35; 5 differences"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-04/raw/build-script-inventory.json",
+      "stage": "EC-04",
+      "section": "summary scalar and by_workspace",
+      "supports": "CONFIRMED_DISC-002: scalar 4 contradicts sum 92; canonical 92 from map/docs"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-04/raw/build-dependency-inventory.json",
+      "stage": "EC-04",
+      "section": "edge counts",
+      "supports": "total_manifest_declared_build_dependency_edges 92; resolved87"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-04/coverage-matrix.md",
+      "stage": "EC-04",
+      "section": "coverage and host results",
+      "supports": "per-workspace inventory/static/host/native statuses"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-05/README.md",
+      "stage": "EC-05",
+      "section": "baseline/key results/limits",
+      "supports": "76 groups/160 records/40 unique names; 74 multiversion/2 diff-source; 40 target items; no new resolution"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-05/findings.md",
+      "stage": "EC-05",
+      "section": "EC05-F-01..F-06; DUP mapping",
+      "supports": "all DUP partial static; dpi three source identities; 7 feature divergence"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-05/coverage-matrix.md",
+      "stage": "EC-05",
+      "section": "coverage matrix",
+      "supports": "per-workspace duplicate/context statuses"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-05/raw/duplicate-package-inventory.json",
+      "stage": "EC-05",
+      "section": "duplicate inventory",
+      "supports": "76 group occurrences, 160 records, 40 unique names, target/feature counts"
+    },
+    {
+      "path": "docs/architecture-2.0/gap-21-ec-05/raw/evidence-manifest.sha256",
+      "stage": "EC-05",
+      "section": "manifest",
+      "supports": "EC-05 raw evidence hashes"
+    }
+  ]
+}

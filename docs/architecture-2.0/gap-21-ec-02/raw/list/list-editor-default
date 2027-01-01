@@ -1,0 +1,4 @@
+command=cargo deny --manifest-path /Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/Cargo.toml --workspace --locked  list --format json --layout crate
+exit_code=0
+stdout_bytes=   36423
+stderr_bytes=       0

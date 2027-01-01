@@ -1,0 +1,2 @@
+warning: both `/Users/humphrey/.cargo/config` and `/Users/humphrey/.cargo/config.toml` exist. Using `/Users/humphrey/.cargo/config`
+warning: please specify `--format-version` flag explicitly to avoid compatibility problems

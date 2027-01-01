@@ -1,0 +1,3990 @@
+{
+  "summary": {
+    "names": 442,
+    "versions": 688,
+    "ok_versions": 688,
+    "bad": [],
+    "errors": []
+  },
+  "results": [
+    {
+      "name": "ab_glyph",
+      "url": "https://index.crates.io/ab/_g/ab_glyph",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "ab_glyph_rasterizer",
+      "url": "https://index.crates.io/ab/_g/ab_glyph_rasterizer",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "accesskit",
+      "url": "https://index.crates.io/ac/ce/accesskit",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "accesskit_consumer",
+      "url": "https://index.crates.io/ac/ce/accesskit_consumer",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "accesskit_macos",
+      "url": "https://index.crates.io/ac/ce/accesskit_macos",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "accesskit_windows",
+      "url": "https://index.crates.io/ac/ce/accesskit_windows",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "adler2",
+      "url": "https://index.crates.io/ad/le/adler2",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "ahash",
+      "url": "https://index.crates.io/ah/as/ahash",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "aho-corasick",
+      "url": "https://index.crates.io/ah/o-/aho-corasick",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "alloca",
+      "url": "https://index.crates.io/al/lo/alloca",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "allocator-api2",
+      "url": "https://index.crates.io/al/lo/allocator-api2",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "android-activity",
+      "url": "https://index.crates.io/an/dr/android-activity",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "android-properties",
+      "url": "https://index.crates.io/an/dr/android-properties",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "android_log-sys",
+      "url": "https://index.crates.io/an/dr/android_log-sys",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "android_logger",
+      "url": "https://index.crates.io/an/dr/android_logger",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "android_system_properties",
+      "url": "https://index.crates.io/an/dr/android_system_properties",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "anes",
+      "url": "https://index.crates.io/an/es/anes",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "anstyle",
+      "url": "https://index.crates.io/an/st/anstyle",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "anyhow",
+      "url": "https://index.crates.io/an/yh/anyhow",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "ar_archive_writer",
+      "url": "https://index.crates.io/ar/_a/ar_archive_writer",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "arrayref",
+      "url": "https://index.crates.io/ar/ra/arrayref",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "arrayvec",
+      "url": "https://index.crates.io/ar/ra/arrayvec",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "as-raw-xcb-connection",
+      "url": "https://index.crates.io/as/-r/as-raw-xcb-connection",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "ash",
+      "url": "https://index.crates.io/3/a/ash",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "ast_node",
+      "url": "https://index.crates.io/as/t_/ast_node",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "async-broadcast",
+      "url": "https://index.crates.io/as/yn/async-broadcast",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "async-channel",
+      "url": "https://index.crates.io/as/yn/async-channel",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "async-executor",
+      "url": "https://index.crates.io/as/yn/async-executor",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "async-io",
+      "url": "https://index.crates.io/as/yn/async-io",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "async-lock",
+      "url": "https://index.crates.io/as/yn/async-lock",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "async-process",
+      "url": "https://index.crates.io/as/yn/async-process",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "async-recursion",
+      "url": "https://index.crates.io/as/yn/async-recursion",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "async-signal",
+      "url": "https://index.crates.io/as/yn/async-signal",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "async-task",
+      "url": "https://index.crates.io/as/yn/async-task",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "async-trait",
+      "url": "https://index.crates.io/as/yn/async-trait",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "atomic-waker",
+      "url": "https://index.crates.io/at/om/atomic-waker",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "autocfg",
+      "url": "https://index.crates.io/au/to/autocfg",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "better_scoped_tls",
+      "url": "https://index.crates.io/be/tt/better_scoped_tls",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "bit-set",
+      "url": "https://index.crates.io/bi/t-/bit-set",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "bit-vec",
+      "url": "https://index.crates.io/bi/t-/bit-vec",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "bitflags",
+      "url": "https://index.crates.io/bi/tf/bitflags",
+      "http": 200,
+      "versions": 4,
+      "ok": 4,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "block",
+      "url": "https://index.crates.io/bl/oc/block",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "block2",
+      "url": "https://index.crates.io/bl/oc/block2",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "blocking",
+      "url": "https://index.crates.io/bl/oc/blocking",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "borsh",
+      "url": "https://index.crates.io/bo/rs/borsh",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "bumpalo",
+      "url": "https://index.crates.io/bu/mp/bumpalo",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "bytecount",
+      "url": "https://index.crates.io/by/te/bytecount",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "bytemuck",
+      "url": "https://index.crates.io/by/te/bytemuck",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "bytemuck_derive",
+      "url": "https://index.crates.io/by/te/bytemuck_derive",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "byteorder-lite",
+      "url": "https://index.crates.io/by/te/byteorder-lite",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "bytes",
+      "url": "https://index.crates.io/by/te/bytes",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "bytes-str",
+      "url": "https://index.crates.io/by/te/bytes-str",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "calloop",
+      "url": "https://index.crates.io/ca/ll/calloop",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "calloop-wayland-source",
+      "url": "https://index.crates.io/ca/ll/calloop-wayland-source",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "cast",
+      "url": "https://index.crates.io/ca/st/cast",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "castaway",
+      "url": "https://index.crates.io/ca/st/castaway",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "cc",
+      "url": "https://index.crates.io/2/cc",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "cesu8",
+      "url": "https://index.crates.io/ce/su/cesu8",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "cfg-if",
+      "url": "https://index.crates.io/cf/g-/cfg-if",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "cfg_aliases",
+      "url": "https://index.crates.io/cf/g_/cfg_aliases",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "ciborium",
+      "url": "https://index.crates.io/ci/bo/ciborium",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "ciborium-io",
+      "url": "https://index.crates.io/ci/bo/ciborium-io",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "ciborium-ll",
+      "url": "https://index.crates.io/ci/bo/ciborium-ll",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "clap",
+      "url": "https://index.crates.io/cl/ap/clap",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "clap_builder",
+      "url": "https://index.crates.io/cl/ap/clap_builder",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "clap_lex",
+      "url": "https://index.crates.io/cl/ap/clap_lex",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "codespan-reporting",
+      "url": "https://index.crates.io/co/de/codespan-reporting",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "color",
+      "url": "https://index.crates.io/co/lo/color",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "combine",
+      "url": "https://index.crates.io/co/mb/combine",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "compact_str",
+      "url": "https://index.crates.io/co/mp/compact_str",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "concurrent-queue",
+      "url": "https://index.crates.io/co/nc/concurrent-queue",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "core-foundation",
+      "url": "https://index.crates.io/co/re/core-foundation",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "core-foundation-sys",
+      "url": "https://index.crates.io/co/re/core-foundation-sys",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "core-graphics-types",
+      "url": "https://index.crates.io/co/re/core-graphics-types",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "core_maths",
+      "url": "https://index.crates.io/co/re/core_maths",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "crc32fast",
+      "url": "https://index.crates.io/cr/c3/crc32fast",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "criterion",
+      "url": "https://index.crates.io/cr/it/criterion",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "criterion-plot",
+      "url": "https://index.crates.io/cr/it/criterion-plot",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "crossbeam-deque",
+      "url": "https://index.crates.io/cr/os/crossbeam-deque",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "crossbeam-epoch",
+      "url": "https://index.crates.io/cr/os/crossbeam-epoch",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "crossbeam-utils",
+      "url": "https://index.crates.io/cr/os/crossbeam-utils",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "crunchy",
+      "url": "https://index.crates.io/cr/un/crunchy",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "cursor-icon",
+      "url": "https://index.crates.io/cu/rs/cursor-icon",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "dirs",
+      "url": "https://index.crates.io/di/rs/dirs",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "dirs-sys",
+      "url": "https://index.crates.io/di/rs/dirs-sys",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "dispatch2",
+      "url": "https://index.crates.io/di/sp/dispatch2",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "displaydoc",
+      "url": "https://index.crates.io/di/sp/displaydoc",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "dlib",
+      "url": "https://index.crates.io/dl/ib/dlib",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "document-features",
+      "url": "https://index.crates.io/do/cu/document-features",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "downcast-rs",
+      "url": "https://index.crates.io/do/wn/downcast-rs",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "dpi",
+      "url": "https://index.crates.io/3/d/dpi",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "either",
+      "url": "https://index.crates.io/ei/th/either",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "endi",
+      "url": "https://index.crates.io/en/di/endi",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "enumflags2",
+      "url": "https://index.crates.io/en/um/enumflags2",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "enumflags2_derive",
+      "url": "https://index.crates.io/en/um/enumflags2_derive",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "env_filter",
+      "url": "https://index.crates.io/en/v_/env_filter",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "equivalent",
+      "url": "https://index.crates.io/eq/ui/equivalent",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "errno",
+      "url": "https://index.crates.io/er/rn/errno",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "euclid",
+      "url": "https://index.crates.io/eu/cl/euclid",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "event-listener",
+      "url": "https://index.crates.io/ev/en/event-listener",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "event-listener-strategy",
+      "url": "https://index.crates.io/ev/en/event-listener-strategy",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "fastrand",
+      "url": "https://index.crates.io/fa/st/fastrand",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "fdeflate",
+      "url": "https://index.crates.io/fd/ef/fdeflate",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "find-msvc-tools",
+      "url": "https://index.crates.io/fi/nd/find-msvc-tools",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "flate2",
+      "url": "https://index.crates.io/fl/at/flate2",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "flume",
+      "url": "https://index.crates.io/fl/um/flume",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "foldhash",
+      "url": "https://index.crates.io/fo/ld/foldhash",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "font-types",
+      "url": "https://index.crates.io/fo/nt/font-types",
+      "http": 200,
+      "versions": 5,
+      "ok": 5,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "fontique",
+      "url": "https://index.crates.io/fo/nt/fontique",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "foreign-types",
+      "url": "https://index.crates.io/fo/re/foreign-types",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "foreign-types-macros",
+      "url": "https://index.crates.io/fo/re/foreign-types-macros",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "foreign-types-shared",
+      "url": "https://index.crates.io/fo/re/foreign-types-shared",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "form_urlencoded",
+      "url": "https://index.crates.io/fo/rm/form_urlencoded",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "from_variant",
+      "url": "https://index.crates.io/fr/om/from_variant",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "futures-core",
+      "url": "https://index.crates.io/fu/tu/futures-core",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "futures-intrusive",
+      "url": "https://index.crates.io/fu/tu/futures-intrusive",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "futures-io",
+      "url": "https://index.crates.io/fu/tu/futures-io",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "futures-lite",
+      "url": "https://index.crates.io/fu/tu/futures-lite",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "futures-sink",
+      "url": "https://index.crates.io/fu/tu/futures-sink",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "futures-task",
+      "url": "https://index.crates.io/fu/tu/futures-task",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "futures-util",
+      "url": "https://index.crates.io/fu/tu/futures-util",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "gethostname",
+      "url": "https://index.crates.io/ge/th/gethostname",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "getrandom",
+      "url": "https://index.crates.io/ge/tr/getrandom",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "gl_generator",
+      "url": "https://index.crates.io/gl/_g/gl_generator",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "glow",
+      "url": "https://index.crates.io/gl/ow/glow",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "glutin_wgl_sys",
+      "url": "https://index.crates.io/gl/ut/glutin_wgl_sys",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "gpu-alloc",
+      "url": "https://index.crates.io/gp/u-/gpu-alloc",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "gpu-alloc-types",
+      "url": "https://index.crates.io/gp/u-/gpu-alloc-types",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "gpu-allocator",
+      "url": "https://index.crates.io/gp/u-/gpu-allocator",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "gpu-descriptor",
+      "url": "https://index.crates.io/gp/u-/gpu-descriptor",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "gpu-descriptor-types",
+      "url": "https://index.crates.io/gp/u-/gpu-descriptor-types",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "grid",
+      "url": "https://index.crates.io/gr/id/grid",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "guillotiere",
+      "url": "https://index.crates.io/gu/il/guillotiere",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "half",
+      "url": "https://index.crates.io/ha/lf/half",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "harfrust",
+      "url": "https://index.crates.io/ha/rf/harfrust",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "hashbrown",
+      "url": "https://index.crates.io/ha/sh/hashbrown",
+      "http": 200,
+      "versions": 5,
+      "ok": 5,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "heck",
+      "url": "https://index.crates.io/he/ck/heck",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "hermit-abi",
+      "url": "https://index.crates.io/he/rm/hermit-abi",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "hex",
+      "url": "https://index.crates.io/3/h/hex",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "hexf-parse",
+      "url": "https://index.crates.io/he/xf/hexf-parse",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "hstr",
+      "url": "https://index.crates.io/hs/tr/hstr",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "icu_collections",
+      "url": "https://index.crates.io/ic/u_/icu_collections",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "icu_locale_core",
+      "url": "https://index.crates.io/ic/u_/icu_locale_core",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "icu_normalizer",
+      "url": "https://index.crates.io/ic/u_/icu_normalizer",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "icu_normalizer_data",
+      "url": "https://index.crates.io/ic/u_/icu_normalizer_data",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "icu_properties",
+      "url": "https://index.crates.io/ic/u_/icu_properties",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "icu_properties_data",
+      "url": "https://index.crates.io/ic/u_/icu_properties_data",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "icu_provider",
+      "url": "https://index.crates.io/ic/u_/icu_provider",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "idna",
+      "url": "https://index.crates.io/id/na/idna",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "idna_adapter",
+      "url": "https://index.crates.io/id/na/idna_adapter",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "if-addrs",
+      "url": "https://index.crates.io/if/-a/if-addrs",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "image",
+      "url": "https://index.crates.io/im/ag/image",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "indexmap",
+      "url": "https://index.crates.io/in/de/indexmap",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "is-macro",
+      "url": "https://index.crates.io/is/-m/is-macro",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "itertools",
+      "url": "https://index.crates.io/it/er/itertools",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "itoa",
+      "url": "https://index.crates.io/it/oa/itoa",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "jni",
+      "url": "https://index.crates.io/3/j/jni",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "jni-macros",
+      "url": "https://index.crates.io/jn/i-/jni-macros",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "jni-sys",
+      "url": "https://index.crates.io/jn/i-/jni-sys",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "jni-sys-macros",
+      "url": "https://index.crates.io/jn/i-/jni-sys-macros",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "jobserver",
+      "url": "https://index.crates.io/jo/bs/jobserver",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "js-sys",
+      "url": "https://index.crates.io/js/-s/js-sys",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "keyboard-types",
+      "url": "https://index.crates.io/ke/yb/keyboard-types",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "khronos-egl",
+      "url": "https://index.crates.io/kh/ro/khronos-egl",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "khronos_api",
+      "url": "https://index.crates.io/kh/ro/khronos_api",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "kurbo",
+      "url": "https://index.crates.io/ku/rb/kurbo",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "lapce-xi-rope",
+      "url": "https://index.crates.io/la/pc/lapce-xi-rope",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "libc",
+      "url": "https://index.crates.io/li/bc/libc",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "libloading",
+      "url": "https://index.crates.io/li/bl/libloading",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "libm",
+      "url": "https://index.crates.io/li/bm/libm",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "libredox",
+      "url": "https://index.crates.io/li/br/libredox",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "linebender_resource_handle",
+      "url": "https://index.crates.io/li/ne/linebender_resource_handle",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "linux-raw-sys",
+      "url": "https://index.crates.io/li/nu/linux-raw-sys",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "litemap",
+      "url": "https://index.crates.io/li/te/litemap",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "litrs",
+      "url": "https://index.crates.io/li/tr/litrs",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "lock_api",
+      "url": "https://index.crates.io/lo/ck/lock_api",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "log",
+      "url": "https://index.crates.io/3/l/log",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "malloc_buf",
+      "url": "https://index.crates.io/ma/ll/malloc_buf",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "mdns-sd",
+      "url": "https://index.crates.io/md/ns/mdns-sd",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "memchr",
+      "url": "https://index.crates.io/me/mc/memchr",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "memmap2",
+      "url": "https://index.crates.io/me/mm/memmap2",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "memoffset",
+      "url": "https://index.crates.io/me/mo/memoffset",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "metal",
+      "url": "https://index.crates.io/me/ta/metal",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "miniz_oxide",
+      "url": "https://index.crates.io/mi/ni/miniz_oxide",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "mio",
+      "url": "https://index.crates.io/3/m/mio",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "moxcms",
+      "url": "https://index.crates.io/mo/xc/moxcms",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "naga",
+      "url": "https://index.crates.io/na/ga/naga",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "ndk",
+      "url": "https://index.crates.io/3/n/ndk",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "ndk-context",
+      "url": "https://index.crates.io/nd/k-/ndk-context",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "ndk-sys",
+      "url": "https://index.crates.io/nd/k-/ndk-sys",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "new_debug_unreachable",
+      "url": "https://index.crates.io/ne/w_/new_debug_unreachable",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "num-bigint",
+      "url": "https://index.crates.io/nu/m-/num-bigint",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "num-integer",
+      "url": "https://index.crates.io/nu/m-/num-integer",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "num-traits",
+      "url": "https://index.crates.io/nu/m-/num-traits",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "num_enum",
+      "url": "https://index.crates.io/nu/m_/num_enum",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "num_enum_derive",
+      "url": "https://index.crates.io/nu/m_/num_enum_derive",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "objc",
+      "url": "https://index.crates.io/ob/jc/objc",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "objc-sys",
+      "url": "https://index.crates.io/ob/jc/objc-sys",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "objc2",
+      "url": "https://index.crates.io/ob/jc/objc2",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "objc2-app-kit",
+      "url": "https://index.crates.io/ob/jc/objc2-app-kit",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "objc2-core-data",
+      "url": "https://index.crates.io/ob/jc/objc2-core-data",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "objc2-core-foundation",
+      "url": "https://index.crates.io/ob/jc/objc2-core-foundation",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "objc2-core-graphics",
+      "url": "https://index.crates.io/ob/jc/objc2-core-graphics",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "objc2-core-image",
+      "url": "https://index.crates.io/ob/jc/objc2-core-image",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "objc2-core-location",
+      "url": "https://index.crates.io/ob/jc/objc2-core-location",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "objc2-core-text",
+      "url": "https://index.crates.io/ob/jc/objc2-core-text",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "objc2-core-video",
+      "url": "https://index.crates.io/ob/jc/objc2-core-video",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "objc2-encode",
+      "url": "https://index.crates.io/ob/jc/objc2-encode",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "objc2-foundation",
+      "url": "https://index.crates.io/ob/jc/objc2-foundation",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "objc2-metal",
+      "url": "https://index.crates.io/ob/jc/objc2-metal",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "objc2-quartz-core",
+      "url": "https://index.crates.io/ob/jc/objc2-quartz-core",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "objc2-ui-kit",
+      "url": "https://index.crates.io/ob/jc/objc2-ui-kit",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "object",
+      "url": "https://index.crates.io/ob/je/object",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "once_cell",
+      "url": "https://index.crates.io/on/ce/once_cell",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "oorandom",
+      "url": "https://index.crates.io/oo/ra/oorandom",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "option-ext",
+      "url": "https://index.crates.io/op/ti/option-ext",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "orbclient",
+      "url": "https://index.crates.io/or/bc/orbclient",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "ordered-float",
+      "url": "https://index.crates.io/or/de/ordered-float",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "ordered-stream",
+      "url": "https://index.crates.io/or/de/ordered-stream",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "owned_ttf_parser",
+      "url": "https://index.crates.io/ow/ne/owned_ttf_parser",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "page_size",
+      "url": "https://index.crates.io/pa/ge/page_size",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "parking",
+      "url": "https://index.crates.io/pa/rk/parking",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "parking_lot",
+      "url": "https://index.crates.io/pa/rk/parking_lot",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "parking_lot_core",
+      "url": "https://index.crates.io/pa/rk/parking_lot_core",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "parley",
+      "url": "https://index.crates.io/pa/rl/parley",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "paste",
+      "url": "https://index.crates.io/pa/st/paste",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "peniko",
+      "url": "https://index.crates.io/pe/ni/peniko",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "percent-encoding",
+      "url": "https://index.crates.io/pe/rc/percent-encoding",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "phf",
+      "url": "https://index.crates.io/3/p/phf",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "phf_generator",
+      "url": "https://index.crates.io/ph/f_/phf_generator",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "phf_macros",
+      "url": "https://index.crates.io/ph/f_/phf_macros",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "phf_shared",
+      "url": "https://index.crates.io/ph/f_/phf_shared",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "pin-project",
+      "url": "https://index.crates.io/pi/n-/pin-project",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "pin-project-internal",
+      "url": "https://index.crates.io/pi/n-/pin-project-internal",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "pin-project-lite",
+      "url": "https://index.crates.io/pi/n-/pin-project-lite",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "piper",
+      "url": "https://index.crates.io/pi/pe/piper",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "pkg-config",
+      "url": "https://index.crates.io/pk/g-/pkg-config",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "plain",
+      "url": "https://index.crates.io/pl/ai/plain",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "plotters",
+      "url": "https://index.crates.io/pl/ot/plotters",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "plotters-backend",
+      "url": "https://index.crates.io/pl/ot/plotters-backend",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "plotters-svg",
+      "url": "https://index.crates.io/pl/ot/plotters-svg",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "png",
+      "url": "https://index.crates.io/3/p/png",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "polling",
+      "url": "https://index.crates.io/po/ll/polling",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "pollster",
+      "url": "https://index.crates.io/po/ll/pollster",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "polycool",
+      "url": "https://index.crates.io/po/ly/polycool",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "portable-atomic",
+      "url": "https://index.crates.io/po/rt/portable-atomic",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "portable-atomic-util",
+      "url": "https://index.crates.io/po/rt/portable-atomic-util",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "potential_utf",
+      "url": "https://index.crates.io/po/te/potential_utf",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "presser",
+      "url": "https://index.crates.io/pr/es/presser",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "proc-macro-crate",
+      "url": "https://index.crates.io/pr/oc/proc-macro-crate",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "proc-macro2",
+      "url": "https://index.crates.io/pr/oc/proc-macro2",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "profiling",
+      "url": "https://index.crates.io/pr/of/profiling",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "psm",
+      "url": "https://index.crates.io/3/p/psm",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "pxfm",
+      "url": "https://index.crates.io/px/fm/pxfm",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "quick-xml",
+      "url": "https://index.crates.io/qu/ic/quick-xml",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "quote",
+      "url": "https://index.crates.io/qu/ot/quote",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "r-efi",
+      "url": "https://index.crates.io/r-/ef/r-efi",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "rand",
+      "url": "https://index.crates.io/ra/nd/rand",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "rand_core",
+      "url": "https://index.crates.io/ra/nd/rand_core",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "range-alloc",
+      "url": "https://index.crates.io/ra/ng/range-alloc",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "raw-window-handle",
+      "url": "https://index.crates.io/ra/w-/raw-window-handle",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "rayon",
+      "url": "https://index.crates.io/ra/yo/rayon",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "rayon-core",
+      "url": "https://index.crates.io/ra/yo/rayon-core",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "read-fonts",
+      "url": "https://index.crates.io/re/ad/read-fonts",
+      "http": 200,
+      "versions": 4,
+      "ok": 4,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "redox_syscall",
+      "url": "https://index.crates.io/re/do/redox_syscall",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "redox_users",
+      "url": "https://index.crates.io/re/do/redox_users",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "regex",
+      "url": "https://index.crates.io/re/ge/regex",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "regex-automata",
+      "url": "https://index.crates.io/re/ge/regex-automata",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "regex-syntax",
+      "url": "https://index.crates.io/re/ge/regex-syntax",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "renderdoc-sys",
+      "url": "https://index.crates.io/re/nd/renderdoc-sys",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "roxmltree",
+      "url": "https://index.crates.io/ro/xm/roxmltree",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "rustc-hash",
+      "url": "https://index.crates.io/ru/st/rustc-hash",
+      "http": 200,
+      "versions": 4,
+      "ok": 4,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "rustc_version",
+      "url": "https://index.crates.io/ru/st/rustc_version",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "rustix",
+      "url": "https://index.crates.io/ru/st/rustix",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "rustversion",
+      "url": "https://index.crates.io/ru/st/rustversion",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "ryu",
+      "url": "https://index.crates.io/3/r/ryu",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "same-file",
+      "url": "https://index.crates.io/sa/me/same-file",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "scoped-tls",
+      "url": "https://index.crates.io/sc/op/scoped-tls",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "scopeguard",
+      "url": "https://index.crates.io/sc/op/scopeguard",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "sctk-adwaita",
+      "url": "https://index.crates.io/sc/tk/sctk-adwaita",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "security-framework",
+      "url": "https://index.crates.io/se/cu/security-framework",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "security-framework-sys",
+      "url": "https://index.crates.io/se/cu/security-framework-sys",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "semver",
+      "url": "https://index.crates.io/se/mv/semver",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "seq-macro",
+      "url": "https://index.crates.io/se/q-/seq-macro",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "serde",
+      "url": "https://index.crates.io/se/rd/serde",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "serde_bytes",
+      "url": "https://index.crates.io/se/rd/serde_bytes",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "serde_core",
+      "url": "https://index.crates.io/se/rd/serde_core",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "serde_derive",
+      "url": "https://index.crates.io/se/rd/serde_derive",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "serde_json",
+      "url": "https://index.crates.io/se/rd/serde_json",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "serde_repr",
+      "url": "https://index.crates.io/se/rd/serde_repr",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "shlex",
+      "url": "https://index.crates.io/sh/le/shlex",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "signal-hook-registry",
+      "url": "https://index.crates.io/si/gn/signal-hook-registry",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "simd-adler32",
+      "url": "https://index.crates.io/si/md/simd-adler32",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "simd_cesu8",
+      "url": "https://index.crates.io/si/md/simd_cesu8",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "simdutf8",
+      "url": "https://index.crates.io/si/md/simdutf8",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "siphasher",
+      "url": "https://index.crates.io/si/ph/siphasher",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "skrifa",
+      "url": "https://index.crates.io/sk/ri/skrifa",
+      "http": 200,
+      "versions": 4,
+      "ok": 4,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "slab",
+      "url": "https://index.crates.io/sl/ab/slab",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "slotmap",
+      "url": "https://index.crates.io/sl/ot/slotmap",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "smallvec",
+      "url": "https://index.crates.io/sm/al/smallvec",
+      "http": 200,
+      "versions": 4,
+      "ok": 4,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "smithay-client-toolkit",
+      "url": "https://index.crates.io/sm/it/smithay-client-toolkit",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "smol_str",
+      "url": "https://index.crates.io/sm/ol/smol_str",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "socket-pktinfo",
+      "url": "https://index.crates.io/so/ck/socket-pktinfo",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "socket2",
+      "url": "https://index.crates.io/so/ck/socket2",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "spin",
+      "url": "https://index.crates.io/sp/in/spin",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "spirv",
+      "url": "https://index.crates.io/sp/ir/spirv",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "stable_deref_trait",
+      "url": "https://index.crates.io/st/ab/stable_deref_trait",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "stacker",
+      "url": "https://index.crates.io/st/ac/stacker",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "static_assertions",
+      "url": "https://index.crates.io/st/at/static_assertions",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "strict-num",
+      "url": "https://index.crates.io/st/ri/strict-num",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "string_enum",
+      "url": "https://index.crates.io/st/ri/string_enum",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "strum",
+      "url": "https://index.crates.io/st/ru/strum",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "strum_macros",
+      "url": "https://index.crates.io/st/ru/strum_macros",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "svg_fmt",
+      "url": "https://index.crates.io/sv/g_/svg_fmt",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "swash",
+      "url": "https://index.crates.io/sw/as/swash",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "swc_atoms",
+      "url": "https://index.crates.io/sw/c_/swc_atoms",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "swc_common",
+      "url": "https://index.crates.io/sw/c_/swc_common",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "swc_ecma_ast",
+      "url": "https://index.crates.io/sw/c_/swc_ecma_ast",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "swc_ecma_parser",
+      "url": "https://index.crates.io/sw/c_/swc_ecma_parser",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "swc_eq_ignore_macros",
+      "url": "https://index.crates.io/sw/c_/swc_eq_ignore_macros",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "swc_macros_common",
+      "url": "https://index.crates.io/sw/c_/swc_macros_common",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "swc_visit",
+      "url": "https://index.crates.io/sw/c_/swc_visit",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "syn",
+      "url": "https://index.crates.io/3/s/syn",
+      "http": 200,
+      "versions": 5,
+      "ok": 5,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "synstructure",
+      "url": "https://index.crates.io/sy/ns/synstructure",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "taffy",
+      "url": "https://index.crates.io/ta/ff/taffy",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "tempfile",
+      "url": "https://index.crates.io/te/mp/tempfile",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "termcolor",
+      "url": "https://index.crates.io/te/rm/termcolor",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "thiserror",
+      "url": "https://index.crates.io/th/is/thiserror",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "thiserror-impl",
+      "url": "https://index.crates.io/th/is/thiserror-impl",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "tiny-skia",
+      "url": "https://index.crates.io/ti/ny/tiny-skia",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "tiny-skia-path",
+      "url": "https://index.crates.io/ti/ny/tiny-skia-path",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "tinystr",
+      "url": "https://index.crates.io/ti/ny/tinystr",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "tinytemplate",
+      "url": "https://index.crates.io/ti/ny/tinytemplate",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "tokio",
+      "url": "https://index.crates.io/to/ki/tokio",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "toml_datetime",
+      "url": "https://index.crates.io/to/ml/toml_datetime",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "toml_edit",
+      "url": "https://index.crates.io/to/ml/toml_edit",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "toml_parser",
+      "url": "https://index.crates.io/to/ml/toml_parser",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "tracing",
+      "url": "https://index.crates.io/tr/ac/tracing",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "tracing-attributes",
+      "url": "https://index.crates.io/tr/ac/tracing-attributes",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "tracing-core",
+      "url": "https://index.crates.io/tr/ac/tracing-core",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "triomphe",
+      "url": "https://index.crates.io/tr/io/triomphe",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "ttf-parser",
+      "url": "https://index.crates.io/tt/f-/ttf-parser",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "uds_windows",
+      "url": "https://index.crates.io/ud/s_/uds_windows",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "ui-events",
+      "url": "https://index.crates.io/ui/-e/ui-events",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "unicode-id-start",
+      "url": "https://index.crates.io/un/ic/unicode-id-start",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "unicode-ident",
+      "url": "https://index.crates.io/un/ic/unicode-ident",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "unicode-segmentation",
+      "url": "https://index.crates.io/un/ic/unicode-segmentation",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "unicode-width",
+      "url": "https://index.crates.io/un/ic/unicode-width",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "url",
+      "url": "https://index.crates.io/3/u/url",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "utf8_iter",
+      "url": "https://index.crates.io/ut/f8/utf8_iter",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "utf_types",
+      "url": "https://index.crates.io/ut/f_/utf_types",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "uuid",
+      "url": "https://index.crates.io/uu/id/uuid",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "vello",
+      "url": "https://index.crates.io/ve/ll/vello",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "vello_encoding",
+      "url": "https://index.crates.io/ve/ll/vello_encoding",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "vello_shaders",
+      "url": "https://index.crates.io/ve/ll/vello_shaders",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "version_check",
+      "url": "https://index.crates.io/ve/rs/version_check",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "walkdir",
+      "url": "https://index.crates.io/wa/lk/walkdir",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wasi",
+      "url": "https://index.crates.io/wa/si/wasi",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wasip2",
+      "url": "https://index.crates.io/wa/si/wasip2",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wasm-bindgen",
+      "url": "https://index.crates.io/wa/sm/wasm-bindgen",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wasm-bindgen-futures",
+      "url": "https://index.crates.io/wa/sm/wasm-bindgen-futures",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wasm-bindgen-macro",
+      "url": "https://index.crates.io/wa/sm/wasm-bindgen-macro",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wasm-bindgen-macro-support",
+      "url": "https://index.crates.io/wa/sm/wasm-bindgen-macro-support",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wasm-bindgen-shared",
+      "url": "https://index.crates.io/wa/sm/wasm-bindgen-shared",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wayland-backend",
+      "url": "https://index.crates.io/wa/yl/wayland-backend",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wayland-client",
+      "url": "https://index.crates.io/wa/yl/wayland-client",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wayland-csd-frame",
+      "url": "https://index.crates.io/wa/yl/wayland-csd-frame",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wayland-cursor",
+      "url": "https://index.crates.io/wa/yl/wayland-cursor",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wayland-protocols",
+      "url": "https://index.crates.io/wa/yl/wayland-protocols",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wayland-protocols-experimental",
+      "url": "https://index.crates.io/wa/yl/wayland-protocols-experimental",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wayland-protocols-misc",
+      "url": "https://index.crates.io/wa/yl/wayland-protocols-misc",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wayland-protocols-plasma",
+      "url": "https://index.crates.io/wa/yl/wayland-protocols-plasma",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wayland-protocols-wlr",
+      "url": "https://index.crates.io/wa/yl/wayland-protocols-wlr",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wayland-scanner",
+      "url": "https://index.crates.io/wa/yl/wayland-scanner",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wayland-sys",
+      "url": "https://index.crates.io/wa/yl/wayland-sys",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "web-sys",
+      "url": "https://index.crates.io/we/b-/web-sys",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "web-time",
+      "url": "https://index.crates.io/we/b-/web-time",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wgpu",
+      "url": "https://index.crates.io/wg/pu/wgpu",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wgpu-core",
+      "url": "https://index.crates.io/wg/pu/wgpu-core",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wgpu-core-deps-apple",
+      "url": "https://index.crates.io/wg/pu/wgpu-core-deps-apple",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wgpu-core-deps-emscripten",
+      "url": "https://index.crates.io/wg/pu/wgpu-core-deps-emscripten",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wgpu-core-deps-windows-linux-android",
+      "url": "https://index.crates.io/wg/pu/wgpu-core-deps-windows-linux-android",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wgpu-hal",
+      "url": "https://index.crates.io/wg/pu/wgpu-hal",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wgpu-types",
+      "url": "https://index.crates.io/wg/pu/wgpu-types",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "winapi",
+      "url": "https://index.crates.io/wi/na/winapi",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "winapi-i686-pc-windows-gnu",
+      "url": "https://index.crates.io/wi/na/winapi-i686-pc-windows-gnu",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "winapi-util",
+      "url": "https://index.crates.io/wi/na/winapi-util",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "winapi-x86_64-pc-windows-gnu",
+      "url": "https://index.crates.io/wi/na/winapi-x86_64-pc-windows-gnu",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows",
+      "url": "https://index.crates.io/wi/nd/windows",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows-collections",
+      "url": "https://index.crates.io/wi/nd/windows-collections",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows-core",
+      "url": "https://index.crates.io/wi/nd/windows-core",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows-future",
+      "url": "https://index.crates.io/wi/nd/windows-future",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows-implement",
+      "url": "https://index.crates.io/wi/nd/windows-implement",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows-interface",
+      "url": "https://index.crates.io/wi/nd/windows-interface",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows-link",
+      "url": "https://index.crates.io/wi/nd/windows-link",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows-numerics",
+      "url": "https://index.crates.io/wi/nd/windows-numerics",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows-result",
+      "url": "https://index.crates.io/wi/nd/windows-result",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows-strings",
+      "url": "https://index.crates.io/wi/nd/windows-strings",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows-sys",
+      "url": "https://index.crates.io/wi/nd/windows-sys",
+      "http": 200,
+      "versions": 4,
+      "ok": 4,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows-targets",
+      "url": "https://index.crates.io/wi/nd/windows-targets",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows-threading",
+      "url": "https://index.crates.io/wi/nd/windows-threading",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows_aarch64_gnullvm",
+      "url": "https://index.crates.io/wi/nd/windows_aarch64_gnullvm",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows_aarch64_msvc",
+      "url": "https://index.crates.io/wi/nd/windows_aarch64_msvc",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows_i686_gnu",
+      "url": "https://index.crates.io/wi/nd/windows_i686_gnu",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows_i686_gnullvm",
+      "url": "https://index.crates.io/wi/nd/windows_i686_gnullvm",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows_i686_msvc",
+      "url": "https://index.crates.io/wi/nd/windows_i686_msvc",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows_x86_64_gnu",
+      "url": "https://index.crates.io/wi/nd/windows_x86_64_gnu",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows_x86_64_gnullvm",
+      "url": "https://index.crates.io/wi/nd/windows_x86_64_gnullvm",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "windows_x86_64_msvc",
+      "url": "https://index.crates.io/wi/nd/windows_x86_64_msvc",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "winnow",
+      "url": "https://index.crates.io/wi/nn/winnow",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "wit-bindgen",
+      "url": "https://index.crates.io/wi/t-/wit-bindgen",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "writeable",
+      "url": "https://index.crates.io/wr/it/writeable",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "x11-dl",
+      "url": "https://index.crates.io/x1/1-/x11-dl",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "x11rb",
+      "url": "https://index.crates.io/x1/1r/x11rb",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "x11rb-protocol",
+      "url": "https://index.crates.io/x1/1r/x11rb-protocol",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "xcursor",
+      "url": "https://index.crates.io/xc/ur/xcursor",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "xkbcommon-dl",
+      "url": "https://index.crates.io/xk/bc/xkbcommon-dl",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "xkeysym",
+      "url": "https://index.crates.io/xk/ey/xkeysym",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "xml-rs",
+      "url": "https://index.crates.io/xm/l-/xml-rs",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "yazi",
+      "url": "https://index.crates.io/ya/zi/yazi",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "yeslogic-fontconfig-sys",
+      "url": "https://index.crates.io/ye/sl/yeslogic-fontconfig-sys",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "yoke",
+      "url": "https://index.crates.io/yo/ke/yoke",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "yoke-derive",
+      "url": "https://index.crates.io/yo/ke/yoke-derive",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zbus",
+      "url": "https://index.crates.io/zb/us/zbus",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zbus_macros",
+      "url": "https://index.crates.io/zb/us/zbus_macros",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zbus_names",
+      "url": "https://index.crates.io/zb/us/zbus_names",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zcheapstr",
+      "url": "https://index.crates.io/zc/he/zcheapstr",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zeno",
+      "url": "https://index.crates.io/ze/no/zeno",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zerocopy",
+      "url": "https://index.crates.io/ze/ro/zerocopy",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zerocopy-derive",
+      "url": "https://index.crates.io/ze/ro/zerocopy-derive",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zerofrom",
+      "url": "https://index.crates.io/ze/ro/zerofrom",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zerofrom-derive",
+      "url": "https://index.crates.io/ze/ro/zerofrom-derive",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zerotrie",
+      "url": "https://index.crates.io/ze/ro/zerotrie",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zerovec",
+      "url": "https://index.crates.io/ze/ro/zerovec",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zerovec-derive",
+      "url": "https://index.crates.io/ze/ro/zerovec-derive",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zlib-rs",
+      "url": "https://index.crates.io/zl/ib/zlib-rs",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zmij",
+      "url": "https://index.crates.io/zm/ij/zmij",
+      "http": 200,
+      "versions": 2,
+      "ok": 2,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zune-core",
+      "url": "https://index.crates.io/zu/ne/zune-core",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zune-jpeg",
+      "url": "https://index.crates.io/zu/ne/zune-jpeg",
+      "http": 200,
+      "versions": 3,
+      "ok": 3,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zvariant",
+      "url": "https://index.crates.io/zv/ar/zvariant",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zvariant_derive",
+      "url": "https://index.crates.io/zv/ar/zvariant_derive",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    },
+    {
+      "name": "zvariant_utils",
+      "url": "https://index.crates.io/zv/ar/zvariant_utils",
+      "http": 200,
+      "versions": 1,
+      "ok": 1,
+      "bad": [],
+      "missing": []
+    }
+  ],
+  "evidence_recorded_at_utc": "2026-12-31T15:49:02Z"
+}

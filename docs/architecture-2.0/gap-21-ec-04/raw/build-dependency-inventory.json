@@ -1,0 +1,1961 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2027-01-01T02:58:24Z",
+  "method": "Extracted build-kind edges from D-03 cargo metadata resolve nodes; closure is reachability from declared build-dependency targets through non-dev resolved edges and is a static over-approximation of potentially built packages, not a record of execution.",
+  "workspaces": {
+    "root": {
+      "metadata_file": "docs/architecture-2.0/gap-21-d03/raw/root-metadata.out",
+      "workspace_member_count": 51,
+      "package_count_in_metadata": 497,
+      "manifest_declared_build_dependency_edge_count": 30,
+      "manifest_declared_build_dependency_edges": [
+        {
+          "from": "ahash",
+          "from_version": "0.8.12",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "version_check",
+          "req": "^0.9.4",
+          "target": null
+        },
+        {
+          "from": "alloca",
+          "from_version": "0.4.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cc",
+          "req": "^1.0",
+          "target": null
+        },
+        {
+          "from": "android-activity",
+          "from_version": "0.6.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cc",
+          "req": "^1.0",
+          "target": null
+        },
+        {
+          "from": "borsh",
+          "from_version": "1.6.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cfg_aliases",
+          "req": "^0.2.1",
+          "target": null
+        },
+        {
+          "from": "floem-winit",
+          "from_version": "25.10.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cfg_aliases",
+          "req": "^0.2.1",
+          "target": null
+        },
+        {
+          "from": "glutin_wgl_sys",
+          "from_version": "0.6.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "gl_generator",
+          "req": "^0.14",
+          "target": null
+        },
+        {
+          "from": "jni",
+          "from_version": "0.21.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "walkdir",
+          "req": "^2",
+          "target": null
+        },
+        {
+          "from": "jni",
+          "from_version": "0.22.4",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "walkdir",
+          "req": "^2",
+          "target": null
+        },
+        {
+          "from": "jni-macros",
+          "from_version": "0.22.4",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "rustc_version",
+          "req": "^0.4",
+          "target": null
+        },
+        {
+          "from": "khronos-egl",
+          "from_version": "6.0.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "pkg-config",
+          "req": "^0.3",
+          "target": null
+        },
+        {
+          "from": "naga",
+          "from_version": "27.0.3",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cfg_aliases",
+          "req": "^0.2.1",
+          "target": null
+        },
+        {
+          "from": "num-traits",
+          "from_version": "0.2.19",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "autocfg",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "objc-sys",
+          "from_version": "0.3.5",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cc",
+          "req": "^1.0.80",
+          "target": null
+        },
+        {
+          "from": "psm",
+          "from_version": "0.1.32",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "ar_archive_writer",
+          "req": "^0.5.0",
+          "target": null
+        },
+        {
+          "from": "psm",
+          "from_version": "0.1.32",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cc",
+          "req": "^1.2.33",
+          "target": null
+        },
+        {
+          "from": "simd_cesu8",
+          "from_version": "1.2.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "rustc_version",
+          "req": "^0.4.0",
+          "target": null
+        },
+        {
+          "from": "slotmap",
+          "from_version": "1.1.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "version_check",
+          "req": "^0.9",
+          "target": null
+        },
+        {
+          "from": "smithay-client-toolkit",
+          "from_version": "0.20.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "pkg-config",
+          "req": "^0.3",
+          "target": null
+        },
+        {
+          "from": "stacker",
+          "from_version": "0.1.25",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cc",
+          "req": "^1.2.33",
+          "target": null
+        },
+        {
+          "from": "vello_shaders",
+          "from_version": "0.7.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "log",
+          "req": "^0.4.29",
+          "target": null
+        },
+        {
+          "from": "vello_shaders",
+          "from_version": "0.7.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "naga",
+          "req": "^27.0.3",
+          "target": null
+        },
+        {
+          "from": "vello_shaders",
+          "from_version": "0.7.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "thiserror",
+          "req": "^2.0.17",
+          "target": null
+        },
+        {
+          "from": "wasm-bindgen",
+          "from_version": "0.2.126",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "rustversion",
+          "req": "^1.0.6",
+          "target": null
+        },
+        {
+          "from": "wayland-backend",
+          "from_version": "0.3.12",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cc",
+          "req": "^1.0",
+          "target": null
+        },
+        {
+          "from": "wayland-sys",
+          "from_version": "0.31.8",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "pkg-config",
+          "req": "^0.3.7",
+          "target": null
+        },
+        {
+          "from": "wgpu",
+          "from_version": "27.0.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cfg_aliases",
+          "req": "^0.2.1",
+          "target": null
+        },
+        {
+          "from": "wgpu-core",
+          "from_version": "27.0.3",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cfg_aliases",
+          "req": "^0.2.1",
+          "target": null
+        },
+        {
+          "from": "wgpu-hal",
+          "from_version": "27.0.4",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cfg_aliases",
+          "req": "^0.2.1",
+          "target": null
+        },
+        {
+          "from": "x11-dl",
+          "from_version": "2.21.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "pkg-config",
+          "req": "^0.3.24",
+          "target": null
+        },
+        {
+          "from": "yeslogic-fontconfig-sys",
+          "from_version": "6.0.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "pkg-config",
+          "req": "^0.3",
+          "target": null
+        }
+      ],
+      "workspace_member_manifest_declared_build_edges": 0,
+      "resolved_build_edges": [
+        {
+          "from": "ahash",
+          "from_version": "0.8.12",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "version_check",
+          "dependency": "version_check",
+          "dependency_version": "0.9.5",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "alloca",
+          "from_version": "0.4.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.2.56",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "android-activity",
+          "from_version": "0.6.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.2.56",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "borsh",
+          "from_version": "1.6.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cfg_aliases",
+          "dependency": "cfg_aliases",
+          "dependency_version": "0.2.1",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floem-winit",
+          "from_version": "25.10.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": false,
+          "requested_name": "cfg_aliases",
+          "dependency": "cfg_aliases",
+          "dependency_version": "0.2.1",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "glutin_wgl_sys",
+          "from_version": "0.6.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "gl_generator",
+          "dependency": "gl_generator",
+          "dependency_version": "0.14.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "jni",
+          "from_version": "0.21.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "walkdir",
+          "dependency": "walkdir",
+          "dependency_version": "2.5.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "jni",
+          "from_version": "0.22.4",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "walkdir",
+          "dependency": "walkdir",
+          "dependency_version": "2.5.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "jni-macros",
+          "from_version": "0.22.4",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "rustc_version",
+          "dependency": "rustc_version",
+          "dependency_version": "0.4.1",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "khronos-egl",
+          "from_version": "6.0.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "pkg_config",
+          "dependency": "pkg-config",
+          "dependency_version": "0.3.32",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "naga",
+          "from_version": "27.0.3",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cfg_aliases",
+          "dependency": "cfg_aliases",
+          "dependency_version": "0.2.1",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "num-traits",
+          "from_version": "0.2.19",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "autocfg",
+          "dependency": "autocfg",
+          "dependency_version": "1.5.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "psm",
+          "from_version": "0.1.32",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "ar_archive_writer",
+          "dependency": "ar_archive_writer",
+          "dependency_version": "0.5.3",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "psm",
+          "from_version": "0.1.32",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.2.56",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "simd_cesu8",
+          "from_version": "1.2.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "rustc_version",
+          "dependency": "rustc_version",
+          "dependency_version": "0.4.1",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "slotmap",
+          "from_version": "1.1.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "version_check",
+          "dependency": "version_check",
+          "dependency_version": "0.9.5",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "stacker",
+          "from_version": "0.1.25",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.2.56",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "vello_shaders",
+          "from_version": "0.7.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "log",
+          "dependency": "log",
+          "dependency_version": "0.4.29",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "vello_shaders",
+          "from_version": "0.7.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "naga",
+          "dependency": "naga",
+          "dependency_version": "27.0.3",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "vello_shaders",
+          "from_version": "0.7.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "thiserror",
+          "dependency": "thiserror",
+          "dependency_version": "2.0.18",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "wasm-bindgen",
+          "from_version": "0.2.126",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "rustversion_compat",
+          "dependency": "rustversion",
+          "dependency_version": "1.0.22",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "wayland-backend",
+          "from_version": "0.3.12",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.2.56",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "wayland-sys",
+          "from_version": "0.31.8",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "pkg_config",
+          "dependency": "pkg-config",
+          "dependency_version": "0.3.32",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "wgpu",
+          "from_version": "27.0.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cfg_aliases",
+          "dependency": "cfg_aliases",
+          "dependency_version": "0.2.1",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "wgpu-core",
+          "from_version": "27.0.3",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cfg_aliases",
+          "dependency": "cfg_aliases",
+          "dependency_version": "0.2.1",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "wgpu-hal",
+          "from_version": "27.0.4",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cfg_aliases",
+          "dependency": "cfg_aliases",
+          "dependency_version": "0.2.1",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "x11-dl",
+          "from_version": "2.21.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "pkg_config",
+          "dependency": "pkg-config",
+          "dependency_version": "0.3.32",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "yeslogic-fontconfig-sys",
+          "from_version": "6.0.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "pkg_config",
+          "dependency": "pkg-config",
+          "dependency_version": "0.3.32",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        }
+      ],
+      "resolved_build_edges_count": 28,
+      "resolve_unique_build_targets": 13,
+      "build_dependency_closure": {
+        "package_ids_count": 61,
+        "unique_packages": 61,
+        "filtered_versions": 61,
+        "with_build_script": 16,
+        "with_proc_macro": 4
+      }
+    },
+    "floom-ui": {
+      "metadata_file": "docs/architecture-2.0/gap-21-d03/raw/ui-metadata.out",
+      "workspace_member_count": 9,
+      "package_count_in_metadata": 133,
+      "manifest_declared_build_dependency_edge_count": 3,
+      "manifest_declared_build_dependency_edges": [
+        {
+          "from": "num-traits",
+          "from_version": "0.2.19",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "autocfg",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "slotmap",
+          "from_version": "1.1.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "version_check",
+          "req": "^0.9",
+          "target": null
+        },
+        {
+          "from": "yeslogic-fontconfig-sys",
+          "from_version": "6.0.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "pkg-config",
+          "req": "^0.3",
+          "target": null
+        }
+      ],
+      "workspace_member_manifest_declared_build_edges": 0,
+      "resolved_build_edges": [
+        {
+          "from": "num-traits",
+          "from_version": "0.2.19",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "autocfg",
+          "dependency": "autocfg",
+          "dependency_version": "1.5.1",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "slotmap",
+          "from_version": "1.1.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "version_check",
+          "dependency": "version_check",
+          "dependency_version": "0.9.5",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "yeslogic-fontconfig-sys",
+          "from_version": "6.0.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "pkg_config",
+          "dependency": "pkg-config",
+          "dependency_version": "0.3.33",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        }
+      ],
+      "resolved_build_edges_count": 3,
+      "resolve_unique_build_targets": 3,
+      "build_dependency_closure": {
+        "package_ids_count": 3,
+        "unique_packages": 3,
+        "filtered_versions": 3,
+        "with_build_script": 0,
+        "with_proc_macro": 0
+      }
+    },
+    "floom-editor": {
+      "metadata_file": "docs/architecture-2.0/gap-21-d03/raw/editor-metadata.out",
+      "workspace_member_count": 4,
+      "package_count_in_metadata": 378,
+      "manifest_declared_build_dependency_edge_count": 23,
+      "manifest_declared_build_dependency_edges": [
+        {
+          "from": "ahash",
+          "from_version": "0.8.17",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "version_check",
+          "req": "^0.9.4",
+          "target": null
+        },
+        {
+          "from": "android-activity",
+          "from_version": "0.6.2",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cc",
+          "req": "^1.0.42",
+          "target": null
+        },
+        {
+          "from": "borsh",
+          "from_version": "1.9.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cfg_aliases",
+          "req": "^0.2.1",
+          "target": null
+        },
+        {
+          "from": "floem-winit",
+          "from_version": "25.10.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cfg_aliases",
+          "req": "^0.2.1",
+          "target": null
+        },
+        {
+          "from": "glutin_wgl_sys",
+          "from_version": "0.6.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "gl_generator",
+          "req": "^0.14",
+          "target": null
+        },
+        {
+          "from": "jni-macros",
+          "from_version": "0.22.5",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "rustc_version",
+          "req": "^0.4",
+          "target": null
+        },
+        {
+          "from": "khronos-egl",
+          "from_version": "6.0.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "pkg-config",
+          "req": "^0.3",
+          "target": null
+        },
+        {
+          "from": "naga",
+          "from_version": "27.0.3",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cfg_aliases",
+          "req": "^0.2.1",
+          "target": null
+        },
+        {
+          "from": "num-traits",
+          "from_version": "0.2.19",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "autocfg",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "objc-sys",
+          "from_version": "0.3.5",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cc",
+          "req": "^1.0.80",
+          "target": null
+        },
+        {
+          "from": "slotmap",
+          "from_version": "1.1.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "version_check",
+          "req": "^0.9",
+          "target": null
+        },
+        {
+          "from": "smithay-client-toolkit",
+          "from_version": "0.20.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "pkg-config",
+          "req": "^0.3",
+          "target": null
+        },
+        {
+          "from": "vello_shaders",
+          "from_version": "0.7.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "log",
+          "req": "^0.4.29",
+          "target": null
+        },
+        {
+          "from": "vello_shaders",
+          "from_version": "0.7.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "naga",
+          "req": "^27.0.3",
+          "target": null
+        },
+        {
+          "from": "vello_shaders",
+          "from_version": "0.7.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "thiserror",
+          "req": "^2.0.17",
+          "target": null
+        },
+        {
+          "from": "wasm-bindgen",
+          "from_version": "0.2.130",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "rustversion",
+          "req": "^1.0.6",
+          "target": null
+        },
+        {
+          "from": "wayland-backend",
+          "from_version": "0.3.17",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cc",
+          "req": "^1.0",
+          "target": null
+        },
+        {
+          "from": "wayland-sys",
+          "from_version": "0.31.11",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "pkg-config",
+          "req": "^0.3.7",
+          "target": null
+        },
+        {
+          "from": "wgpu",
+          "from_version": "27.0.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cfg_aliases",
+          "req": "^0.2.1",
+          "target": null
+        },
+        {
+          "from": "wgpu-core",
+          "from_version": "27.0.3",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cfg_aliases",
+          "req": "^0.2.1",
+          "target": null
+        },
+        {
+          "from": "wgpu-hal",
+          "from_version": "27.0.4",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cfg_aliases",
+          "req": "^0.2.1",
+          "target": null
+        },
+        {
+          "from": "x11-dl",
+          "from_version": "2.21.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "pkg-config",
+          "req": "^0.3.24",
+          "target": null
+        },
+        {
+          "from": "yeslogic-fontconfig-sys",
+          "from_version": "6.0.2",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "pkg-config",
+          "req": "^0.3",
+          "target": null
+        }
+      ],
+      "workspace_member_manifest_declared_build_edges": 0,
+      "resolved_build_edges": [
+        {
+          "from": "ahash",
+          "from_version": "0.8.17",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "version_check",
+          "dependency": "version_check",
+          "dependency_version": "0.9.5",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "android-activity",
+          "from_version": "0.6.2",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.15.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "borsh",
+          "from_version": "1.9.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cfg_aliases",
+          "dependency": "cfg_aliases",
+          "dependency_version": "0.2.2",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floem-winit",
+          "from_version": "25.10.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": false,
+          "requested_name": "cfg_aliases",
+          "dependency": "cfg_aliases",
+          "dependency_version": "0.2.2",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "glutin_wgl_sys",
+          "from_version": "0.6.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "gl_generator",
+          "dependency": "gl_generator",
+          "dependency_version": "0.14.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "jni-macros",
+          "from_version": "0.22.5",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "rustc_version",
+          "dependency": "rustc_version",
+          "dependency_version": "0.4.1",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "khronos-egl",
+          "from_version": "6.0.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "pkg_config",
+          "dependency": "pkg-config",
+          "dependency_version": "0.3.34",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "naga",
+          "from_version": "27.0.3",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cfg_aliases",
+          "dependency": "cfg_aliases",
+          "dependency_version": "0.2.2",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "num-traits",
+          "from_version": "0.2.19",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "autocfg",
+          "dependency": "autocfg",
+          "dependency_version": "1.5.2",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "slotmap",
+          "from_version": "1.1.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "version_check",
+          "dependency": "version_check",
+          "dependency_version": "0.9.5",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "vello_shaders",
+          "from_version": "0.7.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "log",
+          "dependency": "log",
+          "dependency_version": "0.4.35",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "vello_shaders",
+          "from_version": "0.7.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "naga",
+          "dependency": "naga",
+          "dependency_version": "27.0.3",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "vello_shaders",
+          "from_version": "0.7.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "thiserror",
+          "dependency": "thiserror",
+          "dependency_version": "2.0.21",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "wasm-bindgen",
+          "from_version": "0.2.130",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "rustversion_compat",
+          "dependency": "rustversion",
+          "dependency_version": "1.0.23",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "wayland-backend",
+          "from_version": "0.3.17",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.15.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "wayland-sys",
+          "from_version": "0.31.11",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "pkg_config",
+          "dependency": "pkg-config",
+          "dependency_version": "0.3.34",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "wgpu",
+          "from_version": "27.0.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cfg_aliases",
+          "dependency": "cfg_aliases",
+          "dependency_version": "0.2.2",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "wgpu-core",
+          "from_version": "27.0.3",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cfg_aliases",
+          "dependency": "cfg_aliases",
+          "dependency_version": "0.2.2",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "wgpu-hal",
+          "from_version": "27.0.4",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cfg_aliases",
+          "dependency": "cfg_aliases",
+          "dependency_version": "0.2.2",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "x11-dl",
+          "from_version": "2.21.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "pkg_config",
+          "dependency": "pkg-config",
+          "dependency_version": "0.3.34",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "yeslogic-fontconfig-sys",
+          "from_version": "6.0.2",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "pkg_config",
+          "dependency": "pkg-config",
+          "dependency_version": "0.3.34",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        }
+      ],
+      "resolved_build_edges_count": 21,
+      "resolve_unique_build_targets": 11,
+      "build_dependency_closure": {
+        "package_ids_count": 67,
+        "unique_packages": 67,
+        "filtered_versions": 67,
+        "with_build_script": 16,
+        "with_proc_macro": 5
+      }
+    },
+    "floom-plugins": {
+      "metadata_file": "docs/architecture-2.0/gap-21-d03/raw/plugins-metadata.out",
+      "workspace_member_count": 22,
+      "package_count_in_metadata": 271,
+      "manifest_declared_build_dependency_edge_count": 36,
+      "manifest_declared_build_dependency_edges": [
+        {
+          "from": "ahash",
+          "from_version": "0.8.12",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "version_check",
+          "req": "^0.9.4",
+          "target": null
+        },
+        {
+          "from": "android-activity",
+          "from_version": "0.6.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cc",
+          "req": "^1.0.42",
+          "target": null
+        },
+        {
+          "from": "async-io",
+          "from_version": "2.6.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "autocfg",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "borsh",
+          "from_version": "1.8.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cfg_aliases",
+          "req": "^0.2.1",
+          "target": null
+        },
+        {
+          "from": "floem-winit",
+          "from_version": "25.10.0",
+          "from_source": "git+https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de675a4fda70816d78a7a1435eb972fea1",
+          "dependency": "cfg_aliases",
+          "req": "^0.2.1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-background-work",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-battery",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-camera",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-connectivity",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-device-info",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-file-dialog",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-local-auth",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-location",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-mdns",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-network-info",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-notifications",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-open-url",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-package-info",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-paths",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-prefs",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-secure-storage",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-sensors",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-share",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-tray",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-vibration",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-wakelock",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "floom-plugin-webview",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "dependency": "cc",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "jni",
+          "from_version": "0.22.4",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "walkdir",
+          "req": "^2",
+          "target": null
+        },
+        {
+          "from": "jni-macros",
+          "from_version": "0.22.4",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "rustc_version",
+          "req": "^0.4",
+          "target": null
+        },
+        {
+          "from": "memoffset",
+          "from_version": "0.9.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "autocfg",
+          "req": "^1",
+          "target": null
+        },
+        {
+          "from": "simd_cesu8",
+          "from_version": "1.2.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "rustc_version",
+          "req": "^0.4.0",
+          "target": null
+        },
+        {
+          "from": "smithay-client-toolkit",
+          "from_version": "0.20.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "pkg-config",
+          "req": "^0.3",
+          "target": null
+        },
+        {
+          "from": "wasm-bindgen",
+          "from_version": "0.2.130",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "rustversion",
+          "req": "^1.0.6",
+          "target": null
+        },
+        {
+          "from": "wayland-backend",
+          "from_version": "0.3.17",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "cc",
+          "req": "^1.0",
+          "target": null
+        },
+        {
+          "from": "wayland-sys",
+          "from_version": "0.31.11",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "pkg-config",
+          "req": "^0.3.7",
+          "target": null
+        },
+        {
+          "from": "x11-dl",
+          "from_version": "2.21.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "dependency": "pkg-config",
+          "req": "^0.3.24",
+          "target": null
+        }
+      ],
+      "workspace_member_manifest_declared_build_edges": 22,
+      "resolved_build_edges": [
+        {
+          "from": "ahash",
+          "from_version": "0.8.12",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "version_check",
+          "dependency": "version_check",
+          "dependency_version": "0.9.5",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "android-activity",
+          "from_version": "0.6.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "async-io",
+          "from_version": "2.6.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "autocfg",
+          "dependency": "autocfg",
+          "dependency_version": "1.5.1",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "borsh",
+          "from_version": "1.8.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cfg_aliases",
+          "dependency": "cfg_aliases",
+          "dependency_version": "0.2.2",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floem-winit",
+          "from_version": "25.10.0",
+          "from_source": "git+https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de675a4fda70816d78a7a1435eb972fea1",
+          "from_workspace_member": false,
+          "requested_name": "cfg_aliases",
+          "dependency": "cfg_aliases",
+          "dependency_version": "0.2.2",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-background-work",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-battery",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-camera",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-connectivity",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-device-info",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-file-dialog",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-local-auth",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-location",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-mdns",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-network-info",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-notifications",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-open-url",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-package-info",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-paths",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-prefs",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-secure-storage",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-sensors",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-share",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-tray",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-vibration",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-wakelock",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "floom-plugin-webview",
+          "from_version": "0.2.0",
+          "from_source": "path/local-workspace",
+          "from_workspace_member": true,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "jni",
+          "from_version": "0.22.4",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "walkdir",
+          "dependency": "walkdir",
+          "dependency_version": "2.5.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "jni-macros",
+          "from_version": "0.22.4",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "rustc_version",
+          "dependency": "rustc_version",
+          "dependency_version": "0.4.1",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "memoffset",
+          "from_version": "0.9.1",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "autocfg",
+          "dependency": "autocfg",
+          "dependency_version": "1.5.1",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "simd_cesu8",
+          "from_version": "1.2.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "rustc_version",
+          "dependency": "rustc_version",
+          "dependency_version": "0.4.1",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "wasm-bindgen",
+          "from_version": "0.2.130",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "rustversion_compat",
+          "dependency": "rustversion",
+          "dependency_version": "1.0.23",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "wayland-backend",
+          "from_version": "0.3.17",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "cc",
+          "dependency": "cc",
+          "dependency_version": "1.10.0",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "wayland-sys",
+          "from_version": "0.31.11",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "pkg_config",
+          "dependency": "pkg-config",
+          "dependency_version": "0.3.34",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        },
+        {
+          "from": "x11-dl",
+          "from_version": "2.21.0",
+          "from_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "from_workspace_member": false,
+          "requested_name": "pkg_config",
+          "dependency": "pkg-config",
+          "dependency_version": "0.3.34",
+          "dependency_source": "registry+https://github.com/rust-lang/crates.io-index",
+          "targets": [
+            null
+          ]
+        }
+      ],
+      "resolved_build_edges_count": 35,
+      "resolve_unique_build_targets": 8,
+      "build_dependency_closure": {
+        "package_ids_count": 20,
+        "unique_packages": 20,
+        "filtered_versions": 20,
+        "with_build_script": 3,
+        "with_proc_macro": 1
+      }
+    }
+  },
+  "total_manifest_declared_build_dependency_edges": 92,
+  "total_resolved_build_edges": 87,
+  "limitations": [
+    "Declared build edges do not establish which target-specific arms were selected at build time.",
+    "Closure reachability is not an executed dependency set and does not prove a package build script ran.",
+    "Proc-macro package membership is from metadata; invocation count/semantics are not proven."
+  ]
+}

@@ -1,0 +1,7 @@
+workspace=plugins
+format=terminal
+command=cargo audit --file /Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/Cargo.lock --db /tmp/floom-ec01-cargo-audit-0.23.0/cargo-home/advisory-db --no-fetch --format terminal
+cwd=/tmp/floom-ec01-cargo-audit-0.23.0/work
+CARGO_HOME=/tmp/floom-ec01-cargo-audit-0.23.0/cargo-home
+started_at_utc=2026-12-31T12:46:50Z
+ended_at_utc=2026-12-31T12:46:51Z

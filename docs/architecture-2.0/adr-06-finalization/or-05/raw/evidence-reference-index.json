@@ -1,0 +1,434 @@
+{
+  "package": "OR-05",
+  "status": "PROPOSED_PENDING_OWNER_DECISION",
+  "baseline": {
+    "repository": "floom",
+    "branch": "main",
+    "head": "4bec0234eecf9409fd9121a37de61336c275375e"
+  },
+  "purpose": "Traceable citation index for OR-05 source reconciliation and Owner decision package. Hashes bind the exact input file content read for this proposal.",
+  "reference_count": 31,
+  "references": [
+    {
+      "id": "EV-01",
+      "path": "docs/architecture-2.0/adr/ADR-06-platform-capability-provider-certification.md",
+      "section_or_record": "Governing ADR-06 baseline, read-only",
+      "line_refs": [],
+      "sha256": "91891497b955587f18f85932c0a3fbf5d9c853dab12262d8ac4dc65af848c482",
+      "supports": "Original authority reference; not amended by OR-05",
+      "used_by": [
+        "README.md",
+        "final-owner-decision-proposal.md"
+      ]
+    },
+    {
+      "id": "EV-02",
+      "path": "docs/architecture-2.0/adr-06-finalization/README.md",
+      "section_or_record": "OR-04 package summary and scope",
+      "line_refs": [],
+      "sha256": "332b46a8a02f75b5b1e90fce4084cc6be3c817625faa8fb6748570f4580c5608",
+      "supports": "OR-04 proposal baseline and non-authorization boundary",
+      "used_by": [
+        "README.md",
+        "final-owner-decision-proposal.md"
+      ]
+    },
+    {
+      "id": "EV-03",
+      "path": "docs/architecture-2.0/adr-06-finalization/owner-decision-proposal.md",
+      "section_or_record": "D1 L7-32; D2 L34-54; D3 L56-72; S1 L74-92; C03-G1 L94-96; boundaries L98-118",
+      "line_refs": [
+        "7-72",
+        "74-118"
+      ],
+      "sha256": "d8a8d78025ea6038b705eb9fab42e8a39efa18880403c9cbcf5a527cdd330b1d",
+      "supports": "D1/D2/D3/S1/C03-G1 proposals and approval template",
+      "used_by": [
+        "final-owner-decision-proposal.md",
+        "raw/decision-matrix.json"
+      ]
+    },
+    {
+      "id": "EV-04",
+      "path": "docs/architecture-2.0/adr-06-finalization/identity-registry-proposal.md",
+      "section_or_record": "Common rules L5-13; capability table L14-35; platform IDs L36-69; Provider IDs L71-82; record identity L84-91; failures L93-103; non-goals L105-107",
+      "line_refs": [
+        "5-107"
+      ],
+      "sha256": "1933342a0da17093fd1c96d8616f101fb08a3f741bd00d47032db103ba04a4b0",
+      "supports": "D2 platform/Provider/identity rules and erroneous capability table (historical)",
+      "used_by": [
+        "capability-mapping-correction.md",
+        "final-owner-decision-proposal.md",
+        "raw/source-mapping.json"
+      ]
+    },
+    {
+      "id": "EV-05",
+      "path": "docs/architecture-2.0/adr-06-finalization/compatibility-and-migration-policy.md",
+      "section_or_record": "Legacy boundary L5-31; opt-in L12-38; SourceDrift L39-47; migration L48-55; breaking changes L56-62; not decided L63-69",
+      "line_refs": [
+        "5-69"
+      ],
+      "sha256": "4d6bc3c2f277e5d8d3702f9f748e47a554080e9cd87b1a299a7cc9a7776c08ca",
+      "supports": "D3 dual-track compatibility, SourceDrift, Deprecated and migration policy",
+      "used_by": [
+        "final-owner-decision-proposal.md",
+        "schema-v1-final-decision.md"
+      ]
+    },
+    {
+      "id": "EV-06",
+      "path": "docs/architecture-2.0/adr-06-finalization/certification-matrix-schema-v1-proposal.md",
+      "section_or_record": "Grammar L7-20; columns L21-43; revision/identity L44-53; events L54-69; evidence L70-95; mapping L96-103; remaining conditions L104-115",
+      "line_refs": [
+        "7-115"
+      ],
+      "sha256": "0aca30827f93214a094730dce23ec47113437f349497520dd729bd6a0a2f536f",
+      "supports": "Schema v1 specification and lifecycle/evidence rules",
+      "used_by": [
+        "schema-v1-final-decision.md",
+        "raw/decision-matrix.json"
+      ]
+    },
+    {
+      "id": "EV-07",
+      "path": "docs/architecture-2.0/adr-06-finalization/c03-readiness-criteria.md",
+      "section_or_record": "Six conditions L5-17; additional blockers L18-25; minimum scope L26-36; not met/not authorized L37-41",
+      "line_refs": [
+        "5-41"
+      ],
+      "sha256": "edee51b054e21cdf1577fd93aa4cb2317ea6428c6a8d2e80f77b36ea2df04f0f",
+      "supports": "C-03 minimum entry gate and non-authorization",
+      "used_by": [
+        "c03-entry-gate.md",
+        "raw/decision-matrix.json"
+      ]
+    },
+    {
+      "id": "EV-08",
+      "path": "docs/architecture-2.0/adr-06-finalization/unresolved-decisions.md",
+      "section_or_record": "U-01 through U-17",
+      "line_refs": [
+        "1-43"
+      ],
+      "sha256": "222ed223286bf66bc83fcfcb497b8022481bf64b0df390c34cddb91c1ac988ce",
+      "supports": "Open OR-04 Owner decisions and operational conditions",
+      "used_by": [
+        "unresolved-items.md",
+        "raw/decision-matrix.json"
+      ]
+    },
+    {
+      "id": "EV-09",
+      "path": "docs/architecture-2.0/adr-06-finalization/raw/poc-evidence-reference.json",
+      "section_or_record": "POC-ADR06-A-01 historical evidence reference",
+      "line_refs": [
+        "1-113"
+      ],
+      "sha256": "83e8aa924e625e8712c687f521ea4554140d67fa9a156ab0c637eddd70b56e64",
+      "supports": "A01 17 fixtures/32 passing checks baseline",
+      "used_by": [
+        "README.md",
+        "schema-v1-final-decision.md"
+      ]
+    },
+    {
+      "id": "EV-10",
+      "path": "docs/architecture-2.0/poc-adr06-a-02/README.md",
+      "section_or_record": "POC-ADR06-A-02 scope and FEASIBLE WITH CONDITIONS",
+      "line_refs": [
+        "5-25"
+      ],
+      "sha256": "117f71c464b15279dfe5b6f6bc8bf448b0933149755b3f82c03b886bb306112f",
+      "supports": "A02 result baseline and non-production scope",
+      "used_by": [
+        "schema-v1-final-decision.md",
+        "README.md"
+      ]
+    },
+    {
+      "id": "EV-11",
+      "path": "docs/architecture-2.0/poc-adr06-a-02/final-recommendation.md",
+      "section_or_record": "A02 checks summary and conditions L7-50",
+      "line_refs": [
+        "7-50"
+      ],
+      "sha256": "142dec4f75db79a738543f51c1c96ca1b223a15997034540de7b33b64612d36a",
+      "supports": "129/130 checks, mapping failure, conditions and production gaps",
+      "used_by": [
+        "schema-v1-final-decision.md",
+        "capability-mapping-correction.md"
+      ]
+    },
+    {
+      "id": "EV-12",
+      "path": "docs/architecture-2.0/poc-adr06-a-02/platform-identity-validation.md",
+      "section_or_record": "Mapping table L22-42; failure L9; conclusion L54",
+      "line_refs": [
+        "9",
+        "22-42",
+        "54"
+      ],
+      "sha256": "4b6f28cabc01a99546f386667ade8857a54c96158c0e13e3824d09678cbcf838",
+      "supports": "Capability mapping mismatch and 0x0010 negative test; 14/15 platform checks",
+      "used_by": [
+        "capability-mapping-correction.md",
+        "final-owner-decision-proposal.md"
+      ]
+    },
+    {
+      "id": "EV-13",
+      "path": "docs/architecture-2.0/poc-adr06-a-02/schema-v1-validation.md",
+      "section_or_record": "A: 16-column/grammar checks",
+      "line_refs": [
+        "1-52"
+      ],
+      "sha256": "83047b1c6c52225452428c0f19833e52a8b7bd4c6361bcc27672b04599cd86a5",
+      "supports": "Schema grammar, columns, rejected rows and date checks",
+      "used_by": [
+        "schema-v1-final-decision.md"
+      ]
+    },
+    {
+      "id": "EV-14",
+      "path": "docs/architecture-2.0/poc-adr06-a-02/revision-event-validation.md",
+      "section_or_record": "B: revision and event checks",
+      "line_refs": [
+        "1-51"
+      ],
+      "sha256": "b2d234219864b9fa8b7ff92c2b2506ae1b79ebc0c33d819715d9b2511bd6dcf7",
+      "supports": "event_kind, revision continuity, duplicate/identity rules",
+      "used_by": [
+        "schema-v1-final-decision.md"
+      ]
+    },
+    {
+      "id": "EV-15",
+      "path": "docs/architecture-2.0/poc-adr06-a-02/evidence-integrity-validation.md",
+      "section_or_record": "C: evidence checks",
+      "line_refs": [
+        "1-65"
+      ],
+      "sha256": "8e8a4c8045f8a8a5885e232a944ebfb11ff040f8c38f4c025b8013f34038f9fe",
+      "supports": "evidence_reference, SHA-256 and fail-closed checks",
+      "used_by": [
+        "schema-v1-final-decision.md"
+      ]
+    },
+    {
+      "id": "EV-16",
+      "path": "docs/architecture-2.0/poc-adr06-a-02/deprecation-validation.md",
+      "section_or_record": "D: deprecation checks",
+      "line_refs": [
+        "1-25"
+      ],
+      "sha256": "d479013cab740945c1655c18063e666e92409fd9b49b3d8b56c87e83f95fcc31",
+      "supports": "tombstone/history/non-reactivation checks",
+      "used_by": [
+        "schema-v1-final-decision.md"
+      ]
+    },
+    {
+      "id": "EV-17",
+      "path": "docs/architecture-2.0/poc-adr06-a-02/c01-c02-compatibility-validation.md",
+      "section_or_record": "F: C-01/C-02 compatibility checks",
+      "line_refs": [
+        "1-58"
+      ],
+      "sha256": "ffbeb6e8d54d05f1c6d59d844ff4cb65cc8683b4fbc10052f7b7742a22b55b3f",
+      "supports": "unchanged C-01/C-02 semantics checks",
+      "used_by": [
+        "schema-v1-final-decision.md"
+      ]
+    },
+    {
+      "id": "EV-18",
+      "path": "crates/platform/floom-platform/src/capabilities.rs",
+      "section_or_record": "Type L58; constants L60,67,70,73,75,77,79,81",
+      "line_refs": [
+        "58",
+        "60-81"
+      ],
+      "sha256": "a546c4ca0693fa2bd74582cd57fd85bebf8dd076fbd707c5529bf857808a8314",
+      "supports": "Authoritative Capability type and named bitflag constants",
+      "used_by": [
+        "capability-mapping-correction.md",
+        "raw/source-mapping.json"
+      ]
+    },
+    {
+      "id": "EV-19",
+      "path": "crates/platform/floom-platform/src/certification.rs",
+      "section_or_record": "C-01/C-02 declarations L14-250",
+      "line_refs": [
+        "14-250"
+      ],
+      "sha256": "6acc455111ac3a0e3d24eac7f153009b86d7c5a86dd39afbc95a4a62fd8f6708",
+      "supports": "Existing fact model and query API; compatibility baseline",
+      "used_by": [
+        "final-owner-decision-proposal.md",
+        "schema-v1-final-decision.md"
+      ]
+    },
+    {
+      "id": "EV-20",
+      "path": "crates/platform/floom-platform/tests/certification.rs",
+      "section_or_record": "Existing C-01/C-02 tests",
+      "line_refs": [
+        "1-389"
+      ],
+      "sha256": "0297df7e48fc7c76a11066394ea6ebcbb2108d33b077aaf69676c3da0b7bc99b",
+      "supports": "Compatibility test baseline for C-02",
+      "used_by": [
+        "schema-v1-final-decision.md"
+      ]
+    },
+    {
+      "id": "EV-21",
+      "path": "crates/platform/floom-platform/src/lib.rs",
+      "section_or_record": "C-01/C-02 module wiring (pre-existing worktree)",
+      "line_refs": [
+        "1-140"
+      ],
+      "sha256": "ed26fa0017f1440934942400f397a873401be65a879462406bd608a5ec17f09e",
+      "supports": "Source baseline; not modified by OR-05",
+      "used_by": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "EV-22",
+      "path": "crates/app/floom/src/platform.rs",
+      "section_or_record": "PlatformBackend trait/selection L91-232; NoBackend L239; backends L443,532,630,694,768,1049,1233,1306",
+      "line_refs": [
+        "91-232",
+        "239-1306"
+      ],
+      "sha256": "3e1eb82e35dbf8e28354489dadbefe8697582d668b4d2f165c60b2d978d000af",
+      "supports": "Backend identity boundaries and compile-target selection",
+      "used_by": [
+        "final-owner-decision-proposal.md",
+        "raw/source-mapping.json"
+      ]
+    },
+    {
+      "id": "EV-23",
+      "path": "crates/app/floom/src/platform/ohos_winit.rs",
+      "section_or_record": "OhosWinitBackend L311; harmony-winit selection",
+      "line_refs": [
+        "311-334"
+      ],
+      "sha256": "ccc87ef920d78d230ca087fb23fd9a1ce4afce4243d1907b9bf966b0c6888751",
+      "supports": "OHOS winit backend explicit mapping source",
+      "used_by": [
+        "raw/source-mapping.json",
+        "final-owner-decision-proposal.md"
+      ]
+    },
+    {
+      "id": "EV-24",
+      "path": "crates/platform/floom-platform-desktop/src/winit_backend.rs",
+      "section_or_record": "WinitPlatform L267; PlatformId(3,1) L326",
+      "line_refs": [
+        "267-326"
+      ],
+      "sha256": "f81ded05089ffc10740469e965839f40e36e78f8f2d7ff2deedaf3f6df576143",
+      "supports": "Observed runtime numeric PlatformId (non-authoritative)",
+      "used_by": [
+        "raw/source-mapping.json"
+      ]
+    },
+    {
+      "id": "EV-25",
+      "path": "crates/platform/floom-platform-desktop/src/lib.rs",
+      "section_or_record": "DesktopPlatform PlatformId L217",
+      "line_refs": [
+        "217"
+      ],
+      "sha256": "80d85d191a6d48931cd0f84350117e16c8d69dd028fa725bdab74361e7837fc8",
+      "supports": "Observed runtime numeric PlatformId (non-authoritative)",
+      "used_by": [
+        "raw/source-mapping.json"
+      ]
+    },
+    {
+      "id": "EV-26",
+      "path": "crates/platform/floom-platform-android/src/android.rs",
+      "section_or_record": "Android PlatformId L231",
+      "line_refs": [
+        "231"
+      ],
+      "sha256": "7b0a7c4c43c4c84e5c0999078f398ebfcab69b30e364c02533b2709d4099f600",
+      "supports": "Observed runtime numeric PlatformId (non-authoritative)",
+      "used_by": [
+        "raw/source-mapping.json"
+      ]
+    },
+    {
+      "id": "EV-27",
+      "path": "crates/platform/floom-platform-ios/src/lib.rs",
+      "section_or_record": "IOS_PLATFORM_ID L109",
+      "line_refs": [
+        "109"
+      ],
+      "sha256": "4ab9f5cce243f436f82c504b51d1046d2c11dd658fcefab15cad9bbacd2a7b70",
+      "supports": "Observed runtime numeric PlatformId (non-authoritative)",
+      "used_by": [
+        "raw/source-mapping.json"
+      ]
+    },
+    {
+      "id": "EV-28",
+      "path": "crates/platform/floom-platform-harmony/src/lib.rs",
+      "section_or_record": "HARMONY_PLATFORM_ID L44",
+      "line_refs": [
+        "44"
+      ],
+      "sha256": "5a04ee893e368b8872370c9bad94ef40a786f87a69b72f47ecb8ced0eed5996b",
+      "supports": "Observed runtime numeric PlatformId (non-authoritative)",
+      "used_by": [
+        "raw/source-mapping.json"
+      ]
+    },
+    {
+      "id": "EV-29",
+      "path": "crates/platform/floom-platform-web/src/lib.rs",
+      "section_or_record": "Web PlatformId L75",
+      "line_refs": [
+        "75"
+      ],
+      "sha256": "9e4d493c5908123469101713b7e5a6d187e139e8f6631e288e9b1daf8207253a",
+      "supports": "Observed runtime numeric PlatformId (non-authoritative)",
+      "used_by": [
+        "raw/source-mapping.json"
+      ]
+    },
+    {
+      "id": "EV-30",
+      "path": "crates/platform/floom-platform-embedded/src/lib.rs",
+      "section_or_record": "EMBEDDED_PLATFORM_ID L41",
+      "line_refs": [
+        "41"
+      ],
+      "sha256": "2ed95029f2654664280e794d060f02c4aa4f1921248439e6470e00d3608de4f7",
+      "supports": "Observed runtime numeric PlatformId (non-authoritative)",
+      "used_by": [
+        "raw/source-mapping.json"
+      ]
+    },
+    {
+      "id": "EV-31",
+      "path": "crates/platform/floom-platform-tui/src/lib.rs",
+      "section_or_record": "Tui PlatformId L60",
+      "line_refs": [
+        "60"
+      ],
+      "sha256": "f8c0037c81ac61894c2cf476bdbc81f2dad69cf6d04bc8437b01b53ef0d13e20",
+      "supports": "Observed runtime numeric PlatformId (non-authoritative)",
+      "used_by": [
+        "raw/source-mapping.json"
+      ]
+    }
+  ]
+}

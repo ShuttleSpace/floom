@@ -1,0 +1,7 @@
+attempt=4
+command=cargo audit update-db --db /tmp/floom-ec01-cargo-audit-0.23.0/cargo-home/advisory-db
+cwd=/tmp/floom-ec01-cargo-audit-0.23.0/work
+CARGO_HOME=/tmp/floom-ec01-cargo-audit-0.23.0/cargo-home
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/2
+started_at_utc=2026-12-31T12:41:00Z
+ended_at_utc=2026-12-31T12:41:32Z

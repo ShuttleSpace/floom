@@ -1,0 +1,177 @@
+{
+  "schema_version": "1.0",
+  "task": "GAP-21 / EC-06 evidence discrepancy reconciliation",
+  "reconciliation_date": "2027-01-01",
+  "repository": {
+    "branch": "main",
+    "head": "4bec0234eecf9409fd9121a37de61336c275375e",
+    "baseline_reference": "docs/architecture-2.0/gap-21-d01-supply-chain-coverage-baseline.md",
+    "tracked_changes": [],
+    "pre_existing_untracked_evidence_dirs": [
+      "docs/architecture-2.0/gap-21-d03/",
+      "docs/architecture-2.0/gap-21-d04/",
+      "docs/architecture-2.0/gap-21-ec-01/",
+      "docs/architecture-2.0/gap-21-ec-02/",
+      "docs/architecture-2.0/gap-21-ec-03/",
+      "docs/architecture-2.0/gap-21-ec-04/",
+      "docs/architecture-2.0/gap-21-ec-05/"
+    ],
+    "ec06_created_dir": "docs/architecture-2.0/gap-21-ec-06/",
+    "no_git_mutation_performed": true
+  },
+  "input_evidence": {
+    "complete_and_readable": true,
+    "missing_inputs": [],
+    "file_counts": {
+      "docs/architecture-2.0/gap-21-d01-supply-chain-coverage-baseline.md": 1,
+      "docs/architecture-2.0/gap-21-d02-supply-chain-risk-classification.md": 1,
+      "docs/architecture-2.0/gap-21-d02-owner-decision-record.md": 1,
+      "docs/architecture-2.0/gap-21-d03": 58,
+      "docs/architecture-2.0/gap-21-d04": 7,
+      "docs/architecture-2.0/gap-21-ec-01": 85,
+      "docs/architecture-2.0/gap-21-ec-02": 52,
+      "docs/architecture-2.0/gap-21-ec-03": 17,
+      "docs/architecture-2.0/gap-21-ec-04": 17,
+      "docs/architecture-2.0/gap-21-ec-05": 13
+    },
+    "total_files": 252
+  },
+  "controlled_baseline": {
+    "workspaces": [
+      {
+        "name": "Root",
+        "path": ".",
+        "members": 51,
+        "lock": "Cargo.lock"
+      },
+      {
+        "name": "floom-ui",
+        "path": "crates/ecosystem/floom-ui",
+        "members": 9,
+        "lock": "crates/ecosystem/floom-ui/Cargo.lock"
+      },
+      {
+        "name": "floom-editor",
+        "path": "crates/ecosystem/floom-editor",
+        "members": 4,
+        "lock": "crates/ecosystem/floom-editor/Cargo.lock"
+      },
+      {
+        "name": "floom-plugins",
+        "path": "crates/ecosystem/plugins",
+        "members": 22,
+        "lock": "crates/ecosystem/plugins/Cargo.lock"
+      }
+    ],
+    "workspace_members_total": 86,
+    "controlled_lockfiles_total": 4,
+    "vendor_packages_current": {
+      "floem-winit": 12,
+      "floom-winit-ohos": 1,
+      "total": 13
+    },
+    "vendor_packages_d01_phase1": {
+      "total": 13,
+      "split": "11+1 vs current 12+1; scope/counting difference"
+    },
+    "plugin_build_chains": 22,
+    "extra_workspace_declarations": 25,
+    "total_workspace_declarations_note": "4 controlled + 25 extra = 29 declared [workspace] sections; extra=22 plugin examples + 1 vendor internal + 2 demo scaffolds",
+    "lockfiles": [
+      {
+        "path": "Cargo.lock",
+        "sha256": "5516705366e67feec6f71ec7e803822fa80fe3dd50d0f07a6ec182704825654d",
+        "entries": 498
+      },
+      {
+        "path": "crates/ecosystem/floom-ui/Cargo.lock",
+        "sha256": "4f7657087a29dc38ef0d60119cbcedd966abbad2c05eb5a68502f02fe7cafe26",
+        "entries": 133
+      },
+      {
+        "path": "crates/ecosystem/floom-editor/Cargo.lock",
+        "sha256": "edb0f50d21a6b6328b07350fc19584cf69f26fd5886edb65086af391d0ab0afd",
+        "entries": 378
+      },
+      {
+        "path": "crates/ecosystem/plugins/Cargo.lock",
+        "sha256": "1730aa9fef1943b607e01afb78c7fe105b76cf4a5ce2cc525f8ec2a9baae57e5",
+        "entries": 271
+      }
+    ],
+    "lock_hashes_unchanged_across_stages": true
+  },
+  "phase_baselines": [
+    {
+      "stage": "D-01",
+      "head": "de00215663f159532108c385157f658c8869d0b0",
+      "status": "APPROVED — OPTION A",
+      "note": "baseline record; lock hashes same as current"
+    },
+    {
+      "stage": "D-02",
+      "head": "78b9407fbcdf638da7ee88efe22b317c3e9d7dcc",
+      "status": "APPROVED 2026-12-31",
+      "note": "classification policy + owner decision record"
+    },
+    {
+      "stage": "D-03",
+      "head": "4bec0234eecf9409fd9121a37de61336c275375e",
+      "status": "COMPLETED / PARTIALLY VERIFIED",
+      "note": "20 Unknown/PX findings"
+    },
+    {
+      "stage": "D-04",
+      "head": "4bec0234eecf9409fd9121a37de61336c275375e",
+      "status": "COMPLETED / PENDING OWNER REVIEW",
+      "note": "OD-01 pending"
+    },
+    {
+      "stage": "EC-01",
+      "head": "4bec0234eecf9409fd9121a37de61336c275375e",
+      "status": "initial BLOCKED/NOT VERIFIED; continuation-01 PARTIALLY VERIFIED",
+      "note": "cargo-audit 0.23.0 drift; 8 vulnerability hits"
+    },
+    {
+      "stage": "EC-02",
+      "head": "4bec0234eecf9409fd9121a37de61336c275375e",
+      "status": "COMPLETED / PARTIALLY VERIFIED",
+      "note": "License Compliance NOT VERIFIED"
+    },
+    {
+      "stage": "EC-03",
+      "head": "4bec0234eecf9409fd9121a37de61336c275375e",
+      "status": "COMPLETED / PARTIALLY VERIFIED",
+      "note": "9 source integrity findings"
+    },
+    {
+      "stage": "EC-04",
+      "head": "4bec0234eecf9409fd9121a37de61336c275375e",
+      "status": "COMPLETED / PARTIALLY VERIFIED",
+      "note": "5 build findings; host checks only"
+    },
+    {
+      "stage": "EC-05",
+      "head": "4bec0234eecf9409fd9121a37de61336c275375e",
+      "status": "COMPLETED / PARTIALLY VERIFIED",
+      "note": "6 duplicate/context findings"
+    }
+  ],
+  "governance_status": {
+    "gap_21": "OPEN",
+    "technical_coverage": "NOT VERIFIED",
+    "remediation": "NOT AUTHORIZED",
+    "poC_sup_01": "NOT AUTHORIZED",
+    "owner_review_required": [
+      "OD-01",
+      "OD-02",
+      "OD-03",
+      "OD-04",
+      "OD-05",
+      "OD-06",
+      "OD-07"
+    ],
+    "confirmed_risk_acceptance_records": 0,
+    "risk_dimensions_closable_from_existing_evidence": []
+  }
+}

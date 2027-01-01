@@ -1,0 +1,1 @@
+command=cargo deny --manifest-path /Users/humphrey/Project/Rust/floom/floom/Cargo.toml --workspace --locked --config /Users/humphrey/Project/Rust/floom/floom/deny.toml  check licenses

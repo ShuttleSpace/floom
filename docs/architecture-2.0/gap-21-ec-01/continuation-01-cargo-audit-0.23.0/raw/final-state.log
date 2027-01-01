@@ -1,0 +1,19 @@
+checked_at_utc=2026-12-31T12:51:43Z
+branch=main
+head=4bec0234eecf9409fd9121a37de61336c275375e
+--- tracked_changes ---
+--- untracked_after_cleanup ---
+?? docs/architecture-2.0/gap-21-d03/
+?? docs/architecture-2.0/gap-21-d04/
+?? docs/architecture-2.0/gap-21-ec-01/
+--- lockfile_sha256_after ---
+5516705366e67feec6f71ec7e803822fa80fe3dd50d0f07a6ec182704825654d  /Users/humphrey/Project/Rust/floom/floom/Cargo.lock
+4f7657087a29dc38ef0d60119cbcedd966abbad2c05eb5a68502f02fe7cafe26  /Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-ui/Cargo.lock
+edb0f50d21a6b6328b07350fc19584cf69f26fd5886edb65086af391d0ab0afd  /Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/Cargo.lock
+1730aa9fef1943b607e01afb78c7fe105b76cf4a5ce2cc525f8ec2a9baae57e5  /Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/Cargo.lock
+--- temp_removed ---
+YES: /tmp/floom-ec01-cargo-audit-0.23.0 removed
+--- raw_evidence_count ---
+67
+--- git_diff_check ---
+exit=0

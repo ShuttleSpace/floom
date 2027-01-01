@@ -1,0 +1,20 @@
+{
+  "unique_registry_packages": 688,
+  "per_workspace_lock_packages": {
+    "root": 425,
+    "ui": 104,
+    "editor": 337,
+    "plugins": 230
+  },
+  "cache_archives_present": 688,
+  "cache_archives_sha256_match_lock": 688,
+  "unique_crate_names_index_queried": 442,
+  "unique_crate_versions_checked_against_official_index": 688,
+  "official_index_ok_versions": 688,
+  "official_index_bad": [],
+  "official_index_errors": [],
+  "cache_root_observed": "~/.cargo/registry/cache/rsproxy.cn-e3de039b2554c837",
+  "official_index_base": "https://index.crates.io/",
+  "method": "Compared each locked package checksum with the local cargo cache .crate archive SHA-256 and with the official crates.io sparse-index checksum for the same name/version.",
+  "evidence_recorded_at_utc": "2026-12-31T15:49:02Z"
+}

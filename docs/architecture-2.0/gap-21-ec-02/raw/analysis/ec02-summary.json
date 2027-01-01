@@ -1,0 +1,973 @@
+{
+  "editor": {
+    "all_features_added": [],
+    "all_features_removed": [],
+    "compound_package_counts": {
+      "AND_or_group": 3,
+      "OR_or_slash": 246,
+      "WITH": 2
+    },
+    "expression_counts": {
+      "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
+      "0BSD OR MIT OR Apache-2.0": 1,
+      "Apache-2.0": 21,
+      "Apache-2.0 AND MIT": 2,
+      "Apache-2.0 OR MIT": 29,
+      "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT": 2,
+      "Apache-2.0/MIT": 3,
+      "BSD-2-Clause": 1,
+      "BSD-2-Clause OR Apache-2.0 OR MIT": 2,
+      "BSD-3-Clause": 2,
+      "BSD-3-Clause OR Apache-2.0": 2,
+      "BSD-3-Clause OR MIT OR Apache-2.0": 2,
+      "CC0-1.0": 1,
+      "ISC": 1,
+      "MIT": 91,
+      "MIT OR Apache-2.0": 170,
+      "MIT OR Apache-2.0 OR LGPL-2.1-or-later": 1,
+      "MIT OR Apache-2.0 OR Zlib": 6,
+      "MIT OR Zlib OR Apache-2.0": 2,
+      "MIT/Apache-2.0": 11,
+      "Unicode-3.0": 9,
+      "Unlicense OR MIT": 5,
+      "Zlib": 4,
+      "Zlib OR Apache-2.0 OR MIT": 9
+    },
+    "extra_all_features_entries": [],
+    "license_file_stats": {
+      "package_local_missing": 74,
+      "package_local_present": 304,
+      "path_or_git_no_local_with_repo_root": 29
+    },
+    "license_ids_seen": [
+      "0BSD",
+      "Apache-2.0",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "CC0-1.0",
+      "ISC",
+      "LGPL-2.1-or-later",
+      "LLVM-exception",
+      "MIT",
+      "Unicode-3.0",
+      "Unlicense",
+      "Zlib"
+    ],
+    "list_all": {
+      "expression_counts": {
+        "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
+        "0BSD OR MIT OR Apache-2.0": 1,
+        "Apache-2.0": 19,
+        "Apache-2.0 AND MIT": 2,
+        "Apache-2.0 OR MIT": 24,
+        "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT": 2,
+        "Apache-2.0/MIT": 3,
+        "BSD-2-Clause": 1,
+        "BSD-2-Clause OR Apache-2.0 OR MIT": 2,
+        "BSD-3-Clause": 2,
+        "BSD-3-Clause OR Apache-2.0": 2,
+        "BSD-3-Clause OR MIT OR Apache-2.0": 2,
+        "CC0-1.0": 1,
+        "ISC": 1,
+        "MIT": 78,
+        "MIT OR Apache-2.0": 150,
+        "MIT OR Apache-2.0 OR Zlib": 6,
+        "MIT OR Zlib OR Apache-2.0": 2,
+        "MIT/Apache-2.0": 10,
+        "Unicode-3.0": 8,
+        "Unlicense OR MIT": 3,
+        "Zlib": 3,
+        "Zlib OR Apache-2.0 OR MIT": 9
+      },
+      "matched_metadata_count": 332,
+      "package_count_raw": 332,
+      "package_local_license_file_missing": 68,
+      "package_local_license_file_present": 264,
+      "source_counts": {
+        "path": 39,
+        "registry": 293
+      },
+      "spdx_package_classes": {
+        "SPDX_INVALID": 13,
+        "SPDX_VALID": 319
+      },
+      "unique_expression_count": 23,
+      "unmatched_keys": []
+    },
+    "list_default": {
+      "expression_counts": {
+        "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
+        "0BSD OR MIT OR Apache-2.0": 1,
+        "Apache-2.0": 19,
+        "Apache-2.0 AND MIT": 2,
+        "Apache-2.0 OR MIT": 24,
+        "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT": 2,
+        "Apache-2.0/MIT": 3,
+        "BSD-2-Clause": 1,
+        "BSD-2-Clause OR Apache-2.0 OR MIT": 2,
+        "BSD-3-Clause": 2,
+        "BSD-3-Clause OR Apache-2.0": 2,
+        "BSD-3-Clause OR MIT OR Apache-2.0": 2,
+        "CC0-1.0": 1,
+        "ISC": 1,
+        "MIT": 78,
+        "MIT OR Apache-2.0": 150,
+        "MIT OR Apache-2.0 OR Zlib": 6,
+        "MIT OR Zlib OR Apache-2.0": 2,
+        "MIT/Apache-2.0": 10,
+        "Unicode-3.0": 8,
+        "Unlicense OR MIT": 3,
+        "Zlib": 3,
+        "Zlib OR Apache-2.0 OR MIT": 9
+      },
+      "matched_metadata_count": 332,
+      "package_count_raw": 332,
+      "package_local_license_file_missing": 68,
+      "package_local_license_file_present": 264,
+      "source_counts": {
+        "path": 39,
+        "registry": 293
+      },
+      "spdx_package_classes": {
+        "SPDX_INVALID": 13,
+        "SPDX_VALID": 319
+      },
+      "unique_expression_count": 23,
+      "unmatched_keys": []
+    },
+    "metadata_package_count": 378,
+    "package_local_missing_by_source": {
+      "path": 29,
+      "registry": 45
+    },
+    "package_local_missing_examples": {
+      "path": [
+        "editor 0.1.0",
+        "floom 0.2.0",
+        "floom-accessibility 0.2.0",
+        "floom-animation 0.2.0",
+        "floom-app 0.2.0",
+        "floom-core 0.2.0",
+        "floom-dsl 0.2.0",
+        "floom-editor 0.1.0"
+      ],
+      "registry": [
+        "accesskit 0.24.1",
+        "accesskit_consumer 0.38.0",
+        "accesskit_macos 0.26.3",
+        "accesskit_windows 0.34.0",
+        "block 0.1.6",
+        "block2 0.5.1",
+        "block2 0.6.2",
+        "dispatch2 0.3.1"
+      ]
+    },
+    "slash_expressions": {
+      "Apache-2.0/MIT": [
+        [
+          "bytecount",
+          "0.6.9",
+          "registry"
+        ],
+        [
+          "pollster",
+          "0.4.0",
+          "registry"
+        ],
+        [
+          "rustc-hash",
+          "1.1.0",
+          "registry"
+        ]
+      ],
+      "MIT/Apache-2.0": [
+        [
+          "bitflags",
+          "1.3.2",
+          "registry"
+        ],
+        [
+          "downcast-rs",
+          "1.2.1",
+          "registry"
+        ],
+        [
+          "foreign-types",
+          "0.5.0",
+          "registry"
+        ],
+        [
+          "foreign-types-macros",
+          "0.2.4",
+          "registry"
+        ],
+        [
+          "foreign-types-shared",
+          "0.3.1",
+          "registry"
+        ],
+        [
+          "guillotiere",
+          "0.6.2",
+          "registry"
+        ],
+        [
+          "khronos-egl",
+          "6.0.0",
+          "registry"
+        ],
+        [
+          "plain",
+          "0.2.3",
+          "registry"
+        ],
+        [
+          "scoped-tls",
+          "1.0.1",
+          "registry"
+        ],
+        [
+          "svg_fmt",
+          "0.4.5",
+          "registry"
+        ],
+        [
+          "version_check",
+          "0.9.5",
+          "registry"
+        ]
+      ]
+    },
+    "source_counts": {
+      "path": 41,
+      "registry": 337
+    },
+    "spdx_package_classes": {
+      "SPDX_INVALID": 14,
+      "SPDX_VALID": 364
+    },
+    "spdx_unique_expression_classes": {
+      "SPDX_INVALID": 2,
+      "SPDX_VALID": 22
+    },
+    "unique_expression_count": 24,
+    "workspace_dir": "crates/ecosystem/floom-editor",
+    "workspace_manifest": "crates/ecosystem/floom-editor/Cargo.toml",
+    "workspace_member_count": 4,
+    "workspace_root_license_files": []
+  },
+  "plugins": {
+    "all_features_added": [],
+    "all_features_removed": [],
+    "compound_package_counts": {
+      "AND_or_group": 2,
+      "OR_or_slash": 168,
+      "WITH": 5
+    },
+    "expression_counts": {
+      "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
+      "Apache-2.0": 15,
+      "Apache-2.0 AND MIT": 1,
+      "Apache-2.0 OR MIT": 25,
+      "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT": 5,
+      "Apache-2.0/MIT": 1,
+      "BSD-2-Clause": 1,
+      "BSD-2-Clause OR Apache-2.0 OR MIT": 2,
+      "BSD-3-Clause": 2,
+      "BSD-3-Clause OR MIT OR Apache-2.0": 2,
+      "ISC": 1,
+      "MIT": 82,
+      "MIT OR Apache-2.0": 109,
+      "MIT OR Apache-2.0 OR LGPL-2.1-or-later": 2,
+      "MIT OR Apache-2.0 OR Zlib": 3,
+      "MIT OR BSD-3-Clause": 1,
+      "MIT/Apache-2.0": 4,
+      "MPL-2.0": 1,
+      "Unlicense OR MIT": 3,
+      "Unlicense/MIT": 2,
+      "Zlib OR Apache-2.0 OR MIT": 8
+    },
+    "extra_all_features_entries": [],
+    "license_file_stats": {
+      "package_local_missing": 48,
+      "package_local_present": 223,
+      "path_or_git_no_local_with_repo_root": 29
+    },
+    "license_ids_seen": [
+      "Apache-2.0",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "ISC",
+      "LGPL-2.1-or-later",
+      "LLVM-exception",
+      "MIT",
+      "MPL-2.0",
+      "Unicode-3.0",
+      "Unlicense",
+      "Zlib"
+    ],
+    "list_all": {
+      "expression_counts": {
+        "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
+        "Apache-2.0": 13,
+        "Apache-2.0 AND MIT": 1,
+        "Apache-2.0 OR MIT": 23,
+        "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT": 2,
+        "Apache-2.0/MIT": 1,
+        "BSD-2-Clause": 1,
+        "BSD-2-Clause OR Apache-2.0 OR MIT": 1,
+        "BSD-3-Clause": 2,
+        "BSD-3-Clause OR MIT OR Apache-2.0": 2,
+        "ISC": 1,
+        "MIT": 76,
+        "MIT OR Apache-2.0": 90,
+        "MIT OR Apache-2.0 OR Zlib": 3,
+        "MIT OR BSD-3-Clause": 1,
+        "MIT/Apache-2.0": 3,
+        "MPL-2.0": 1,
+        "Unlicense OR MIT": 3,
+        "Unlicense/MIT": 2,
+        "Zlib OR Apache-2.0 OR MIT": 8
+      },
+      "matched_metadata_count": 235,
+      "package_count_raw": 235,
+      "package_local_license_file_missing": 46,
+      "package_local_license_file_present": 189,
+      "source_counts": {
+        "git": 10,
+        "path": 29,
+        "registry": 196
+      },
+      "spdx_package_classes": {
+        "SPDX_INVALID": 6,
+        "SPDX_VALID": 229
+      },
+      "unique_expression_count": 20,
+      "unmatched_keys": []
+    },
+    "list_default": {
+      "expression_counts": {
+        "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
+        "Apache-2.0": 13,
+        "Apache-2.0 AND MIT": 1,
+        "Apache-2.0 OR MIT": 23,
+        "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT": 2,
+        "Apache-2.0/MIT": 1,
+        "BSD-2-Clause": 1,
+        "BSD-2-Clause OR Apache-2.0 OR MIT": 1,
+        "BSD-3-Clause": 2,
+        "BSD-3-Clause OR MIT OR Apache-2.0": 2,
+        "ISC": 1,
+        "MIT": 76,
+        "MIT OR Apache-2.0": 90,
+        "MIT OR Apache-2.0 OR Zlib": 3,
+        "MIT OR BSD-3-Clause": 1,
+        "MIT/Apache-2.0": 3,
+        "MPL-2.0": 1,
+        "Unlicense OR MIT": 3,
+        "Unlicense/MIT": 2,
+        "Zlib OR Apache-2.0 OR MIT": 8
+      },
+      "matched_metadata_count": 235,
+      "package_count_raw": 235,
+      "package_local_license_file_missing": 46,
+      "package_local_license_file_present": 189,
+      "source_counts": {
+        "git": 10,
+        "path": 29,
+        "registry": 196
+      },
+      "spdx_package_classes": {
+        "SPDX_INVALID": 6,
+        "SPDX_VALID": 229
+      },
+      "unique_expression_count": 20,
+      "unmatched_keys": []
+    },
+    "metadata_package_count": 271,
+    "package_local_missing_by_source": {
+      "path": 29,
+      "registry": 19
+    },
+    "package_local_missing_examples": {
+      "path": [
+        "floom-accessibility 0.2.0",
+        "floom-native 0.2.0",
+        "floom-native-ffi 0.2.0",
+        "floom-platform 0.2.0",
+        "floom-platform-android 0.2.0",
+        "floom-plugin-background-work 0.2.0",
+        "floom-plugin-battery 0.2.0",
+        "floom-plugin-camera 0.2.0"
+      ],
+      "registry": [
+        "block2 0.6.2",
+        "dispatch2 0.3.1",
+        "jni 0.22.4",
+        "jni-macros 0.22.4",
+        "jni-sys-macros 0.4.1",
+        "ndk 0.9.0",
+        "ndk-context 0.1.1",
+        "ndk-sys 0.6.0+11769913"
+      ]
+    },
+    "slash_expressions": {
+      "Apache-2.0/MIT": [
+        [
+          "flume",
+          "0.12.0",
+          "registry"
+        ]
+      ],
+      "MIT/Apache-2.0": [
+        [
+          "downcast-rs",
+          "1.2.1",
+          "registry"
+        ],
+        [
+          "plain",
+          "0.2.3",
+          "registry"
+        ],
+        [
+          "scoped-tls",
+          "1.0.1",
+          "registry"
+        ],
+        [
+          "version_check",
+          "0.9.5",
+          "registry"
+        ]
+      ],
+      "Unlicense/MIT": [
+        [
+          "same-file",
+          "1.0.6",
+          "registry"
+        ],
+        [
+          "walkdir",
+          "2.5.0",
+          "registry"
+        ]
+      ]
+    },
+    "source_counts": {
+      "git": 12,
+      "path": 29,
+      "registry": 230
+    },
+    "spdx_package_classes": {
+      "SPDX_INVALID": 7,
+      "SPDX_VALID": 264
+    },
+    "spdx_unique_expression_classes": {
+      "SPDX_INVALID": 3,
+      "SPDX_VALID": 18
+    },
+    "unique_expression_count": 21,
+    "workspace_dir": "crates/ecosystem/plugins",
+    "workspace_manifest": "crates/ecosystem/plugins/Cargo.toml",
+    "workspace_member_count": 22,
+    "workspace_root_license_files": []
+  },
+  "root": {
+    "all_features_added": [
+      "floom-winit-ohos 0.4.11"
+    ],
+    "all_features_removed": [],
+    "compound_package_counts": {
+      "AND_or_group": 4,
+      "OR_or_slash": 294,
+      "WITH": 5
+    },
+    "expression_counts": {
+      "(MIT OR Apache-2.0) AND Unicode-3.0": 2,
+      "0BSD OR MIT OR Apache-2.0": 1,
+      "Apache-2.0": 38,
+      "Apache-2.0 AND MIT": 2,
+      "Apache-2.0 OR BSL-1.0": 1,
+      "Apache-2.0 OR MIT": 36,
+      "Apache-2.0 WITH LLVM-exception": 1,
+      "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT": 4,
+      "Apache-2.0/MIT": 4,
+      "BSD-2-Clause": 1,
+      "BSD-2-Clause OR Apache-2.0 OR MIT": 2,
+      "BSD-3-Clause": 2,
+      "BSD-3-Clause OR Apache-2.0": 2,
+      "BSD-3-Clause OR MIT OR Apache-2.0": 2,
+      "CC0-1.0": 1,
+      "ISC": 1,
+      "MIT": 136,
+      "MIT OR Apache-2.0": 197,
+      "MIT OR Apache-2.0 OR LGPL-2.1-or-later": 1,
+      "MIT OR Apache-2.0 OR Zlib": 6,
+      "MIT OR Zlib OR Apache-2.0": 1,
+      "MIT/Apache-2.0": 19,
+      "Unicode-3.0": 18,
+      "Unlicense OR MIT": 5,
+      "Unlicense/MIT": 2,
+      "Zlib": 3,
+      "Zlib OR Apache-2.0 OR MIT": 9
+    },
+    "extra_all_features_entries": [
+      {
+        "cargo_deny_list_licenses_default": null,
+        "in_all_features_list_graph": true,
+        "in_default_list_graph": false,
+        "in_metadata": false,
+        "license_expression": "Apache-2.0",
+        "license_file_declared": null,
+        "license_file_package_dir_present": true,
+        "license_files_package_dir": [
+          "LICENSE",
+          "NOTICE.md"
+        ],
+        "name": "floom-winit-ohos",
+        "package_dir": "crates/vendor/floom-winit-ohos",
+        "repo_level_license_files": [
+          "LICENSE",
+          "LICENSES/MIT.txt"
+        ],
+        "source": null,
+        "source_type": "path",
+        "version": "0.4.11"
+      }
+    ],
+    "license_file_stats": {
+      "package_local_missing": 119,
+      "package_local_present": 378,
+      "path_or_git_no_local_with_repo_root": 59
+    },
+    "license_ids_seen": [
+      "0BSD",
+      "Apache-2.0",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "BSL-1.0",
+      "CC0-1.0",
+      "ISC",
+      "LGPL-2.1-or-later",
+      "LLVM-exception",
+      "MIT",
+      "Unicode-3.0",
+      "Unlicense",
+      "Zlib"
+    ],
+    "list_all": {
+      "expression_counts": {
+        "(MIT OR Apache-2.0) AND Unicode-3.0": 2,
+        "0BSD OR MIT OR Apache-2.0": 1,
+        "Apache-2.0": 34,
+        "Apache-2.0 AND MIT": 2,
+        "Apache-2.0 OR BSL-1.0": 1,
+        "Apache-2.0 OR MIT": 28,
+        "Apache-2.0 WITH LLVM-exception": 1,
+        "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT": 2,
+        "Apache-2.0/MIT": 4,
+        "BSD-2-Clause": 1,
+        "BSD-2-Clause OR Apache-2.0 OR MIT": 2,
+        "BSD-3-Clause": 2,
+        "BSD-3-Clause OR Apache-2.0": 2,
+        "BSD-3-Clause OR MIT OR Apache-2.0": 2,
+        "CC0-1.0": 1,
+        "ISC": 1,
+        "MIT": 121,
+        "MIT OR Apache-2.0": 160,
+        "MIT OR Apache-2.0 OR Zlib": 6,
+        "MIT OR Zlib OR Apache-2.0": 1,
+        "MIT/Apache-2.0": 14,
+        "Unicode-3.0": 18,
+        "Unlicense OR MIT": 4,
+        "Unlicense/MIT": 2,
+        "Zlib": 3,
+        "Zlib OR Apache-2.0 OR MIT": 9
+      },
+      "matched_metadata_count": 424,
+      "package_count_raw": 424,
+      "package_local_license_file_missing": 110,
+      "package_local_license_file_present": 314,
+      "source_counts": {
+        "path": 71,
+        "registry": 353
+      },
+      "spdx_package_classes": {
+        "SPDX_INVALID": 20,
+        "SPDX_VALID": 404
+      },
+      "unique_expression_count": 26,
+      "unmatched_keys": [
+        "floom-winit-ohos 0.4.11 path+file:///Users/humphrey/Project/Rust/floom/floom/crates/vendor/floom-winit-ohos"
+      ]
+    },
+    "list_default": {
+      "expression_counts": {
+        "(MIT OR Apache-2.0) AND Unicode-3.0": 2,
+        "0BSD OR MIT OR Apache-2.0": 1,
+        "Apache-2.0": 33,
+        "Apache-2.0 AND MIT": 2,
+        "Apache-2.0 OR BSL-1.0": 1,
+        "Apache-2.0 OR MIT": 28,
+        "Apache-2.0 WITH LLVM-exception": 1,
+        "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT": 2,
+        "Apache-2.0/MIT": 4,
+        "BSD-2-Clause": 1,
+        "BSD-2-Clause OR Apache-2.0 OR MIT": 2,
+        "BSD-3-Clause": 2,
+        "BSD-3-Clause OR Apache-2.0": 2,
+        "BSD-3-Clause OR MIT OR Apache-2.0": 2,
+        "CC0-1.0": 1,
+        "ISC": 1,
+        "MIT": 121,
+        "MIT OR Apache-2.0": 160,
+        "MIT OR Apache-2.0 OR Zlib": 6,
+        "MIT OR Zlib OR Apache-2.0": 1,
+        "MIT/Apache-2.0": 14,
+        "Unicode-3.0": 18,
+        "Unlicense OR MIT": 4,
+        "Unlicense/MIT": 2,
+        "Zlib": 3,
+        "Zlib OR Apache-2.0 OR MIT": 9
+      },
+      "matched_metadata_count": 423,
+      "package_count_raw": 423,
+      "package_local_license_file_missing": 110,
+      "package_local_license_file_present": 313,
+      "source_counts": {
+        "path": 70,
+        "registry": 353
+      },
+      "spdx_package_classes": {
+        "SPDX_INVALID": 20,
+        "SPDX_VALID": 403
+      },
+      "unique_expression_count": 26,
+      "unmatched_keys": []
+    },
+    "metadata_package_count": 497,
+    "package_local_missing_by_source": {
+      "path": 59,
+      "registry": 60
+    },
+    "package_local_missing_examples": {
+      "path": [
+        "floom 0.2.0",
+        "floom-accessibility 0.2.0",
+        "floom-accuracy 0.2.0",
+        "floom-android-example 0.1.0",
+        "floom-animation 0.2.0",
+        "floom-app 0.2.0",
+        "floom-cli 0.2.0",
+        "floom-core 0.2.0"
+      ],
+      "registry": [
+        "accesskit 0.24.1",
+        "accesskit_consumer 0.38.0",
+        "accesskit_macos 0.26.3",
+        "accesskit_windows 0.34.0",
+        "anes 0.1.6",
+        "ast_node 6.1.0",
+        "better_scoped_tls 1.0.1",
+        "block 0.1.6"
+      ]
+    },
+    "slash_expressions": {
+      "Apache-2.0/MIT": [
+        [
+          "bytecount",
+          "0.6.9",
+          "registry"
+        ],
+        [
+          "cesu8",
+          "1.1.0",
+          "registry"
+        ],
+        [
+          "pollster",
+          "0.4.0",
+          "registry"
+        ],
+        [
+          "rustc-hash",
+          "1.1.0",
+          "registry"
+        ]
+      ],
+      "MIT/Apache-2.0": [
+        [
+          "android_system_properties",
+          "0.1.5",
+          "registry"
+        ],
+        [
+          "bitflags",
+          "1.3.2",
+          "registry"
+        ],
+        [
+          "downcast-rs",
+          "1.2.1",
+          "registry"
+        ],
+        [
+          "foreign-types",
+          "0.5.0",
+          "registry"
+        ],
+        [
+          "foreign-types-macros",
+          "0.2.3",
+          "registry"
+        ],
+        [
+          "foreign-types-shared",
+          "0.3.1",
+          "registry"
+        ],
+        [
+          "guillotiere",
+          "0.6.2",
+          "registry"
+        ],
+        [
+          "jni",
+          "0.21.1",
+          "registry"
+        ],
+        [
+          "jni-sys",
+          "0.3.0",
+          "registry"
+        ],
+        [
+          "khronos-egl",
+          "6.0.0",
+          "registry"
+        ],
+        [
+          "page_size",
+          "0.6.0",
+          "registry"
+        ],
+        [
+          "plain",
+          "0.2.3",
+          "registry"
+        ],
+        [
+          "scoped-tls",
+          "1.0.1",
+          "registry"
+        ],
+        [
+          "siphasher",
+          "0.3.11",
+          "registry"
+        ],
+        [
+          "svg_fmt",
+          "0.4.5",
+          "registry"
+        ],
+        [
+          "version_check",
+          "0.9.5",
+          "registry"
+        ],
+        [
+          "winapi",
+          "0.3.9",
+          "registry"
+        ],
+        [
+          "winapi-i686-pc-windows-gnu",
+          "0.4.0",
+          "registry"
+        ],
+        [
+          "winapi-x86_64-pc-windows-gnu",
+          "0.4.0",
+          "registry"
+        ]
+      ],
+      "Unlicense/MIT": [
+        [
+          "same-file",
+          "1.0.6",
+          "registry"
+        ],
+        [
+          "walkdir",
+          "2.5.0",
+          "registry"
+        ]
+      ]
+    },
+    "source_counts": {
+      "path": 72,
+      "registry": 425
+    },
+    "spdx_package_classes": {
+      "SPDX_INVALID": 25,
+      "SPDX_VALID": 472
+    },
+    "spdx_unique_expression_classes": {
+      "SPDX_INVALID": 3,
+      "SPDX_VALID": 24
+    },
+    "unique_expression_count": 27,
+    "workspace_dir": ".",
+    "workspace_manifest": "./Cargo.toml",
+    "workspace_member_count": 51,
+    "workspace_root_license_files": [
+      "LICENSE",
+      "LICENSES/MIT.txt"
+    ]
+  },
+  "ui": {
+    "all_features_added": [],
+    "all_features_removed": [],
+    "compound_package_counts": {
+      "AND_or_group": 1,
+      "OR_or_slash": 82
+    },
+    "expression_counts": {
+      "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
+      "0BSD OR MIT OR Apache-2.0": 1,
+      "Apache-2.0 OR MIT": 12,
+      "BSD-3-Clause OR Apache-2.0": 2,
+      "ISC": 1,
+      "MIT": 41,
+      "MIT OR Apache-2.0": 54,
+      "MIT OR Apache-2.0 OR Zlib": 3,
+      "MIT OR Zlib OR Apache-2.0": 2,
+      "MIT/Apache-2.0": 1,
+      "Unicode-3.0": 6,
+      "Unlicense OR MIT": 2,
+      "Zlib": 3,
+      "Zlib OR Apache-2.0 OR MIT": 4
+    },
+    "extra_all_features_entries": [],
+    "license_file_stats": {
+      "package_local_missing": 35,
+      "package_local_present": 98,
+      "path_or_git_no_local_with_repo_root": 29
+    },
+    "license_ids_seen": [
+      "0BSD",
+      "Apache-2.0",
+      "BSD-3-Clause",
+      "ISC",
+      "MIT",
+      "Unicode-3.0",
+      "Unlicense",
+      "Zlib"
+    ],
+    "list_all": {
+      "expression_counts": {
+        "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
+        "Apache-2.0 OR MIT": 11,
+        "ISC": 1,
+        "MIT": 26,
+        "MIT OR Apache-2.0": 41,
+        "Unicode-3.0": 4,
+        "Unlicense OR MIT": 1,
+        "Zlib": 1,
+        "Zlib OR Apache-2.0 OR MIT": 4
+      },
+      "matched_metadata_count": 90,
+      "package_count_raw": 90,
+      "package_local_license_file_missing": 23,
+      "package_local_license_file_present": 67,
+      "source_counts": {
+        "path": 18,
+        "registry": 72
+      },
+      "spdx_package_classes": {
+        "SPDX_VALID": 90
+      },
+      "unique_expression_count": 9,
+      "unmatched_keys": []
+    },
+    "list_default": {
+      "expression_counts": {
+        "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
+        "Apache-2.0 OR MIT": 11,
+        "ISC": 1,
+        "MIT": 26,
+        "MIT OR Apache-2.0": 41,
+        "Unicode-3.0": 4,
+        "Unlicense OR MIT": 1,
+        "Zlib": 1,
+        "Zlib OR Apache-2.0 OR MIT": 4
+      },
+      "matched_metadata_count": 90,
+      "package_count_raw": 90,
+      "package_local_license_file_missing": 23,
+      "package_local_license_file_present": 67,
+      "source_counts": {
+        "path": 18,
+        "registry": 72
+      },
+      "spdx_package_classes": {
+        "SPDX_VALID": 90
+      },
+      "unique_expression_count": 9,
+      "unmatched_keys": []
+    },
+    "metadata_package_count": 133,
+    "package_local_missing_by_source": {
+      "path": 29,
+      "registry": 6
+    },
+    "package_local_missing_examples": {
+      "path": [
+        "floom-accessibility 0.2.0",
+        "floom-animation 0.2.0",
+        "floom-app 0.2.0",
+        "floom-core 0.2.0",
+        "floom-core-theme 0.1.0",
+        "floom-cupertino 0.2.0",
+        "floom-design 0.2.0",
+        "floom-fluent 0.2.0"
+      ],
+      "registry": [
+        "objc2 0.6.4",
+        "objc2-core-foundation 0.3.2",
+        "objc2-core-text 0.3.2",
+        "objc2-encode 4.1.0",
+        "objc2-foundation 0.3.2",
+        "taffy 0.9.2"
+      ]
+    },
+    "slash_expressions": {
+      "MIT/Apache-2.0": [
+        [
+          "version_check",
+          "0.9.5",
+          "registry"
+        ]
+      ]
+    },
+    "source_counts": {
+      "path": 29,
+      "registry": 104
+    },
+    "spdx_package_classes": {
+      "SPDX_INVALID": 1,
+      "SPDX_VALID": 132
+    },
+    "spdx_unique_expression_classes": {
+      "SPDX_INVALID": 1,
+      "SPDX_VALID": 13
+    },
+    "unique_expression_count": 14,
+    "workspace_dir": "crates/ecosystem/floom-ui",
+    "workspace_manifest": "crates/ecosystem/floom-ui/Cargo.toml",
+    "workspace_member_count": 9,
+    "workspace_root_license_files": []
+  }
+}

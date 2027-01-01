@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2027-01-01T02:58:24Z",
+  "repository": "/Users/humphrey/Project/Rust/floom/floom",
+  "branch": "main",
+  "head": "4bec0234eecf9409fd9121a37de61336c275375e",
+  "working_tree": {
+    "status_short": [
+      "?? docs/architecture-2.0/gap-21-d03/",
+      "?? docs/architecture-2.0/gap-21-d04/",
+      "?? docs/architecture-2.0/gap-21-ec-01/",
+      "?? docs/architecture-2.0/gap-21-ec-02/",
+      "?? docs/architecture-2.0/gap-21-ec-03/"
+    ],
+    "tracked_modified": [],
+    "untracked_entries": [
+      "docs/architecture-2.0/gap-21-d03",
+      "docs/architecture-2.0/gap-21-d04",
+      "docs/architecture-2.0/gap-21-ec-01",
+      "docs/architecture-2.0/gap-21-ec-02",
+      "docs/architecture-2.0/gap-21-ec-03"
+    ]
+  },
+  "lockfiles": [
+    {
+      "workspace": "root",
+      "path": "Cargo.lock",
+      "sha256": "5516705366e67feec6f71ec7e803822fa80fe3dd50d0f07a6ec182704825654d",
+      "bytes": 120155,
+      "package_count": 498
+    },
+    {
+      "workspace": "floom-ui",
+      "path": "crates/ecosystem/floom-ui/Cargo.lock",
+      "sha256": "4f7657087a29dc38ef0d60119cbcedd966abbad2c05eb5a68502f02fe7cafe26",
+      "bytes": 28914,
+      "package_count": 133
+    },
+    {
+      "workspace": "floom-editor",
+      "path": "crates/ecosystem/floom-editor/Cargo.lock",
+      "sha256": "edb0f50d21a6b6328b07350fc19584cf69f26fd5886edb65086af391d0ab0afd",
+      "bytes": 91028,
+      "package_count": 378
+    },
+    {
+      "workspace": "floom-plugins",
+      "path": "crates/ecosystem/plugins/Cargo.lock",
+      "sha256": "1730aa9fef1943b607e01afb78c7fe105b76cf4a5ce2cc525f8ec2a9baae57e5",
+      "bytes": 65105,
+      "package_count": 271
+    }
+  ],
+  "prior_evidence": [
+    {
+      "id": "D-03",
+      "path": "docs/architecture-2.0/gap-21-d03/",
+      "status": "COMPLETED / PARTIALLY VERIFIED",
+      "handling": "read-only baseline; not modified"
+    },
+    {
+      "id": "D-04",
+      "path": "docs/architecture-2.0/gap-21-d04/",
+      "status": "COMPLETED / PENDING OWNER REVIEW",
+      "handling": "read-only baseline; not modified"
+    },
+    {
+      "id": "EC-01",
+      "path": "docs/architecture-2.0/gap-21-ec-01/",
+      "status": "BLOCKED / NOT VERIFIED",
+      "handling": "read-only baseline; not modified"
+    },
+    {
+      "id": "EC-02",
+      "path": "docs/architecture-2.0/gap-21-ec-02/",
+      "status": "COMPLETED / PARTIALLY VERIFIED",
+      "handling": "read-only baseline; not modified"
+    },
+    {
+      "id": "EC-03",
+      "path": "docs/architecture-2.0/gap-21-ec-03/",
+      "status": "COMPLETED / PARTIALLY VERIFIED",
+      "handling": "read-only baseline; not modified"
+    }
+  ],
+  "toolchain": {
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "rustc_version": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "host": "host: aarch64-apple-darwin",
+    "commit_hash": "commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67",
+    "llvm_version": "LLVM version: 23.1.1",
+    "invocation_note": "Explicit toolchain path used because shell shims reported a different version."
+  },
+  "notes": [
+    "Baseline state records tracked HEAD/branch, lockfile hashes, and the five pre-existing untracked historical evidence directories; the new gap-21-ec-04 output is excluded.",
+    "No tracked source, manifest, lockfile, Cargo config, vendor file, or historical evidence was modified."
+  ]
+}

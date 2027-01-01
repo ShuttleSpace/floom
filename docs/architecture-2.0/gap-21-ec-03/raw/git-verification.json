@@ -1,0 +1,336 @@
+{
+  "unique_git_packages": 12,
+  "per_workspace_lock_packages": {
+    "root": 0,
+    "ui": 0,
+    "editor": 0,
+    "plugins": 12
+  },
+  "revision": "133268de675a4fda70816d78a7a1435eb972fea1",
+  "upstream_repository": "https://github.com/lapce/winit",
+  "upstream_commit_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+  "local_checkout": "~/.cargo/git/checkouts/winit-8836e04ddbb588c2/133268d",
+  "local_head": "133268de675a4fda70816d78a7a1435eb972fea1",
+  "local_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+  "local_status_porcelain": [
+    "?? .cargo-ok"
+  ],
+  "packages": [
+    {
+      "name": "dpi",
+      "version": "0.1.2",
+      "workspaces": "plugins",
+      "declared_locked_source": "git+https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de675a4fda70816d78a7a1435eb972fea1",
+      "locked_revision": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "lock_checksum": null,
+      "upstream_repository": "https://github.com/lapce/winit",
+      "upstream_commit_api_url": "https://api.github.com/repos/lapce/winit/commits/133268de675a4fda70816d78a7a1435eb972fea1",
+      "upstream_commit_exists": true,
+      "upstream_commit_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "upstream_commit_date": "2025-10-09T10:51:23Z",
+      "upstream_parents": [
+        "262a8c661e4e1e782410a5903564e0a66c3c095e",
+        "10f21090ced99d45370607148167ec88622fe2d0"
+      ],
+      "local_checkout": "~/.cargo/git/checkouts/winit-8836e04ddbb588c2/133268d",
+      "local_checkout_manifest": "dpi/Cargo.toml",
+      "local_checkout_head": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "local_checkout_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "local_checkout_status_porcelain": [
+        "?? .cargo-ok"
+      ],
+      "commit_and_tree_match": true,
+      "status": "VERIFIED"
+    },
+    {
+      "name": "floem-winit",
+      "version": "25.10.0",
+      "workspaces": "plugins",
+      "declared_locked_source": "git+https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de675a4fda70816d78a7a1435eb972fea1",
+      "locked_revision": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "lock_checksum": null,
+      "upstream_repository": "https://github.com/lapce/winit",
+      "upstream_commit_api_url": "https://api.github.com/repos/lapce/winit/commits/133268de675a4fda70816d78a7a1435eb972fea1",
+      "upstream_commit_exists": true,
+      "upstream_commit_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "upstream_commit_date": "2025-10-09T10:51:23Z",
+      "upstream_parents": [
+        "262a8c661e4e1e782410a5903564e0a66c3c095e",
+        "10f21090ced99d45370607148167ec88622fe2d0"
+      ],
+      "local_checkout": "~/.cargo/git/checkouts/winit-8836e04ddbb588c2/133268d",
+      "local_checkout_manifest": "winit/Cargo.toml",
+      "local_checkout_head": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "local_checkout_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "local_checkout_status_porcelain": [
+        "?? .cargo-ok"
+      ],
+      "commit_and_tree_match": true,
+      "status": "VERIFIED"
+    },
+    {
+      "name": "floem-winit-android",
+      "version": "25.10.0",
+      "workspaces": "plugins",
+      "declared_locked_source": "git+https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de675a4fda70816d78a7a1435eb972fea1",
+      "locked_revision": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "lock_checksum": null,
+      "upstream_repository": "https://github.com/lapce/winit",
+      "upstream_commit_api_url": "https://api.github.com/repos/lapce/winit/commits/133268de675a4fda70816d78a7a1435eb972fea1",
+      "upstream_commit_exists": true,
+      "upstream_commit_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "upstream_commit_date": "2025-10-09T10:51:23Z",
+      "upstream_parents": [
+        "262a8c661e4e1e782410a5903564e0a66c3c095e",
+        "10f21090ced99d45370607148167ec88622fe2d0"
+      ],
+      "local_checkout": "~/.cargo/git/checkouts/winit-8836e04ddbb588c2/133268d",
+      "local_checkout_manifest": "winit-android/Cargo.toml",
+      "local_checkout_head": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "local_checkout_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "local_checkout_status_porcelain": [
+        "?? .cargo-ok"
+      ],
+      "commit_and_tree_match": true,
+      "status": "VERIFIED"
+    },
+    {
+      "name": "floem-winit-appkit",
+      "version": "25.10.0",
+      "workspaces": "plugins",
+      "declared_locked_source": "git+https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de675a4fda70816d78a7a1435eb972fea1",
+      "locked_revision": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "lock_checksum": null,
+      "upstream_repository": "https://github.com/lapce/winit",
+      "upstream_commit_api_url": "https://api.github.com/repos/lapce/winit/commits/133268de675a4fda70816d78a7a1435eb972fea1",
+      "upstream_commit_exists": true,
+      "upstream_commit_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "upstream_commit_date": "2025-10-09T10:51:23Z",
+      "upstream_parents": [
+        "262a8c661e4e1e782410a5903564e0a66c3c095e",
+        "10f21090ced99d45370607148167ec88622fe2d0"
+      ],
+      "local_checkout": "~/.cargo/git/checkouts/winit-8836e04ddbb588c2/133268d",
+      "local_checkout_manifest": "winit-appkit/Cargo.toml",
+      "local_checkout_head": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "local_checkout_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "local_checkout_status_porcelain": [
+        "?? .cargo-ok"
+      ],
+      "commit_and_tree_match": true,
+      "status": "VERIFIED"
+    },
+    {
+      "name": "floem-winit-common",
+      "version": "25.10.0",
+      "workspaces": "plugins",
+      "declared_locked_source": "git+https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de675a4fda70816d78a7a1435eb972fea1",
+      "locked_revision": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "lock_checksum": null,
+      "upstream_repository": "https://github.com/lapce/winit",
+      "upstream_commit_api_url": "https://api.github.com/repos/lapce/winit/commits/133268de675a4fda70816d78a7a1435eb972fea1",
+      "upstream_commit_exists": true,
+      "upstream_commit_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "upstream_commit_date": "2025-10-09T10:51:23Z",
+      "upstream_parents": [
+        "262a8c661e4e1e782410a5903564e0a66c3c095e",
+        "10f21090ced99d45370607148167ec88622fe2d0"
+      ],
+      "local_checkout": "~/.cargo/git/checkouts/winit-8836e04ddbb588c2/133268d",
+      "local_checkout_manifest": "winit-common/Cargo.toml",
+      "local_checkout_head": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "local_checkout_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "local_checkout_status_porcelain": [
+        "?? .cargo-ok"
+      ],
+      "commit_and_tree_match": true,
+      "status": "VERIFIED"
+    },
+    {
+      "name": "floem-winit-core",
+      "version": "25.10.0",
+      "workspaces": "plugins",
+      "declared_locked_source": "git+https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de675a4fda70816d78a7a1435eb972fea1",
+      "locked_revision": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "lock_checksum": null,
+      "upstream_repository": "https://github.com/lapce/winit",
+      "upstream_commit_api_url": "https://api.github.com/repos/lapce/winit/commits/133268de675a4fda70816d78a7a1435eb972fea1",
+      "upstream_commit_exists": true,
+      "upstream_commit_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "upstream_commit_date": "2025-10-09T10:51:23Z",
+      "upstream_parents": [
+        "262a8c661e4e1e782410a5903564e0a66c3c095e",
+        "10f21090ced99d45370607148167ec88622fe2d0"
+      ],
+      "local_checkout": "~/.cargo/git/checkouts/winit-8836e04ddbb588c2/133268d",
+      "local_checkout_manifest": "winit-core/Cargo.toml",
+      "local_checkout_head": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "local_checkout_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "local_checkout_status_porcelain": [
+        "?? .cargo-ok"
+      ],
+      "commit_and_tree_match": true,
+      "status": "VERIFIED"
+    },
+    {
+      "name": "floem-winit-orbital",
+      "version": "25.10.0",
+      "workspaces": "plugins",
+      "declared_locked_source": "git+https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de675a4fda70816d78a7a1435eb972fea1",
+      "locked_revision": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "lock_checksum": null,
+      "upstream_repository": "https://github.com/lapce/winit",
+      "upstream_commit_api_url": "https://api.github.com/repos/lapce/winit/commits/133268de675a4fda70816d78a7a1435eb972fea1",
+      "upstream_commit_exists": true,
+      "upstream_commit_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "upstream_commit_date": "2025-10-09T10:51:23Z",
+      "upstream_parents": [
+        "262a8c661e4e1e782410a5903564e0a66c3c095e",
+        "10f21090ced99d45370607148167ec88622fe2d0"
+      ],
+      "local_checkout": "~/.cargo/git/checkouts/winit-8836e04ddbb588c2/133268d",
+      "local_checkout_manifest": "winit-orbital/Cargo.toml",
+      "local_checkout_head": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "local_checkout_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "local_checkout_status_porcelain": [
+        "?? .cargo-ok"
+      ],
+      "commit_and_tree_match": true,
+      "status": "VERIFIED"
+    },
+    {
+      "name": "floem-winit-uikit",
+      "version": "25.10.0",
+      "workspaces": "plugins",
+      "declared_locked_source": "git+https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de675a4fda70816d78a7a1435eb972fea1",
+      "locked_revision": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "lock_checksum": null,
+      "upstream_repository": "https://github.com/lapce/winit",
+      "upstream_commit_api_url": "https://api.github.com/repos/lapce/winit/commits/133268de675a4fda70816d78a7a1435eb972fea1",
+      "upstream_commit_exists": true,
+      "upstream_commit_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "upstream_commit_date": "2025-10-09T10:51:23Z",
+      "upstream_parents": [
+        "262a8c661e4e1e782410a5903564e0a66c3c095e",
+        "10f21090ced99d45370607148167ec88622fe2d0"
+      ],
+      "local_checkout": "~/.cargo/git/checkouts/winit-8836e04ddbb588c2/133268d",
+      "local_checkout_manifest": "winit-uikit/Cargo.toml",
+      "local_checkout_head": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "local_checkout_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "local_checkout_status_porcelain": [
+        "?? .cargo-ok"
+      ],
+      "commit_and_tree_match": true,
+      "status": "VERIFIED"
+    },
+    {
+      "name": "floem-winit-wayland",
+      "version": "25.10.0",
+      "workspaces": "plugins",
+      "declared_locked_source": "git+https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de675a4fda70816d78a7a1435eb972fea1",
+      "locked_revision": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "lock_checksum": null,
+      "upstream_repository": "https://github.com/lapce/winit",
+      "upstream_commit_api_url": "https://api.github.com/repos/lapce/winit/commits/133268de675a4fda70816d78a7a1435eb972fea1",
+      "upstream_commit_exists": true,
+      "upstream_commit_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "upstream_commit_date": "2025-10-09T10:51:23Z",
+      "upstream_parents": [
+        "262a8c661e4e1e782410a5903564e0a66c3c095e",
+        "10f21090ced99d45370607148167ec88622fe2d0"
+      ],
+      "local_checkout": "~/.cargo/git/checkouts/winit-8836e04ddbb588c2/133268d",
+      "local_checkout_manifest": "winit-wayland/Cargo.toml",
+      "local_checkout_head": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "local_checkout_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "local_checkout_status_porcelain": [
+        "?? .cargo-ok"
+      ],
+      "commit_and_tree_match": true,
+      "status": "VERIFIED"
+    },
+    {
+      "name": "floem-winit-web",
+      "version": "25.10.0",
+      "workspaces": "plugins",
+      "declared_locked_source": "git+https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de675a4fda70816d78a7a1435eb972fea1",
+      "locked_revision": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "lock_checksum": null,
+      "upstream_repository": "https://github.com/lapce/winit",
+      "upstream_commit_api_url": "https://api.github.com/repos/lapce/winit/commits/133268de675a4fda70816d78a7a1435eb972fea1",
+      "upstream_commit_exists": true,
+      "upstream_commit_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "upstream_commit_date": "2025-10-09T10:51:23Z",
+      "upstream_parents": [
+        "262a8c661e4e1e782410a5903564e0a66c3c095e",
+        "10f21090ced99d45370607148167ec88622fe2d0"
+      ],
+      "local_checkout": "~/.cargo/git/checkouts/winit-8836e04ddbb588c2/133268d",
+      "local_checkout_manifest": "winit-web/Cargo.toml",
+      "local_checkout_head": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "local_checkout_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "local_checkout_status_porcelain": [
+        "?? .cargo-ok"
+      ],
+      "commit_and_tree_match": true,
+      "status": "VERIFIED"
+    },
+    {
+      "name": "floem-winit-win32",
+      "version": "25.10.0",
+      "workspaces": "plugins",
+      "declared_locked_source": "git+https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de675a4fda70816d78a7a1435eb972fea1",
+      "locked_revision": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "lock_checksum": null,
+      "upstream_repository": "https://github.com/lapce/winit",
+      "upstream_commit_api_url": "https://api.github.com/repos/lapce/winit/commits/133268de675a4fda70816d78a7a1435eb972fea1",
+      "upstream_commit_exists": true,
+      "upstream_commit_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "upstream_commit_date": "2025-10-09T10:51:23Z",
+      "upstream_parents": [
+        "262a8c661e4e1e782410a5903564e0a66c3c095e",
+        "10f21090ced99d45370607148167ec88622fe2d0"
+      ],
+      "local_checkout": "~/.cargo/git/checkouts/winit-8836e04ddbb588c2/133268d",
+      "local_checkout_manifest": "winit-win32/Cargo.toml",
+      "local_checkout_head": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "local_checkout_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "local_checkout_status_porcelain": [
+        "?? .cargo-ok"
+      ],
+      "commit_and_tree_match": true,
+      "status": "VERIFIED"
+    },
+    {
+      "name": "floem-winit-x11",
+      "version": "25.10.0",
+      "workspaces": "plugins",
+      "declared_locked_source": "git+https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de675a4fda70816d78a7a1435eb972fea1",
+      "locked_revision": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "lock_checksum": null,
+      "upstream_repository": "https://github.com/lapce/winit",
+      "upstream_commit_api_url": "https://api.github.com/repos/lapce/winit/commits/133268de675a4fda70816d78a7a1435eb972fea1",
+      "upstream_commit_exists": true,
+      "upstream_commit_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "upstream_commit_date": "2025-10-09T10:51:23Z",
+      "upstream_parents": [
+        "262a8c661e4e1e782410a5903564e0a66c3c095e",
+        "10f21090ced99d45370607148167ec88622fe2d0"
+      ],
+      "local_checkout": "~/.cargo/git/checkouts/winit-8836e04ddbb588c2/133268d",
+      "local_checkout_manifest": "winit-x11/Cargo.toml",
+      "local_checkout_head": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "local_checkout_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "local_checkout_status_porcelain": [
+        "?? .cargo-ok"
+      ],
+      "commit_and_tree_match": true,
+      "status": "VERIFIED"
+    }
+  ],
+  "limitations": [
+    "Verified the local Cargo checkout HEAD/tree against the upstream commit tree and confirmed the commit exists through the GitHub API; this is source identity/integrity evidence, not a security review."
+  ],
+  "evidence_recorded_at_utc": "2026-12-31T15:49:02Z"
+}

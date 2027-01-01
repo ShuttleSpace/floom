@@ -1,0 +1,80 @@
+{
+  "package": "OR-06",
+  "title": "Final ADR-06 Decision Application",
+  "baseline": {
+    "branch": "main",
+    "head": "4bec0234eecf9409fd9121a37de61336c275375e",
+    "working_tree_note": "Existing C-01/C-02 modified/untracked files and historical evidence preserved; only OR-06 governance files added by this task."
+  },
+  "decision_source": "Owner instruction for OR-06, 2027-01-01; no separately signed OR-05 form found",
+  "decisions": {
+    "D1": "APPROVED — Option A versioned declarative Certification Matrix",
+    "D2": "APPROVED — 9 Platform IDs, 8 Capability IDs, explicit Provider IDs; no real Provider registered",
+    "D3": "APPROVED — dual-track compatibility; legacy behavior unchanged; opt-in certification view",
+    "S1": "APPROVED — CONDITIONAL FREEZE (FROZEN_WITH_CONDITIONS)",
+    "C03-G1": "APPROVED (gate principles only)",
+    "C03": "BLOCKED / NOT AUTHORIZED",
+    "M01": "NOT AUTHORIZED",
+    "real_provider_registration": "NOT AUTHORIZED / NONE REGISTERED",
+    "real_record_or_matrix": "NOT AUTHORIZED / NOT CREATED",
+    "product_code_api_loader": "NOT AUTHORIZED / NOT MODIFIED"
+  },
+  "capability_mapping": {
+    "source": "crates/platform/floom-platform/src/capabilities.rs:58-81",
+    "type": "u32",
+    "all_bits": "0x05cf",
+    "entries": [
+      {"id": "windowing", "constant": "Capability::WINDOWING", "value": "0x0001"},
+      {"id": "clipboard", "constant": "Capability::CLIPBOARD", "value": "0x0002"},
+      {"id": "ime", "constant": "Capability::IME", "value": "0x0004"},
+      {"id": "accessibility", "constant": "Capability::ACCESSIBILITY", "value": "0x0008"},
+      {"id": "webgpu", "constant": "Capability::WEBGPU", "value": "0x0040"},
+      {"id": "software_render", "constant": "Capability::SOFTWARE_RENDER", "value": "0x0080"},
+      {"id": "touch", "constant": "Capability::TOUCH", "value": "0x0100"},
+      {"id": "native_view", "constant": "Capability::NATIVE_VIEW", "value": "0x0400"}
+    ],
+    "unknown_bits_rejected": ["0x0010", "0x0020", "0x0200"],
+    "name_to_value_checks_passed": 8,
+    "name_to_value_checks_total": 8,
+    "bitflag_to_record_path_found": false
+  },
+  "verification": {
+    "first_attempt": {
+      "rustc": "1.100.1",
+      "result": "failed E0514 due to toolchain/artifact mismatch",
+      "classification": "environment/toolchain mismatch, not source failure"
+    },
+    "successful_attempt": {
+      "rustc": "1.99.1",
+      "artifact": "existing cached libfloom_platform rlib",
+      "result": "8/8 capability checks pass; all_bits=0x05cf; unknown bits rejected"
+    },
+    "full_poc_rerun": false,
+    "historical_poc_a02": "129 pass / 1 fail preserved; sole source failure was OR-04 mapping table"
+  },
+  "gate_status": {
+    "conditions": [
+      {"id": 1, "condition": "D1/D2/D3 approved", "status": "MET"},
+      {"id": 2, "condition": "Schema v1 frozen", "status": "MET (conditional freeze)"},
+      {"id": 3, "condition": "matrix maintenance/review responsibility assigned", "status": "NOT MET"},
+      {"id": 4, "condition": "at least one real reviewed initial record", "status": "NOT MET"},
+      {"id": 5, "condition": "real consumer designated", "status": "NOT MET"},
+      {"id": 6, "condition": "opt-in API and test scope defined", "status": "NOT MET"}
+    ],
+    "met_count": 2,
+    "total_count": 6,
+    "additional_blockers_open": [
+      "real_provider_id",
+      "real_evidence_resolution",
+      "desktop_or_ohos_scope_if_applicable",
+      "legacy_safeguard_implementation",
+      "no_implicit_switch_implementation"
+    ]
+  },
+  "unresolved_items": ["U-05","U-06","U-07","U-08","U-09","U-10","U-11","U-12","U-13","U-14","U-15","U-16","U-17"],
+  "temp_artifacts": {
+    "path": "/tmp/or06_verify*",
+    "cleaned": true
+  },
+  "git_commit_or_push": false
+}

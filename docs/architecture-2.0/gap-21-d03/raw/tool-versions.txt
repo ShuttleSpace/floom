@@ -1,0 +1,26 @@
+timestamp_utc=2026-12-31T05:49:19Z
+cargo_version:
+warning: both `/Users/humphrey/.cargo/config` and `/Users/humphrey/.cargo/config.toml` exist. Using `/Users/humphrey/.cargo/config`
+cargo 1.99.1 (5f94df478 2026-08-27)
+rustc_version:
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo_tree_version:
+warning: both `/Users/humphrey/.cargo/config` and `/Users/humphrey/.cargo/config.toml` exist. Using `/Users/humphrey/.cargo/config`
+cargo 1.99.1 (5f94df478 2026-08-27)
+cargo_audit_version:
+warning: both `/Users/humphrey/.cargo/config` and `/Users/humphrey/.cargo/config.toml` exist. Using `/Users/humphrey/.cargo/config`
+error: no such command: `audit`
+
+help: a command with a similar name exists: `add`
+
+help: view all installed commands with `cargo --list`
+help: find a package to install `audit` with `cargo search cargo-audit`
+cargo_deny_version:
+warning: both `/Users/humphrey/.cargo/config` and `/Users/humphrey/.cargo/config.toml` exist. Using `/Users/humphrey/.cargo/config`
+error: no such command: `deny`
+
+help: a command with a similar name exists: `bench`
+
+help: view all installed commands with `cargo --list`
+help: find a package to install `deny` with `cargo search cargo-deny`
+standalone_binaries:

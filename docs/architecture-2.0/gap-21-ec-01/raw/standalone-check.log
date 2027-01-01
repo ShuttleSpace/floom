@@ -1,0 +1,5 @@
+checked_at_utc=2026-12-31T10:28:28Z
+command: command -v cargo-audit || echo 'standalone cargo-audit: not found in PATH'
+output: standalone cargo-audit: not found in PATH
+standalone_binaries:~/.cargo/bin grep audit:
+output: audit-like binary in ~/.cargo/bin: none

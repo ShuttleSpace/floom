@@ -1,0 +1,38 @@
+{
+  "per_workspace_lock_packages": {
+    "root": {
+      "registry": 425,
+      "git": 0,
+      "path": 73,
+      "total": 498
+    },
+    "ui": {
+      "registry": 104,
+      "git": 0,
+      "path": 29,
+      "total": 133
+    },
+    "editor": {
+      "registry": 337,
+      "git": 0,
+      "path": 41,
+      "total": 378
+    },
+    "plugins": {
+      "registry": 230,
+      "git": 12,
+      "path": 29,
+      "total": 271
+    }
+  },
+  "unique_packages": {
+    "registry": 688,
+    "git": 12,
+    "path": 99,
+    "path_non_vendor": 86,
+    "path_vendor": 13,
+    "total": 799
+  },
+  "registry_unique_crate_names": 442,
+  "evidence_recorded_at_utc": "2026-12-31T15:49:02Z"
+}

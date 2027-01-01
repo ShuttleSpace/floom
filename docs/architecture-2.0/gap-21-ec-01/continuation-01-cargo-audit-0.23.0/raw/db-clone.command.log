@@ -1,0 +1,6 @@
+attempt=fallback_git_clone_3
+remote=https://github.com/RustSec/advisory-db.git
+forced_github_ipv4=20.6.7.17
+command=git -c http.version=HTTP/1.1 -c http.curloptResolve=github.com:443:20.6.7.17 clone --depth 1 https://github.com/RustSec/advisory-db.git /tmp/floom-ec01-cargo-audit-0.23.0/cargo-home/advisory-db
+started_at_utc=2026-12-31T12:46:03Z
+ended_at_utc=2026-12-31T12:46:06Z

@@ -1,0 +1,294 @@
+{
+  "schema_version": "1.0",
+  "task": "GAP-21 / EC-06 evidence discrepancy reconciliation",
+  "classification_legend": [
+    "CONFIRMED_CONTRADICTION",
+    "SCOPE_DIFFERENCE",
+    "COUNTING_DIFFERENCE",
+    "EVIDENCE_UPDATE",
+    "UNRESOLVED",
+    "NO_DISCREPANCY"
+  ],
+  "category_counts": {
+    "CONFIRMED_CONTRADICTION": 3,
+    "SCOPE_DIFFERENCE": 7,
+    "COUNTING_DIFFERENCE": 4,
+    "NO_DISCREPANCY": 5,
+    "EVIDENCE_UPDATE": 4,
+    "UNRESOLVED": 7
+  },
+  "total_records": 30,
+  "records": [
+    {
+      "id": "DISC-001",
+      "category": "CONFIRMED_CONTRADICTION",
+      "topic": "D-04 status in EC-01 initial README vs D-04/OD record",
+      "left": "docs/architecture-2.0/gap-21-ec-01/README.md lists D-04: APPROVED",
+      "right": "docs/architecture-2.0/gap-21-d04/README.md and owner-decisions.md: D-04 COMPLETED / PENDING OWNER REVIEW; OD-01 pending",
+      "reconciliation": "No approval record found; treat D-04 as PENDING OWNER REVIEW. Record correction suggestion for EC-01 initial README; do not edit historical file.",
+      "status_after_ec06": "UNRESOLVED_DOCUMENTATION_CONFLICT"
+    },
+    {
+      "id": "DISC-002",
+      "category": "CONFIRMED_CONTRADICTION",
+      "topic": "EC-04 raw build-script scalar vs workspace sum/docs",
+      "left": "docs/architecture-2.0/gap-21-ec-04/raw/build-script-inventory.json summary.declared_build_dependency_edges = 4",
+      "right": "declared_build_dependency_edges_by_workspace sums 30+3+23+36 = 92; build-dependency-inventory.json total_manifest_declared_build_dependency_edges = 92; docs state 92",
+      "reconciliation": "Internal raw evidence scalar is erroneous/overwritten; canonical reconciled figure is 92 declared manifest edges (87 resolved). Record correction suggestion only; no historical mutation.",
+      "status_after_ec06": "UNRESOLVED_DOCUMENTATION_CONFLICT"
+    },
+    {
+      "id": "DISC-003",
+      "category": "CONFIRMED_CONTRADICTION",
+      "topic": "Vendor NOTICE/README provenance statements vs observed delta",
+      "left": "crates/vendor/floem-winit/NOTICE.md and docs/architecture-2.0/gap-21-ec-03/vendor-provenance.md describe limited changes/byte-identical remainder or renames only",
+      "right": "EC-03 observed 24 modified common files, 2 added entries, ignored files; EC03-F-08 records MISMATCH",
+      "reconciliation": "Confirmed documentation/content mismatch; does not prove malicious intent. F-08 remains open at MISMATCH.",
+      "status_after_ec06": "UNRESOLVED_FINDING_F08"
+    },
+    {
+      "id": "DISC-004",
+      "category": "SCOPE_DIFFERENCE",
+      "topic": "D-01 Phase-1 vendor count 11+1 vs current 12+1",
+      "left": "docs/architecture-2.0/gap-21-d01-supply-chain-coverage-baseline.md Phase 1 baseline",
+      "right": "EC-03/current 13 vendor packages = 12 floem-winit + 1 ohos; dpi was already present at Phase 1",
+      "reconciliation": "Phase/classification counting difference, not a missing vendor package; 13 vendor confirmed by EC-03.",
+      "status_after_ec06": "EXPLAINED"
+    },
+    {
+      "id": "DISC-005",
+      "category": "SCOPE_DIFFERENCE",
+      "topic": "Different phase HEADs are distinct snapshots",
+      "left": "D-01 baseline de00215663f159532108c385157f658c8869d0b0; D-02 baseline 78b9407fbcdf638da7ee88efe22b317c3e9d7dcc; D-03/D-04/EC-01..EC-05 baseline 4bec0234eecf9409fd9121a37de61336c275375e",
+      "right": "Lockfile SHA-256 values are unchanged across stages",
+      "reconciliation": "Do not treat phase evidence as a single HEAD snapshot; lock identity is stable, HEAD differs by phase baseline.",
+      "status_after_ec06": "EXPLAINED"
+    },
+    {
+      "id": "DISC-006",
+      "category": "SCOPE_DIFFERENCE",
+      "topic": "D-03 metadata 1,279 vs lock entries 1,280 (Root 497 vs 498)",
+      "left": "D-03 metadata packages = 497/133/378/271 total 1,279",
+      "right": "Lock entries = 498/133/378/271 total 1,280; extra Root lock-only path package floom-winit-ohos 0.4.11",
+      "reconciliation": "Metadata query omits lock-only Root path package; Root lock includes it. No contradiction.",
+      "status_after_ec06": "EXPLAINED"
+    },
+    {
+      "id": "DISC-007",
+      "category": "SCOPE_DIFFERENCE",
+      "topic": "EC-02 metadata 1,279 vs cargo-deny list packages 1,080/1,082",
+      "left": "EC-02 metadata package sum = 1,279",
+      "right": "EC-02 list package counts default = 423+90+332+235 = 1,080; all-features = 424+90+332+235 = 1,082",
+      "reconciliation": "List graph applies host/default/features/dev/target filtering; metadata includes all packages. Not missing packages or compliance proof.",
+      "status_after_ec06": "EXPLAINED"
+    },
+    {
+      "id": "DISC-008",
+      "category": "SCOPE_DIFFERENCE",
+      "topic": "EC-02 SPDX_INVALID metadata 47 vs list 39",
+      "left": "Metadata invalid packages = 25+1+14+7 = 47",
+      "right": "List invalid packages = 20+0+13+6 = 39",
+      "reconciliation": "EC-02 spdx-validation.md states list graph excludes some packages (dev/target-conditioned); expressions were not fixed or legalized.",
+      "status_after_ec06": "EXPLAINED"
+    },
+    {
+      "id": "DISC-009",
+      "category": "SCOPE_DIFFERENCE",
+      "topic": "EC-02 metadata 1,279 vs EC-03 unique source packages 799",
+      "left": "EC-02 per-workspace metadata occurrence sum = 1,279",
+      "right": "EC-03 de-duplicated unique packages = 799; lock entries = 1,280",
+      "reconciliation": "Different counting units: occurrences vs cross-workspace unique; 799=688 Registry+12 Git+86 non-vendor Path+13 Vendor.",
+      "status_after_ec06": "EXPLAINED"
+    },
+    {
+      "id": "DISC-010",
+      "category": "SCOPE_DIFFERENCE",
+      "topic": "D-03 path/external counts vs EC-03 source counts",
+      "left": "D-03 external path counts 21/20/37/7 (Root 21 includes 12 vendor + 8 UI + 1 Editor); Root metadata path 72 vs lock 73",
+      "right": "EC-03 unique source categories 688 Registry/12 Git/86 non-vendor Path/13 Vendor; workspace path occurrences 60/29/29/29 non-vendor plus 13/12 vendor",
+      "reconciliation": "Per-workspace occurrence vs cross-workspace unique and inclusion of vendor differ; lock-only ohos reconciles 72→73.",
+      "status_after_ec06": "EXPLAINED"
+    },
+    {
+      "id": "DISC-011",
+      "category": "COUNTING_DIFFERENCE",
+      "topic": "D-03 duplicate names 35/5/26/8 vs EC-05 groups 36/5/27/8",
+      "left": "D-03 duplicate_names_count = 35/5/26/8",
+      "right": "EC-05 duplicate groups = 36/5/27/8",
+      "reconciliation": "EC-05 adds one same-version multi-source group (dpi@0.1.2 path+registry) in Root and Editor; D-03 keyed repeating package names, not source groups.",
+      "status_after_ec06": "EXPLAINED"
+    },
+    {
+      "id": "DISC-012",
+      "category": "COUNTING_DIFFERENCE",
+      "topic": "D-03 duplicate name counts vs EC-05 group/record/unique counts",
+      "left": "D-03 Top-10/name count examples 35/5/26/8",
+      "right": "EC-05 76 workspace group occurrences; 160 records; 40 unique duplicate names; 39 names across multiple workspaces; 38 version differences; 64 shared identities; 40 target-conditioned items",
+      "reconciliation": "Different units: group occurrences, records, unique names, and cross-workspace identities.",
+      "status_after_ec06": "EXPLAINED"
+    },
+    {
+      "id": "DISC-013",
+      "category": "COUNTING_DIFFERENCE",
+      "topic": "D-03 build-script counts vs EC-04 unique/occurrence counts",
+      "left": "D-03 external build scripts 77/20/58/40 (plus 22 Plugins workspace scripts)",
+      "right": "EC-04 142 unique build-script packages/94 names; workspace occurrences 77/20/58/62",
+      "reconciliation": "EC-04 adds Plugins workspace scripts to occurrence total and de-duplicates across names/versions/workspaces; all reconcile with 22 workspace build-script members.",
+      "status_after_ec06": "EXPLAINED"
+    },
+    {
+      "id": "DISC-014",
+      "category": "COUNTING_DIFFERENCE",
+      "topic": "D-03 proc-macro counts vs EC-04 unique counts",
+      "left": "D-03 proc-macro counts 32/5/23/18",
+      "right": "EC-04 52 unique proc-macro packages/35 names; 5 packages overlap with build-script set",
+      "reconciliation": "Workspace occurrence vs cross-workspace unique package counts; no contradiction.",
+      "status_after_ec06": "EXPLAINED"
+    },
+    {
+      "id": "DISC-015",
+      "category": "NO_DISCREPANCY",
+      "topic": "EC-04 declared build edges 92 vs resolved edges 87",
+      "left": "EC-04 declared build-dependency declarations = 92 (Root30/UI3/Editor23/Plugins36)",
+      "right": "Resolved build-dependency edges = 87 (Root28/UI3/Editor21/Plugins35); 5 manifest declarations without matching resolved edge",
+      "reconciliation": "Distinct declared vs resolved metrics; discrepancy records explain Root 2 manifest-only (objc-sys, smithay-client-toolkit), Editor 2, Plugins 1; not a contradiction.",
+      "status_after_ec06": "EXPLAINED"
+    },
+    {
+      "id": "DISC-016",
+      "category": "NO_DISCREPANCY",
+      "topic": "License metadata non-empty vs LICENSE file missing",
+      "left": "EC-02 1,279 metadata packages have non-empty license field",
+      "right": "Some packages lack package-level LICENSE file: Root119, UI35, Editor74, Plugins48 missing; license file metadata present counts 378/98/304/223",
+      "reconciliation": "License expression field and license-file presence are different facts; neither proves compliance or violation.",
+      "status_after_ec06": "EXPLAINED"
+    },
+    {
+      "id": "DISC-017",
+      "category": "EVIDENCE_UPDATE",
+      "topic": "EC-01 initial blocker vs continuation audit results",
+      "left": "Initial EC-01 README/advisory-findings: 0/4 scanned; cargo-audit unavailable; all SEC-* blocked/NOT VERIFIED",
+      "right": "Continuation-01 with fixed cargo-audit 0.23.0: all 4 scanned; 8 vulnerability hits (Root5, UI0, Editor0, Plugins3); SEC-* PARTIALLY VERIFIED, Unknown/PX unchanged; yanked incomplete",
+      "reconciliation": "Later continuation supplements/corrects prior blocked evidence state; historical files remain unchanged.",
+      "status_after_ec06": "UPDATED_EVIDENCE"
+    },
+    {
+      "id": "DISC-018",
+      "category": "EVIDENCE_UPDATE",
+      "topic": "D-03/D-04 evidence status supplemented by EC-01..EC-04",
+      "left": "D-03 risk register: SEC/LIC/SRC/BLD NOT VERIFIED; D-04 20 findings Unknown/PX with 0 confirmed risks",
+      "right": "EC-01 SEC partial; EC-02 LIC remains NOT VERIFIED (evidence enhanced); EC-03 source checks partial overall; EC-04 BLD partial (Plugins native SDK NOT VERIFIED)",
+      "reconciliation": "Evidence updates only; no finding closed, downgraded, accepted, or reclassified.",
+      "status_after_ec06": "UPDATED_EVIDENCE"
+    },
+    {
+      "id": "DISC-019",
+      "category": "EVIDENCE_UPDATE",
+      "topic": "D-03 DUP Observed status supplemented by EC-05",
+      "left": "D-03/D-04 DUP-* Observed（风险评估未完成）; Unknown/PX",
+      "right": "EC-05 DUP-* PARTIALLY VERIFIED static identity/target/path/feature context; Unknown/PX; 6 EC05 findings",
+      "reconciliation": "Evidence update, not closure; actual target/feature activation, execution, compatibility, source equivalence, security/license impact remain unverified.",
+      "status_after_ec06": "UPDATED_EVIDENCE"
+    },
+    {
+      "id": "DISC-020",
+      "category": "UNRESOLVED",
+      "topic": "EC03-F-07 tgui-winit-ohos clean VCS revision not confirmed",
+      "left": "Published crate checksum matches official index (5af92...)",
+      "right": "Published .cargo_vcs_info commit 5ade05c... dirty=true; GitHub commit/tree exist but GitHub tarball differs from crate; no 0.4.11 tag; exact clean VCS revision NOT VERIFIED",
+      "reconciliation": "Keep EC03-F-07 open; do not claim clean upstream tree or equivalent source.",
+      "status_after_ec06": "OPEN"
+    },
+    {
+      "id": "DISC-021",
+      "category": "UNRESOLVED",
+      "topic": "Vendor local delta rationale and ignored artifacts not verified",
+      "left": "EC-03 enumerates 24 modified files (14 formatting, 10 substantive/other), 2 added entries, ignored Cargo.lock/target and other generated artifacts",
+      "right": "No full rationale/authorship/clean VCS proof; 18 ignored artifacts across 5 path dirs not content-verified",
+      "reconciliation": "Keep EC03-F-05/F-08/F-09 gaps; MISMATCH documentation finding remains.",
+      "status_after_ec06": "OPEN"
+    },
+    {
+      "id": "DISC-022",
+      "category": "UNRESOLVED",
+      "topic": "EC-01 advisory coverage limitations",
+      "left": "8 vulnerability hits and 4 affected packages observed in Registry locks",
+      "right": "630 yanked errors prevent complete yanked determination; default audit does not cover non-Registry Git/Path/Vendor; runtime/feature/target exploitability unverified; 1712 advisories in DB; DB update failed four times and used cloned DB",
+      "reconciliation": "SEC-* remain PARTIALLY VERIFIED; static reachability is not runtime exploitability.",
+      "status_after_ec06": "OPEN"
+    },
+    {
+      "id": "DISC-023",
+      "category": "UNRESOLVED",
+      "topic": "EC-02 policy/legal and file-verification gaps",
+      "left": "1,279 non-empty license declarations; 47 metadata SPDX_INVALID (slash form); 4 workspace review runs/checks limited",
+      "right": "Root deny.toml unapproved baseline; satellites no policy; Root online check timeout/offline incomplete; Git/Path/Vendor license-file content and legal obligations unverified",
+      "reconciliation": "LIC-* remain NOT VERIFIED; non-empty field is not compliance and SPDX_INVALID is not automatically violation.",
+      "status_after_ec06": "OPEN"
+    },
+    {
+      "id": "DISC-024",
+      "category": "UNRESOLVED",
+      "topic": "EC-04 native SDK, cross-target, full build/link, runtime gaps",
+      "left": "Host cargo check exit0 for 4 workspaces under sandbox; inventories and static behavior reviewed",
+      "right": "Plugins camera/webview excluded from host check; native SDK deps (ObjC/C++/C, GStreamer, GTK/WebKit2GTK/JSC) not built; other targets/platforms/full link/package/syscall runtime not tested",
+      "reconciliation": "Host check is not complete build-chain security validation; BLD-* remain partial and camera/webview NOT VERIFIED.",
+      "status_after_ec06": "OPEN"
+    },
+    {
+      "id": "DISC-025",
+      "category": "UNRESOLVED",
+      "topic": "EC-05 target/feature activation and source equivalence",
+      "left": "Static default resolution and metadata analysis; 40 target-conditioned items; 7 shared identities with differing resolved features",
+      "right": "No new Cargo resolution/build/execution; no content/API equivalence for dpi sources; no actual target feature activation or runtime impact",
+      "reconciliation": "DUP-* remain PARTIALLY VERIFIED static; do not describe default feature resolution as all-target activation.",
+      "status_after_ec06": "OPEN"
+    },
+    {
+      "id": "DISC-026",
+      "category": "NO_DISCREPANCY",
+      "topic": "dpi@0.1.2 three source identities and workspace scope",
+      "left": "Root and Editor resolve dpi via Path crates/vendor/floem-winit/dpi and Registry crates.io dpi 0.1.2; Plugins uses Git lapce/winit rev 133268...; 2 different-source groups counted at workspace level (Root, Editor), not cross-workspace unique",
+      "right": "EC-05 F-06/DUP-* records same identities; EC-03 Git lock packages 12 include dpi",
+      "reconciliation": "Identities and counting scope are consistent; source content/API equivalence not established.",
+      "status_after_ec06": "EXPLAINED"
+    },
+    {
+      "id": "DISC-027",
+      "category": "UNRESOLVED",
+      "topic": "dpi source equivalence",
+      "left": "Same package name/version 0.1.2 appears via Path, Registry, Git",
+      "right": "No content hash comparison or API equivalence test performed in EC-06; EC-05 explicitly says equivalence/impact unverified",
+      "reconciliation": "Do not claim identical source or API; keep open.",
+      "status_after_ec06": "OPEN"
+    },
+    {
+      "id": "DISC-028",
+      "category": "NO_DISCREPANCY",
+      "topic": "No confirmed risks vs new findings Unknown/PX",
+      "left": "D-04 states 0 confirmed risks (evidence gaps only)",
+      "right": "EC03/EC04/EC05 findings all Unknown/PX; EC01 hits not assigned findings; EC02 LIC remains NOT VERIFIED",
+      "reconciliation": "Consistent; EC evidence does not turn gap/observation findings into confirmed exploit or legal violation.",
+      "status_after_ec06": "EXPLAINED"
+    },
+    {
+      "id": "DISC-029",
+      "category": "NO_DISCREPANCY",
+      "topic": "EC-01 advisory hits vs historical finding IDs",
+      "left": "EC-01 continuation reports 8 RustSec hits / 4 affected packages",
+      "right": "No new Finding IDs allocated in EC-01; updates SEC-* only; unknown/PX unchanged",
+      "reconciliation": "Advisory observations tracked separately in EC-06 register; no unauthorized severity assignment or finding closure.",
+      "status_after_ec06": "EXPLAINED"
+    },
+    {
+      "id": "DISC-030",
+      "category": "EVIDENCE_UPDATE",
+      "topic": "D-01 remediation/validation terms vs later status wording",
+      "left": "D-01 labels Remediation NOT STARTED / Technical Validation NOT PERFORMED at approval time",
+      "right": "D-04/EC docs use Remediation NOT AUTHORIZED / Technical Coverage NOT VERIFIED; all report no remediation authorization",
+      "reconciliation": "Terminology/evidence-record evolution, not a contradiction; no later authorization proved.",
+      "status_after_ec06": "UPDATED_EVIDENCE"
+    }
+  ],
+  "policy": "EC-06 records only; no historical file modified; UNRESOLVED items are not converted to resolved by judgment."
+}

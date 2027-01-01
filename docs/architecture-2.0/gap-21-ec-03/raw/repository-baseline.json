@@ -1,0 +1,37 @@
+{
+  "recorded_at_utc": "2026-12-31T15:45:48Z",
+  "repository": "/Users/humphrey/Project/Rust/floom/floom",
+  "branch": "main",
+  "head": "4bec0234eecf9409fd9121a37de61336c275375e",
+  "working_tree_status": [
+    "?? docs/architecture-2.0/gap-21-d03/",
+    "?? docs/architecture-2.0/gap-21-d04/",
+    "?? docs/architecture-2.0/gap-21-ec-01/",
+    "?? docs/architecture-2.0/gap-21-ec-02/",
+    "?? docs/architecture-2.0/gap-21-ec-03/"
+  ],
+  "lockfiles": {
+    "root": {
+      "path": "Cargo.lock",
+      "sha256": "5516705366e67feec6f71ec7e803822fa80fe3dd50d0f07a6ec182704825654d",
+      "packages": 498
+    },
+    "ui": {
+      "path": "crates/ecosystem/floom-ui/Cargo.lock",
+      "sha256": "4f7657087a29dc38ef0d60119cbcedd966abbad2c05eb5a68502f02fe7cafe26",
+      "packages": 133
+    },
+    "editor": {
+      "path": "crates/ecosystem/floom-editor/Cargo.lock",
+      "sha256": "edb0f50d21a6b6328b07350fc19584cf69f26fd5886edb65086af391d0ab0afd",
+      "packages": 378
+    },
+    "plugins": {
+      "path": "crates/ecosystem/plugins/Cargo.lock",
+      "sha256": "1730aa9fef1943b607e01afb78c7fe105b76cf4a5ce2cc525f8ec2a9baae57e5",
+      "packages": 271
+    }
+  },
+  "note": "Baseline recorded before creating EC-03 evidence files; existing untracked D-03/D-04/EC-01/EC-02 evidence was preserved.",
+  "evidence_recorded_at_utc": "2026-12-31T15:49:02Z"
+}

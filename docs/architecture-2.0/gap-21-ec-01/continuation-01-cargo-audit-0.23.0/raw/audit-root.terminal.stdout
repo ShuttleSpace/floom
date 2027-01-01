@@ -1,0 +1,82 @@
+Crate:     quick-xml
+Version:   0.38.4
+Title:     Unbounded namespace-declaration allocation in `NsReader` enables memory-exhaustion denial of service
+Date:      2026-06-29
+ID:        RUSTSEC-2026-0195
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0195
+Severity:  7.5 (high)
+Solution:  Upgrade to >=0.41.0 (patched)
+
+Crate:     quick-xml
+Version:   0.38.4
+Title:     Quadratic run time when checking a start tag for duplicate attribute names
+Date:      2026-06-29
+ID:        RUSTSEC-2026-0194
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0194
+Severity:  7.5 (high)
+Solution:  Upgrade to >=0.41.0 (patched)
+
+Crate:     serde_json
+Version:   1.0.149
+Title:     Parsing Value from untrusted input can overflow stack
+Date:      2026-12-06
+ID:        RUSTSEC-2026-0650
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0650
+Solution:  Upgrade to >=1.0.157 (patched)
+
+Crate:     serde_json
+Version:   1.0.149
+Title:     Deserializing RawValue from Map skips JSON validation
+Date:      2026-12-06
+ID:        RUSTSEC-2026-0649
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0649
+Solution:  Upgrade to >=1.0.157 (patched)
+
+Crate:     serde_json
+Version:   1.0.149
+Title:     Deserialization of `bool` in a map key can produce non-UTF-8 error message
+Date:      2026-12-06
+ID:        RUSTSEC-2026-0659
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0659
+Solution:  Upgrade to >=1.0.156 (patched)
+
+Crate:     paste
+Version:   1.0.15
+Warning:   unmaintained
+Title:     paste - no longer maintained
+Date:      2024-10-07
+ID:        RUSTSEC-2024-0436
+URL:       https://rustsec.org/advisories/RUSTSEC-2024-0436
+Solution:  No fixed upgrade is available!
+
+Crate:     ttf-parser
+Version:   0.18.1
+Warning:   unmaintained
+Title:     `ttf-parser` is unmaintained
+Date:      2026-06-28
+ID:        RUSTSEC-2026-0192
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0192
+Solution:  No fixed upgrade is available!
+
+Crate:     memmap2
+Version:   0.9.10
+Warning:   unsound
+Title:     Unchecked pointer offset in crate `memmap2`
+Date:      2026-06-20
+ID:        RUSTSEC-2026-0186
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0186
+Solution:  Upgrade to >=0.9.11 (patched)
+
+Crate:     rustix
+Version:   1.1.4
+Warning:   unsound
+Title:     xattr functions mark unwritten bytes as initialized when given a zero-length buffer
+Date:      2026-10-27
+ID:        RUSTSEC-2026-0486
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0486
+Solution:  Upgrade to >=1.1.6 (patched)
+
+Crate:     pin-project-lite
+Version:   0.2.17
+Warning:   yanked
+

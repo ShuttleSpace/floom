@@ -1,0 +1,22 @@
+checked_at_utc=2026-12-31T12:49:03Z
+database_path=/tmp/floom-ec01-cargo-audit-0.23.0/cargo-home/advisory-db
+remote_urls:
+origin	https://github.com/RustSec/advisory-db.git (fetch)
+origin	https://github.com/RustSec/advisory-db.git (push)
+head_commit:
+6aaad571bbeecb7ecc298d5f60e29ee591834288
+head_commit_metadata:
+6aaad571bbeecb7ecc298d5f60e29ee591834288
+Christopher Averill <79116121+tekgy@users.noreply.github.com>
+2026-12-31T04:48:50-06:00
+2026-12-31T12:27:37+01:00
+pqcrypto-dilithium: mark versions before 0.4.0 as unaffected in RUSTSEC-2026-0593
+local_database_update_time_utc:
+2026-12-31T12:46:06Z
+worktree_status_porcelain:
+crates_advisory_files=1692
+rust_advisory_files=20
+loaded_advisory_count_cargo_audit=1712
+shallow_clone=true
+cargo_audit_update_db_result=FAILED_AFTER_4_ATTEMPTS
+fallback_clone_result=SUCCESS

@@ -27,6 +27,7 @@
 //! a Flutter-style method-channel registry.
 
 mod capabilities;
+mod certification;
 mod event;
 mod fake;
 mod keymap;
@@ -36,6 +37,11 @@ mod surface;
 mod window;
 
 pub use capabilities::{Capability, PlatformCapabilities};
+pub use certification::{
+    CertificationError, CertificationLookup, CertificationRecord, CertificationState,
+    CertificationStatus, DeclaredSupport, ImplementationEvidence, ReviewRecord, TransitionRecord,
+    query_certification,
+};
 pub use event::{PlatformEvent, PointerButton};
 pub use fake::{FakePlatform, HostPlatform};
 pub use floom_types::{DisplayInfo, Modifiers, Point, ScaleFactor, Size, SurfaceId, WindowId};

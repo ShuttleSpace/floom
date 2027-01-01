@@ -1,0 +1,18 @@
+checked_at_utc=2026-12-31T11:40:15Z
+branch=main
+head=4bec0234eecf9409fd9121a37de61336c275375e
+--- tracked_changes ---
+--- untracked_dirs ---
+?? docs/architecture-2.0/gap-21-d03/
+?? docs/architecture-2.0/gap-21-d04/
+?? docs/architecture-2.0/gap-21-ec-01/
+--- cargo_version ---
+warning: both `/Users/humphrey/.cargo/config` and `/Users/humphrey/.cargo/config.toml` exist. Using `/Users/humphrey/.cargo/config`
+cargo 1.99.1 (5f94df478 2026-08-27)
+--- rustc_version ---
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+--- lockfile_sha256 ---
+5516705366e67feec6f71ec7e803822fa80fe3dd50d0f07a6ec182704825654d  Cargo.lock
+4f7657087a29dc38ef0d60119cbcedd966abbad2c05eb5a68502f02fe7cafe26  crates/ecosystem/floom-ui/Cargo.lock
+edb0f50d21a6b6328b07350fc19584cf69f26fd5886edb65086af391d0ab0afd  crates/ecosystem/floom-editor/Cargo.lock
+1730aa9fef1943b607e01afb78c7fe105b76cf4a5ce2cc525f8ec2a9baae57e5  crates/ecosystem/plugins/Cargo.lock

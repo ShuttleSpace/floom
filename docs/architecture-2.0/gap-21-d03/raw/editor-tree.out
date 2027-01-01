@@ -1,0 +1,571 @@
+editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/examples/editor)
+├── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom)
+│   ├── floom-accessibility v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-accessibility)
+│   │   ├── bitflags v2.13.2
+│   │   └── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   ├── floom-animation v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/system/floom-animation)
+│   │   ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   │   └── smallvec v1.16.7
+│   │       └── serde v1.0.230
+│   │           ├── serde_core v1.0.230
+│   │           └── serde_derive v1.0.230 (proc-macro)
+│   │               ├── proc-macro2 v1.0.107
+│   │               │   └── unicode-ident v1.0.27
+│   │               ├── quote v1.0.47
+│   │               │   └── proc-macro2 v1.0.107 (*)
+│   │               └── syn v3.0.10
+│   │                   ├── proc-macro2 v1.0.107 (*)
+│   │                   ├── quote v1.0.47 (*)
+│   │                   └── unicode-ident v1.0.27
+│   ├── floom-app v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom-app)
+│   │   ├── floom-accessibility v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-accessibility) (*)
+│   │   ├── floom-animation v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/system/floom-animation) (*)
+│   │   ├── floom-core v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-core)
+│   │   │   └── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   │   ├── floom-layout v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-layout)
+│   │   │   ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   │   │   └── taffy v0.9.2
+│   │   │       ├── arrayvec v0.7.9
+│   │   │       ├── grid v1.0.1
+│   │   │       └── slotmap v1.1.1
+│   │   │           [build-dependencies]
+│   │   │           └── version_check v0.9.5
+│   │   ├── floom-native v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/native/floom-native)
+│   │   │   ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   │   │   └── floom-virtual v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-virtual)
+│   │   │       └── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   │   ├── floom-persistence v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-persistence)
+│   │   ├── floom-platform v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform)
+│   │   │   ├── bitflags v2.13.2
+│   │   │   ├── floom-accessibility v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-accessibility) (*)
+│   │   │   ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   │   │   └── raw-window-handle v0.6.2
+│   │   ├── floom-renderer v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer)
+│   │   │   ├── floom-scene v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-scene)
+│   │   │   │   ├── floom-text v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-text)
+│   │   │   │   │   ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   │   │   │   │   ├── parley v0.7.0
+│   │   │   │   │   │   ├── fontique v0.7.0
+│   │   │   │   │   │   │   ├── bytemuck v1.25.2
+│   │   │   │   │   │   │   │   └── bytemuck_derive v1.12.1 (proc-macro)
+│   │   │   │   │   │   │   │       ├── proc-macro2 v1.0.107 (*)
+│   │   │   │   │   │   │   │       ├── quote v1.0.47 (*)
+│   │   │   │   │   │   │   │       └── syn v3.0.10 (*)
+│   │   │   │   │   │   │   ├── hashbrown v0.16.1
+│   │   │   │   │   │   │   │   ├── allocator-api2 v0.2.22
+│   │   │   │   │   │   │   │   ├── equivalent v1.0.3
+│   │   │   │   │   │   │   │   └── foldhash v0.2.0
+│   │   │   │   │   │   │   ├── icu_locale_core v2.4.0
+│   │   │   │   │   │   │   │   ├── displaydoc v0.2.7 (proc-macro)
+│   │   │   │   │   │   │   │   │   ├── proc-macro2 v1.0.107 (*)
+│   │   │   │   │   │   │   │   │   ├── quote v1.0.47 (*)
+│   │   │   │   │   │   │   │   │   └── syn v3.0.10 (*)
+│   │   │   │   │   │   │   │   ├── litemap v0.8.3
+│   │   │   │   │   │   │   │   ├── tinystr v0.8.5
+│   │   │   │   │   │   │   │   │   └── displaydoc v0.2.7 (proc-macro) (*)
+│   │   │   │   │   │   │   │   └── writeable v0.6.4
+│   │   │   │   │   │   │   ├── linebender_resource_handle v0.1.1
+│   │   │   │   │   │   │   │   ├── serde v1.0.230 (*)
+│   │   │   │   │   │   │   │   └── serde_bytes v0.11.19
+│   │   │   │   │   │   │   │       └── serde_core v1.0.230
+│   │   │   │   │   │   │   ├── memmap2 v0.9.12
+│   │   │   │   │   │   │   │   └── libc v0.2.192
+│   │   │   │   │   │   │   ├── objc2 v0.6.5
+│   │   │   │   │   │   │   │   └── objc2-encode v4.1.0
+│   │   │   │   │   │   │   ├── objc2-core-foundation v0.3.2
+│   │   │   │   │   │   │   │   ├── bitflags v2.13.2
+│   │   │   │   │   │   │   │   ├── block2 v0.6.2
+│   │   │   │   │   │   │   │   │   └── objc2 v0.6.5 (*)
+│   │   │   │   │   │   │   │   └── objc2 v0.6.5 (*)
+│   │   │   │   │   │   │   ├── objc2-core-text v0.3.2
+│   │   │   │   │   │   │   │   ├── bitflags v2.13.2
+│   │   │   │   │   │   │   │   └── objc2-core-foundation v0.3.2 (*)
+│   │   │   │   │   │   │   ├── objc2-foundation v0.3.2
+│   │   │   │   │   │   │   │   ├── bitflags v2.13.2
+│   │   │   │   │   │   │   │   ├── block2 v0.6.2 (*)
+│   │   │   │   │   │   │   │   ├── objc2 v0.6.5 (*)
+│   │   │   │   │   │   │   │   └── objc2-core-foundation v0.3.2 (*)
+│   │   │   │   │   │   │   ├── read-fonts v0.35.0
+│   │   │   │   │   │   │   │   ├── bytemuck v1.25.2 (*)
+│   │   │   │   │   │   │   │   ├── core_maths v0.1.1
+│   │   │   │   │   │   │   │   │   └── libm v0.2.16
+│   │   │   │   │   │   │   │   └── font-types v0.10.1
+│   │   │   │   │   │   │   │       └── bytemuck v1.25.2 (*)
+│   │   │   │   │   │   │   └── smallvec v1.16.7 (*)
+│   │   │   │   │   │   ├── harfrust v0.3.2
+│   │   │   │   │   │   │   ├── bitflags v2.13.2
+│   │   │   │   │   │   │   ├── bytemuck v1.25.2 (*)
+│   │   │   │   │   │   │   ├── core_maths v0.1.1 (*)
+│   │   │   │   │   │   │   ├── read-fonts v0.35.0 (*)
+│   │   │   │   │   │   │   └── smallvec v1.16.7 (*)
+│   │   │   │   │   │   ├── hashbrown v0.16.1 (*)
+│   │   │   │   │   │   ├── linebender_resource_handle v0.1.1 (*)
+│   │   │   │   │   │   ├── skrifa v0.37.0
+│   │   │   │   │   │   │   ├── bytemuck v1.25.2 (*)
+│   │   │   │   │   │   │   └── read-fonts v0.35.0 (*)
+│   │   │   │   │   │   └── swash v0.2.11
+│   │   │   │   │   │       ├── skrifa v0.50.0
+│   │   │   │   │   │       │   ├── bytemuck v1.25.2 (*)
+│   │   │   │   │   │       │   ├── once_cell v1.21.4
+│   │   │   │   │   │       │   ├── read-fonts v0.47.0
+│   │   │   │   │   │       │   │   ├── bytemuck v1.25.2 (*)
+│   │   │   │   │   │       │   │   ├── foldhash v0.2.0
+│   │   │   │   │   │       │   │   ├── font-types v0.12.7
+│   │   │   │   │   │       │   │   │   └── bytemuck v1.25.2 (*)
+│   │   │   │   │   │       │   │   ├── once_cell v1.21.4
+│   │   │   │   │   │       │   │   ├── smallvec v1.16.7 (*)
+│   │   │   │   │   │       │   │   └── yoke v0.8.4
+│   │   │   │   │   │       │   │       ├── stable_deref_trait v1.2.1
+│   │   │   │   │   │       │   │       ├── yoke-derive v0.8.4 (proc-macro)
+│   │   │   │   │   │       │   │       │   ├── proc-macro2 v1.0.107 (*)
+│   │   │   │   │   │       │   │       │   ├── quote v1.0.47 (*)
+│   │   │   │   │   │       │   │       │   ├── syn v3.0.10 (*)
+│   │   │   │   │   │       │   │       │   └── synstructure v0.14.0
+│   │   │   │   │   │       │   │       │       ├── proc-macro2 v1.0.107 (*)
+│   │   │   │   │   │       │   │       │       ├── quote v1.0.47 (*)
+│   │   │   │   │   │       │   │       │       └── syn v3.0.10 (*)
+│   │   │   │   │   │       │   │       └── zerofrom v0.1.8
+│   │   │   │   │   │       │   │           └── zerofrom-derive v0.1.8 (proc-macro)
+│   │   │   │   │   │       │   │               ├── proc-macro2 v1.0.107 (*)
+│   │   │   │   │   │       │   │               ├── quote v1.0.47 (*)
+│   │   │   │   │   │       │   │               ├── syn v3.0.10 (*)
+│   │   │   │   │   │       │   │               └── synstructure v0.14.0 (*)
+│   │   │   │   │   │       │   ├── smallvec v1.16.7 (*)
+│   │   │   │   │   │       │   └── yoke v0.8.4 (*)
+│   │   │   │   │   │       ├── yazi v0.2.2
+│   │   │   │   │   │       └── zeno v0.3.3
+│   │   │   │   │   ├── peniko v0.6.1
+│   │   │   │   │   │   ├── color v0.3.3
+│   │   │   │   │   │   │   └── serde v1.0.230 (*)
+│   │   │   │   │   │   ├── kurbo v0.13.2
+│   │   │   │   │   │   │   ├── arrayvec v0.7.9
+│   │   │   │   │   │   │   ├── polycool v0.4.0
+│   │   │   │   │   │   │   │   └── arrayvec v0.7.9
+│   │   │   │   │   │   │   ├── serde v1.0.230 (*)
+│   │   │   │   │   │   │   └── smallvec v1.16.7 (*)
+│   │   │   │   │   │   ├── linebender_resource_handle v0.1.1 (*)
+│   │   │   │   │   │   ├── serde v1.0.230 (*)
+│   │   │   │   │   │   └── smallvec v1.16.7 (*)
+│   │   │   │   │   ├── rustc-hash v2.1.5
+│   │   │   │   │   └── swash v0.2.11 (*)
+│   │   │   │   ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   │   │   │   └── smallvec v1.16.7 (*)
+│   │   │   ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   │   │   └── raw-window-handle v0.6.2
+│   │   ├── floom-runtime-core v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-runtime-core)
+│   │   │   ├── bitflags v2.13.2
+│   │   │   ├── floom-core v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-core) (*)
+│   │   │   ├── floom-signal v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-signal)
+│   │   │   │   ├── parking_lot v0.12.5
+│   │   │   │   │   ├── lock_api v0.4.14
+│   │   │   │   │   │   └── scopeguard v1.2.0
+│   │   │   │   │   └── parking_lot_core v0.9.12
+│   │   │   │   │       ├── cfg-if v1.0.5
+│   │   │   │   │       ├── libc v0.2.192
+│   │   │   │   │       └── smallvec v1.16.7 (*)
+│   │   │   │   └── smallvec v1.16.7 (*)
+│   │   │   ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   │   │   └── smallvec v1.16.7 (*)
+│   │   ├── floom-scene v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-scene) (*)
+│   │   ├── floom-text v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-text) (*)
+│   │   ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   │   ├── floom-widgets v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-widgets)
+│   │   │   ├── floom-accessibility v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-accessibility) (*)
+│   │   │   ├── floom-animation v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/system/floom-animation) (*)
+│   │   │   ├── floom-core v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-core) (*)
+│   │   │   ├── floom-scene v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-scene) (*)
+│   │   │   ├── floom-signal v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-signal) (*)
+│   │   │   ├── floom-text v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-text) (*)
+│   │   │   └── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   │   ├── image v0.25.10
+│   │   │   ├── bytemuck v1.25.2 (*)
+│   │   │   ├── byteorder-lite v0.1.0
+│   │   │   ├── moxcms v0.8.2
+│   │   │   │   ├── num-traits v0.2.19
+│   │   │   │   │   └── libm v0.2.16
+│   │   │   │   │   [build-dependencies]
+│   │   │   │   │   └── autocfg v1.5.2
+│   │   │   │   └── pxfm v0.2.2
+│   │   │   ├── num-traits v0.2.19 (*)
+│   │   │   ├── png v0.18.1
+│   │   │   │   ├── bitflags v2.13.2
+│   │   │   │   ├── crc32fast v1.5.6
+│   │   │   │   │   └── cfg-if v1.0.5
+│   │   │   │   ├── fdeflate v0.3.7
+│   │   │   │   │   └── simd-adler32 v0.3.10
+│   │   │   │   ├── flate2 v1.1.11
+│   │   │   │   │   ├── crc32fast v1.5.6 (*)
+│   │   │   │   │   └── miniz_oxide v0.9.1
+│   │   │   │   │       ├── adler2 v2.0.1
+│   │   │   │   │       └── simd-adler32 v0.3.10
+│   │   │   │   └── miniz_oxide v0.8.9
+│   │   │   │       ├── adler2 v2.0.1
+│   │   │   │       └── simd-adler32 v0.3.10
+│   │   │   ├── zune-core v0.5.5
+│   │   │   └── zune-jpeg v0.5.17
+│   │   │       └── zune-core v0.5.5
+│   │   └── smallvec v1.16.7 (*)
+│   ├── floom-core v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-core) (*)
+│   ├── floom-dsl v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/frontend/floom-dsl)
+│   │   ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   │   ├── serde v1.0.230 (*)
+│   │   └── serde_json v1.0.157
+│   │       ├── itoa v1.0.19
+│   │       ├── memchr v2.8.4
+│   │       ├── serde_core v1.0.230
+│   │       └── zmij v1.0.23
+│   ├── floom-inspector v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/devtools/floom-inspector)
+│   │   ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   │   ├── serde v1.0.230 (*)
+│   │   └── serde_json v1.0.157 (*)
+│   ├── floom-layout v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-layout) (*)
+│   ├── floom-native v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/native/floom-native) (*)
+│   ├── floom-native-ffi v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/native/floom-native-ffi)
+│   │   ├── floom-native v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/native/floom-native) (*)
+│   │   └── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   ├── floom-platform v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform) (*)
+│   ├── floom-platform-desktop v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform-desktop)
+│   │   ├── accesskit v0.24.1
+│   │   │   └── uuid v1.29.3
+│   │   ├── accesskit_macos v0.26.3
+│   │   │   ├── accesskit v0.24.1 (*)
+│   │   │   ├── accesskit_consumer v0.38.0
+│   │   │   │   ├── accesskit v0.24.1 (*)
+│   │   │   │   └── hashbrown v0.16.1 (*)
+│   │   │   ├── hashbrown v0.16.1 (*)
+│   │   │   ├── objc2 v0.5.3
+│   │   │   │   ├── objc-sys v0.3.5
+│   │   │   │   └── objc2-encode v4.1.0
+│   │   │   ├── objc2-app-kit v0.2.2
+│   │   │   │   ├── bitflags v2.13.2
+│   │   │   │   ├── objc2 v0.5.3 (*)
+│   │   │   │   └── objc2-foundation v0.2.2
+│   │   │   │       ├── bitflags v2.13.2
+│   │   │   │       └── objc2 v0.5.3 (*)
+│   │   │   └── objc2-foundation v0.2.2 (*)
+│   │   ├── cursor-icon v1.2.0
+│   │   ├── floem-winit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit)
+│   │   │   ├── bitflags v2.13.2
+│   │   │   ├── cursor-icon v1.2.0
+│   │   │   ├── dpi v0.1.2 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/dpi)
+│   │   │   ├── floem-winit-appkit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-appkit)
+│   │   │   │   ├── bitflags v2.13.2
+│   │   │   │   ├── block2 v0.6.2 (*)
+│   │   │   │   ├── dispatch2 v0.3.1
+│   │   │   │   │   ├── bitflags v2.13.2
+│   │   │   │   │   └── objc2 v0.6.5 (*)
+│   │   │   │   ├── dpi v0.1.2 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/dpi)
+│   │   │   │   ├── floem-winit-common v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-common)
+│   │   │   │   │   ├── floem-winit-core v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-core)
+│   │   │   │   │   │   ├── bitflags v2.13.2
+│   │   │   │   │   │   ├── cursor-icon v1.2.0
+│   │   │   │   │   │   ├── dpi v0.1.2 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/dpi)
+│   │   │   │   │   │   ├── keyboard-types v0.8.3
+│   │   │   │   │   │   │   └── bitflags v2.13.2
+│   │   │   │   │   │   ├── raw-window-handle v0.6.2
+│   │   │   │   │   │   └── smol_str v0.3.7
+│   │   │   │   │   ├── objc2 v0.6.5 (*)
+│   │   │   │   │   ├── objc2-core-foundation v0.3.2 (*)
+│   │   │   │   │   └── tracing v0.1.45
+│   │   │   │   │       ├── pin-project-lite v0.2.19
+│   │   │   │   │       └── tracing-core v0.1.37
+│   │   │   │   ├── floem-winit-core v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-core) (*)
+│   │   │   │   ├── objc2 v0.6.5 (*)
+│   │   │   │   ├── objc2-app-kit v0.3.2
+│   │   │   │   │   ├── bitflags v2.13.2
+│   │   │   │   │   ├── objc2 v0.6.5 (*)
+│   │   │   │   │   ├── objc2-core-foundation v0.3.2 (*)
+│   │   │   │   │   └── objc2-foundation v0.3.2 (*)
+│   │   │   │   ├── objc2-core-foundation v0.3.2 (*)
+│   │   │   │   ├── objc2-core-graphics v0.3.2
+│   │   │   │   │   ├── bitflags v2.13.2
+│   │   │   │   │   ├── libc v0.2.192
+│   │   │   │   │   └── objc2-core-foundation v0.3.2 (*)
+│   │   │   │   ├── objc2-core-video v0.3.2
+│   │   │   │   │   ├── bitflags v2.13.2
+│   │   │   │   │   ├── objc2-core-foundation v0.3.2 (*)
+│   │   │   │   │   └── objc2-core-graphics v0.3.2 (*)
+│   │   │   │   ├── objc2-foundation v0.3.2 (*)
+│   │   │   │   ├── raw-window-handle v0.6.2
+│   │   │   │   ├── smol_str v0.3.7
+│   │   │   │   └── tracing v0.1.45 (*)
+│   │   │   ├── floem-winit-core v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-core) (*)
+│   │   │   ├── raw-window-handle v0.6.2
+│   │   │   ├── smol_str v0.3.7
+│   │   │   └── tracing v0.1.45 (*)
+│   │   │   [build-dependencies]
+│   │   │   └── cfg_aliases v0.2.2
+│   │   ├── floom-accessibility v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-accessibility) (*)
+│   │   ├── floom-native v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/native/floom-native) (*)
+│   │   ├── floom-platform v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform) (*)
+│   │   ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   │   ├── objc2 v0.6.5 (*)
+│   │   ├── objc2-app-kit v0.3.2 (*)
+│   │   └── objc2-foundation v0.3.2 (*)
+│   ├── floom-renderer v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer) (*)
+│   ├── floom-renderer-vello v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer-vello)
+│   │   ├── floom-renderer v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer) (*)
+│   │   ├── floom-scene v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-scene) (*)
+│   │   ├── floom-text v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-text) (*)
+│   │   ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   │   ├── metal v0.32.0
+│   │   │   ├── bitflags v2.13.2
+│   │   │   ├── block v0.1.6
+│   │   │   ├── core-graphics-types v0.2.0
+│   │   │   │   ├── bitflags v2.13.2
+│   │   │   │   ├── core-foundation v0.10.1
+│   │   │   │   │   ├── core-foundation-sys v0.8.7
+│   │   │   │   │   └── libc v0.2.192
+│   │   │   │   └── libc v0.2.192
+│   │   │   ├── foreign-types v0.5.0
+│   │   │   │   ├── foreign-types-macros v0.2.4 (proc-macro)
+│   │   │   │   │   ├── proc-macro2 v1.0.107 (*)
+│   │   │   │   │   ├── quote v1.0.47 (*)
+│   │   │   │   │   └── syn v3.0.10 (*)
+│   │   │   │   └── foreign-types-shared v0.3.1
+│   │   │   ├── log v0.4.35
+│   │   │   ├── objc v0.2.7
+│   │   │   │   └── malloc_buf v0.0.6
+│   │   │   │       └── libc v0.2.192
+│   │   │   └── paste v1.0.15 (proc-macro)
+│   │   ├── pollster v0.4.0
+│   │   └── vello v0.7.0
+│   │       ├── bytemuck v1.25.2 (*)
+│   │       ├── futures-intrusive v0.5.0
+│   │       │   ├── futures-core v0.3.34
+│   │       │   ├── lock_api v0.4.14 (*)
+│   │       │   └── parking_lot v0.12.5 (*)
+│   │       ├── log v0.4.35
+│   │       ├── peniko v0.6.1 (*)
+│   │       ├── png v0.17.16
+│   │       │   ├── bitflags v1.3.2
+│   │       │   ├── crc32fast v1.5.6 (*)
+│   │       │   ├── fdeflate v0.3.7 (*)
+│   │       │   ├── flate2 v1.1.11 (*)
+│   │       │   └── miniz_oxide v0.8.9 (*)
+│   │       ├── skrifa v0.40.0
+│   │       │   ├── bytemuck v1.25.2 (*)
+│   │       │   └── read-fonts v0.37.0
+│   │       │       ├── bytemuck v1.25.2 (*)
+│   │       │       └── font-types v0.11.3
+│   │       │           └── bytemuck v1.25.2 (*)
+│   │       ├── static_assertions v1.1.0
+│   │       ├── thiserror v2.0.21
+│   │       │   └── thiserror-impl v2.0.21 (proc-macro)
+│   │       │       ├── proc-macro2 v1.0.107 (*)
+│   │       │       ├── quote v1.0.47 (*)
+│   │       │       └── syn v3.0.10 (*)
+│   │       ├── vello_encoding v0.7.0
+│   │       │   ├── bytemuck v1.25.2 (*)
+│   │       │   ├── guillotiere v0.6.2
+│   │       │   │   ├── euclid v0.22.14
+│   │       │   │   │   └── num-traits v0.2.19 (*)
+│   │       │   │   └── svg_fmt v0.4.5
+│   │       │   ├── peniko v0.6.1 (*)
+│   │       │   ├── skrifa v0.40.0 (*)
+│   │       │   └── smallvec v1.16.7 (*)
+│   │       ├── vello_shaders v0.7.0
+│   │       │   ├── bytemuck v1.25.2 (*)
+│   │       │   └── vello_encoding v0.7.0 (*)
+│   │       │   [build-dependencies]
+│   │       │   ├── log v0.4.35
+│   │       │   ├── naga v27.0.3
+│   │       │   │   ├── arrayvec v0.7.9
+│   │       │   │   ├── bit-set v0.8.0
+│   │       │   │   │   └── bit-vec v0.8.0
+│   │       │   │   ├── bitflags v2.13.2
+│   │       │   │   ├── cfg-if v1.0.5
+│   │       │   │   ├── codespan-reporting v0.12.0
+│   │       │   │   │   └── unicode-width v0.2.3
+│   │       │   │   ├── half v2.7.1
+│   │       │   │   │   ├── cfg-if v1.0.5
+│   │       │   │   │   ├── num-traits v0.2.19
+│   │       │   │   │   │   └── libm v0.2.16
+│   │       │   │   │   │   [build-dependencies]
+│   │       │   │   │   │   └── autocfg v1.5.2
+│   │       │   │   │   └── zerocopy v0.8.66
+│   │       │   │   │       └── zerocopy-derive v0.8.66 (proc-macro)
+│   │       │   │   │           ├── proc-macro2 v1.0.107 (*)
+│   │       │   │   │           ├── quote v1.0.47 (*)
+│   │       │   │   │           └── syn v2.0.119
+│   │       │   │   │               ├── proc-macro2 v1.0.107 (*)
+│   │       │   │   │               ├── quote v1.0.47 (*)
+│   │       │   │   │               └── unicode-ident v1.0.27
+│   │       │   │   ├── hashbrown v0.16.1
+│   │       │   │   │   └── foldhash v0.2.0
+│   │       │   │   ├── hexf-parse v0.2.1
+│   │       │   │   ├── indexmap v2.15.0
+│   │       │   │   │   ├── equivalent v1.0.3
+│   │       │   │   │   └── hashbrown v0.17.2
+│   │       │   │   ├── libm v0.2.16
+│   │       │   │   ├── log v0.4.35
+│   │       │   │   ├── num-traits v0.2.19 (*)
+│   │       │   │   ├── once_cell v1.21.4
+│   │       │   │   ├── rustc-hash v1.1.0
+│   │       │   │   ├── thiserror v2.0.21 (*)
+│   │       │   │   └── unicode-ident v1.0.27
+│   │       │   │   [build-dependencies]
+│   │       │   │   └── cfg_aliases v0.2.2
+│   │       │   └── thiserror v2.0.21 (*)
+│   │       └── wgpu v27.0.1
+│   │           ├── arrayvec v0.7.9
+│   │           ├── bitflags v2.13.2
+│   │           ├── cfg-if v1.0.5
+│   │           ├── document-features v0.2.12 (proc-macro)
+│   │           │   └── litrs v1.1.0
+│   │           ├── hashbrown v0.16.1 (*)
+│   │           ├── log v0.4.35
+│   │           ├── parking_lot v0.12.5 (*)
+│   │           ├── profiling v1.0.18
+│   │           ├── raw-window-handle v0.6.2
+│   │           ├── smallvec v1.16.7 (*)
+│   │           ├── static_assertions v1.1.0
+│   │           ├── wgpu-core v27.0.3
+│   │           │   ├── arrayvec v0.7.9
+│   │           │   ├── bit-set v0.8.0 (*)
+│   │           │   ├── bit-vec v0.8.0
+│   │           │   ├── bitflags v2.13.2
+│   │           │   ├── bytemuck v1.25.2 (*)
+│   │           │   ├── document-features v0.2.12 (proc-macro) (*)
+│   │           │   ├── hashbrown v0.16.1 (*)
+│   │           │   ├── indexmap v2.15.0 (*)
+│   │           │   ├── log v0.4.35
+│   │           │   ├── naga v27.0.3
+│   │           │   │   ├── arrayvec v0.7.9
+│   │           │   │   ├── bit-set v0.8.0 (*)
+│   │           │   │   ├── bitflags v2.13.2
+│   │           │   │   ├── cfg-if v1.0.5
+│   │           │   │   ├── codespan-reporting v0.12.0 (*)
+│   │           │   │   ├── half v2.7.1 (*)
+│   │           │   │   ├── hashbrown v0.16.1 (*)
+│   │           │   │   ├── hexf-parse v0.2.1
+│   │           │   │   ├── indexmap v2.15.0 (*)
+│   │           │   │   ├── libm v0.2.16
+│   │           │   │   ├── log v0.4.35
+│   │           │   │   ├── num-traits v0.2.19 (*)
+│   │           │   │   ├── once_cell v1.21.4
+│   │           │   │   ├── rustc-hash v1.1.0
+│   │           │   │   ├── thiserror v2.0.21 (*)
+│   │           │   │   └── unicode-ident v1.0.27
+│   │           │   │   [build-dependencies]
+│   │           │   │   └── cfg_aliases v0.2.2
+│   │           │   ├── once_cell v1.21.4
+│   │           │   ├── parking_lot v0.12.5 (*)
+│   │           │   ├── profiling v1.0.18
+│   │           │   ├── raw-window-handle v0.6.2
+│   │           │   ├── rustc-hash v1.1.0
+│   │           │   ├── smallvec v1.16.7 (*)
+│   │           │   ├── thiserror v2.0.21 (*)
+│   │           │   ├── wgpu-core-deps-apple v27.0.0
+│   │           │   │   └── wgpu-hal v27.0.4
+│   │           │   │       ├── arrayvec v0.7.9
+│   │           │   │       ├── bitflags v2.13.2
+│   │           │   │       ├── block v0.1.6
+│   │           │   │       ├── cfg-if v1.0.5
+│   │           │   │       ├── core-graphics-types v0.2.0 (*)
+│   │           │   │       ├── hashbrown v0.16.1 (*)
+│   │           │   │       ├── libc v0.2.192
+│   │           │   │       ├── log v0.4.35
+│   │           │   │       ├── metal v0.32.0 (*)
+│   │           │   │       ├── naga v27.0.3 (*)
+│   │           │   │       ├── objc v0.2.7 (*)
+│   │           │   │       ├── parking_lot v0.12.5 (*)
+│   │           │   │       ├── profiling v1.0.18
+│   │           │   │       ├── raw-window-handle v0.6.2
+│   │           │   │       ├── thiserror v2.0.21 (*)
+│   │           │   │       └── wgpu-types v27.0.1
+│   │           │   │           ├── bitflags v2.13.2
+│   │           │   │           ├── bytemuck v1.25.2 (*)
+│   │           │   │           ├── log v0.4.35
+│   │           │   │           └── thiserror v2.0.21 (*)
+│   │           │   │       [build-dependencies]
+│   │           │   │       └── cfg_aliases v0.2.2
+│   │           │   ├── wgpu-hal v27.0.4 (*)
+│   │           │   └── wgpu-types v27.0.1 (*)
+│   │           │   [build-dependencies]
+│   │           │   └── cfg_aliases v0.2.2
+│   │           ├── wgpu-hal v27.0.4 (*)
+│   │           └── wgpu-types v27.0.1 (*)
+│   │           [build-dependencies]
+│   │           └── cfg_aliases v0.2.2
+│   ├── floom-runtime-core v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-runtime-core) (*)
+│   ├── floom-scene v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-scene) (*)
+│   ├── floom-signal v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-signal) (*)
+│   ├── floom-style v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-style)
+│   │   ├── bitflags v2.13.2
+│   │   └── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   ├── floom-text v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-text) (*)
+│   ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   ├── floom-virtual v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-virtual) (*)
+│   ├── floom-widgets v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-widgets) (*)
+│   └── floom-widgets-data v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-widgets-data)
+│       ├── floom-accessibility v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-accessibility) (*)
+│       ├── floom-core v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-core) (*)
+│       ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│       ├── floom-virtual v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-virtual) (*)
+│       └── floom-widgets v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-widgets) (*)
+└── floom-editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/floom-editor)
+    ├── bitflags v2.13.2
+    ├── floom-core v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-core) (*)
+    ├── floom-text v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-text) (*)
+    ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+    ├── floom-widgets v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-widgets) (*)
+    ├── itertools v0.14.0
+    │   └── either v1.19.0
+    ├── lapce-xi-rope v0.4.0
+    │   ├── bytecount v0.6.9
+    │   ├── memchr v2.8.4
+    │   ├── regex v1.13.2
+    │   │   ├── aho-corasick v1.1.5
+    │   │   │   └── memchr v2.8.4
+    │   │   ├── memchr v2.8.4
+    │   │   ├── regex-automata v0.4.19
+    │   │   │   ├── aho-corasick v1.1.5 (*)
+    │   │   │   ├── memchr v2.8.4
+    │   │   │   └── regex-syntax v0.8.12
+    │   │   └── regex-syntax v0.8.12
+    │   └── unicode-segmentation v1.14.0
+    ├── memchr v2.8.4
+    ├── serde v1.0.230 (*)
+    ├── strum v0.28.0
+    │   └── strum_macros v0.28.0 (proc-macro)
+    │       ├── heck v0.5.0
+    │       ├── proc-macro2 v1.0.107 (*)
+    │       ├── quote v1.0.47 (*)
+    │       └── syn v2.0.119 (*)
+    ├── strum_macros v0.28.0 (proc-macro) (*)
+    └── ui-events v0.3.0
+        ├── dpi v0.1.2
+        ├── keyboard-types v0.8.3 (*)
+        └── kurbo v0.13.2 (*)
+    [dev-dependencies]
+    ├── floom-app v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom-app) (*)
+    ├── floom-layout v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-layout) (*)
+    └── floom-scene v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-scene) (*)
+
+floom-editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/floom-editor) (*)
+
+ide v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/examples/ide)
+├── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom) (*)
+├── floom-core v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-core) (*)
+├── floom-editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/floom-editor) (*)
+├── floom-platform v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform) (*)
+├── floom-renderer v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer) (*)
+├── floom-renderer-software v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer-software)
+│   ├── floom-renderer v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/render/floom-renderer) (*)
+│   ├── floom-scene v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-scene) (*)
+│   ├── floom-text v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-text) (*)
+│   ├── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+│   ├── peniko v0.6.1 (*)
+│   └── swash v0.2.11 (*)
+├── floom-text v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/widgets/floom-text) (*)
+└── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)
+[dev-dependencies]
+├── floom-app v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom-app) (*)
+├── floom-layout v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-layout) (*)
+└── floom-scene v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-scene) (*)
+
+syntax-editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/examples/syntax-editor)
+├── floom v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/app/floom) (*)
+├── floom-editor v0.1.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/floom-editor/floom-editor) (*)
+└── floom-types v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/core/floom-types)

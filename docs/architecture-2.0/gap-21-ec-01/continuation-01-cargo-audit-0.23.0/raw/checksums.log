@@ -1,0 +1,20 @@
+checked_at_utc=2026-12-31T12:48:51Z
+crate_archive_sha256:
+956f85aedfb64db887ec38466f982fc2b1ae55de726d4a12f2fddd5b812c6446  /tmp/floom-ec01-cargo-audit-0.23.0/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f/cargo-audit-0.23.0.crate
+installed_binary_sha256:
+d2891549ad1024b80d999616c09a4383c0b211e3a699ed90406cd38bc8a3f2e0  /tmp/floom-ec01-cargo-audit-0.23.0/install/bin/cargo-audit
+registry_index_metadata_checksum:
+956f85aedfb64db887ec38466f982fc2b1ae55de726d4a12f2fddd5b812c6446
+package_vcs_info:
+{
+  "git": {
+    "sha1": "e3cf3703ed640854af152d019c976ae78211aa22"
+  },
+  "path_in_vcs": "cargo-audit"
+}registry_config:
+{
+  "dl": "https://static.crates.io/crates",
+  "api": "https://crates.io"
+}
+crate_source_path=/tmp/floom-ec01-cargo-audit-0.23.0/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/cargo-audit-0.23.0
+binary_path=/tmp/floom-ec01-cargo-audit-0.23.0/install/bin/cargo-audit

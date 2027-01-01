@@ -1,0 +1,255 @@
+{
+  "schema_version": "1.0",
+  "task": "GAP-21 / OR-02 Final Governance Reconciliation & F-07/F-08 Focused Verification",
+  "recorded_at_utc": "2027-01-01T11:33:32Z",
+  "baseline": {
+    "branch": "main",
+    "head": "4bec0234eecf9409fd9121a37de61336c275375e"
+  },
+  "input_checksums": {
+    "docs/architecture-2.0/gap-21-ec-04/raw/build-script-inventory.json": "5c8b39e592bb9069730a2973bad22782e7b43b8b5a9bc74b0e96e2e2ebdc3145",
+    "docs/architecture-2.0/gap-21-ec-04/raw/build-dependency-inventory.json": "1f498cc7ed70b1896c2447145a3c94330ea6e8c73d619c78abe56c311ff58915",
+    "docs/architecture-2.0/gap-21-ec-03/raw/vendor-verification.json": "befd3e5e99bae36c0af8fcb872984d4df0d714ca243f68eb54648ec865464fa3",
+    "docs/architecture-2.0/gap-21-ec-06/raw/discrepancy-register.json": "894c936165c6ab5fac1bac8e8d0c1fccd946c7e6ff3f13255889334400870eb2",
+    "docs/architecture-2.0/gap-21-owner-review/raw/findings-register.json": "407dfd57fff00351a1bdcee657d7e9eb1b6e52c801a7230cffa1cfc0370ca220"
+  },
+  "disc_001": {
+    "id": "DISC-001",
+    "topic": "D-04 / OD-01 approval status",
+    "conflicting_record": "docs/architecture-2.0/gap-21-ec-01/README.md:27 says D-04: APPROVED (line 9 also says D-03/D-04 unchanged)",
+    "authoritative_evidence": [
+      "docs/architecture-2.0/gap-21-d04/README.md:5: D-04 status COMPLETED / PENDING OWNER REVIEW",
+      "docs/architecture-2.0/gap-21-d04/owner-decisions.md:3: PENDING OWNER REVIEW",
+      "docs/architecture-2.0/gap-21-d04/owner-decisions.md:5: listed items are suggestions/pending, not approved decisions",
+      "docs/architecture-2.0/gap-21-d04/owner-decisions.md:7-11: OD-01 is pending; acceptance is not risk acceptance",
+      "docs/architecture-2.0/gap-21-owner-review/README.md: OR-01 completed / pending Owner decision"
+    ],
+    "formal_d04_od01_approval_found": false,
+    "approval_date": null,
+    "approval_scope": null,
+    "authoritative_current_status": "COMPLETED / PENDING OWNER REVIEW",
+    "od_01_current_status": "PENDING",
+    "unrelated_record_checked": {
+      "path": "docs/architecture-2.0/phase-2-reconciliation/owner-closure.md",
+      "record_date": "2026-12-30",
+      "baseline": "b71197aa",
+      "od_01_decision": "APPROVED for independent Floom 2.0 Vision / Phase 2",
+      "applicable_to_gap21_d04": false,
+      "reason": "Different scope, baseline, and OD series; not a GAP-21 D-04 approval record"
+    },
+    "proposed_errata": "OR02-ERR-01: preserve EC-01 initial README, issue independent correction recording D-04: PENDING OWNER REVIEW (assessment completed; OD-01 pending) and that APPROVED has no formal support",
+    "status": "CONFIRMED_DOCUMENT_CONFLICT; CORRECTION_PENDING_OWNER",
+    "finding_closed": false
+  },
+  "disc_002": {
+    "id": "DISC-002",
+    "topic": "EC-04 build-dependency declared/resolved edge count",
+    "raw_scalar": {
+      "file": "docs/architecture-2.0/gap-21-ec-04/raw/build-script-inventory.json",
+      "field": "summary.declared_build_dependency_edges",
+      "value": 4
+    },
+    "workspace_map": {
+      "file": "docs/architecture-2.0/gap-21-ec-04/raw/build-script-inventory.json",
+      "field": "summary.declared_build_dependency_edges_by_workspace",
+      "values": {"root": 30, "floom-ui": 3, "floom-editor": 23, "floom-plugins": 36},
+      "sum": 92,
+      "map_key_count": 4
+    },
+    "workspace_member_subset": {
+      "field": "summary.declared_build_dependency_workspace_member_edges",
+      "values": {"root": 0, "floom-ui": 0, "floom-editor": 0, "floom-plugins": 22},
+      "note": "subset of declared edges, not a separate total to add"
+    },
+    "independent_inventory": {
+      "file": "docs/architecture-2.0/gap-21-ec-04/raw/build-dependency-inventory.json",
+      "total_manifest_declared_build_dependency_edges": 92,
+      "total_resolved_build_edges": 87,
+      "workspaces": {
+        "root": {"declared_count": 30, "declared_array_len": 30, "resolved_count": 28, "resolved_array_len": 28},
+        "floom-ui": {"declared_count": 3, "declared_array_len": 3, "resolved_count": 3, "resolved_array_len": 3},
+        "floom-editor": {"declared_count": 23, "declared_array_len": 23, "resolved_count": 21, "resolved_array_len": 21},
+        "floom-plugins": {"declared_count": 36, "declared_array_len": 36, "resolved_count": 35, "resolved_array_len": 35}
+      }
+    },
+    "canonical_counts": {"declared_manifest_edges": 92, "resolved_edges": 87},
+    "scalar_4_interpretation": {
+      "matches_controlled_workspace_count": true,
+      "matches_workspace_map_key_count": true,
+      "matches_any_declared_or_resolved_edge_count": false,
+      "likely_cause": "workspace count / workspace-map key count written to edge-total scalar, or aggregation overwrite",
+      "exact_generator_cause_confirmed": false,
+      "generator_path_recorded_in_raw": "/tmp/ec04/analyze.py",
+      "generator_available_for_recheck": false
+    },
+    "docs_evidence": [
+      "docs/architecture-2.0/gap-21-ec-04/README.md:40",
+      "docs/architecture-2.0/gap-21-ec-04/build-dependency-analysis.md:23"
+    ],
+    "proposed_errata": "OR02-ERR-02: preserve raw scalar 4; issue independent errata recording canonical 92 declared / 87 resolved and erroneous field",
+    "status": "CANONICAL_COUNTS_CONFIRMED; GENERATOR_ROOT_CAUSE_UNRESOLVED; ERRATA_PENDING_OWNER",
+    "finding_closed": false
+  },
+  "f07": {
+    "finding_id": "EC03-F-07",
+    "finding_status_before": "NOT VERIFIED",
+    "finding_status_after": "NOT VERIFIED",
+    "severity_priority": "Unknown / PX",
+    "official_sources": {
+      "index_url": "https://index.crates.io/tg/ui/tgui-winit-ohos",
+      "crate_url": "https://static.crates.io/crates/tgui-winit-ohos/tgui-winit-ohos-0.4.11.crate",
+      "github_repo_url": "https://github.com/taoyuan11/tgui-winit-ohos",
+      "github_commit_api": "https://api.github.com/repos/taoyuan11/tgui-winit-ohos/commits/5ade05c042e0139693d80d31c4d8fd823aa41674",
+      "github_head_commit_api": "https://api.github.com/repos/taoyuan11/tgui-winit-ohos/commits/e48a2d9ef838c69e726bfaae465c7dae2c747388",
+      "github_tag_api": "https://api.github.com/repos/taoyuan11/tgui-winit-ohos/tags?per_page=100",
+      "github_refs_api": "https://api.github.com/repos/taoyuan11/tgui-winit-ohos/git/refs?per_page=100",
+      "commit_tarball_url": "https://codeload.github.com/taoyuan11/tgui-winit-ohos/tar.gz/5ade05c042e0139693d80d31c4d8fd823aa41674",
+      "head_tarball_url": "https://codeload.github.com/taoyuan11/tgui-winit-ohos/tar.gz/e48a2d9ef838c69e726bfaae465c7dae2c747388"
+    },
+    "crate_archive": {
+      "version": "0.4.11",
+      "yanked": false,
+      "index_checksum": "5af92abcbd0be886ac0ccadcfefa3134dd2fc0d1524535b9d5e176d55426a7e7",
+      "archive_sha256": "5af92abcbd0be886ac0ccadcfefa3134dd2fc0d1524535b9d5e176d55426a7e7",
+      "file_count": 16,
+      "cargo_vcs_info": {"sha1": "5ade05c042e0139693d80d31c4d8fd823aa41674", "dirty": true, "path_in_vcs": ""}
+    },
+    "commit_5ade05c": {
+      "exists": true,
+      "date": "2026-04-22T15:18:15Z",
+      "tree": "c156212d4c9a2f0dbe57251bbe1c91d37d6a0432",
+      "parent": "3ef98c439cb66daeaae75cd1f423969318a99dbe",
+      "message_subject": "feat(ohos): 添加 OpenHarmony ArkUI 后端支持",
+      "tarball_sha256": "3307545bfb6e64b4b2a3eba0668168c0a2ad7e302b4b158a2bdbb8910924222b",
+      "crate_vs_commit": {
+        "crate_only": [".cargo_vcs_info.json", "Cargo.lock", "Cargo.toml.orig", "publish.bat"],
+        "git_only": [],
+        "modified": [".serena/.gitignore", ".serena/project.yml", "Cargo.toml", "README.md", "src/app.rs", "src/event_loop.rs", "src/ffi.rs", "src/lib.rs"]
+      }
+    },
+    "repo_metadata": {
+      "tags_count": 0,
+      "refs": ["refs/heads/main"],
+      "main_head": "e48a2d9ef838c69e726bfaae465c7dae2c747388",
+      "commits_count": 6
+    },
+    "head_candidate_e48a2d9": {
+      "date": "2026-04-23T02:09:17Z",
+      "tree": "34657196fed0f0f73ba489b2abf8bf6cd8e25528",
+      "parent": "5ade05c042e0139693d80d31c4d8fd823aa41674",
+      "tarball_sha256": "3ebf13adda9cebf21b4f9126aa4dfcb8fcc120a09d81592251e7de9541581c8c",
+      "file_count": 14,
+      "crate_vs_head": {
+        "crate_only": [".cargo_vcs_info.json", "Cargo.lock", "Cargo.toml.orig", "publish.bat"],
+        "head_only": ["examples/ohos-app-demo/Cargo.toml", "examples/ohos-app-demo/src/lib.rs"],
+        "modified": [".serena/.gitignore", ".serena/project.yml", "Cargo.toml"],
+        "comparison_notes": [
+          ".serena/.gitignore and .serena/project.yml equal after CRLF/LF normalization",
+          "crate/Cargo.toml.orig is byte-identical to head/Cargo.toml; crate/Cargo.toml is cargo-normalized",
+          "other common package source files match"
+        ]
+      },
+      "role": "content-similar candidate only; not referenced by published crate VCS metadata"
+    },
+    "conclusion": "Exact clean reproducible VCS revision not established; EC03-F-07 remains NOT VERIFIED",
+    "malicious_intent_claim": false,
+    "finding_closed": false
+  },
+  "f08": {
+    "finding_id": "EC03-F-08",
+    "finding_status_before": "MISMATCH",
+    "finding_status_after": "MISMATCH",
+    "severity_priority": "Unknown / PX",
+    "floem_winit": {
+      "upstream_repo": "https://github.com/lapce/winit",
+      "upstream_commit": "133268de675a4fda70816d78a7a1435eb972fea1",
+      "upstream_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+      "upstream_commit_date": "2025-10-09T10:51:23Z",
+      "upstream_tarball_sha256": "c8df8a8bc22096025071b5e1cf75337c063d0c25f30fa2f36244fa931e3d9815",
+      "local_entry_count": 301,
+      "upstream_entry_count": 298,
+      "local_tracked_only_project_entries": ["NOTICE.md", "winit-uikit/src/app_delegate.rs"],
+      "local_tracked_cargo_marker": ".cargo-ok",
+      "modified_count": 24,
+      "formatting_only_count": 14,
+      "substantive_or_other_count": 10,
+      "substantive_or_other_files": [
+        ".github/dependabot.yaml",
+        "winit-android/src/keycodes.rs",
+        "winit-uikit/Cargo.toml",
+        "winit-uikit/src/event_loop.rs",
+        "winit-uikit/src/lib.rs",
+        "winit-uikit/src/window.rs",
+        "winit-wayland/src/seat/pointer/relative_pointer.rs",
+        "winit-web/src/event_loop/runner.rs",
+        "winit/Cargo.toml",
+        "winit/src/lib.rs"
+      ],
+      "readme_matches_upstream": true,
+      "readme_sha256_both": "924dbece782b468b40e181010054abbc80435876c444e183588fd3eec786c553",
+      "notice_claim": "only set_on_open_url/share change in winit; otherwise byte-identical to upstream 133268de",
+      "mismatch": true,
+      "explained_or_plausibly_related": [
+        "winit-uikit app_delegate/event_loop/window/Cargo features/lib re-export and winit/src/lib.rs may relate to the stated iOS open-URL purpose, but no per-file provenance record"
+      ],
+      "not_explained_by_notice": [
+        "winit-android/src/keycodes.rs behavior change",
+        "winit-web/src/event_loop/runner.rs re-entrancy and diagnostic logs",
+        ".github/dependabot.yaml path change",
+        "winit/Cargo.toml description change",
+        "14 formatting changes and added NOTICE.md/.cargo-ok"
+      ]
+    },
+    "floom_winit_ohos": {
+      "published_crate": "tgui-winit-ohos 0.4.11",
+      "published_crate_sha256": "5af92abcbd0be886ac0ccadcfefa3134dd2fc0d1524535b9d5e176d55426a7e7",
+      "local_tracked_file_count": 14,
+      "upstream_crate_file_count": 16,
+      "local_tracked_only": ["NOTICE.md", "patch/README.md", "patch/retarget-to-floem-winit-core.patch"],
+      "upstream_only": [".cargo_vcs_info.json", ".serena/.gitignore", ".serena/project.yml", "Cargo.lock", "Cargo.toml.orig"],
+      "modified_tracked": ["Cargo.toml", "src/event_loop.rs", "src/ffi.rs", "src/keycodes.rs", "src/lib.rs", "src/log.rs"],
+      "readme_matches_crate": true,
+      "readme_sha256_both": "55542e066c6568f7fe689f7dfb16907939bf859b2654f1df1eaada174fee3cdf",
+      "notice_claim": "Two renames, no logic change; nothing under src other than identifiers",
+      "patch_readme_claim": "retarget mechanical; only Cargo dependency and src path edits",
+      "mismatch": true,
+      "explained": ["package/lib/log rename", "winit_core to floem_winit_core dependency retarget", "dpi source unification", "keycodes import reorder"],
+      "not_covered_or_missing_rationale": [
+        "src/ffi.rs removes Send bound, adds Handoff<T> unsafe Send wrapper, runtime_new_take and runtime worker changes",
+        "src/event_loop.rs changes take_redraw_ready state handling, frame_ready semantics and logging",
+        "src/lib.rs adds runtime event-loop proxy, re-exports, expression macro and runtime_new_take wiring",
+        "Cargo.toml FROZEN description and extra dependency notes",
+        "ignored local Cargo.lock/target not tracked/verified; no .cargo_vcs_info.json/Cargo.toml.orig in local tree"
+      ],
+      "code_comments_provide_some_local_rationale": true,
+      "formal_authorship_date_reason_recorded_in_vendor_docs": false
+    },
+    "conclusion": "Both vendor NOTICE/patch documentation claims conflict with observed local deltas; EC03-F-08 remains MISMATCH; no malicious-intent conclusion",
+    "malicious_intent_claim": false,
+    "finding_closed": false
+  },
+  "execution_constraints": {
+    "new_cargo_audit_run": false,
+    "new_cargo_deny_run": false,
+    "dependency_resolution_or_lockfile_change": false,
+    "tool_install": false,
+    "build_test_benchmark_poc": false,
+    "source_manifest_lock_config_ci_script_modified": false,
+    "historical_evidence_modified": false,
+    "risk_acceptance_or_finding_closure": false,
+    "git_write_operations": false,
+    "official_upstream_network_access": true,
+    "official_upstream_scope": ["EC03-F-07", "EC03-F-08"],
+    "temporary_artifacts": {
+      "path": "/tmp/or02",
+      "removed": true
+    }
+  },
+  "findings_summary": {
+    "gap21_findings_total": 40,
+    "all_unknown_px": true,
+    "closed_in_or02": 0,
+    "rustsec_advisory_observations": 8,
+    "risk_dimensions_closable": []
+  }
+}

@@ -1,0 +1,16 @@
+a83b997c77e4a515956c4f2459fc46448f133a0d64869007f13355bffb903279  docs/architecture-2.0/gap-21-ec-04/README.md
+5283437c600d59e082bd75fe299b8e9657e6e12e52532b4a91dfd9ce89b2dd99  docs/architecture-2.0/gap-21-ec-04/build-behavior-review.md
+b2c4eb299e097027c029cdd80e60e1e13536439c649441f529e0bcd268853ea2  docs/architecture-2.0/gap-21-ec-04/build-dependency-analysis.md
+981766b515e96dd31cd29398b8568e1b5fab31ae6d7bfbdfa10e0623ce4dd1dc  docs/architecture-2.0/gap-21-ec-04/build-script-inventory.md
+a9e2e17b9d34f461439295f3f180e5879a29f0e3759fe1295bbb18c54eaab97a  docs/architecture-2.0/gap-21-ec-04/controlled-build-results.md
+12af10946eae73c9d975fa4030b1577316e01c9f1b097e32cf60fb96eed293dc  docs/architecture-2.0/gap-21-ec-04/coverage-matrix.md
+107f778d49f1be3e6245b26b498e3bc856209ddde0478fcca217fa0aa6397430  docs/architecture-2.0/gap-21-ec-04/findings.md
+99bc0b17800c21ef030f74319ed20869b8706fbde63cb45368c228f01d370cc1  docs/architecture-2.0/gap-21-ec-04/raw/baseline.json
+1f498cc7ed70b1896c2447145a3c94330ea6e8c73d619c78abe56c311ff58915  docs/architecture-2.0/gap-21-ec-04/raw/build-dependency-inventory.json
+34ef36efbddd1c1790b31cff9e5a319da5c3a86eff565ddfb6ca2318989fcf3d  docs/architecture-2.0/gap-21-ec-04/raw/build-results.json
+5c8b39e592bb9069730a2973bad22782e7b43b8b5a9bc74b0e96e2e2ebdc3145  docs/architecture-2.0/gap-21-ec-04/raw/build-script-inventory.json
+cebf9e4f92689f09b4054f79d6caba6a0b299333e7beaa19e0f6f909ca61e024  docs/architecture-2.0/gap-21-ec-04/raw/logs/floom-editor.log
+7e8499d8bcf2918e5b19808c4e4e8cc8348e7373c8426594b54aeee3b308bf92  docs/architecture-2.0/gap-21-ec-04/raw/logs/floom-plugins.log
+d1e7a34075cd9d822bc6a2a1f2a958455ce5b1d10d9473f94add773291552874  docs/architecture-2.0/gap-21-ec-04/raw/logs/floom-ui.log
+3b75a0e45509cd2f7913f9fbd16006b350d338f6525b1bf20210301706a8542c  docs/architecture-2.0/gap-21-ec-04/raw/logs/root.log
+8fcad76cdfec58f17c29ddbe203eec5c27bdb01cce8588f1ba579ff2fc4069f6  docs/architecture-2.0/gap-21-ec-04/raw/verification-procedure.md

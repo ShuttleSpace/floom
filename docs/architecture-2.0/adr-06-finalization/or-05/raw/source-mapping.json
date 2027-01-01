@@ -1,0 +1,242 @@
+{
+  "package": "OR-05",
+  "status": "PROPOSED_PENDING_OWNER_APPROVAL",
+  "baseline": {
+    "repository": "floom",
+    "branch": "main",
+    "head": "4bec0234eecf9409fd9121a37de61336c275375e",
+    "read_only_reconciliation": true
+  },
+  "source_of_truth": {
+    "capability_constants": "crates/platform/floom-platform/src/capabilities.rs",
+    "platform_backend_selection": "crates/app/floom/src/platform.rs",
+    "c01_c02_api": "crates/platform/floom-platform/src/certification.rs",
+    "identity_proposal": "docs/architecture-2.0/adr-06-finalization/identity-registry-proposal.md",
+    "poc_mapping_validation": "docs/architecture-2.0/poc-adr06-a-02/platform-identity-validation.md"
+  },
+  "capability_bits": {
+    "type": "u32",
+    "proposal_type_in_or04": "u16 (identity-registry-proposal.md:16) — mismatch to record as a proposal correction",
+    "authoritative_basis": "Named constants in capabilities.rs; hex values are verification data only",
+    "formal_mapping": [
+      {
+        "capability_id": "windowing",
+        "rust_constant": "Capability::WINDOWING",
+        "expression": "1 << 0",
+        "actual_hex": "0x0001",
+        "or04_proposed_hex": "0x0001",
+        "proposal_match": true,
+        "source": "crates/platform/floom-platform/src/capabilities.rs:60"
+      },
+      {
+        "capability_id": "clipboard",
+        "rust_constant": "Capability::CLIPBOARD",
+        "expression": "1 << 1",
+        "actual_hex": "0x0002",
+        "or04_proposed_hex": "0x0002",
+        "proposal_match": true,
+        "source": "crates/platform/floom-platform/src/capabilities.rs:67"
+      },
+      {
+        "capability_id": "ime",
+        "rust_constant": "Capability::IME",
+        "expression": "1 << 2",
+        "actual_hex": "0x0004",
+        "or04_proposed_hex": "0x0004",
+        "proposal_match": true,
+        "source": "crates/platform/floom-platform/src/capabilities.rs:70"
+      },
+      {
+        "capability_id": "accessibility",
+        "rust_constant": "Capability::ACCESSIBILITY",
+        "expression": "1 << 3",
+        "actual_hex": "0x0008",
+        "or04_proposed_hex": "0x0008",
+        "proposal_match": true,
+        "source": "crates/platform/floom-platform/src/capabilities.rs:73"
+      },
+      {
+        "capability_id": "webgpu",
+        "rust_constant": "Capability::WEBGPU",
+        "expression": "1 << 6",
+        "actual_hex": "0x0040",
+        "or04_proposed_hex": "0x0010",
+        "proposal_match": false,
+        "correction": "Replace OR-04 proposal 0x0010 with actual named constant value 0x0040",
+        "source": "crates/platform/floom-platform/src/capabilities.rs:75"
+      },
+      {
+        "capability_id": "software_render",
+        "rust_constant": "Capability::SOFTWARE_RENDER",
+        "expression": "1 << 7",
+        "actual_hex": "0x0080",
+        "or04_proposed_hex": "0x0020",
+        "proposal_match": false,
+        "correction": "Replace OR-04 proposal 0x0020 with actual named constant value 0x0080",
+        "source": "crates/platform/floom-platform/src/capabilities.rs:77"
+      },
+      {
+        "capability_id": "touch",
+        "rust_constant": "Capability::TOUCH",
+        "expression": "1 << 8",
+        "actual_hex": "0x0100",
+        "or04_proposed_hex": "0x0040",
+        "proposal_match": false,
+        "correction": "Replace OR-04 proposal 0x0040 with actual named constant value 0x0100",
+        "source": "crates/platform/floom-platform/src/capabilities.rs:79"
+      },
+      {
+        "capability_id": "native_view",
+        "rust_constant": "Capability::NATIVE_VIEW",
+        "expression": "1 << 10",
+        "actual_hex": "0x0400",
+        "or04_proposed_hex": "0x0080",
+        "proposal_match": false,
+        "correction": "Replace OR-04 proposal 0x0080 with actual named constant value 0x0400",
+        "source": "crates/platform/floom-platform/src/capabilities.rs:81"
+      }
+    ],
+    "unknown_or_future_bits": {
+      "default_mapping": null,
+      "behavior": "FAIL_CLOSED",
+      "notes": "Bits 4, 5, and 9 are undefined in the current Capability set; 0x0010 is not a valid Capability bit (poc-adr06-a-02/platform-identity-validation.md). Any bit without a named Capability constant must not be mapped by default."
+    },
+    "certification_record_generation": {
+      "allowed": false,
+      "rule": "A bitflag states runtime capability only; CertificationRecord requires an explicit matrix record, reviewed evidence, and validation."
+    }
+  },
+  "platform_ids": {
+    "status": "PROPOSED_PENDING_OWNER_APPROVAL",
+    "id_regex": "^[a-z][a-z0-9_]*$",
+    "matching": "exact_case_sensitive",
+    "candidates": [
+      {"id": "web", "scope": "Browser/Web target"},
+      {"id": "tui", "scope": "Terminal user-interface target"},
+      {"id": "embedded", "scope": "Embedded target class; narrower scope belongs in platform_version/evidence"},
+      {"id": "ios", "scope": "iOS"},
+      {"id": "android", "scope": "Android"},
+      {"id": "ohos", "scope": "OpenHarmony"},
+      {"id": "desktop_macos", "scope": "macOS desktop target"},
+      {"id": "desktop_linux", "scope": "Linux desktop target"},
+      {"id": "desktop_windows", "scope": "Windows desktop target"}
+    ],
+    "bare_desktop": {
+      "approved_for_supported_claims": false,
+      "status": "NOT_APPROVED_AGGREGATE",
+      "behavior": "FAIL_CLOSED_FOR_CERTIFICATION"
+    },
+    "source": "docs/architecture-2.0/adr-06-finalization/identity-registry-proposal.md:36-69"
+  },
+  "provider_ids": {
+    "real_ids_approved": [],
+    "registration_owner": "implementation_owner_explicit_registration_with_owner_approval",
+    "discovery_or_probing": false,
+    "inference_from_code_package_or_runtime": false,
+    "source": "docs/architecture-2.0/adr-06-finalization/identity-registry-proposal.md:71-82"
+  },
+  "platform_backend_mapping": {
+    "status": "PROPOSED_ADAPTER_MAPPING_NOT_CODE_CHANGE",
+    "basis": "Explicit backend/compile-target mapping; not derived from PlatformBackend::name() (diagnostic only, platform.rs:91-96) or runtime numeric PlatformId.",
+    "entries": [
+      {
+        "backend": "DesktopBackend",
+        "source": "crates/app/floom/src/platform.rs:443",
+        "selection": "desktop + renderer-gpu, not wasm32/android (platform.rs:160-168)",
+        "canonical_platform_id": {
+          "by_compile_target_os": {
+            "macos": "desktop_macos",
+            "linux": "desktop_linux",
+            "windows": "desktop_windows"
+          },
+          "otherwise": null
+        },
+        "fallback_behavior": "NO_APPROVED_CANONICAL_ID_FAIL_CLOSED",
+        "observed_runtime_platform_id": "3:1 (WinitPlatform, winit_backend.rs:326; non-authoritative)"
+      },
+      {
+        "backend": "DesktopSoftwareBackend",
+        "source": "crates/app/floom/src/platform.rs:532",
+        "selection": "desktop + renderer-software, not renderer-gpu/wasm32/android (platform.rs:171-181)",
+        "canonical_platform_id": {
+          "by_compile_target_os": {
+            "macos": "desktop_macos",
+            "linux": "desktop_linux",
+            "windows": "desktop_windows"
+          },
+          "otherwise": null
+        },
+        "fallback_behavior": "NO_APPROVED_CANONICAL_ID_FAIL_CLOSED",
+        "observed_runtime_platform_id": "3:1 (WinitPlatform, winit_backend.rs:326; non-authoritative)"
+      },
+      {
+        "backend": "TuiBackend",
+        "source": "crates/app/floom/src/platform.rs:630",
+        "selection": "tui, not wasm32/android (platform.rs:182-190)",
+        "canonical_platform_id": "tui",
+        "observed_runtime_platform_id": "40:1 (floom-platform-tui/src/lib.rs:60; non-authoritative)"
+      },
+      {
+        "backend": "EmbeddedBackend",
+        "source": "crates/app/floom/src/platform.rs:694",
+        "selection": "embedded, excluding wasm32/android/ios/ohos (platform.rs:195-205)",
+        "canonical_platform_id": "embedded",
+        "observed_runtime_platform_id": "30:1 (floom-platform-embedded/src/lib.rs:41; non-authoritative)"
+      },
+      {
+        "backend": "IosBackend",
+        "source": "crates/app/floom/src/platform.rs:768",
+        "selection": "ios + target_os=ios (platform.rs:209-213)",
+        "canonical_platform_id": "ios",
+        "observed_runtime_platform_id": "11:1 (IOS_PLATFORM_ID, floom-platform-ios/src/lib.rs:109; non-authoritative)"
+      },
+      {
+        "backend": "HarmonyBackend",
+        "source": "crates/app/floom/src/platform.rs:1049",
+        "selection": "harmony + target_env=ohos (platform.rs:222-226)",
+        "canonical_platform_id": "ohos",
+        "observed_runtime_platform_id": "12:1 (HARMONY_PLATFORM_ID, floom-platform-harmony/src/lib.rs:44; non-authoritative)"
+      },
+      {
+        "backend": "OhosWinitBackend",
+        "source": "crates/app/floom/src/platform/ohos_winit.rs:311",
+        "selection": "harmony-winit + target_env=ohos (platform.rs:217-221)",
+        "canonical_platform_id": "ohos",
+        "observed_runtime_platform_id": "12:1 (HARMONY_PLATFORM_ID, floom-platform-harmony/src/lib.rs:44; non-authoritative)"
+      },
+      {
+        "backend": "WebBackend",
+        "source": "crates/app/floom/src/platform.rs:1233",
+        "selection": "web + target_arch=wasm32 (platform.rs:152-155)",
+        "canonical_platform_id": "web",
+        "observed_runtime_platform_id": "20:1 (floom-platform-web/src/lib.rs:75,122; non-authoritative)"
+      },
+      {
+        "backend": "AndroidBackend",
+        "source": "crates/app/floom/src/platform.rs:1306",
+        "selection": "mobile + renderer-gpu + target_os=android (platform.rs:156-159)",
+        "canonical_platform_id": "android",
+        "observed_runtime_platform_id": "10:1 (floom-platform-android/src/android.rs:231; non-authoritative)"
+      },
+      {
+        "backend": "NoBackend",
+        "source": "crates/app/floom/src/platform.rs:239",
+        "selection": "fallback when no backend feature matches (platform.rs:227-231)",
+        "canonical_platform_id": null,
+        "fallback_behavior": "NO_PLATFORM_IDENTITY_FAIL_CLOSED"
+      }
+    ],
+    "other_observed_runtime_platform_id": {
+      "id": "2:1",
+      "type": "DesktopPlatform (floom-platform-desktop/src/lib.rs:217)",
+      "non_authoritative": true,
+      "note": "Separate platform implementation ID; not the app PlatformBackend mapping and not a certification identity."
+    }
+  },
+  "invariants": [
+    "No escalation of legacy support by the certification view.",
+    "No automatic migration path or legacy switch is authorized.",
+    "No code, test, manifest, Cargo, or historical evidence file is modified by OR-05.",
+    "C-03 remains blocked and not authorized."
+  ]
+}

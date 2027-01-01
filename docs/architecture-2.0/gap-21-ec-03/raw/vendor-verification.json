@@ -1,0 +1,285 @@
+{
+  "approved_vendor_packages": 13,
+  "upstream_projects": [
+    "lapce/winit",
+    "taoyuan11/tgui-winit-ohos"
+  ],
+  "floem_winit": {
+    "local_path": "crates/vendor/floem-winit",
+    "upstream_repository": "https://github.com/lapce/winit",
+    "upstream_commit": "133268de675a4fda70816d78a7a1435eb972fea1",
+    "upstream_commit_api_url": "https://api.github.com/repos/lapce/winit/commits/133268de675a4fda70816d78a7a1435eb972fea1",
+    "upstream_commit_tree": "a15beaea5911712d5e2bab1d9473ad84585ebc1d",
+    "upstream_tarball_url": "https://codeload.github.com/lapce/winit/tar.gz/133268de675a4fda70816d78a7a1435eb972fea1",
+    "upstream_tarball_sha256": "c8df8a8bc22096025071b5e1cf75337c063d0c25f30fa2f36244fa931e3d9815",
+    "local_entry_count": 301,
+    "upstream_entry_count": 298,
+    "local_only": [
+      {
+        "path": ".cargo-ok",
+        "local_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "classification": "tracked_cargo_marker"
+      },
+      {
+        "path": "NOTICE.md",
+        "local_sha256": "5111ad4d2d0f905fafcc798d5d2b773772b67524fa106155afc154ca4b83ba7c",
+        "classification": "project_documentation"
+      },
+      {
+        "path": "winit-uikit/src/app_delegate.rs",
+        "local_sha256": "3b9163812f76c1811b8d716a5a0b4c06356cd173b2bf7d4ec71f4645e130690f",
+        "classification": "project_added_source"
+      }
+    ],
+    "upstream_only": [],
+    "modified_count": 24,
+    "modified": [
+      {
+        "path": ".github/dependabot.yaml",
+        "classification": "substantive_or_other",
+        "local_sha256": "52678970ac566700c489d6cd44961e808aaa3a479a2aaa9a6865e045db30ea4e",
+        "upstream_sha256": "cd89c8b32d5ddbcf34572da80797720d77776268b401b041f61d0321475d3171"
+      },
+      {
+        "path": "winit-android/src/keycodes.rs",
+        "classification": "substantive_or_other",
+        "local_sha256": "ca4a24bae6e686ac2e0bda4842c3e78f576e2d1124f5ddc604a0008c9f3b4b63",
+        "upstream_sha256": "1334841820de2da48b0c1852a33a425db1d6268bd892e114b1fc63081ddebe40"
+      },
+      {
+        "path": "winit-appkit/src/app.rs",
+        "classification": "formatting_only_whitespace_or_comma",
+        "local_sha256": "f23520b006a59bb0cfb4bf666503344108bb439e9ab03f1437dd8cb24faf3330",
+        "upstream_sha256": "9cf2bad908c8c165629716143695b39709e041ea67e3d1923331795ef5c775f5"
+      },
+      {
+        "path": "winit-appkit/src/view.rs",
+        "classification": "formatting_only_whitespace_or_comma",
+        "local_sha256": "5cb046bc41d69b4fcefb64255d3d13ac53dfabc23678cd5d3fd1a354edc72236",
+        "upstream_sha256": "62d304cdfdfbd0d834bde84ccec5477098447bda9c6d45a9a4a3668af30e246d"
+      },
+      {
+        "path": "winit-core/src/event.rs",
+        "classification": "formatting_only_whitespace_or_comma",
+        "local_sha256": "1e61ed57952eeabc8a5d95d7a7384512fea9e37a6d80ed22cce52eeda732de66",
+        "upstream_sha256": "44fad09b9d26245cfdd5d0e4772547dd7d53033b97e8f6abb3ccd5f79658f592"
+      },
+      {
+        "path": "winit-orbital/src/event_loop.rs",
+        "classification": "formatting_only_whitespace_or_comma",
+        "local_sha256": "fa4d5e93df3940eb1cc64274382ccf6c0692390108f93ba1552a1df11f2d35b7",
+        "upstream_sha256": "3a1475a8548dbb99aa39821ee9a6677d2726cd2ce99ce457500e4cea21675cf1"
+      },
+      {
+        "path": "winit-uikit/Cargo.toml",
+        "classification": "substantive_or_other",
+        "local_sha256": "609bf51b4fca50e6302b442dcf9455d3b5af2337a04c98884e3eaecfe2f52c38",
+        "upstream_sha256": "39366bef0cbdca92b5d4b687c4a50c4277b0b87a6454ca427bfcf8967efdb73f"
+      },
+      {
+        "path": "winit-uikit/src/app_state.rs",
+        "classification": "formatting_only_whitespace_or_comma",
+        "local_sha256": "189e41b310b5acc764078248169e202b3e8c1c0f04151d94b9c77f928c78eee6",
+        "upstream_sha256": "964d607127a7bc72018639e20a9ba60ca8bfba90d487dfde73a637ec4bf6105c"
+      },
+      {
+        "path": "winit-uikit/src/event_loop.rs",
+        "classification": "substantive_or_other",
+        "local_sha256": "c8fe22857d491862c6288d9cfb3494b4c08d1cfbee525f3ad65fc62e557eb196",
+        "upstream_sha256": "c4548a0649d466517a97a502aafcf020f09eecf11e1c4bffd8d88c0b0dd4a43f"
+      },
+      {
+        "path": "winit-uikit/src/lib.rs",
+        "classification": "substantive_or_other",
+        "local_sha256": "3d04e652f199fdc004ef67d68139a6e6b0ec311345f2a8daffab9c13315ccb2e",
+        "upstream_sha256": "4b3c1571f626a30800bf4c02b505b7a6685e640871f9bba8a0733f4bdd229819"
+      },
+      {
+        "path": "winit-uikit/src/view.rs",
+        "classification": "formatting_only_whitespace_or_comma",
+        "local_sha256": "f6a72aaa2cf465ee0a3c164479b5ab27e5593db4b0008e2f80713b4f0ef2de37",
+        "upstream_sha256": "75928f87ef6e8f7dab86f40433b9a21b546c4fc37268f3563ded1b0c9aa198d1"
+      },
+      {
+        "path": "winit-uikit/src/window.rs",
+        "classification": "substantive_or_other",
+        "local_sha256": "507445f679819fcdd8829554b6432c5e61d3415de066da54654f03683e5f86ad",
+        "upstream_sha256": "1249d0803653e7081c269259418f9f65bc1fed100cb01bf05deb84dc43d1a778"
+      },
+      {
+        "path": "winit-wayland/src/seat/pointer/relative_pointer.rs",
+        "classification": "substantive_or_other",
+        "local_sha256": "af443e051dfdaf0371e163194e93b9432dadbdf3c43556bed471c7048db979f1",
+        "upstream_sha256": "a8b86b0a2c3a6cf0c6bbd427bac815502d5497b4e42b54d39f834cdc25b77fc6"
+      },
+      {
+        "path": "winit-web/src/event_loop/runner.rs",
+        "classification": "substantive_or_other",
+        "local_sha256": "0655184638180730549a80a1c36affdbd1a8923ff664929313933482c2f10230",
+        "upstream_sha256": "f7ea637c24f0524605f10afbac74576616a06f25f14260195b8b9cd980491748"
+      },
+      {
+        "path": "winit-web/src/web_sys/canvas.rs",
+        "classification": "formatting_only_whitespace_or_comma",
+        "local_sha256": "8cbca3376d2ecc9753249a7d958b31e65c9b2f1ffce4ec8e6d4eb79a9c7bec06",
+        "upstream_sha256": "1fe752b1b7e3365024bf05fda405beed8624176de69e81720700ad292dad72ee"
+      },
+      {
+        "path": "winit-win32/src/event_loop.rs",
+        "classification": "formatting_only_whitespace_or_comma",
+        "local_sha256": "72214db4bf5911a341ab4aadb970f167821ddbcf31f54b22a45a6b7b9bdf1bda",
+        "upstream_sha256": "bf1340a402026058be0f9ddca5582e0518acc5585101831c32f6749ea104941a"
+      },
+      {
+        "path": "winit-win32/src/window_state.rs",
+        "classification": "formatting_only_whitespace_or_comma",
+        "local_sha256": "a213c78dcde75cd9c769f3e2d954ccbc5bc73804f3cd11a0d338c8b6539f84d7",
+        "upstream_sha256": "c53f0df5e5e3b91402ffe738c424ac3311fdd29a43b49bb35cc990899439c61d"
+      },
+      {
+        "path": "winit-x11/src/dnd.rs",
+        "classification": "formatting_only_whitespace_or_comma",
+        "local_sha256": "f38988e70ffe656815e90deeed6f3fa0413902bbc4d035d4f3cf5019a68a1ca6",
+        "upstream_sha256": "adaf258aa5822ab1a9688f0f1e8e848713a1cc31cfb3fc01e87717b2c48edd6a"
+      },
+      {
+        "path": "winit-x11/src/event_loop.rs",
+        "classification": "formatting_only_whitespace_or_comma",
+        "local_sha256": "b56053363850018fdd1d66929df320b589a86a872229d1493cb2b3105c0064ff",
+        "upstream_sha256": "fe9cdb964b8880dca20590531be48579cd1b3131d0fd9bb30564bc7cc7ffb2bd"
+      },
+      {
+        "path": "winit-x11/src/event_processor.rs",
+        "classification": "formatting_only_whitespace_or_comma",
+        "local_sha256": "178c7b7eadea42ee516618fe1b74b1514d141190fa339408e43962d79265be06",
+        "upstream_sha256": "cddc6d189590520d151c6122eb8673704be5767ec4ce73b1d20387475b1a6d8c"
+      },
+      {
+        "path": "winit-x11/src/util/input.rs",
+        "classification": "formatting_only_whitespace_or_comma",
+        "local_sha256": "a734f2652f156f8a2f86b2d9f623f6f5603b6a7c2fbbbcf2a3275179eaf3185b",
+        "upstream_sha256": "9130efa9632349e54a1b3bd51787a9185c97f8fbff92ea0d0d730a329b6633ca"
+      },
+      {
+        "path": "winit-x11/src/window.rs",
+        "classification": "formatting_only_whitespace_or_comma",
+        "local_sha256": "3d364a4e2b189bf6d2f8f56bda57ebe2ff039fae855bb80f41d84a0873330b44",
+        "upstream_sha256": "dce89f342d962c3a1ce5e3fa21f457aacb8697e585a623eeedd7855a4a4e6fdb"
+      },
+      {
+        "path": "winit/Cargo.toml",
+        "classification": "substantive_or_other",
+        "local_sha256": "196656c203f778a6e23b3d6be8bd19828242dfd79e6b7c4467ab0855a49c6cdb",
+        "upstream_sha256": "87f043974b10706caa4333d9a10b0557940d582c3972a95736802bd7c919fbf2"
+      },
+      {
+        "path": "winit/src/lib.rs",
+        "classification": "substantive_or_other",
+        "local_sha256": "a7ddbcfd8f1dee3e4011bc10052acc6d2de27357b2ebea92147185a7552664a6",
+        "upstream_sha256": "f34a95d0d2b44e0a0634f95eb35f880f5bcbcc4c26a6434e39bc08b17f43e2be"
+      }
+    ],
+    "formatting_only_count": 14,
+    "substantive_or_other_count": 10,
+    "tracked_cargo_marker_note": ".cargo-ok is tracked in this repository but absent upstream.",
+    "source_identity_status": "VERIFIED: upstream commit/tree exists and matches local base; local fork differs.",
+    "local_integrity_status": "PARTIALLY VERIFIED: local modifications extend beyond the explanation in NOTICE.md and README.md; NOTICE claim \"otherwise byte-identical\" is contradicted."
+  },
+  "floom_winit_ohos": {
+    "local_path": "crates/vendor/floom-winit-ohos",
+    "declared_upstream_crate": "tgui-winit-ohos 0.4.11",
+    "upstream_crate_url": "https://static.crates.io/crates/tgui-winit-ohos/tgui-winit-ohos-0.4.11.crate",
+    "upstream_crate_sha256": "5af92abcbd0be886ac0ccadcfefa3134dd2fc0d1524535b9d5e176d55426a7e7",
+    "upstream_index_checksum": "5af92abcbd0be886ac0ccadcfefa3134dd2fc0d1524535b9d5e176d55426a7e7",
+    "upstream_crate_file_count": 16,
+    "local_tracked_entry_count": 14,
+    "local_tracked_only": [
+      "NOTICE.md",
+      "patch/README.md",
+      "patch/retarget-to-floem-winit-core.patch"
+    ],
+    "upstream_only": [
+      ".cargo_vcs_info.json",
+      ".serena/.gitignore",
+      ".serena/project.yml",
+      "Cargo.lock",
+      "Cargo.toml.orig"
+    ],
+    "modified_tracked": [
+      {
+        "path": "Cargo.toml",
+        "classification": "substantive_or_other",
+        "local_sha256": "fddf6a2673f3fa026964f90039baaa68b1f4af115f19711825149114963fa138",
+        "upstream_sha256": "285fa70b6fdd881f914bbd9188b50cead8c65e2c81f802d906a020739e582327"
+      },
+      {
+        "path": "src/event_loop.rs",
+        "classification": "substantive_or_other",
+        "local_sha256": "ebd41cf83ff56dda21805892f7f13c6d24f7dd851f17814623dd021714b22142",
+        "upstream_sha256": "6278b65a3f45849677c726e6ada923097053dd317112952ee55f08ea50094153"
+      },
+      {
+        "path": "src/ffi.rs",
+        "classification": "substantive_or_other",
+        "local_sha256": "618939419fb73d0ddc96359dac4506a89941d0bd5e0bcdcafda8cefc4ad2f6ae",
+        "upstream_sha256": "f4d948beca6008fbf84349b16b1ccf78fda49e5431fa00acc1553d2e39d6c549"
+      },
+      {
+        "path": "src/keycodes.rs",
+        "classification": "substantive_or_other",
+        "local_sha256": "977dc50a9f8340237ba5264240c3c786640bdce801d81d5155a804503ed08830",
+        "upstream_sha256": "64eff8b4024ffd57cdfc4b56422bdeb81239bbc515f054497985eb9198e50c7a"
+      },
+      {
+        "path": "src/lib.rs",
+        "classification": "substantive_or_other",
+        "local_sha256": "4833a33fb6e1ca69e8b0402d6dbb2782cbe4194827727ed27a8857c07169279f",
+        "upstream_sha256": "19c251088f19dd09422b241a525173610de2a4809fba5a6e2de804cbee035095"
+      },
+      {
+        "path": "src/log.rs",
+        "classification": "substantive_or_other",
+        "local_sha256": "37ec1e0e038248c7d2630447e66308dbcd34104f2c82a586490ae0630d0f1b7d",
+        "upstream_sha256": "d8bf28c0b5b07a2676b3947820c8426f674a3f36e584c40ce6b95e0c8c8377a5"
+      }
+    ],
+    "ignored_untracked_local_artifacts": [
+      "Cargo.lock",
+      "target/"
+    ],
+    "ignored_local_cargo_lock_present": true,
+    "upstream_crate_vcs_commit": "5ade05c042e0139693d80d31c4d8fd823aa41674",
+    "upstream_crate_vcs_dirty": true,
+    "upstream_git_commit_api_url": "https://api.github.com/repos/taoyuan11/tgui-winit-ohos/commits/5ade05c042e0139693d80d31c4d8fd823aa41674",
+    "upstream_git_commit_exists": true,
+    "upstream_git_commit_tree": "c156212d4c9a2f0dbe57251bbe1c91d37d6a0432",
+    "upstream_git_tarball_sha256": "3307545bfb6e64b4b2a3eba0668168c0a2ad7e302b4b158a2bdbb8910924222b",
+    "crate_vs_git_tree_differences": {
+      "crate_only": [
+        ".cargo_vcs_info.json",
+        "Cargo.lock",
+        "Cargo.toml.orig",
+        "publish.bat"
+      ],
+      "git_only": [],
+      "modified_between_crate_and_git": [
+        ".serena/.gitignore",
+        ".serena/project.yml",
+        "Cargo.toml",
+        "README.md",
+        "src/app.rs",
+        "src/event_loop.rs",
+        "src/ffi.rs",
+        "src/lib.rs"
+      ],
+      "note": "Published crate is the strongest exact reference for 0.4.11; the VCS git commit tree is not byte-identical to the published crate (and is marked dirty in .cargo_vcs_info.json)."
+    },
+    "source_identity_status": "PARTIALLY VERIFIED: published crate checksum and exact archive verified; GitHub commit exists but repository tree differs from the published crate.",
+    "local_integrity_status": "PARTIALLY VERIFIED: local fork has substantive modifications beyond NOTICE.md two renames; local Cargo.lock is ignored and untracked."
+  },
+  "limitations": [
+    "Source identity and integrity checks do not establish security, license compliance, or absence of malicious code.",
+    "Vendor upstream archive comparison is file-level; it does not prove authorship or intent of local changes."
+  ],
+  "evidence_recorded_at_utc": "2026-12-31T15:49:02Z"
+}

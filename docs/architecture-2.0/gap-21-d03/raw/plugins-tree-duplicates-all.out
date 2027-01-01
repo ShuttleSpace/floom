@@ -1,0 +1,370 @@
+getrandom v0.3.4
+└── ahash v0.8.12
+    └── floem-winit-wayland v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de)
+        └── floem-winit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de)
+            └── floom-platform-android v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform-android)
+                ├── floom-plugin-background-work v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-background-work)
+                ├── floom-plugin-battery v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-battery)
+                ├── floom-plugin-camera v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-camera)
+                ├── floom-plugin-connectivity v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-connectivity)
+                ├── floom-plugin-device-info v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-device-info)
+                ├── floom-plugin-local-auth v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-local-auth)
+                ├── floom-plugin-location v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-location)
+                ├── floom-plugin-network-info v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-network-info)
+                ├── floom-plugin-notifications v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-notifications)
+                ├── floom-plugin-open-url v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-open-url)
+                ├── floom-plugin-package-info v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-package-info)
+                ├── floom-plugin-paths v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-paths)
+                ├── floom-plugin-prefs v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-prefs)
+                ├── floom-plugin-secure-storage v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-secure-storage)
+                ├── floom-plugin-sensors v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-sensors)
+                ├── floom-plugin-share v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-share)
+                ├── floom-plugin-vibration v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-vibration)
+                └── floom-plugin-wakelock v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-wakelock)
+
+getrandom v0.4.3
+└── tempfile v3.27.0
+    └── uds_windows v1.2.1
+        └── zbus v5.19.0
+            └── floom-plugin-tray v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-tray)
+
+getrandom v0.4.3
+└── jobserver v0.1.35
+    └── cc v1.10.0
+        [build-dependencies]
+        ├── android-activity v0.6.1
+        │   └── floem-winit-android v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de)
+        │       └── floem-winit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+        ├── floom-plugin-background-work v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-background-work)
+        ├── floom-plugin-battery v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-battery)
+        ├── floom-plugin-camera v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-camera)
+        ├── floom-plugin-connectivity v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-connectivity)
+        ├── floom-plugin-device-info v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-device-info)
+        ├── floom-plugin-file-dialog v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-file-dialog)
+        ├── floom-plugin-local-auth v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-local-auth)
+        ├── floom-plugin-location v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-location)
+        ├── floom-plugin-mdns v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-mdns)
+        ├── floom-plugin-network-info v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-network-info)
+        ├── floom-plugin-notifications v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-notifications)
+        ├── floom-plugin-open-url v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-open-url)
+        ├── floom-plugin-package-info v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-package-info)
+        ├── floom-plugin-paths v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-paths)
+        ├── floom-plugin-prefs v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-prefs)
+        ├── floom-plugin-secure-storage v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-secure-storage)
+        ├── floom-plugin-sensors v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-sensors)
+        ├── floom-plugin-share v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-share)
+        ├── floom-plugin-tray v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-tray)
+        ├── floom-plugin-vibration v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-vibration)
+        ├── floom-plugin-wakelock v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-wakelock)
+        ├── floom-plugin-webview v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-webview)
+        └── wayland-backend v0.3.17
+            ├── calloop-wayland-source v0.4.1
+            │   └── smithay-client-toolkit v0.20.0
+            │       ├── floem-winit-wayland v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+            │       └── sctk-adwaita v0.11.1
+            │           └── floem-winit-wayland v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+            ├── floem-winit-wayland v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+            ├── smithay-client-toolkit v0.20.0 (*)
+            ├── wayland-client v0.31.15
+            │   ├── calloop-wayland-source v0.4.1 (*)
+            │   ├── floem-winit-wayland v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+            │   ├── smithay-client-toolkit v0.20.0 (*)
+            │   ├── wayland-cursor v0.31.14
+            │   │   └── smithay-client-toolkit v0.20.0 (*)
+            │   ├── wayland-protocols v0.32.13
+            │   │   ├── floem-winit-wayland v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+            │   │   ├── smithay-client-toolkit v0.20.0 (*)
+            │   │   ├── wayland-protocols-experimental v20250721.0.1
+            │   │   │   └── smithay-client-toolkit v0.20.0 (*)
+            │   │   ├── wayland-protocols-misc v0.3.12
+            │   │   │   └── smithay-client-toolkit v0.20.0 (*)
+            │   │   ├── wayland-protocols-plasma v0.3.12
+            │   │   │   └── floem-winit-wayland v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+            │   │   └── wayland-protocols-wlr v0.3.12
+            │   │       └── smithay-client-toolkit v0.20.0 (*)
+            │   ├── wayland-protocols-experimental v20250721.0.1 (*)
+            │   ├── wayland-protocols-misc v0.3.12 (*)
+            │   ├── wayland-protocols-plasma v0.3.12 (*)
+            │   └── wayland-protocols-wlr v0.3.12 (*)
+            ├── wayland-csd-frame v0.3.0
+            │   └── smithay-client-toolkit v0.20.0 (*)
+            ├── wayland-protocols v0.32.13 (*)
+            ├── wayland-protocols-experimental v20250721.0.1 (*)
+            ├── wayland-protocols-misc v0.3.12 (*)
+            ├── wayland-protocols-plasma v0.3.12 (*)
+            └── wayland-protocols-wlr v0.3.12 (*)
+
+jni-sys v0.3.1
+├── ndk v0.9.0
+│   ├── android-activity v0.6.1 (*)
+│   ├── floem-winit-android v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│   └── floom-platform-android v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform-android) (*)
+└── ndk-sys v0.6.0+11769913
+    ├── android-activity v0.6.1 (*)
+    └── ndk v0.9.0 (*)
+
+jni-sys v0.4.1
+├── jni v0.22.4
+│   ├── android-activity v0.6.1 (*)
+│   ├── floom-platform-android v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform-android) (*)
+│   ├── floom-plugin-background-work v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-background-work)
+│   ├── floom-plugin-battery v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-battery)
+│   ├── floom-plugin-camera v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-camera)
+│   ├── floom-plugin-connectivity v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-connectivity)
+│   ├── floom-plugin-device-info v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-device-info)
+│   ├── floom-plugin-local-auth v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-local-auth)
+│   ├── floom-plugin-location v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-location)
+│   ├── floom-plugin-network-info v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-network-info)
+│   ├── floom-plugin-notifications v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-notifications)
+│   ├── floom-plugin-open-url v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-open-url)
+│   ├── floom-plugin-package-info v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-package-info)
+│   ├── floom-plugin-paths v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-paths)
+│   ├── floom-plugin-prefs v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-prefs)
+│   ├── floom-plugin-secure-storage v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-secure-storage)
+│   ├── floom-plugin-sensors v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-sensors)
+│   ├── floom-plugin-share v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-share)
+│   ├── floom-plugin-vibration v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-vibration)
+│   └── floom-plugin-wakelock v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-wakelock)
+└── jni-sys v0.3.1 (*)
+
+memchr v2.8.3
+└── quick-xml v0.41.0
+    └── wayland-scanner v0.31.11 (proc-macro)
+        ├── smithay-client-toolkit v0.20.0 (*)
+        ├── wayland-client v0.31.15 (*)
+        ├── wayland-protocols v0.32.13 (*)
+        ├── wayland-protocols-experimental v20250721.0.1 (*)
+        ├── wayland-protocols-misc v0.3.12 (*)
+        ├── wayland-protocols-plasma v0.3.12 (*)
+        └── wayland-protocols-wlr v0.3.12 (*)
+
+memchr v2.8.3
+├── aho-corasick v1.1.5
+│   ├── regex v1.13.1
+│   │   └── env_filter v0.1.4
+│   │       └── android_logger v0.14.1
+│   │           └── floom-platform-android v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/platform/floom-platform-android) (*)
+│   └── regex-automata v0.4.18
+│       └── regex v1.13.1 (*)
+├── combine v4.6.9
+│   └── jni v0.22.4 (*)
+├── regex v1.13.1 (*)
+└── regex-automata v0.4.18 (*)
+
+r-efi v5.3.0
+└── getrandom v0.3.4 (*)
+
+r-efi v6.0.0
+├── getrandom v0.4.3 (*)
+└── getrandom v0.4.3 (*)
+
+redox_syscall v0.5.18
+└── floem-winit-orbital v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de)
+    └── floem-winit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+
+redox_syscall v0.9.5
+└── libredox v0.1.25
+    ├── orbclient v0.3.55
+    │   └── floem-winit-orbital v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+    └── redox_users v0.5.3
+        └── dirs-sys v0.5.0
+            └── dirs v6.0.0
+                ├── floom-plugin-paths v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-paths)
+                ├── floom-plugin-prefs v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-prefs)
+                └── floom-plugin-secure-storage v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-secure-storage)
+
+syn v2.0.119
+├── enumflags2_derive v0.7.12 (proc-macro)
+│   └── enumflags2 v0.7.12
+│       ├── zbus v5.19.0 (*)
+│       └── zvariant v5.15.1
+│           ├── zbus v5.19.0 (*)
+│           ├── zbus_macros v5.19.0 (proc-macro)
+│           │   └── zbus v5.19.0 (*)
+│           └── zbus_names v4.3.5
+│               ├── zbus v5.19.0 (*)
+│               └── zbus_macros v5.19.0 (proc-macro) (*)
+├── jni-macros v0.22.4 (proc-macro)
+│   └── jni v0.22.4 (*)
+├── jni-sys-macros v0.4.1 (proc-macro)
+│   └── jni-sys v0.4.1 (*)
+├── num_enum_derive v0.7.6 (proc-macro)
+│   └── num_enum v0.7.6
+│       ├── android-activity v0.6.1 (*)
+│       └── ndk v0.9.0 (*)
+├── pin-project-internal v1.1.13 (proc-macro)
+│   └── pin-project v1.1.13
+│       └── floem-winit-web v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de)
+│           └── floem-winit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+├── thiserror-impl v1.0.69 (proc-macro)
+│   └── thiserror v1.0.69
+│       └── ndk v0.9.0 (*)
+├── tracing-attributes v0.1.31 (proc-macro)
+│   └── tracing v0.1.44
+│       ├── calloop v0.14.5
+│       │   ├── calloop-wayland-source v0.4.1 (*)
+│       │   ├── floem-winit-wayland v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│       │   ├── floem-winit-x11 v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de)
+│       │   │   └── floem-winit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│       │   └── smithay-client-toolkit v0.20.0 (*)
+│       ├── floem-winit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│       ├── floem-winit-android v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│       ├── floem-winit-appkit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de)
+│       │   └── floem-winit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│       ├── floem-winit-common v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de)
+│       │   ├── floem-winit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│       │   ├── floem-winit-appkit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│       │   ├── floem-winit-uikit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de)
+│       │   │   └── floem-winit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│       │   ├── floem-winit-wayland v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│       │   └── floem-winit-x11 v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│       ├── floem-winit-orbital v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│       ├── floem-winit-uikit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│       ├── floem-winit-wayland v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│       ├── floem-winit-web v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│       ├── floem-winit-win32 v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de)
+│       │   └── floem-winit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│       ├── floem-winit-x11 v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│       └── zbus v5.19.0 (*)
+└── zerocopy-derive v0.8.63 (proc-macro)
+    └── zerocopy v0.8.63
+        └── ahash v0.8.12 (*)
+
+syn v3.0.9
+├── async-recursion v1.2.0 (proc-macro)
+│   └── zbus v5.19.0 (*)
+├── async-trait v0.1.92 (proc-macro)
+│   └── zbus v5.19.0 (*)
+├── serde_derive v1.0.229 (proc-macro)
+│   ├── serde v1.0.229
+│   │   ├── enumflags2 v0.7.12 (*)
+│   │   ├── floom-plugin-tray v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-tray)
+│   │   ├── zbus v5.19.0 (*)
+│   │   ├── zbus_names v4.3.5 (*)
+│   │   ├── zcheapstr v1.2.0
+│   │   │   └── zvariant v5.15.1 (*)
+│   │   ├── zvariant v5.15.1 (*)
+│   │   └── zvariant_utils v4.2.0
+│   │       ├── zbus_macros v5.19.0 (proc-macro) (*)
+│   │       ├── zvariant v5.15.1 (*)
+│   │       └── zvariant_derive v5.15.1 (proc-macro)
+│   │           └── zvariant v5.15.1 (*)
+│   └── serde_core v1.0.229
+│       ├── serde v1.0.229 (*)
+│       └── uuid v1.29.0
+│           └── zbus v5.19.0 (*)
+├── serde_repr v0.1.21 (proc-macro)
+│   └── zbus v5.19.0 (*)
+├── thiserror-impl v2.0.21 (proc-macro)
+│   └── thiserror v2.0.21
+│       ├── android-activity v0.6.1 (*)
+│       ├── jni v0.22.4 (*)
+│       ├── redox_users v0.5.3 (*)
+│       └── smithay-client-toolkit v0.20.0 (*)
+├── wasm-bindgen-macro-support v0.2.130
+│   └── wasm-bindgen-macro v0.2.130 (proc-macro)
+│       └── wasm-bindgen v0.2.130
+│           ├── floem-winit-web v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│           ├── floom-plugin-camera v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-camera)
+│           ├── js-sys v0.3.107
+│           │   ├── floem-winit-web v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│           │   ├── floom-plugin-camera v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-camera)
+│           │   ├── wasm-bindgen-futures v0.4.80
+│           │   │   ├── floem-winit-web v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│           │   │   └── floom-plugin-camera v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-camera)
+│           │   ├── web-sys v0.3.107
+│           │   │   ├── floem-winit-web v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│           │   │   └── floom-plugin-camera v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-camera)
+│           │   └── web-time v1.1.0
+│           │       ├── floem-winit-core v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de)
+│           │       │   ├── floem-winit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│           │       │   ├── floem-winit-android v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│           │       │   ├── floem-winit-appkit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│           │       │   ├── floem-winit-common v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│           │       │   ├── floem-winit-orbital v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│           │       │   ├── floem-winit-uikit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│           │       │   ├── floem-winit-wayland v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│           │       │   ├── floem-winit-web v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│           │       │   ├── floem-winit-win32 v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│           │       │   └── floem-winit-x11 v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│           │       └── floem-winit-web v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│           ├── wasm-bindgen-futures v0.4.80 (*)
+│           ├── web-sys v0.3.107 (*)
+│           └── web-time v1.1.0 (*)
+├── zbus_macros v5.19.0 (proc-macro) (*)
+├── zvariant_derive v5.15.1 (proc-macro) (*)
+└── zvariant_utils v4.2.0 (*)
+
+thiserror v1.0.69 (*)
+
+thiserror v2.0.21 (*)
+
+thiserror-impl v1.0.69 (proc-macro) (*)
+
+thiserror-impl v2.0.21 (proc-macro) (*)
+
+windows-sys v0.59.0
+└── floem-winit-win32 v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+
+windows-sys v0.61.2
+├── async-io v2.6.0
+│   ├── async-process v2.5.0
+│   │   └── zbus v5.19.0 (*)
+│   ├── async-signal v0.2.14
+│   │   └── async-process v2.5.0 (*)
+│   └── zbus v5.19.0 (*)
+├── async-signal v0.2.14 (*)
+├── dirs-sys v0.5.0 (*)
+├── errno v0.3.14
+│   ├── rustix v1.1.6
+│   │   ├── async-io v2.6.0 (*)
+│   │   ├── async-process v2.5.0 (*)
+│   │   ├── async-signal v0.2.14 (*)
+│   │   ├── calloop v0.14.5 (*)
+│   │   ├── calloop-wayland-source v0.4.1 (*)
+│   │   ├── floem-winit v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│   │   ├── floem-winit-wayland v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│   │   ├── floem-winit-x11 v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│   │   ├── gethostname v1.1.0
+│   │   │   └── x11rb v0.13.2
+│   │   │       └── floem-winit-x11 v25.10.0 (https://github.com/lapce/winit?rev=133268de675a4fda70816d78a7a1435eb972fea1#133268de) (*)
+│   │   ├── polling v3.11.0
+│   │   │   ├── async-io v2.6.0 (*)
+│   │   │   └── calloop v0.14.5 (*)
+│   │   ├── smithay-client-toolkit v0.20.0 (*)
+│   │   ├── tempfile v3.27.0 (*)
+│   │   ├── wayland-backend v0.3.17 (*)
+│   │   ├── wayland-client v0.31.15 (*)
+│   │   ├── wayland-cursor v0.31.14 (*)
+│   │   ├── x11rb v0.13.2 (*)
+│   │   └── zbus v5.19.0 (*)
+│   └── signal-hook-registry v1.4.8
+│       └── async-signal v0.2.14 (*)
+├── floom-plugin-file-dialog v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-file-dialog)
+├── floom-plugin-open-url v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-open-url)
+├── floom-plugin-secure-storage v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-secure-storage)
+├── floom-plugin-tray v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-tray)
+├── floom-plugin-wakelock v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-wakelock)
+├── if-addrs v0.15.0
+│   └── mdns-sd v0.21.7
+│       └── floom-plugin-mdns v0.2.0 (/Users/humphrey/Project/Rust/floom/floom/crates/ecosystem/plugins/floom-plugin-mdns)
+├── mio v1.2.4
+│   └── mdns-sd v0.21.7 (*)
+├── polling v3.11.0 (*)
+├── rustix v1.1.6 (*)
+├── socket-pktinfo v0.4.1
+│   └── mdns-sd v0.21.7 (*)
+├── socket2 v0.6.5
+│   ├── mdns-sd v0.21.7 (*)
+│   └── socket-pktinfo v0.4.1 (*)
+├── tempfile v3.27.0 (*)
+├── uds_windows v1.2.1 (*)
+└── zbus v5.19.0 (*)
+
+windows-sys v0.61.2
+└── winapi-util v0.1.11
+    ├── same-file v1.0.6
+    │   └── walkdir v2.5.0
+    │       [build-dependencies]
+    │       └── jni v0.22.4 (*)
+    └── walkdir v2.5.0 (*)

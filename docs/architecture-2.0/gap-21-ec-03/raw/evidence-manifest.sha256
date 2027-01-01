@@ -1,0 +1,16 @@
+5d76a6e293c14ffeb95cf35fbef9df1b2746da5cab509fea9638bd343630f7be  docs/architecture-2.0/gap-21-ec-03/coverage-matrix.md
+8ce5afb06bd34a1f048f22747ca13cce22c12740253a8b44608f18ee1a048ea6  docs/architecture-2.0/gap-21-ec-03/findings.md
+b15ada56f2f32a053da27c5dcbdf553f720298490e57f4bb3034be207928af7e  docs/architecture-2.0/gap-21-ec-03/git-provenance.md
+a250859483e397d5bc6f981d3bd4a14d1cf16c220020b3de68bd913be1e3a314  docs/architecture-2.0/gap-21-ec-03/path-provenance.md
+e9f959b77d1ba6d3692c6e3096f60aa2baa94a577ed9962ca6ad1c85e5e6bb39  docs/architecture-2.0/gap-21-ec-03/raw/git-verification.json
+476cde8ca3b997ce4aca9574abb30586d1731e2e6bdb1bed08e6e4f36d4d49f1  docs/architecture-2.0/gap-21-ec-03/raw/path-inventory.json
+0e506d71545716529590ef88fe1c35e4d69859b25e73b4565014073a1f17e2a0  docs/architecture-2.0/gap-21-ec-03/raw/registry-index-results.json
+1d77a5a3ef218207a6e032bf8302d61084db9baedd9f5b0772c68cf2cee24921  docs/architecture-2.0/gap-21-ec-03/raw/registry-verification-summary.json
+1d1867710d024509ff156126ccad5553407b26dd6d3f0f944cc3f5e5a79c37a0  docs/architecture-2.0/gap-21-ec-03/raw/registry-verification.tsv
+e4eceac7a5bdb0583cb79fb1ca04e55d5fbe747a3054f0314a151b7de178e25c  docs/architecture-2.0/gap-21-ec-03/raw/repository-baseline.json
+97c70c9f297d3677215fe48e83b199e1a0bc22b3aa8f2150a89d4b60dd9eac41  docs/architecture-2.0/gap-21-ec-03/raw/source-counts.json
+befd3e5e99bae36c0af8fcb872984d4df0d714ca243f68eb54648ec865464fa3  docs/architecture-2.0/gap-21-ec-03/raw/vendor-verification.json
+b5233633babf38a746503e9c9f87013634357fb327063a81cfeb83c8b68609bc  docs/architecture-2.0/gap-21-ec-03/raw/verification-procedure.md
+8413f4fe75e0f1621b53941f3b9cc53c5624fcbd2832fe97cabfe455ebd0cf37  docs/architecture-2.0/gap-21-ec-03/README.md
+4fc8cba4245cb3d25a6208349a35bf4b3dea747739fa84720a3c6d25b9033da7  docs/architecture-2.0/gap-21-ec-03/registry-provenance.md
+ada1ec89ec34b9f9627b92c4e7a0c62da184a527254ca975c285e6874bee067f  docs/architecture-2.0/gap-21-ec-03/vendor-provenance.md

@@ -1,0 +1,8 @@
+warning: both `/Users/humphrey/.cargo/config` and `/Users/humphrey/.cargo/config.toml` exist. Using `/Users/humphrey/.cargo/config`
+warning: patch `dpi v0.1.2 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/dpi)` was not used in the crate graph
+warning: patch `floem-winit v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit)` was not used in the crate graph
+warning: patch `floem-winit-core v25.10.0 (/Users/humphrey/Project/Rust/floom/floom/crates/vendor/floem-winit/winit-core)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.

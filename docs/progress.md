@@ -49,8 +49,10 @@
 | tests/examples 规整 + 去掉重复 npm/ | 已完成（2026-12-23） | 删 `npm/`，`crates/frontend/@types-floom` 为唯一类型面；根 `tests/` 迁走：OHOS 打包工程 → `examples/floom-ohos/ohos-demo`，CLI/DSL 生成夹具 → 各 crate 的 `fixtures/`（gitignored）；示例目录补 `README.md` + `examples/README.md` 索引；`./scripts/gate.sh` 34 passed, 0 failed |
 | 插件注释压缩（B4） | 已完成（2026-12-24） | `crates/ecosystem/plugins` 下零块 `//!`/`///`/`//` 超过 8 行；commit `64bcd82a`，101 文件，+554 / −2211（纯注释）；plugin workspace clippy `--deny warnings` exit=0；`cargo test --doc -p floom --all-features` ok |
 | tests/examples 体系（Stage 5–9） | 已完成（2026-12-26） | commits `c8ce4d9e`、`4d7983c7`、`07d43fc4`、`e74587ac`、`2ee3df5d`、`dd0a49f8`；Manual Clock + JUnit、Story 元数据 + 像素容差、平台 Skip 机制、wasm32/TUI CI、文档一致；`./scripts/gate.sh` 34 passed |
+| C-01 Core 能力认证事实模型 | 已完成（2027-01-01） | ADR-06 双维度 `CertificationRecord` 规范落地 `crates/platform/floom-platform/src/certification.rs`；`cargo test -p floom-platform --offline --locked` exit 0（58 tests + 1 doctest）；无依赖/锁文件变更 |
+| C-02 平台能力只读查询 | 已完成（2027-01-01） | `query_certification` + `CertificationLookup` 基于调用方提供的 `CertificationRecord` 精确匹配 Platform × Capability × Provider；`cargo test -p floom-platform --offline --locked` exit 0（63 tests + 1 doctest）；无依赖/锁文件变更 |
 
 **下一步（按顺序，最多三条）**
-1. 选定下一条主线任务，在 `.work/STATUS.md` / `.work/todo.md` 写下恢复点后开工。
+1. 等待 Owner Review C-02；后续 Coding / Remediation 需单独授权。
 
 **阻塞 / 待决策**：无。

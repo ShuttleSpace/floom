@@ -1,0 +1,79 @@
+Crate:     zbus
+Version:   5.19.0
+Title:     One message can cut a program off from D-Bus or use up its memory
+Date:      2026-12-29
+ID:        RUSTSEC-2026-0740
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0740
+Severity:  5.5 (medium)
+Solution:  Upgrade to ^5.19.2 OR >=6.10.0 (patched)
+
+Crate:     zbus
+Version:   5.19.0
+Title:     A message with an unknown header field can cut a program off from D-Bus
+Date:      2026-12-26
+ID:        RUSTSEC-2026-0724
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0724
+Severity:  5.5 (medium)
+Solution:  Upgrade to ^5.19.1 OR >=6.9.0 (patched)
+
+Crate:     zvariant
+Version:   5.15.1
+Title:     Untrusted data can use up memory or cause a panic
+Date:      2026-12-29
+ID:        RUSTSEC-2026-0741
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0741
+Severity:  5.5 (medium)
+Solution:  Upgrade to >=5.15.2 (patched)
+
+Crate:     ttf-parser
+Version:   0.25.1
+Warning:   unmaintained
+Title:     `ttf-parser` is unmaintained
+Date:      2026-06-28
+ID:        RUSTSEC-2026-0192
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0192
+Solution:  No fixed upgrade is available!
+
+Crate:     zbus_names
+Version:   4.3.5
+Warning:   unmaintained
+Title:     `zbus_names` is unmaintained
+Date:      2026-10-16
+ID:        RUSTSEC-2026-0371
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0371
+Solution:  No fixed upgrade is available!
+
+Crate:     zvariant
+Version:   5.15.1
+Warning:   unmaintained
+Title:     `zvariant` is unmaintained
+Date:      2026-10-16
+ID:        RUSTSEC-2026-0370
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0370
+Solution:  No fixed upgrade is available!
+
+Crate:     zvariant_derive
+Version:   5.15.1
+Warning:   unmaintained
+Title:     `zvariant_derive` is unmaintained
+Date:      2026-10-16
+ID:        RUSTSEC-2026-0372
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0372
+Solution:  No fixed upgrade is available!
+
+Crate:     pin-project-lite
+Version:   0.2.17
+Warning:   yanked
+
+Crate:     serde
+Version:   1.0.229
+Warning:   yanked
+
+Crate:     serde_core
+Version:   1.0.229
+Warning:   yanked
+
+Crate:     serde_derive
+Version:   1.0.229
+Warning:   yanked
+

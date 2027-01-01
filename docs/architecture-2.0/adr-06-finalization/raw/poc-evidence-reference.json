@@ -1,0 +1,113 @@
+{
+  "schema": "floom.adr06.poc-evidence-reference.v1",
+  "status": "reference-only; PoC artifacts removed",
+  "poc_id": "POC-ADR06-A-01",
+  "date": "2027-01-01",
+  "repository_baseline": {
+    "head": "4bec0234eecf9409fd9121a37de61336c275375e",
+    "branch": "main",
+    "note": "PoC ran outside the repository against the existing C-01/C-02 implementation; no repository files were changed by the PoC."
+  },
+  "artifact_availability": {
+    "temporary_project_path": "/tmp/poc-adr06a",
+    "present_after_completion": false,
+    "cleanup": "Removed after the PoC run; no PoC source, fixtures, logs, or binaries are retained.",
+    "deliverables_generated_in_temp": [
+      "README.md",
+      "matrix-format-proposal.md",
+      "schema-validation-results.md",
+      "c01-c02-integration-results.md",
+      "identity-mapping-results.md",
+      "lifecycle-results.md",
+      "recommendation.md"
+    ]
+  },
+  "verdict": {
+    "value": "FEASIBLE WITH CONDITIONS",
+    "scope": "Synthetic fixtures only; proves the proposed C-01/C-02 integration path is feasible, not that production certification is implemented or verified.",
+    "production_validation": false
+  },
+  "observed_api": {
+    "certification_record": [
+      "CertificationRecord::new(platform, capability, provider, state, review)",
+      "CertificationRecord::state() -> &CertificationState",
+      "CertificationRecord::history() -> &[CertificationSnapshot]",
+      "CertificationRecord::declared_support() -> DeclaredSupport",
+      "CertificationRecord::transition(next, review) -> Result<...>"
+    ],
+    "lookup": "query_certification(records, platform, capability, provider) -> CertificationLookup::{Missing, Found(&record), Conflict}",
+    "enums": {
+      "ImplementationEvidence": ["Unknown", "NotAudited", "Present", "Partial", "Stub", "Absent"],
+      "CertificationStatus": ["Pending", "Supported", "Unsupported", "NeedsRecheck"],
+      "DeclaredSupport": ["Supported", "Unsupported"]
+    },
+    "observed_errors": [
+      "missing required field: evidence_reference",
+      "certification Supported cannot be paired with implementation evidence Absent",
+      "transition does not change state"
+    ]
+  },
+  "poc_schema": {
+    "format": "TSV",
+    "columns": [
+      "schema_version",
+      "record_id",
+      "revision",
+      "platform",
+      "capability",
+      "provider",
+      "implementation",
+      "certification",
+      "reviewed_on",
+      "reviewer",
+      "reason",
+      "evidence_reference",
+      "platform_version",
+      "lifecycle"
+    ],
+    "synthetic_fixtures": {
+      "total": 17,
+      "valid": 5,
+      "invalid": 12
+    },
+    "checks": {
+      "passed": 32,
+      "failed": 0,
+      "startup_note": "One initial expected-string mismatch in the temp test was corrected before the final run: expected 'revision after deprecated', actual 'revision 3 after deprecated'."
+    }
+  },
+  "verified_during_poc": [
+    "Five valid records constructed; certification history was retained.",
+    "Supported + implementation Present produced Found with declared support Supported.",
+    "Pending, NeedsRecheck, and Unsupported each produced Unsupported external declaration.",
+    "Implementation Absent was Found with implementation Absent, distinct from Missing.",
+    "Exact three-axis matching was required; non-matching records were not returned.",
+    "A legacy web capability bitmap reported windowing while an empty matrix lookup returned Missing/Unsupported.",
+    "Two separately valid matrices with the same identity produced Conflict/Unsupported rather than a silent merge.",
+    "Lifecycle Pending -> NeedsRecheck -> Unsupported retained three history entries; deprecation retained history (three entries/four rows) and active lookup returned Missing.",
+    "The 12 invalid fixtures were rejected: platform id Desktop, provider id Bad-Provider, missing reviewer, missing evidence_reference, Supported + Absent, duplicate identity, repeated state/lifecycle, identity change, revision gap, revision after deprecated, extra header column, and schema_version 2."
+  ],
+  "conditions_recorded_by_poc": [
+    "Freeze canonical schema, IDs, and review/evidence rules before implementation.",
+    "Define conflict and deprecation governance, including the distinction between Missing and Deprecated.",
+    "Require evidence reference verification; evidence must not be treated as valid merely because a row exists.",
+    "Maintain the C-03 opt-in boundary; do not change legacy PlatformCapabilities behavior implicitly.",
+    "Do not introduce a runtime global registry or database; no automatic synthesis from capability bitflags.",
+    "Resolve desktop and OHOS platform scope decisions explicitly.",
+    "Never present synthetic fixtures as real certification evidence or production verification."
+  ],
+  "governance_changes_proposed_after_poc": [
+    "Add required event_kind (Initial, StateTransition, EvidenceRefresh, ReReview, Deprecation) and row-level evidence_sha256 to Schema v1.",
+    "Define evidence reference grammar and verification/fail-closed behavior.",
+    "Define strict UTF-8, LF, TSV no-escaping, date validation, and unknown-field/version rejection.",
+    "Define terminal Deprecated semantics and adapter-layer tombstone behavior distinct from Missing.",
+    "Define canonical IDs, desktop candidate resolution, provider-owner registration, and C-03 readiness gate."
+  ],
+  "limitations": [
+    "No real Provider ID, certification matrix, or reviewed certification record was created.",
+    "No production loader, parser, provider discovery, or API was implemented.",
+    "The PoC schema did not contain the proposed event_kind or evidence_sha256 fields; validation of those fields has not been performed.",
+    "No source, manifest, lockfile, Cargo dependency, CI, or CI/script change was made."
+  ],
+  "status_of_original_poc_directory": "Removed on 2027-01-01 after completion; this JSON is a reference record, not a verbatim artifact store."
+}
