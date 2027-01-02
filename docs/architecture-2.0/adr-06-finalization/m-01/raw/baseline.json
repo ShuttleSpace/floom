@@ -1,0 +1,63 @@
+{
+  "schema": "floom.m01.baseline.v1",
+  "task": "M-01 Formal Certification Matrix Bootstrap",
+  "captured_at_utc": "2027-01-02T02:48:49Z",
+  "repository": {
+    "root": "/Users/humphrey/Project/Rust/floom/floom",
+    "branch": "main",
+    "head": "a8f43afad392c323290d0c18840165aa953b5f82",
+    "tracked_changes": [],
+    "untracked_changes": [],
+    "clean": true
+  },
+  "git_objects": {
+    "867c8677e14e61f946080fc7fd19cf1197ebb205": {
+      "type": "commit",
+      "subject": "docs: add ADR-06 M-01 decision and readiness evidence",
+      "is_ancestor_of_head": true
+    },
+    "a8f43afad392c323290d0c18840165aa953b5f82": {
+      "type": "commit",
+      "subject": "docs: record ADR-06 M-01 decision and macOS clipboard verification",
+      "is_head": true
+    }
+  },
+  "lockfiles_sha256": {
+    "Cargo.lock": "5516705366e67feec6f71ec7e803822fa80fe3dd50d0f07a6ec182704825654d",
+    "crates/ecosystem/floom-ui/Cargo.lock": "4f7657087a29dc38ef0d60119cbcedd966abbad2c05eb5a68502f02fe7cafe26",
+    "crates/ecosystem/floom-editor/Cargo.lock": "edb0f50d21a6b6328b07350fc19584cf69f26fd5886edb65086af391d0ab0afd",
+    "crates/ecosystem/plugins/Cargo.lock": "1730aa9fef1943b607e01afb78c7fe105b76cf4a5ce2cc525f8ec2a9baae57e5"
+  },
+  "key_evidence_sha256": {
+    "docs/architecture-2.0/adr-06-finalization/or-06/owner-decision-record.md": "bd9caad8390e3d1af7a422ab1292e00f08e58c655e02fcbd90b8944e2f926d1b",
+    "docs/architecture-2.0/adr-06-finalization/or-06/c03-gate-status.md": "55d243a009324747f308eea63722b8bf9851005407abf529e5078b4b931a9c14",
+    "docs/architecture-2.0/adr-06-finalization/or-06/schema-v1-freeze-record.md": "7352d7778756a8e09a716266a8c7285008bac685d7c6b4070a28c6a926f8b8c1",
+    "docs/architecture-2.0/adr-06-finalization/m-01-decision-02/initial-record-verification.md": "a039bb80095c50964b5f11068947b7f724c386f37ee910cfa1cc2c7d7a87cf28",
+    "docs/architecture-2.0/adr-06-finalization/m-01-decision-02/raw/verification-results.json": "7f77b879f4b8f09066ed38d956a55a4951f5363c72c38d72cccefaccc4e48fa9",
+    "docs/gates/macos.md": "5e0b1603cd961773b9043553098b5ec6a44b0b9acc2b1dafa5ea9404e6b8f80b"
+  },
+  "key_source_sha256": {
+    "crates/platform/floom-platform/src/certification.rs": "6acc455111ac3a0e3d24eac7f153009b86d7c5a86dd39afbc95a4a62fd8f6708",
+    "crates/platform/floom-platform/tests/certification.rs": "0297df7e48fc7c76a11066394ea6ebcbb2108d33b077aaf69676c3da0b7bc99b",
+    "crates/platform/floom-platform-desktop/src/clipboard.rs": "e34735fe36973d9bb6ccce9e74b76623ff4ee1c99491fb07e919f4369fd42232",
+    "crates/platform/floom-platform-desktop/src/winit_backend.rs": "f81ded05089ffc10740469e965839f40e36e78f8f2d7ff2deedaf3f6df576143",
+    "crates/app/floom-app/src/drive.rs": "fbfa55a908bbf56a842dcdfb86a378c5c31ade355294af9794747954860c0a14"
+  },
+  "start_state": {
+    "matrix_directory": {
+      "path": "docs/architecture-2.0/certification/",
+      "present": false
+    },
+    "m01_package": {
+      "path": "docs/architecture-2.0/adr-06-finalization/m-01/",
+      "present": false
+    }
+  },
+  "predecessor_governance": {
+    "owner_decision_record": "docs/architecture-2.0/adr-06-finalization/or-06/owner-decision-record.md",
+    "od_m01_1_to_7": "APPROVED",
+    "schema_v1_freeze_status": "FROZEN_WITH_CONDITIONS",
+    "c03_gate_at_start": "2/6 MET (G1, G2)"
+  },
+  "git_operations_executed_this_task": []
+}

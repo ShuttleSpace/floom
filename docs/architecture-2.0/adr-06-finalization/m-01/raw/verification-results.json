@@ -1,0 +1,188 @@
+{
+  "schema": "floom.m01.verification-results.v1",
+  "task": "M-01 Formal Certification Matrix Bootstrap",
+  "verified_at_utc": "2027-01-02T02:51:53Z",
+  "baseline_head": "a8f43afad392c323290d0c18840165aa953b5f82",
+  "matrix": {
+    "path": "docs/architecture-2.0/certification/certification-matrix.tsv",
+    "exists": true,
+    "sha256": "eb29b8690b7768d573ebdda8d229f797049b6e83a6182a2b73a1b706ce08db0c",
+    "encoding": "UTF-8",
+    "bom": false,
+    "line_ending": "LF",
+    "final_newline": true,
+    "header_columns": [
+      "schema_version",
+      "record_id",
+      "revision",
+      "event_kind",
+      "platform",
+      "capability",
+      "provider",
+      "implementation",
+      "certification",
+      "reviewed_on",
+      "reviewer",
+      "reason",
+      "evidence_reference",
+      "evidence_sha256",
+      "platform_version",
+      "lifecycle"
+    ],
+    "column_count": 16,
+    "header_matches_schema_v1": true,
+    "total_lines": 1,
+    "record_rows": 0,
+    "state": "HEADER_ONLY_BOOTSTRAP",
+    "production_parser_implemented": false,
+    "manual_validation": "Python standard library read/parse check; no parser or script committed",
+    "validation_result": "PASS"
+  },
+  "evidence_integrity": {
+    "initial_record_verification": {
+      "path": "docs/architecture-2.0/adr-06-finalization/m-01-decision-02/initial-record-verification.md",
+      "reference": "git:a8f43afad392c323290d0c18840165aa953b5f82:docs/architecture-2.0/adr-06-finalization/m-01-decision-02/initial-record-verification.md",
+      "sha256": "a039bb80095c50964b5f11068947b7f724c386f37ee910cfa1cc2c7d7a87cf28",
+      "on_disk_sha256": "a039bb80095c50964b5f11068947b7f724c386f37ee910cfa1cc2c7d7a87cf28",
+      "git_blob_sha256_at_reference": "a039bb80095c50964b5f11068947b7f724c386f37ee910cfa1cc2c7d7a87cf28",
+      "status": "MATCH"
+    },
+    "prior_verification_results": {
+      "path": "docs/architecture-2.0/adr-06-finalization/m-01-decision-02/raw/verification-results.json",
+      "sha256": "7f77b879f4b8f09066ed38d956a55a4951f5363c72c38d72cccefaccc4e48fa9",
+      "on_disk_sha256": "7f77b879f4b8f09066ed38d956a55a4951f5363c72c38d72cccefaccc4e48fa9",
+      "status": "MATCH"
+    },
+    "schema_v1_freeze_record": {
+      "path": "docs/architecture-2.0/adr-06-finalization/or-06/schema-v1-freeze-record.md",
+      "sha256": "7352d7778756a8e09a716266a8c7285008bac685d7c6b4070a28c6a926f8b8c1"
+    }
+  },
+  "roles": {
+    "Matrix Maintainer": {
+      "assignment": "Owner",
+      "status": "ASSIGNED"
+    },
+    "Supported Approver": {
+      "assignment": "Owner",
+      "status": "ASSIGNED"
+    },
+    "Record Proposer": {
+      "assignment": "macOS Provider Implementation Owner",
+      "status": "PENDING_OWNER_ASSIGNMENT"
+    },
+    "Provider Implementation Owner": {
+      "assignment": "macOS platform implementation owner",
+      "status": "PENDING_OWNER_ASSIGNMENT"
+    },
+    "Evidence Reviewer": {
+      "assignment": "independent reviewer from Proposer",
+      "status": "PENDING_OWNER_ASSIGNMENT"
+    },
+    "Periodic Re-reviewer": {
+      "assignment": "independent reviewer",
+      "status": "PENDING_OWNER_ASSIGNMENT"
+    }
+  },
+  "provider_registration": {
+    "provider_id": "nspasteboard",
+    "identity": {
+      "platform": "desktop_macos",
+      "capability": "clipboard",
+      "provider": "nspasteboard"
+    },
+    "status": "REGISTERED_IN_GOVERNANCE_RECORD_ONLY",
+    "scope": "single approved candidate used by the first proposed record; no other Provider IDs registered",
+    "implementation_locations": [
+      "crates/platform/floom-platform-desktop/src/clipboard.rs:43",
+      "crates/platform/floom-platform-desktop/src/clipboard.rs:49",
+      "crates/platform/floom-platform-desktop/src/clipboard.rs:56",
+      "crates/platform/floom-platform-desktop/src/clipboard.rs:62",
+      "crates/platform/floom-platform-desktop/src/clipboard.rs:70",
+      "crates/platform/floom-platform-desktop/src/winit_backend.rs:831-833"
+    ],
+    "implementation_owner": "PENDING_OWNER_ASSIGNMENT",
+    "runtime_registry_created": false,
+    "automatic_discovery_enabled": false,
+    "derived_from_bitflag_or_diagnostic": false
+  },
+  "record_creation_gate": {
+    "record_inserted": false,
+    "conditions": {
+      "1_provider_implementation_owner_named": false,
+      "2_evidence_reviewer_named": false,
+      "3_reviewer_actually_reviewed": false,
+      "4_reviewed_on_real_review_date": false,
+      "5_evidence_reference_traceable": true,
+      "6_evidence_sha256_computed_and_verified": true,
+      "7_tsv_schema_v1_fields_and_revision_valid": false
+    },
+    "met_count": 2,
+    "total": 7,
+    "not_met": [
+      "1_provider_implementation_owner_named",
+      "2_evidence_reviewer_named",
+      "3_reviewer_actually_reviewed",
+      "4_reviewed_on_real_review_date",
+      "7_tsv_schema_v1_fields_and_revision_valid"
+    ]
+  },
+  "proposed_record": {
+    "status": "DRAFT_NOT_INSERTED",
+    "record_id": "desktop_macos_clipboard_nspasteboard",
+    "revision": 1,
+    "event_kind": "Initial",
+    "platform": "desktop_macos",
+    "capability": "clipboard",
+    "provider": "nspasteboard",
+    "implementation": "Present",
+    "certification": "Pending",
+    "reviewed_on": null,
+    "reviewer": "PENDING_OWNER_ASSIGNMENT",
+    "reason": "Initial real cross-process clipboard evidence; Pending independent review; not Supported",
+    "evidence_reference": "git:a8f43afad392c323290d0c18840165aa953b5f82:docs/architecture-2.0/adr-06-finalization/m-01-decision-02/initial-record-verification.md",
+    "evidence_sha256": "a039bb80095c50964b5f11068947b7f724c386f37ee910cfa1cc2c7d7a87cf28",
+    "platform_version": "macOS 26.7 (build 25G229), Darwin arm64, Apple M4 Pro (Metal)",
+    "lifecycle": "active",
+    "not_inserted_because": [
+      "Provider Implementation Owner and Evidence Reviewer remain PENDING_OWNER_ASSIGNMENT",
+      "No independent reviewer has reviewed the evidence and no real reviewed_on date exists",
+      "A valid formal record requires reviewer and reviewed_on; none may be fabricated",
+      "Record row therefore wrote only to draft/review documents, not certification-matrix.tsv"
+    ]
+  },
+  "c03_gates": {
+    "G1": {
+      "status": "MET",
+      "basis": "OR-06 Owner Decision Record approves D1/D2/D3"
+    },
+    "G2": {
+      "status": "MET",
+      "basis": "Schema v1 FROZEN_WITH_CONDITIONS; production parser/loader not claimed"
+    },
+    "G3": {
+      "status": "NOT MET",
+      "basis": "Provider Implementation Owner, Record Proposer, independent Evidence Reviewer and Periodic Re-reviewer remain PENDING_OWNER_ASSIGNMENT"
+    },
+    "G4": {
+      "status": "NOT MET",
+      "basis": "No formal reviewed certification record exists; matrix is header-only and proposed record is draft"
+    },
+    "G5": {
+      "status": "NOT MET",
+      "basis": "No real first consumer is committed/approved for opt-in view"
+    },
+    "G6": {
+      "status": "NOT MET",
+      "basis": "No approved opt-in API, file scope and test acceptance conditions for C-03"
+    },
+    "met_count": 2,
+    "total": 6,
+    "m01_completion_does_not_authorize_c03": true
+  },
+  "historical_evidence_modified": false,
+  "source_modified": false,
+  "c03_authorized": false,
+  "git_operations": [],
+  "temp_artifacts_created": []
+}

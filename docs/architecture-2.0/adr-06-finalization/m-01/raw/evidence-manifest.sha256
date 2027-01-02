@@ -1,0 +1,17 @@
+a039bb80095c50964b5f11068947b7f724c386f37ee910cfa1cc2c7d7a87cf28  docs/architecture-2.0/adr-06-finalization/m-01-decision-02/initial-record-verification.md
+7f77b879f4b8f09066ed38d956a55a4951f5363c72c38d72cccefaccc4e48fa9  docs/architecture-2.0/adr-06-finalization/m-01-decision-02/raw/verification-results.json
+2a8a4f213c6ef99a800cf7faa37ca7f0e1feb290a6916c09257478e8d470f76a  docs/architecture-2.0/adr-06-finalization/m-01/c03-gate-assessment.md
+c8dad296e5025514edf37cca64cac8de49838697263b4d72c5399535b202f071  docs/architecture-2.0/adr-06-finalization/m-01/evidence-integrity-review.md
+0077cb57ade4ad88601bcc06f4bdfad66d33e543d0b4f58a4abad24c0ad99510  docs/architecture-2.0/adr-06-finalization/m-01/initial-record-review.md
+1a493943ade5644a5450877736260d0d9b9d22866944dc606a70af5f925bff5f  docs/architecture-2.0/adr-06-finalization/m-01/matrix-governance.md
+a2ae3230b0eb0f4750865de41ed333bdb43442aabeed48800d7b4e081a7a227a  docs/architecture-2.0/adr-06-finalization/m-01/provider-registration.md
+aafdd3c445421c06356bae53d9a5c6d42928c8acec588126432c8b5ec6298260  docs/architecture-2.0/adr-06-finalization/m-01/raw/baseline.json
+c61ee29ba96d563d182d6cc10a2e137f0aa6ad8e65e19b2df3817ba6bdb8a414  docs/architecture-2.0/adr-06-finalization/m-01/raw/verification-results.json
+17981fd2b95bf20d6091a2ca884686883458ce089a2aa09eda12da9b595ef504  docs/architecture-2.0/adr-06-finalization/m-01/README.md
+f1daa32de0363a4253ee0b979cb91457a8dc1639c82abed2a0f91f0e76b21413  docs/architecture-2.0/adr-06-finalization/m-01/role-assignment.md
+2f765ba67eaad2722bac65e3bc0742f3895ab38b6c6be7a7c3cf00c18b01c5c8  docs/architecture-2.0/adr-06-finalization/m-01/unresolved-items.md
+55d243a009324747f308eea63722b8bf9851005407abf529e5078b4b931a9c14  docs/architecture-2.0/adr-06-finalization/or-06/c03-gate-status.md
+bd9caad8390e3d1af7a422ab1292e00f08e58c655e02fcbd90b8944e2f926d1b  docs/architecture-2.0/adr-06-finalization/or-06/owner-decision-record.md
+7352d7778756a8e09a716266a8c7285008bac685d7c6b4070a28c6a926f8b8c1  docs/architecture-2.0/adr-06-finalization/or-06/schema-v1-freeze-record.md
+eb29b8690b7768d573ebdda8d229f797049b6e83a6182a2b73a1b706ce08db0c  docs/architecture-2.0/certification/certification-matrix.tsv
+5e0b1603cd961773b9043553098b5ec6a44b0b9acc2b1dafa5ea9404e6b8f80b  docs/gates/macos.md
