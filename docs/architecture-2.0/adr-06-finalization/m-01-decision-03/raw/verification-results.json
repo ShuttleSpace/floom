@@ -1,0 +1,136 @@
+{
+  "task": "M-01-DECISION-03",
+  "verification_date_utc": "2027-01-02",
+  "captured_at_utc": "2027-01-02T11:33:14Z",
+  "baseline_head": "ad6eeb331931723dbe981bc1b408b7ba6139a43d",
+  "branch": "main",
+  "checks": [
+    {
+      "id": "CONSUMER-PATH-TRACE",
+      "kind": "read-only source trace",
+      "result": "PASS",
+      "claim": "The drive channel reaches NSPasteboard on the general pasteboard through a real WinitPlatform instance, with no type-name inference.",
+      "evidence": [
+        "crates/app/floom-app/src/drive/server.rs:46 Request::ClipboardGet",
+        "crates/app/floom-app/src/drive/server.rs:54 Request::ClipboardSet(String)",
+        "crates/app/floom-app/src/drive/server.rs:167 let mut driver = Driver::new(runner, platform, window); inside pub fn serve<R: Presenter, P: Platform>(...)",
+        "crates/app/floom-app/src/drive/server.rs:225-229 Request::ClipboardGet => driver.clipboard_get(); Request::ClipboardSet(text) => driver.clipboard_set(text)",
+        "crates/app/floom-app/src/drive.rs:114 pub struct Driver<'a, R: Presenter, P: Platform> { runner, platform: &'a mut P, window }",
+        "crates/app/floom-app/src/drive.rs:340-342 pub fn clipboard_get(&mut self) -> Option<String> { self.platform.clipboard()?.get_text() }",
+        "crates/app/floom-app/src/drive.rs:345-350 pub fn clipboard_set(&mut self, text: &str) -> bool { match self.platform.clipboard() { Some(clipboard) => clipboard.set_text(text), None => false } }",
+        "crates/platform/floom-platform/src/lib.rs:128 pub trait Clipboard { fn get_text(&mut self) -> Option<String>; fn set_text(&mut self, text: &str) -> bool; }",
+        "crates/platform/floom-platform-desktop/src/winit_backend.rs:831-833 fn clipboard(&mut self) -> Option<&mut dyn floom_platform::Clipboard> { Some(self) }",
+        "crates/platform/floom-platform-desktop/src/winit_backend.rs:891 impl Clipboard for WinitPlatform",
+        "crates/platform/floom-platform-desktop/src/winit_backend.rs:900 fn get_text(&mut self) -> Option<String> { crate::clipboard::system_read_text().or_else(|| Some(self.clipboard.clone())) }",
+        "crates/platform/floom-platform-desktop/src/winit_backend.rs:906-909 fn set_text(&mut self, text: &str) -> bool { self.clipboard = text.to_string(); crate::clipboard::system_write_text(text) }",
+        "crates/platform/floom-platform-desktop/src/clipboard.rs:43-45 system_read_text() -> read_text(&NSPasteboard::generalPasteboard())",
+        "crates/platform/floom-platform-desktop/src/clipboard.rs:49-53 system_write_text(text) -> generalPasteboard(); clearContents(); write_text(...)",
+        "crates/app/floom/src/lib.rs:557 fn answer_driver(&mut self, platform: &mut WinitPlatform)",
+        "crates/app/floom/src/lib.rs:563 floom_app::drive::server::answer(&mut server, runner, platform, window)",
+        "crates/app/floom/src/platform.rs:492 fn answer_driver(&mut self, platform: &mut floom_platform_desktop::winit_backend::WinitPlatform)",
+        "grep -rn '\\.clipboard()' crates --include=*.rs => only crates/app/floom-app/src/drive.rs:341 and :346"
+      ],
+      "identity_mismatch": false,
+      "notes": "DesktopPlatform (crates/platform/floom-platform-desktop/src/lib.rs:373-382) also implements Clipboard as an in-process String, but the drive consumer never receives one: the concrete P at every real drive call site is WinitPlatform (crates/app/floom/src/lib.rs:557 -> :563, crates/app/floom/src/platform.rs:490-492 -> :502). A repo-wide grep for answer_driver/server::answer returns 0 hits in crates/ecosystem/floom-editor/examples/ide/src/main.rs and examples/floom-macos/src/main.rs; the earlier draft of this note cited them and was wrong.",
+      "correction": "CORRECTED 2027-01-02 after independent review (raw/reviews/evidence-reviewer.md P1-3): two previously listed call sites were false and have been removed. Raw logs are unchanged."
+    },
+    {
+      "id": "HEADLESS-PRIVATE-PASTEBOARD-TEST",
+      "kind": "repo unit test",
+      "command": "cargo test -p floom-platform-desktop --features winit --offline --locked clipboard -- --nocapture --test-threads=1",
+      "exit_code": 0,
+      "result": "SKIPPED_NOT_VERIFIED",
+      "diagnostic": "floom-platform-desktop: this process has no pasteboard daemon (write=true, changeCount=0), skipping the round trip; the general pasteboard is covered by scripts/manual/macos-smoke.sh",
+      "raw_log": "logs/cargo-clipboard-test.log",
+      "assessment": "exit 0 is not a pass: private-pasteboard round-trip assertion was not executed (early return at crates/platform/floom-platform-desktop/src/clipboard.rs:315). Cause documented at clipboard.rs:296-301: libtest spawns a thread, and AppKit reaches the pasteboard server through the main-thread NSApplication that a bare test binary cannot create."
+    },
+    {
+      "id": "ISOLATED-NAMED-PASTEBOARD-PROBE",
+      "kind": "external Swift probe (outside repo)",
+      "result": "PASS",
+      "scope": "isolation feasibility only — NOT the product code path",
+      "nonce": "93cbfe8bfbdbd85e68c1bf651e485765",
+      "pasteboard_name": "floom-m01d03-93cbfe8bfbdbd85e68c1bf651e485765",
+      "writer": [
+        "PASS named_write_ok",
+        "PASS named_changeCount_positive (named_changeCount=1)",
+        "PASS named_read_back_matches",
+        "general_changeCount_before=476 after=476",
+        "PASS general_changeCount_unchanged",
+        "general_sha256_before=51f1271e81e6c503c06469f1fdf72196c2426f5408511c6f2a389f21dba5aac2 after=same",
+        "PASS general_content_unchanged",
+        "WRITER_VERDICT=pass"
+      ],
+      "reader_1": {
+        "exit": 0,
+        "changeCount": 1,
+        "value": "floom-m01d03-nonce-93cbfe8bfbdbd85e68c1bf651e485765",
+        "verdict": "READER_VERDICT=pass"
+      },
+      "reader_2": {
+        "exit": 0,
+        "changeCount": 1,
+        "value": "floom-m01d03-nonce-93cbfe8bfbdbd85e68c1bf651e485765",
+        "verdict": "READER_VERDICT=pass"
+      },
+      "raw_logs": [
+        "logs/pbprobe3-writer.log",
+        "logs/pbprobe3-reader1.log",
+        "logs/pbprobe3-reader2.log",
+        "logs/nonce3.txt",
+        "logs/pbprobe3.swift.txt"
+      ],
+      "why_not_product_evidence": "crates/platform/floom-platform-desktop/src/clipboard.rs:43,49 hardcode NSPasteboard::generalPasteboard(); the named-pasteboard helpers (read_text/write_text taking &NSPasteboard) are crate-private and used only by the test module. No env hook, feature flag, or public parameter redirects the product path to a named pasteboard, and this task forbids a source change."
+    },
+    {
+      "id": "PRODUCT-PATH-ISOLATED-GUI",
+      "kind": "end-to-end GUI verification of the product path in an isolated environment",
+      "result": "NOT_EXECUTED",
+      "reason": "Requirement 'do not write the user's daily general clipboard' and 'stop if no isolated environment' cannot both be met for the product path: the product path always writes NSPasteboard.generalPasteboard(), and no separate macOS user session / VM is available (dscl . list /Users => daemon, humphrey, nobody, root; UTM, Parallels, VMware Fusion, VirtualBox, docker, tart, lume, multipass all absent).",
+      "predecessor_evidence": "M-01-DECISION-02 ran the product path against the general pasteboard (raw/verification-results.json of m-01-decision-02): clipboard write=true read_back=Some(\"floom-macos clipboard probe 3e7b\") matched=true; cross-process pb-read CROSS_PROCESS_ASSERT=pass; changeCount 377 -> 378. Side effect: general clipboard overwritten, not restored (U-06)."
+    },
+    {
+      "id": "CHAIN-UNCHANGED-SINCE-D02",
+      "kind": "git diff (read-only)",
+      "command": "git diff --stat 867c8677e14e61f946080fc7fd19cf1197ebb205 ad6eeb331931723dbe981bc1b408b7ba6139a43d -- crates/platform/floom-platform-desktop/src/clipboard.rs crates/platform/floom-platform-desktop/src/winit_backend.rs crates/app/floom-app/src/drive.rs crates/app/floom-app/src/drive/server.rs crates/app/floom/src/lib.rs crates/app/floom/src/platform.rs",
+      "exit_code": 0,
+      "output": "empty",
+      "result": "PASS",
+      "meaning": "The clipboard consumer chain is byte-identical to the tree M-01-DECISION-02 verified, so that run's product-path evidence still describes this HEAD."
+    }
+  ],
+  "record_recommendation": {
+    "platform": "desktop_macos",
+    "capability": "clipboard",
+    "provider": "nspasteboard",
+    "implementation_evidence": "Present",
+    "certification_status": "Pending",
+    "supported": false,
+    "record_created": false,
+    "provider_registered": false,
+    "matrix_written": false
+  },
+  "boundaries": {
+    "source_modified": false,
+    "tests_modified": false,
+    "lockfiles_unchanged": true,
+    "historical_evidence_modified": false,
+    "matrix_modified": false,
+    "general_pasteboard_written_this_round": false,
+    "git_operations": "none"
+  },
+  "evidence_self_corrections": [
+    {
+      "what": "two false drive call-site citations removed from CONSUMER-PATH-TRACE.notes",
+      "why": "verified 0 grep hits; see raw/reviews/evidence-reviewer.md P1-3"
+    },
+    {
+      "what": "raw log paths made relative to this file",
+      "why": "they resolved to the wrong directory; see raw/reviews/evidence-reviewer.md P2-2"
+    },
+    {
+      "what": "orphan raw/logs/nonce.txt removed",
+      "why": "belonged to an abandoned probe round with no logs; see raw/reviews/evidence-reviewer.md P2-1"
+    }
+  ]
+}

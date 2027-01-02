@@ -1,0 +1,10 @@
+mode=write nonce=floom-m01d03-nonce-93cbfe8bfbdbd85e68c1bf651e485765 name=floom-m01d03-93cbfe8bfbdbd85e68c1bf651e485765
+PASS named_write_ok
+PASS named_changeCount_positive
+named_changeCount=1
+PASS named_read_back_matches
+general_changeCount_before=476 after=476
+PASS general_changeCount_unchanged
+general_sha256_before=51f1271e81e6c503c06469f1fdf72196c2426f5408511c6f2a389f21dba5aac2 after=51f1271e81e6c503c06469f1fdf72196c2426f5408511c6f2a389f21dba5aac2
+PASS general_content_unchanged
+WRITER_VERDICT=pass

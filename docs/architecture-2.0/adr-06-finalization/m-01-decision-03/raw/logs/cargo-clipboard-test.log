@@ -1,0 +1,72 @@
+warning: both `/Users/humphrey/.cargo/config` and `/Users/humphrey/.cargo/config.toml` exist. Using `/Users/humphrey/.cargo/config`
+warning: trailing semicolon in macro used in expression position
+  --> crates/vendor/floem-winit/winit/build.rs:8:5
+   |
+ 8 | /     cfg_aliases! {
+ 9 | |         // Systems.
+10 | |         android_platform: { target_os = "android" },
+11 | |         web_platform: { all(target_family = "wasm", target_os = "unknown") },
+...  |
+21 | |         orbital_platform: { redox },
+22 | |     }
+   | |_____^
+   |
+   = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+   = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+   = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+   = note: this warning originates in the macro `$crate::cfg_aliases` which comes from the expansion of the macro `cfg_aliases` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: trailing semicolon in macro used in expression position
+  --> crates/vendor/floem-winit/winit/build.rs:8:5
+   |
+ 8 | /     cfg_aliases! {
+ 9 | |         // Systems.
+10 | |         android_platform: { target_os = "android" },
+11 | |         web_platform: { all(target_family = "wasm", target_os = "unknown") },
+...  |
+21 | |         orbital_platform: { redox },
+22 | |     }
+   | |_____^
+   |
+   = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+   = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+   = note: this warning originates in the macro `$crate::cfg_aliases` which comes from the expansion of the macro `cfg_aliases` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[10587]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <D6B3C499-A2AF-3E42-8F77-C42BD658AAB5> /Users/humphrey/.rustup/toolchains/1.99.1-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Users/humphrey/.rustup/toolchains/1.99.1-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Users/humphrey/.rustup/toolchains/1.99.1-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Users/humphrey/Project/Rust/floom/floom/target/debug/deps/libLLVM.dylib' (no such file), '/Users/humphrey/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `floem-winit` (build script) generated 67 warnings (64 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running unittests src/lib.rs (target/debug/deps/floom_platform_desktop-cb11b02a61b3a3ba)
+
+running 2 tests
+test clipboard::tests::an_empty_pasteboard_reads_as_no_text ... ok
+test clipboard::tests::text_round_trips_through_the_pasteboard ... floom-platform-desktop: this process has no pasteboard daemon (write=true, changeCount=0), skipping the round trip; the general pasteboard is covered by scripts/manual/macos-smoke.sh
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.02s
+
+     Running tests/accessibility.rs (target/debug/deps/accessibility-208506829da39991)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+     Running tests/lifecycle.rs (target/debug/deps/lifecycle-69785fbf666cae51)
+
+running 1 test
+test desktop_clipboard_and_ime ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/winit_capabilities.rs (target/debug/deps/winit_capabilities-41a3bdf676269f2e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+EXIT=0

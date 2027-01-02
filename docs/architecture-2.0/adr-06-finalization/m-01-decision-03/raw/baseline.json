@@ -1,0 +1,79 @@
+{
+  "task": "M-01-DECISION-03",
+  "captured_at_utc": "2027-01-02T11:33:14Z",
+  "repo": "/Users/humphrey/Project/Rust/floom/floom",
+  "branch": "main",
+  "head": "ad6eeb331931723dbe981bc1b408b7ba6139a43d",
+  "upstream": "main...github/main",
+  "worktree": {
+    "tracked_modifications": [],
+    "untracked": [
+      "docs/architecture-2.0/adr-06-finalization/m-01-decision-03/"
+    ]
+  },
+  "environment": {
+    "os_product_version": "26.7",
+    "os_build": "25G229",
+    "arch": "arm64",
+    "launchctl_managername": "Aqua",
+    "rust_toolchain_used": "1.99.1 (explicit PATH=/Users/humphrey/.rustup/toolchains/1.99.1-aarch64-apple-darwin/bin)",
+    "shell_default_toolchain": "1.100.1"
+  },
+  "matrix": {
+    "path": "docs/architecture-2.0/certification/certification-matrix.tsv",
+    "sha256": "eb29b8690b7768d573ebdda8d229f797049b6e83a6182a2b73a1b706ce08db0c",
+    "bytes": 193,
+    "lines": 1,
+    "data_rows": 0,
+    "tracked": true,
+    "header_columns": [
+      "schema_version",
+      "record_id",
+      "revision",
+      "event_kind",
+      "platform",
+      "capability",
+      "provider",
+      "implementation",
+      "certification",
+      "reviewed_on",
+      "reviewer",
+      "reason",
+      "evidence_reference",
+      "evidence_sha256",
+      "platform_version",
+      "lifecycle"
+    ]
+  },
+  "cited_source_sha256": {
+    "crates/app/floom-app/src/drive.rs": "fbfa55a908bbf56a842dcdfb86a378c5c31ade355294af9794747954860c0a14",
+    "crates/app/floom-app/src/drive/server.rs": "82681aa9191bdf62b22057c6dcf8e50561e0a3cf63c4d9a1d99efd396f1b5574",
+    "crates/platform/floom-platform-desktop/src/clipboard.rs": "e34735fe36973d9bb6ccce9e74b76623ff4ee1c99491fb07e919f4369fd42232",
+    "crates/platform/floom-platform-desktop/src/winit_backend.rs": "f81ded05089ffc10740469e965839f40e36e78f8f2d7ff2deedaf3f6df576143",
+    "crates/platform/floom-platform/src/lib.rs": "ed26fa0017f1440934942400f397a873401be65a879462406bd608a5ec17f09e",
+    "crates/app/floom/src/lib.rs": "9a635774ca03c4f19f5e7ff576347f39f5c9caf82f41d0f9cb5438986abeb4ed",
+    "crates/app/floom/src/platform.rs": "3e1eb82e35dbf8e28354489dadbefe8697582d668b4d2f165c60b2d978d000af",
+    "docs/architecture-2.0/certification/certification-matrix.tsv": "eb29b8690b7768d573ebdda8d229f797049b6e83a6182a2b73a1b706ce08db0c",
+    "docs/architecture-2.0/adr-06-finalization/certification-matrix-schema-v1-proposal.md": "0aca30827f93214a094730dce23ec47113437f349497520dd729bd6a0a2f536f",
+    "docs/architecture-2.0/adr-06-finalization/identity-registry-proposal.md": "1933342a0da17093fd1c96d8616f101fb08a3f741bd00d47032db103ba04a4b0",
+    "docs/architecture-2.0/adr-06-finalization/compatibility-and-migration-policy.md": "4d6bc3c2f277e5d8d3702f9f748e47a554080e9cd87b1a299a7cc9a7776c08ca",
+    "docs/architecture-2.0/adr-06-finalization/or-06/c03-gate-status.md": "55d243a009324747f308eea63722b8bf9851005407abf529e5078b4b931a9c14",
+    "docs/architecture-2.0/adr-06-finalization/or-06/owner-decision-record.md": "bd9caad8390e3d1af7a422ab1292e00f08e58c655e02fcbd90b8944e2f926d1b",
+    "docs/architecture-2.0/adr-06-finalization/m-01-decision-02/owner-decision-record.md": "ed4fff7f35a7cd94a9383545c31b1ef244dac927e3f80ffe1ea46f6723bedc4a",
+    "docs/architecture-2.0/adr-06-finalization/m-01-decision-02/role-assignment-status.md": "5faaf75e927fdbe293d013f59bd3c2c203a69a7cc1bf2b2f83a5c7d70cdcafaa",
+    "docs/architecture-2.0/adr-06-finalization/m-01-decision-02/consumer-alignment.md": "58852859ce2fa0dbef7f658dc19157e6c8bb037432eca59cb8f22ffe8840edf4",
+    "docs/architecture-2.0/adr-06-finalization/m-01-decision-02/c03-gate-assessment.md": "a4040b3f8c4d79c747a6b679b25e5e2c39fd65917ed2210fd64e88e4b8c57c16"
+  },
+  "chain_diff_since_m01d02": "empty (git diff --stat 867c8677e14e61f946080fc7fd19cf1197ebb205 ad6eeb331931723dbe981bc1b408b7ba6139a43d over clipboard.rs, winit_backend.rs, drive.rs, drive/server.rs, floom/src/lib.rs, floom/src/platform.rs produced no output)",
+  "boundaries": {
+    "source_modified": false,
+    "tests_modified": false,
+    "lockfiles_unchanged": true,
+    "historical_evidence_modified": false,
+    "matrix_modified": false,
+    "git_operations": "none",
+    "provider_registered": false,
+    "certification_record_created": false,
+    "supported_claimed": false
+  }
+}

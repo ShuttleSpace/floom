@@ -1,0 +1,50 @@
+import AppKit
+import CryptoKit
+
+func sha(_ s: String?) -> String {
+    guard let s = s, let d = s.data(using: .utf8) else { return "nil" }
+    return SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined()
+}
+
+let args = CommandLine.arguments
+_ = NSApplication.shared
+let gp = NSPasteboard.general
+
+if args.count >= 4 && args[1] == "write" {
+    let name = args[2], value = args[3]
+    let hold = args.count >= 5 ? (Double(args[4]) ?? 0) : 0
+    let beforeCC = gp.changeCount
+    let beforeHash = sha(gp.string(forType: .string))
+    let named = NSPasteboard(name: NSPasteboard.Name(rawValue: name))
+    named.clearContents()
+    let wrote = named.setString(value, forType: .string)
+    let namedCC = named.changeCount
+    let readback = named.string(forType: .string)
+    let afterCC = gp.changeCount
+    let afterHash = sha(gp.string(forType: .string))
+    var ok = true
+    func check(_ label: String, _ cond: Bool) { print("\(cond ? "PASS" : "FAIL") \(label)"); if !cond { ok = false } }
+    print("mode=write nonce=\(value) name=\(name)")
+    check("named_write_ok", wrote)
+    check("named_changeCount_positive", namedCC > 0)
+    print("named_changeCount=\(namedCC)")
+    check("named_read_back_matches", readback == value)
+    print("general_changeCount_before=\(beforeCC) after=\(afterCC)")
+    check("general_changeCount_unchanged", beforeCC == afterCC)
+    print("general_sha256_before=\(beforeHash) after=\(afterHash)")
+    check("general_content_unchanged", beforeHash == afterHash)
+    print(ok ? "WRITER_VERDICT=pass" : "WRITER_VERDICT=fail")
+    if hold > 0 { Thread.sleep(forTimeInterval: hold) }
+    exit(ok ? 0 : 1)
+} else if args.count >= 3 && args[1] == "read" {
+    let name = args[2]
+    let named = NSPasteboard(name: NSPasteboard.Name(rawValue: name))
+    let cc = named.changeCount
+    let value = named.string(forType: .string)
+    print("mode=read name=\(name) changeCount=\(cc) value=\(value ?? "nil")")
+    let ok = value != nil && cc > 0
+    print(ok ? "READER_VERDICT=pass" : "READER_VERDICT=fail")
+    exit(ok ? 0 : 1)
+}
+print("usage: pbprobe3 write <name> <value> [hold] | read <name>")
+exit(2)
