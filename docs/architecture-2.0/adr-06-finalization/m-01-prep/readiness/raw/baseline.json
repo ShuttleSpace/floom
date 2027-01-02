@@ -1,0 +1,78 @@
+{
+  "package": "m-01-prep-readiness",
+  "status": "READ_ONLY_READINESS",
+  "task": "D-GIT FINALIZATION + M-01-PREP",
+  "captured_at_utc": "2027-01-02T08:16:59Z",
+  "repository": {
+    "name": "floom",
+    "path": "/Users/humphrey/Project/Rust/floom/floom",
+    "branch": "main",
+    "head": "b5619b4122d5533500abeab246e46b64ef43c27f",
+    "upstream_tracking": "main...github/main",
+    "gitee": "FROZEN_NOT_SYNCHRONIZED"
+  },
+  "toolchain": {
+    "pinned": "1.99.1",
+    "source": "rust-toolchain.toml",
+    "cargo_version": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "rustc_version": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "selection": "explicit PATH=/Users/humphrey/.rustup/toolchains/1.99.1-aarch64-apple-darwin/bin, RUSTC/RUSTDOC unset",
+    "shell_default": "1.100.1",
+    "workspace_rust_version": "1.95.0"
+  },
+  "lockfiles": {
+    "Cargo.lock": "5516705366e67feec6f71ec7e803822fa80fe3dd50d0f07a6ec182704825654d",
+    "crates/ecosystem/floom-ui/Cargo.lock": "4f7657087a29dc38ef0d60119cbcedd966abbad2c05eb5a68502f02fe7cafe26",
+    "crates/ecosystem/floom-editor/Cargo.lock": "edb0f50d21a6b6328b07350fc19584cf69f26fd5886edb65086af391d0ab0afd",
+    "crates/ecosystem/plugins/Cargo.lock": "1730aa9fef1943b607e01afb78c7fe105b76cf4a5ce2cc525f8ec2a9baae57e5"
+  },
+  "lockfiles_unchanged_before_after": true,
+  "worktree": {
+    "tracked_changes": 0,
+    "untracked_entries": [
+      "docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/",
+      "docs/architecture-2.0/d-git-owner-decision-record.md",
+      "docs/architecture-2.0/gap-21-errata/"
+    ],
+    "pre_existing_untracked_preserved": [
+      "docs/architecture-2.0/adr-06-finalization/",
+      "docs/architecture-2.0/gap-21-d03/",
+      "docs/architecture-2.0/gap-21-d04/",
+      "docs/architecture-2.0/gap-21-ec-01/",
+      "docs/architecture-2.0/gap-21-ec-02/",
+      "docs/architecture-2.0/gap-21-ec-03/",
+      "docs/architecture-2.0/gap-21-ec-04/",
+      "docs/architecture-2.0/gap-21-ec-05/",
+      "docs/architecture-2.0/gap-21-ec-06/",
+      "docs/architecture-2.0/gap-21-owner-review/",
+      "docs/architecture-2.0/poc-adr06-a-02/"
+    ]
+  },
+  "git_operations_performed": [],
+  "forbidden_operations_confirmed_absent": [
+    "commit", "push", "fetch", "pull", "merge", "rebase",
+    "reset", "revert", "amend", "clean", "checkout", "restore",
+    "reference_modification"
+  ],
+  "governance_inputs": {
+    "d_git_owner_decision_record": "docs/architecture-2.0/d-git-owner-decision-record.md",
+    "ec_04_errata": "docs/architecture-2.0/gap-21-errata/EC-04-build-dependency-edge-count.md",
+    "adr_06_finalization": "docs/architecture-2.0/adr-06-finalization/",
+    "or_05": "docs/architecture-2.0/adr-06-finalization/or-05/",
+    "c03_readiness_criteria": "docs/architecture-2.0/adr-06-finalization/c03-readiness-criteria.md"
+  },
+  "untouched_evidence": [
+    "docs/architecture-2.0/gap-21-d01-supply-chain-coverage-baseline.md",
+    "docs/architecture-2.0/gap-21-d02-supply-chain-risk-classification.md",
+    "docs/architecture-2.0/gap-21-d02-owner-decision-record.md",
+    "docs/architecture-2.0/gap-21-d03/",
+    "docs/architecture-2.0/gap-21-d04/",
+    "docs/architecture-2.0/gap-21-ec-01/",
+    "docs/architecture-2.0/gap-21-ec-02/",
+    "docs/architecture-2.0/gap-21-ec-03/",
+    "docs/architecture-2.0/gap-21-ec-04/",
+    "docs/architecture-2.0/gap-21-ec-05/",
+    "docs/architecture-2.0/gap-21-ec-06/",
+    "docs/architecture-2.0/gap-21-owner-review/"
+  ]
+}

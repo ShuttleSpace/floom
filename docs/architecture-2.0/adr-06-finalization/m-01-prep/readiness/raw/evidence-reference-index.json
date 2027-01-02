@@ -1,0 +1,166 @@
+{
+  "package": "m-01-prep-readiness-evidence-index",
+  "status": "READ_ONLY_REFERENCE_INDEX",
+  "baseline_head": "b5619b4122d5533500abeab246e46b64ef43c27f",
+  "note": "Every claim in this package resolves to one of these entries. Hashes are the values measured on the baseline above.",
+  "sources": [
+    {
+      "id": "SRC-CERT-MODEL",
+      "path": "crates/platform/floom-platform/src/certification.rs",
+      "sections": ["ImplementationEvidence:13-21", "CertificationStatus:24-30", "DeclaredSupport:34-37", "CertificationState:41-44", "ReviewRecord:48-54", "CertificationLookup:83-103", "query_certification:123-139", "CertificationError:143-150", "accessors:229-237"],
+      "used_by": ["targeted-verification-results.md", "initial-record-candidate.md", "first-consumer-proposal.md", "matrix-governance-proposal.md"]
+    },
+    {
+      "id": "SRC-PLATFORM-BACKEND",
+      "path": "crates/app/floom/src/platform.rs",
+      "sections": ["PlatformBackend:60-120", "supports:110-112", "require:115-120", "NoBackend:239", "DesktopBackend:443", "DesktopSoftwareBackend:532", "TuiBackend:630", "EmbeddedBackend:694", "IosBackend:768", "HarmonyBackend:1049", "WebBackend:1233", "WebBackend webgpu literal:1243", "AndroidBackend:1306", "native provider registration:341,895,1256"],
+      "used_by": ["provider-inventory.md", "first-consumer-proposal.md", "c03-gate-assessment.md"]
+    },
+    {
+      "id": "SRC-CAPABILITIES",
+      "path": "crates/platform/floom-platform/src/capabilities.rs",
+      "sections": ["accessibility note:17", "WINDOWING 0x0001:60", "CLIPBOARD 0x0002:67", "IME 0x0004:70", "ACCESSIBILITY 0x0008:73", "WEBGPU 0x0040:75", "SOFTWARE_RENDER 0x0080:77", "TOUCH 0x0100:79", "NATIVE_VIEW 0x0400:81", "presets:124"] ,
+      "used_by": ["provider-inventory.md", "c03-gate-assessment.md", "owner-decisions-required.md"]
+    },
+    {
+      "id": "SRC-DESKTOP-CLIPBOARD",
+      "path": "crates/platform/floom-platform-desktop/src/clipboard.rs",
+      "sections": ["system_read_text:43", "system_write_text:49", "read_text:56", "write_text:62", "string_type:70", "linux/windows stubs:161,250,266", "private_pasteboard:295"],
+      "used_by": ["initial-record-candidate.md", "provider-inventory.md"]
+    },
+    {
+      "id": "SRC-DESKTOP-NATIVE",
+      "path": "crates/platform/floom-platform-desktop/src/native.rs",
+      "sections": ["desktop_capabilities:480-494", "macos clipboard bit:490-492"] ,
+      "used_by": ["initial-record-candidate.md", "provider-inventory.md"]
+    },
+    {
+      "id": "SRC-TUI-CLIPBOARD",
+      "path": "crates/platform/floom-platform-tui/src/lib.rs",
+      "sections": ["PlatformId 40:1 at :60", "Clipboard impl:172-190", "set_text bit test:179", "base64_encode:194"] ,
+      "used_by": ["first-consumer-proposal.md", "provider-inventory.md"]
+    },
+    {
+      "id": "SRC-TEXT-PROVIDERS",
+      "path": "crates/platform/floom-platform-{desktop,ios,android,harmony,web}/src/text.rs",
+      "sections": ["MacTextProvider:206", "IosTextProvider:58", "AndroidTextProvider:72", "HarmonyTextProvider:76", "WebTextProvider:52"],
+      "used_by": ["provider-inventory.md"]
+    },
+    {
+      "id": "SRC-A11Y-ADAPTERS",
+      "path": "crates/platform/floom-platform-{desktop,ios,android}/src/accessibility.rs",
+      "sections": ["DesktopAccessibilityAdapter:81", "IosAccessibility:123", "AndroidAccessibility:147"],
+      "used_by": ["provider-inventory.md", "c03-gate-assessment.md", "owner-decisions-required.md"]
+    },
+    {
+      "id": "SRC-APP-HOST-REGISTER",
+      "path": "crates/app/floom-app/src/lib.rs",
+      "sections": ["register_native_provider:3981"],
+      "used_by": ["provider-inventory.md"]
+    },
+    {
+      "id": "EVD-GATES-MACOS",
+      "path": "docs/gates/macos.md",
+      "sections": ["item 1 pass", "item 2 pass", "item 3 pass", "item 4 pass (in-app + cross-process)", "item 5 pass", "item 7 pass"],
+      "used_by": ["initial-record-candidate.md", "provider-inventory.md", "c03-gate-assessment.md"]
+    },
+    {
+      "id": "EVD-GATES-IOS",
+      "path": "docs/gates/ios.md",
+      "sections": ["item 2 partial", "item 3 partial", "item 5 fail (FILE_DIALOG in plugin)"],
+      "used_by": ["provider-inventory.md"]
+    },
+    {
+      "id": "EVD-GATES-ANDROID",
+      "path": "docs/gates/android.md",
+      "sections": ["items 1,2,3,4,7 pass"],
+      "used_by": ["provider-inventory.md"]
+    },
+    {
+      "id": "EVD-GATES-OHOS",
+      "path": "docs/gates/ohos.md",
+      "sections": ["item 2 pass", "items 3-7 device-gated"],
+      "used_by": ["provider-inventory.md"]
+    },
+    {
+      "id": "GOV-OR05-README",
+      "path": "docs/architecture-2.0/adr-06-finalization/or-05/README.md",
+      "sections": ["status PROPOSED/PENDING OWNER DECISION", "key findings 1-5", "requested decisions"],
+      "used_by": ["c03-gate-assessment.md", "README.md"]
+    },
+    {
+      "id": "GOV-OR05-SCHEMA",
+      "path": "docs/architecture-2.0/adr-06-finalization/or-05/schema-v1-final-decision.md",
+      "sections": ["1.1 TSV grammar", "1.2 16 columns", "1.3 revision/event/identity", "1.4 evidence binding"],
+      "used_by": ["matrix-governance-proposal.md", "c03-gate-assessment.md"]
+    },
+    {
+      "id": "GOV-OR05-SOURCE-MAPPING",
+      "path": "docs/architecture-2.0/adr-06-finalization/or-05/raw/source-mapping.json",
+      "sections": ["capability_bits.type=u32", "platform_ids.status=PROPOSED_PENDING_OWNER_APPROVAL", "provider_ids.real_ids_approved=[]", "platform_backend_mapping 10 entries"],
+      "used_by": ["provider-inventory.md", "owner-decisions-required.md", "c03-gate-assessment.md"]
+    },
+    {
+      "id": "GOV-C03-CRITERIA",
+      "path": "docs/architecture-2.0/adr-06-finalization/c03-readiness-criteria.md",
+      "sections": ["minimum gate 1-6", "additional blocking items", "minimum authorized scope"],
+      "used_by": ["c03-gate-assessment.md", "owner-decisions-required.md"]
+    },
+    {
+      "id": "GOV-COMPAT-POLICY",
+      "path": "docs/architecture-2.0/adr-06-finalization/compatibility-and-migration-policy.md",
+      "sections": ["dual-track compatibility", "SourceDrift at adapter layer", "deprecated tombstone"],
+      "used_by": ["first-consumer-proposal.md", "matrix-governance-proposal.md"]
+    },
+    {
+      "id": "GOV-DGIT-RECORD",
+      "path": "docs/architecture-2.0/d-git-owner-decision-record.md",
+      "sections": ["D-GIT-01..06"],
+      "used_by": ["README.md"]
+    },
+    {
+      "id": "GOV-EC04-ERRATA",
+      "path": "docs/architecture-2.0/gap-21-errata/EC-04-build-dependency-edge-count.md",
+      "sections": ["declared 92 (30/3/23/36)", "resolved 87 (28/3/21/35)", "declared_build_dependency_edges=4 is workspace count", "generator mechanism UNKNOWN"],
+      "used_by": ["owner-decisions-required.md", "README.md"]
+    },
+    {
+      "id": "EVD-EC04-RAW-SCRIPTS",
+      "path": "docs/architecture-2.0/gap-21-ec-04/raw/build-script-inventory.json",
+      "sha256": "5c8b39e592bb9069730a2973bad22782e7b43b8b5a9bc74b0e96e2e2ebdc3145",
+      "sections": ["summary.declared_build_dependency_edges = 4 (historical, uncorrected)"],
+      "used_by": ["owner-decisions-required.md"]
+    },
+    {
+      "id": "EVD-EC04-RAW-DEPS",
+      "path": "docs/architecture-2.0/gap-21-ec-04/raw/build-dependency-inventory.json",
+      "sha256": "1f498cc7ed70b1896c2447145a3c94330ea6e8c73d619c78abe56c311ff58915",
+      "sections": ["total_manifest_declared_build_dependency_edges = 92", "resolved = 87"],
+      "used_by": ["owner-decisions-required.md"]
+    },
+    {
+      "id": "EVD-PROGRESS",
+      "path": "docs/progress.md",
+      "sections": ["C-01 58 tests + 1 doctest (2027-01-01)", "C-02 63 tests + 1 doctest (2027-01-01)", "next step: await Owner Review C-02"],
+      "used_by": ["targeted-verification-results.md"]
+    }
+  ],
+  "measured_hashes": {
+    "docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/README.md": "75dc6c2f4792fbf7e74464924f330e34d2df2402302026518c7c35c825835f4e",
+    "docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/targeted-verification-results.md": "9dc9c64926d8b4cd2691672674a423d9d77ddfd1a5d12e7d3c52340d93fa0760",
+    "docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/provider-inventory.md": "501f8df9bd1098e1f78dca6a29422d772388e84f67776b74eb4ab210519803f1",
+    "docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/initial-record-candidate.md": "0d4212be31a9d868ccb812fb7ef26b31ca135a18691d54acb47373d855249724",
+    "docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/matrix-governance-proposal.md": "45e7fe733690eefec6d6bcdd825af95a5ff8988fe64b570eb31c64ab245a24cf",
+    "docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/first-consumer-proposal.md": "bba6445c174e6b7e647d41e26b783f9c5115279254e7e8cb8dbe38ff99a04876",
+    "docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/c03-gate-assessment.md": "f23f3a1ffe1634b47077ce637e3f9deb6d0ecb6029d22ad528e20d6ea8265959",
+    "docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/owner-decisions-required.md": "d6ec6112ae7b85894a19bbb8ef2a3de6d21059c5c492443374e50415ca248d0a",
+    "docs/architecture-2.0/d-git-owner-decision-record.md": "0554e6007062137801651a97bd4a7bd777d84a3aa04589f4d9367d09b8b6f6ae",
+    "docs/architecture-2.0/gap-21-errata/EC-04-build-dependency-edge-count.md": "3bd55150919e77b9704a024ba7da78827841b8bb7edec306a0f72de08d5f8eea"
+  },
+  "open_verification_gaps": [
+    {"id": "GAP-EVD-01", "fact": "docs/gates/macos.md item 4 was produced on a 2026-11-29 build", "needed": "re-drive on current baseline before a record claims it"},
+    {"id": "GAP-EVD-02", "fact": "no gate row written against MacTextProvider for IME into a native field", "needed": "device row naming the provider"},
+    {"id": "GAP-EVD-03", "fact": "Capability::ACCESSIBILITY set by no preset despite three adapters", "needed": "Owner decision OD-M01-6"},
+    {"id": "GAP-EVD-04", "fact": "EC-04 generator lived in a removed /tmp/ec04/", "needed": "none recoverable; errata records mechanism as UNKNOWN"}
+  ]
+}

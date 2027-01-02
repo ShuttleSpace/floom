@@ -1,0 +1,12 @@
+743611e6d3d7d0420e78f687a626241755c120afb1f5cfea6298259c3315d3bf  docs/architecture-2.0/adr-06-finalization/m-01-decision/README.md
+b0f5cb4c35ee26cb7d859476c3213001e63f875fac613e2f44d6eea5e6d2186f  docs/architecture-2.0/adr-06-finalization/m-01-decision/c03-gate-final-assessment.md
+d20d557c8e89a4b68c50f324433607c42c6033a60eb2c0d5eacdecf3c58c00ee  docs/architecture-2.0/adr-06-finalization/m-01-decision/consumer-alignment.md
+51edddc1abca55325719260d0749e92786023ed1e722710c180d3db24469e689  docs/architecture-2.0/adr-06-finalization/m-01-decision/initial-record-verification.md
+4ca482d9e29bd85086d98d5d1450aa305e0de1e15cca9a729356b12465698bfe  docs/architecture-2.0/adr-06-finalization/m-01-decision/matrix-authority-decision.md
+1adda466f6602afb78c8c0feb1cd708ea595406405d89cb3ab1851b4f5890f9a  docs/architecture-2.0/adr-06-finalization/m-01-decision/owner-decision-record.md
+6cff7101eaabfb83ea6ef35d16abc24c22f2013b71bd35843e0e7fd8506a9fb7  docs/architecture-2.0/adr-06-finalization/m-01-decision/provider-id-decision.md
+9d30623e19a309a4cbd56a5c8674253e6f6734a09f0bb1e2d0d33e69d58fa4bf  docs/architecture-2.0/adr-06-finalization/m-01-decision/raw/baseline.json
+69a4e97ce15d231ea17b2ebdc49e400f392d9ab60841e8849ff4851e6b5eaaba  docs/architecture-2.0/adr-06-finalization/m-01-decision/raw/decision-matrix.json
+91377088c01774539dc330d30580282d95b2829a08bba875306593d6cf6e3fd2  docs/architecture-2.0/adr-06-finalization/m-01-decision/raw/evidence-reference-index.json
+b958d2756bf605e1d0281675ce9231b52ffe691e793cd2520a7411e1f1220bdb  docs/architecture-2.0/adr-06-finalization/m-01-decision/role-assignment.md
+61a7446457b23d075d8ef8105eda2c56b393dce7bc48179f0fad74a297f37215  docs/architecture-2.0/adr-06-finalization/m-01-decision/unresolved-items.md

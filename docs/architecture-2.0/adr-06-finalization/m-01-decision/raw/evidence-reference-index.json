@@ -1,0 +1,156 @@
+{
+  "package": "m-01-decision",
+  "baseline_head": "b5619b4122d5533500abeab246e46b64ef43c27f",
+  "references": [
+    {
+      "id": "OR06-DECISION",
+      "path": "docs/architecture-2.0/adr-06-finalization/or-06/owner-decision-record.md",
+      "lines": "1-60",
+      "use": "Authoritative Owner decisions D1/D2/D3/S1/C03-G1; no real Provider ID approved; explicit non-grants"
+    },
+    {
+      "id": "OR06-GATE",
+      "path": "docs/architecture-2.0/adr-06-finalization/or-06/c03-gate-status.md",
+      "lines": "1-45",
+      "use": "6-condition gate status 2/6 MET; blockers; authorization boundary"
+    },
+    {
+      "id": "OR06-FREEZE",
+      "path": "docs/architecture-2.0/adr-06-finalization/or-06/schema-v1-freeze-record.md",
+      "lines": "1-70",
+      "use": "Schema v1 frozen specification, 16 columns, conditions not waived"
+    },
+    {
+      "id": "OR06-UNRESOLVED",
+      "path": "docs/architecture-2.0/adr-06-finalization/or-06/unresolved-items.md",
+      "lines": "5-21",
+      "use": "U-05 path/roles, U-06 Provider ID, U-07 record/consumer, U-09 cadence, U-16 schema evolution"
+    },
+    {
+      "id": "MATRIX-GOV",
+      "path": "docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/matrix-governance-proposal.md",
+      "lines": "1-100",
+      "use": "Five roles, lifecycle, process, proposed path"
+    },
+    {
+      "id": "PREP-GATE",
+      "path": "docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/c03-gate-assessment.md",
+      "lines": "10-18",
+      "use": "Stale G1/G2 status being reconciled"
+    },
+    {
+      "id": "PREP-CONSUMER",
+      "path": "docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/first-consumer-proposal.md",
+      "lines": "25-65",
+      "use": "Incorrect claim that no desktop clipboard consumer exists"
+    },
+    {
+      "id": "OR05-GATE",
+      "path": "docs/architecture-2.0/adr-06-finalization/or-05/c03-entry-gate.md",
+      "lines": "1-50",
+      "use": "Gate conditions and M-01 relationship"
+    },
+    {
+      "id": "OR05-PATH",
+      "path": "docs/architecture-2.0/adr-06-finalization/or-05/unresolved-items.md",
+      "lines": "13",
+      "use": "Candidate path certification-matrix.v1.tsv"
+    },
+    {
+      "id": "OR05-PROPOSAL",
+      "path": "docs/architecture-2.0/adr-06-finalization/or-05/final-owner-decision-proposal.md",
+      "lines": "9",
+      "use": "Candidate path certification-matrix.v1.tsv"
+    },
+    {
+      "id": "IDENTITY-PROVIDER",
+      "path": "docs/architecture-2.0/adr-06-finalization/identity-registry-proposal.md",
+      "lines": "49-81",
+      "use": "Provider ID registration and naming rules"
+    },
+    {
+      "id": "IDENTITY-SCHEMA",
+      "path": "docs/architecture-2.0/adr-06-finalization/certification-matrix-schema-v1-proposal.md",
+      "lines": "23-40",
+      "use": "Schema v1 16-column exact definition"
+    },
+    {
+      "id": "GATE-MACOS",
+      "path": "docs/gates/macos.md",
+      "lines": "10, 75-97, 128",
+      "use": "Historical clipboard gate pass; TCC preconditions; drive clipboard evidence"
+    },
+    {
+      "id": "SMOKE",
+      "path": "scripts/manual/macos-smoke.sh",
+      "lines": "36-45",
+      "use": "Windowed clipboard probe matched=true contract"
+    },
+    {
+      "id": "DRV-BUILD",
+      "path": "scripts/manual/macos-gate/build-drv.sh",
+      "lines": "1-40",
+      "use": "Driver build requires xcrun swiftc; TCC grants Accessibility + Screen Recording"
+    },
+    {
+      "id": "CAPABILITIES",
+      "path": "crates/platform/floom-platform/src/capabilities.rs",
+      "lines": "17, 60-81",
+      "use": "CLIPBOARD = 0x0002; bitflag constants; accessibility preset gap"
+    },
+    {
+      "id": "CERTIFICATION-API",
+      "path": "crates/platform/floom-platform/src/certification.rs",
+      "lines": "34-60, 83-139, 229-237",
+      "use": "C-01 model and C-02 query API unchanged"
+    },
+    {
+      "id": "PLATFORM-CLIPBOARD",
+      "path": "crates/platform/floom-platform/src/lib.rs",
+      "lines": "118-122",
+      "use": "Platform::clipboard() trait method"
+    },
+    {
+      "id": "CLIPBOARD-IMPL",
+      "path": "crates/platform/floom-platform-desktop/src/clipboard.rs",
+      "lines": "43-70, 302-347",
+      "use": "NSPasteboard adapter and private-pasteboard tests; skip path at 315-322"
+    },
+    {
+      "id": "WINIT-CLIPBOARD",
+      "path": "crates/platform/floom-platform-desktop/src/winit_backend.rs",
+      "lines": "831-833",
+      "use": "WinitPlatform::clipboard returns Some(self)"
+    },
+    {
+      "id": "DRIVE-CONSUMER",
+      "path": "crates/app/floom-app/src/drive.rs",
+      "lines": "340-350",
+      "use": "clipboard_get / clipboard_set call Platform::clipboard()"
+    },
+    {
+      "id": "DRIVE-SERVER",
+      "path": "crates/app/floom-app/src/drive/server.rs",
+      "lines": "95-98, 225-229",
+      "use": "Request::ClipboardGet/ClipboardSet dispatch"
+    },
+    {
+      "id": "TUI-CONSUMER",
+      "path": "crates/platform/floom-platform-tui/src/lib.rs",
+      "lines": "60, 179",
+      "use": "TUI platform uses Capability::CLIPBOARD; wrong platform for desktop record"
+    },
+    {
+      "id": "MACOS-EXAMPLE",
+      "path": "examples/floom-macos/src/main.rs",
+      "lines": "54, 131-139",
+      "use": "Clipboard probe using Clipboard trait"
+    },
+    {
+      "id": "CLIPBOARD-LOCK",
+      "path": "Cargo.lock",
+      "lines": "sha256:5516705366e67feec6f71ec7e803822fa80fe3dd50d0f07a6ec182704825654d",
+      "use": "Root lock unchanged"
+    }
+  ]
+}

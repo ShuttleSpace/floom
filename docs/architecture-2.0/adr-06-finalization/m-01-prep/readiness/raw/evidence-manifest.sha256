@@ -1,0 +1,14 @@
+75dc6c2f4792fbf7e74464924f330e34d2df2402302026518c7c35c825835f4e  docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/README.md
+9dc9c64926d8b4cd2691672674a423d9d77ddfd1a5d12e7d3c52340d93fa0760  docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/targeted-verification-results.md
+501f8df9bd1098e1f78dca6a29422d772388e84f67776b74eb4ab210519803f1  docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/provider-inventory.md
+0d4212be31a9d868ccb812fb7ef26b31ca135a18691d54acb47373d855249724  docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/initial-record-candidate.md
+45e7fe733690eefec6d6bcdd825af95a5ff8988fe64b570eb31c64ab245a24cf  docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/matrix-governance-proposal.md
+bba6445c174e6b7e647d41e26b783f9c5115279254e7e8cb8dbe38ff99a04876  docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/first-consumer-proposal.md
+f23f3a1ffe1634b47077ce637e3f9deb6d0ecb6029d22ad528e20d6ea8265959  docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/c03-gate-assessment.md
+d6ec6112ae7b85894a19bbb8ef2a3de6d21059c5c492443374e50415ca248d0a  docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/owner-decisions-required.md
+b84487525b853ad89e7edcb7a4514bf1f002e57b7d3a09ced586dbd6466d3feb  docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/raw/baseline.json
+abe49f68dd61bf6b425c83cfe0778f585cdf0785e7867f47b9b598da791fb72c  docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/raw/provider-inventory.json
+bcc761caa8c2cdc1e95574a65aaa3532091bc67b3a60e12fb1805fd83ad01125  docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/raw/evidence-reference-index.json
+4b89df18a4e79578297cc69e60741214b1a8b0aeb823bd07cadfc693beb36910  docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/raw/decision-matrix.json
+0554e6007062137801651a97bd4a7bd777d84a3aa04589f4d9367d09b8b6f6ae  docs/architecture-2.0/d-git-owner-decision-record.md
+3bd55150919e77b9704a024ba7da78827841b8bb7edec306a0f72de08d5f8eea  docs/architecture-2.0/gap-21-errata/EC-04-build-dependency-edge-count.md

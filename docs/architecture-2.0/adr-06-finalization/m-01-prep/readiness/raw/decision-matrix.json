@@ -1,0 +1,132 @@
+{
+  "package": "m-01-prep-owner-decisions",
+  "status": "DECISION_REQUEST",
+  "baseline_head": "b5619b4122d5533500abeab246e46b64ef43c27f",
+  "nothing_decided": true,
+  "decisions": [
+    {
+      "id": "OD-M01-1",
+      "title": "Approve the first Provider ID",
+      "background": "or-05/raw/source-mapping.json records provider_ids.real_ids_approved = []. No Provider ID is registered anywhere. First record candidate proposes nspasteboard; first consumer candidate would need tui-osc52.",
+      "evidence": ["docs/architecture-2.0/adr-06-finalization/or-05/raw/source-mapping.json", "docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/initial-record-candidate.md", "docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/first-consumer-proposal.md"],
+      "options": [
+        "Approve nspasteboard only (unblocks one record)",
+        "Approve nspasteboard and tui-osc52 (unblocks record + consumer)",
+        "Approve neither; M-01 stays blocked at G4"
+      ],
+      "recommendation": "Option 1 now; tui-osc52 only when C-03 is separately authorized",
+      "default_if_undecided": "No Provider ID approved; no record can be created",
+      "blocks": "G4",
+      "execution_authorization_needed": false
+    },
+    {
+      "id": "OD-M01-2",
+      "title": "Approve the matrix file path and revision retention",
+      "background": "matrix-governance-proposal.md proposes the single file docs/architecture-2.0/certification/certification-matrix.tsv and leaves open whether every revision row is kept or only the latest plus a change log.",
+      "evidence": ["docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/matrix-governance-proposal.md"],
+      "options": [
+        "Single file, all revisions retained as rows (append-only)",
+        "Single file, latest row only + a separate change log file",
+        "Defer the path decision; keep no matrix"
+      ],
+      "recommendation": "Option 1",
+      "default_if_undecided": "No matrix file; M-01 cannot start",
+      "blocks": "M-01",
+      "execution_authorization_needed": true
+    },
+    {
+      "id": "OD-M01-3",
+      "title": "Assign the roles",
+      "background": "matrix-governance-proposal.md defines five roles and names nobody. c03-readiness-criteria.md condition 3 is 'no authority assigned'.",
+      "evidence": ["docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/matrix-governance-proposal.md", "docs/architecture-2.0/adr-06-finalization/c03-readiness-criteria.md"],
+      "options": [
+        "Owner names all five roles now",
+        "Owner names Maintainer + Reviewer only; Supported approval stays with the Owner",
+        "Leave unassigned"
+      ],
+      "recommendation": "Option 2",
+      "default_if_undecided": "G3 stays PARTIALLY SATISFIED; no record may be reviewed",
+      "blocks": "G3",
+      "execution_authorization_needed": false
+    },
+    {
+      "id": "OD-M01-4",
+      "title": "Create the first certification record",
+      "background": "initial-record-candidate.md recommends desktop_macos x clipboard x nspasteboard at Present + Pending, explicitly not Supported. Evidence: 6 unit tests over a private pasteboard plus docs/gates/macos.md item 4 pass with a cross-process read by the driver.",
+      "evidence": ["docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/initial-record-candidate.md", "docs/gates/macos.md", "crates/platform/floom-platform-desktop/src/clipboard.rs"],
+      "options": [
+        "Authorize creation of exactly this record, at Present + Pending",
+        "Authorize creation but require a fresh device re-run of the macOS clipboard row on the current baseline first",
+        "Do not create a record yet"
+      ],
+      "recommendation": "Option 2, then Option 1",
+      "default_if_undecided": "G4 stays NOT SATISFIED; C-03 stays blocked",
+      "blocks": "G4",
+      "execution_authorization_needed": true
+    },
+    {
+      "id": "OD-M01-5",
+      "title": "Where the consumer gets its records",
+      "background": "ADR-06 D1 forbids a runtime Registry, so a consumer must be handed the record slice. first-consumer-proposal.md names this as the real blocker.",
+      "evidence": ["docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/first-consumer-proposal.md", "docs/architecture-2.0/adr-06-finalization/compatibility-and-migration-policy.md"],
+      "options": [
+        "const table generated from the TSV at build time",
+        "Caller passes &[CertificationRecord] explicitly (no build step)",
+        "Defer until C-03 is authorized"
+      ],
+      "recommendation": "Option 2 for the first consumer",
+      "default_if_undecided": "No consumer wiring; G6 stays NOT SATISFIED",
+      "blocks": "G6",
+      "execution_authorization_needed": true
+    },
+    {
+      "id": "OD-M01-6",
+      "title": "Accessibility bit inconsistency",
+      "background": "Capability::ACCESSIBILITY is set by no preset although three adapters exist and two have passing device rows. A certification record for accessibility would contradict the runtime bit.",
+      "evidence": ["crates/platform/floom-platform/src/capabilities.rs:17,73", "docs/gates/macos.md", "docs/gates/android.md"],
+      "options": [
+        "Leave as is; record the inconsistency and do not certify accessibility",
+        "Authorize a later change to set the bit where the adapters are attached (product change)"
+      ],
+      "recommendation": "Option 1 this round",
+      "default_if_undecided": "Accessibility stays uncertifiable and unclaimed; nothing breaks",
+      "blocks": null,
+      "execution_authorization_needed": false
+    },
+    {
+      "id": "OD-M01-7",
+      "title": "EC-04 errata disposition",
+      "background": "docs/architecture-2.0/gap-21-errata/EC-04-build-dependency-edge-count.md records that raw/build-script-inventory.json has declared_build_dependency_edges = 4 while the workspace map sums to 92 and raw/build-dependency-inventory.json also says 92. The generator lived in a removed /tmp/ec04/ directory, so the exact mechanism is UNKNOWN.",
+      "evidence": ["docs/architecture-2.0/gap-21-errata/EC-04-build-dependency-edge-count.md", "docs/architecture-2.0/gap-21-ec-04/raw/build-script-inventory.json", "docs/architecture-2.0/gap-21-ec-04/raw/build-dependency-inventory.json"],
+      "options": [
+        "Accept the errata as the correction record; leave the raw JSON untouched",
+        "Accept and additionally annotate the raw JSON with a sibling .errata.md (no value change)",
+        "Reject the errata"
+      ],
+      "recommendation": "Option 1",
+      "default_if_undecided": "The discrepancy stays open in GAP-21's register; EC-04 findings unchanged",
+      "blocks": "GAP-21 register",
+      "execution_authorization_needed": false
+    }
+  ],
+  "summary_table": [
+    {"decision": "OD-M01-1 Provider ID", "blocks": "G4", "recommendation": "Approve nspasteboard only", "auth_needed": false},
+    {"decision": "OD-M01-2 matrix path", "blocks": "M-01", "recommendation": "Single file, all revisions", "auth_needed": true},
+    {"decision": "OD-M01-3 roles", "blocks": "G3", "recommendation": "Maintainer + Reviewer; Owner approves Supported", "auth_needed": false},
+    {"decision": "OD-M01-4 first record", "blocks": "G4", "recommendation": "Re-run device row, then create at Present+Pending", "auth_needed": true},
+    {"decision": "OD-M01-5 consumer input", "blocks": "G6", "recommendation": "Caller-passed slice", "auth_needed": true},
+    {"decision": "OD-M01-6 accessibility bit", "blocks": null, "recommendation": "Leave, record inconsistency", "auth_needed": false},
+    {"decision": "OD-M01-7 EC-04 errata", "blocks": "GAP-21 register", "recommendation": "Accept as correction record", "auth_needed": false}
+  ],
+  "not_authorized_by_this_package": [
+    "certification matrix creation",
+    "provider registration",
+    "real certification record",
+    "Supported conclusion",
+    "loader/parser/database/runtime Registry",
+    "product code or public API change",
+    "C-03 start",
+    "M-01 start",
+    "any Git operation"
+  ]
+}

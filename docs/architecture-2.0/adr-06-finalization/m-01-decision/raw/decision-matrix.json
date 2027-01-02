@@ -1,0 +1,98 @@
+{
+  "package": "m-01-decision",
+  "status": "DECISION_PREPARATION_ONLY",
+  "decisions": [
+    {
+      "id": "M01D-01",
+      "item": "Matrix path",
+      "evidence": "OR-06 U-05; OR-05 unresolved-items.md:13; M-01-PREP matrix-governance-proposal.md:12",
+      "options": [
+        "Approve docs/architecture-2.0/certification/certification-matrix.tsv",
+        "Approve docs/architecture-2.0/certification/certification-matrix.v1.tsv"
+      ],
+      "recommendation": "certification-matrix.tsv (schema_version is a column; one path only)",
+      "impact": "Prerequisite for M-01; does not authorize creation",
+      "requires_authorization": "separate M-01 authorization",
+      "default_if_undecided": "OPEN; no matrix"
+    },
+    {
+      "id": "M01D-02",
+      "item": "Provider ID nspasteboard",
+      "evidence": "identity-registry-proposal.md:49-81; clipboard.rs; winit_backend.rs:831-833",
+      "options": [
+        "Approve exact ID nspasteboard",
+        "Reject or rename candidate"
+      ],
+      "recommendation": "Approve nspasteboard for desktop_macos x clipboard",
+      "impact": "Enables future record only; no registration/matrix row implied",
+      "requires_authorization": "Owner approval; registration remains unauthorized",
+      "default_if_undecided": "OPEN; no Provider ID"
+    },
+    {
+      "id": "M01D-03",
+      "item": "Role assignments",
+      "evidence": "matrix-governance-proposal.md §2/§4",
+      "options": [
+        "Name Maintainer, Proposer, Evidence Reviewer, Supported Approver, Re-reviewer",
+        "Defer M-01"
+      ],
+      "recommendation": "Name all required persons; Supported Approver is Owner or named delegate",
+      "impact": "G3 becomes satisfiable",
+      "requires_authorization": "Owner decision record",
+      "default_if_undecided": "OPEN; no authority assigned"
+    },
+    {
+      "id": "M01D-04",
+      "item": "Initial record candidate and status",
+      "evidence": "docs/gates/macos.md:10; clipboard.rs tests; skipped headless round-trip; GUI not re-run",
+      "options": [
+        "Approve Present + Pending record after independent review",
+        "Require windowed clipboard re-run first"
+      ],
+      "recommendation": "If approved, Present + Pending only; never Supported without review",
+      "impact": "G4 only if real reviewed record exists",
+      "requires_authorization": "M-01 authorization + independent review",
+      "default_if_undecided": "No record"
+    },
+    {
+      "id": "M01D-05",
+      "item": "First consumer designation",
+      "evidence": "drive.rs:340,345; drive/server.rs:225-229; no opt-in API",
+      "options": [
+        "Designate drive channel for opt-in view",
+        "Defer until a product consumer exists"
+      ],
+      "recommendation": "Do not claim G5; designate only with owner commitment and API scope",
+      "impact": "G5/G6 remain open",
+      "requires_authorization": "Separate API/C-03 authorization",
+      "default_if_undecided": "OPEN; no consumer committed"
+    },
+    {
+      "id": "M01D-06",
+      "item": "Record corrections to M-01-PREP",
+      "evidence": "this package owner-decision-record.md, consumer-alignment.md",
+      "options": [
+        "Record errata referencing OR-06 and drive consumer",
+        "Leave prep docs unamended"
+      ],
+      "recommendation": "Record errata; do not edit historical files",
+      "impact": "Documentation accuracy only",
+      "requires_authorization": "Documentation correction",
+      "default_if_undecided": "Open discrepancy remains recorded here"
+    },
+    {
+      "id": "M01D-07",
+      "item": "M-01 / C-03 authorization",
+      "evidence": "OR-06 owner-decision-record.md §3; c03-gate-status.md",
+      "options": [
+        "Keep both unauthorized",
+        "Authorize M-01 separately after prerequisites",
+        "Authorize C-03 (not eligible: 2/6)"
+      ],
+      "recommendation": "Keep unauthorized; only revisit M-01 after path/roles/Provider decisions",
+      "impact": "No matrix/loader/API implementation",
+      "requires_authorization": "Separate Owner decision",
+      "default_if_undecided": "Both blocked/unauthorized"
+    }
+  ]
+}

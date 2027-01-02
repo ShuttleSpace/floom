@@ -1,0 +1,57 @@
+{
+  "package": "m-01-decision",
+  "status": "DECISION_PREPARATION_ONLY",
+  "task": "M-01-DECISION-01",
+  "captured_at_utc": "2027-01-02T01:54:02Z",
+  "repository": {
+    "name": "floom",
+    "path": "/Users/humphrey/Project/Rust/floom/floom",
+    "branch": "main",
+    "head": "b5619b4122d5533500abeab246e46b64ef43c27f",
+    "tracked_modifications": false,
+    "untracked": [
+      "docs/architecture-2.0/adr-06-finalization/m-01-prep/readiness/",
+      "docs/architecture-2.0/d-git-owner-decision-record.md",
+      "docs/architecture-2.0/gap-21-errata/",
+      "docs/architecture-2.0/adr-06-finalization/m-01-decision/"
+    ],
+    "note": "m-01-decision is new in this round; other untracked paths predate it"
+  },
+  "toolchain": {
+    "pinned": "1.99.1",
+    "source": "rust-toolchain.toml",
+    "cargo_version": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "selection": "explicit PATH=/Users/humphrey/.rustup/toolchains/1.99.1-aarch64-apple-darwin/bin, RUSTC/RUSTDOC unset"
+  },
+  "lockfiles": {
+    "Cargo.lock": "5516705366e67feec6f71ec7e803822fa80fe3dd50d0f07a6ec182704825654d",
+    "crates/ecosystem/floom-ui/Cargo.lock": "4f7657087a29dc38ef0d60119cbcedd966abbad2c05eb5a68502f02fe7cafe26",
+    "crates/ecosystem/floom-editor/Cargo.lock": "edb0f50d21a6b6328b07350fc19584cf69f26fd5886edb65086af391d0ab0afd",
+    "crates/ecosystem/plugins/Cargo.lock": "1730aa9fef1943b607e01afb78c7fe105b76cf4a5ce2cc525f8ec2a9baae57e5"
+  },
+  "lockfiles_unchanged_before_after": true,
+  "authoritative_inputs": {
+    "or06_owner_decision_record": "tracked; first added in commit 759f1294 (2027-01-01 22:28:52 +0800)",
+    "or06_gate_status": "2/6 MET (conditions 1-2), 4/6 open",
+    "or06_gate_status_path": "docs/architecture-2.0/adr-06-finalization/or-06/c03-gate-status.md",
+    "m01_prep_gate_assessment": "stale/incorrect G1 NOT SATISFIED, G2 PARTIALLY SATISFIED"
+  },
+  "targeted_reverification": {
+    "command": "cargo test -p floom-platform-desktop --features winit --offline --locked clipboard",
+    "exit_code": 0,
+    "lib_tests": [
+      "clipboard::tests::an_empty_pasteboard_reads_as_no_text: ok",
+      "clipboard::tests::text_round_trips_through_the_pasteboard: ok (round-trip assertions skipped)"
+    ],
+    "integration_tests": [
+      "tests/lifecycle.rs::desktop_clipboard_and_ime: ok (filter match)"
+    ],
+    "skip_diagnostic": "floom-platform-desktop: this process has no pasteboard daemon (write=true, changeCount=0), skipping the round trip; the general pasteboard is covered by scripts/manual/macos-smoke.sh",
+    "gui_gate_rerun": "NOT RUN (requires Accessibility TCC grant + Screen Recording + window server; docs/gates/macos.md:75-97)",
+    "matrix_created": false,
+    "provider_registered": false,
+    "record_created": false
+  },
+  "historical_mutations": false,
+  "git_operations": "none"
+}

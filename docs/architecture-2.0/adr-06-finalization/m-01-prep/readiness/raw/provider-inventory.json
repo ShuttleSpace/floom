@@ -1,0 +1,74 @@
+{
+  "package": "m-01-prep-stage-1-provider-inventory",
+  "status": "READ_ONLY_PROPOSAL",
+  "baseline_head": "b5619b4122d5533500abeab246e46b64ef43c27f",
+  "registered_providers": 0,
+  "approved_provider_ids": [],
+  "evidence_rules": {
+    "accepted": ["source_location", "unit_test", "device_gate_row"],
+    "rejected": [
+      "crate_name",
+      "cargo_feature_name",
+      "PlatformBackend::name",
+      "PlatformCapabilities_bit",
+      "runtime_PlatformId"
+    ]
+  },
+  "backends": [
+    {"backend": "DesktopBackend", "source": "crates/app/floom/src/platform.rs:443", "platform_candidate": "desktop_{macos,linux,windows}", "runtime_platform_id": "3:1", "runtime_platform_id_source": "crates/platform/floom-platform-desktop/src/winit_backend.rs:326", "capability_preset": "desktop_default()"},
+    {"backend": "DesktopSoftwareBackend", "source": "crates/app/floom/src/platform.rs:532", "platform_candidate": "desktop_{macos,linux,windows}", "runtime_platform_id": "3:1", "capability_preset": "desktop_default()"},
+    {"backend": "TuiBackend", "source": "crates/app/floom/src/platform.rs:630", "platform_candidate": "tui", "runtime_platform_id": "40:1", "runtime_platform_id_source": "crates/platform/floom-platform-tui/src/lib.rs:60", "capability_preset": "tui_default()"},
+    {"backend": "EmbeddedBackend", "source": "crates/app/floom/src/platform.rs:694", "platform_candidate": "embedded", "runtime_platform_id": "30:1", "runtime_platform_id_source": "crates/platform/floom-platform-embedded/src/lib.rs:41", "capability_preset": "embedded_default()"},
+    {"backend": "IosBackend", "source": "crates/app/floom/src/platform.rs:768", "platform_candidate": "ios", "runtime_platform_id": "11:1", "runtime_platform_id_source": "crates/platform/floom-platform-ios/src/lib.rs:109", "capability_preset": "ios_default()"},
+    {"backend": "HarmonyBackend", "source": "crates/app/floom/src/platform.rs:1049", "platform_candidate": "ohos", "runtime_platform_id": "12:1", "runtime_platform_id_source": "crates/platform/floom-platform-harmony/src/lib.rs:44", "capability_preset": "harmony_default()"},
+    {"backend": "OhosWinitBackend", "source": "crates/app/floom/src/platform/ohos_winit.rs:311", "platform_candidate": "ohos", "runtime_platform_id": "12:1", "capability_preset": "floom_platform_harmony::capabilities()"},
+    {"backend": "WebBackend", "source": "crates/app/floom/src/platform.rs:1233", "platform_candidate": "web", "runtime_platform_id": "20:1", "runtime_platform_id_source": "crates/platform/floom-platform-web/src/lib.rs:75,122", "capability_preset": "web_default(detect_webgpu())"},
+    {"backend": "AndroidBackend", "source": "crates/app/floom/src/platform.rs:1306", "platform_candidate": "android", "runtime_platform_id": "10:1", "runtime_platform_id_source": "crates/platform/floom-platform-android/src/android.rs:231", "capability_preset": "android_default()"},
+    {"backend": "NoBackend", "source": "crates/app/floom/src/platform.rs:239", "platform_candidate": null, "runtime_platform_id": null, "capability_preset": "default() (empty)"}
+  ],
+  "non_certification_identity": {
+    "DesktopPlatform": {"source": "crates/platform/floom-platform-desktop/src/lib.rs:217", "runtime_platform_id": "2:1", "reason": "platform implementation, not an app backend"}
+  },
+  "provider_candidates": [
+    {"candidate_id": "mac-text-field", "kind": "native_text", "platform": "desktop_macos", "source": "crates/platform/floom-platform-desktop/src/text.rs:206", "symbol": "MacTextProvider", "registration": "crates/app/floom/src/platform.rs:341", "in_module_tests": 2, "device_evidence": "docs/gates/macos.md items 1,2,4 pass", "missing_evidence": "IME row written against MacTextProvider itself", "first_record": false},
+    {"candidate_id": "ios-text-field", "kind": "native_text", "platform": "ios", "source": "crates/platform/floom-platform-ios/src/text.rs:58", "symbol": "IosTextProvider", "registration": "crates/app/floom/src/platform.rs:895", "in_module_tests": 0, "device_evidence": "docs/gates/ios.md item 2 partial", "missing_evidence": "soft-keyboard IME composition", "first_record": false},
+    {"candidate_id": "android-text-field", "kind": "native_text", "platform": "android", "source": "crates/platform/floom-platform-android/src/text.rs:72", "symbol": "AndroidTextProvider", "registration": null, "in_module_tests": 0, "device_evidence": "docs/gates/android.md items 1,2,7 pass", "missing_evidence": "real IME composition (only input text)", "first_record": false},
+    {"candidate_id": "harmony-text-field", "kind": "native_text", "platform": "ohos", "source": "crates/platform/floom-platform-harmony/src/text.rs:76", "symbol": "HarmonyTextProvider", "registration": null, "in_module_tests": 0, "device_evidence": "docs/gates/ohos.md item 2 pass", "missing_evidence": "emoji entry, system long-press menu", "first_record": false},
+    {"candidate_id": "web-text-field", "kind": "native_text", "platform": "web", "source": "crates/platform/floom-platform-web/src/text.rs:52", "symbol": "WebTextProvider", "registration": "crates/app/floom/src/platform.rs:1256", "in_module_tests": 0, "device_evidence": "none in docs/gates", "missing_evidence": "no browser device row", "first_record": false},
+    {"candidate_id": "desktop-nspasteboard", "kind": "clipboard", "platform": "desktop_macos", "source": "crates/platform/floom-platform-desktop/src/clipboard.rs:43,49,56,62,70", "in_module_tests": 6, "device_evidence": "docs/gates/macos.md item 4 pass (cross-process read)", "missing_evidence": "re-run on current baseline", "first_record": true},
+    {"candidate_id": "tui-osc52", "kind": "clipboard", "platform": "tui", "source": "crates/platform/floom-platform-tui/src/lib.rs:179", "in_module_tests": "in-module", "device_evidence": "none", "missing_evidence": "no device row", "first_record": false},
+    {"candidate_id": "android-jni-clipboard", "kind": "clipboard", "platform": "android", "source": "crates/platform/floom-platform-android/src/android.rs:494", "in_module_tests": 0, "device_evidence": "docs/gates/android.md item 4 pass", "missing_evidence": "in-module tests", "first_record": false},
+    {"candidate_id": "macos-accesskit", "kind": "accessibility", "platform": "desktop_macos", "source": "crates/platform/floom-platform-desktop/src/accessibility.rs:81", "device_evidence": "docs/gates/macos.md item 3 pass", "first_record": false},
+    {"candidate_id": "ios-uikit-a11y", "kind": "accessibility", "platform": "ios", "source": "crates/platform/floom-platform-ios/src/accessibility.rs:123", "device_evidence": "docs/gates/ios.md item 3 partial", "first_record": false},
+    {"candidate_id": "android-a11y", "kind": "accessibility", "platform": "android", "source": "crates/platform/floom-platform-android/src/accessibility.rs:147", "device_evidence": "docs/gates/android.md item 3 pass", "first_record": false}
+  ],
+  "counts": {
+    "backends": 10,
+    "named_provider_candidates": 11,
+    "native_text": 5,
+    "clipboard": 3,
+    "accessibility": 3,
+    "first_record_candidates": 1
+  },
+  "known_inconsistencies": [
+    {
+      "id": "INCON-A11Y-BIT",
+      "fact": "Capability::ACCESSIBILITY (0x0008) is set by no preset",
+      "source": "crates/platform/floom-platform/src/capabilities.rs:17,73",
+      "contrast": "three adapters exist and two have passing device rows",
+      "action_this_round": "record only; setting the bit is a product change"
+    },
+    {
+      "id": "INCON-WEBGPU-OPTIMISTIC",
+      "fact": "WebBackend passes literal true to web_default()",
+      "source": "crates/app/floom/src/platform.rs:1243",
+      "action_this_round": "not a certification candidate"
+    }
+  ],
+  "not_done": [
+    "no provider registered",
+    "no provider id approved",
+    "no certification record created",
+    "no Supported conclusion"
+  ]
+}
