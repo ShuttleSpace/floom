@@ -1,0 +1,119 @@
+{
+  "task": "M-01-DECISION-02",
+  "verification_date_utc": "2027-01-02",
+  "baseline_head": "867c8677e14e61f946080fc7fd19cf1197ebb205",
+  "environment": {
+    "os": "macOS 26.7 (build 25G229), Darwin arm64",
+    "window_server_pid": 436,
+    "launchctl_managername": "Aqua",
+    "swiftc": "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+    "gpu_adapter": "Apple M4 Pro (Metal)",
+    "cargo_toolchain_used": "1.99.1 (pinned PATH)"
+  },
+  "checks": [
+    {
+      "id": "DRV-BUILD",
+      "command": "bash scripts/manual/macos-gate/build-drv.sh /tmp/floom-macos-drv",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "built /tmp/floom-macos-drv from scripts/manual/macos-gate/drv.swift"
+    },
+    {
+      "id": "TCC-TRUST",
+      "command": "/tmp/floom-macos-drv trust",
+      "exit_code": 0,
+      "result": "AVAILABLE",
+      "output": ["ax trusted=true", "screen-recording hint: CGRequestScreenCaptureAccess=true"]
+    },
+    {
+      "id": "HEADLESS-CLIPBOARD-TEST",
+      "command": "cargo test -p floom-platform-desktop --features winit --offline --locked clipboard -- --nocapture",
+      "exit_code": 0,
+      "result": "SKIPPED_NOT_VERIFIED",
+      "tests_reported": [
+        "clipboard::tests::an_empty_pasteboard_reads_as_no_text ... ok",
+        "clipboard::tests::text_round_trips_through_the_pasteboard ... ok",
+        "tests/lifecycle.rs::desktop_clipboard_and_ime ... ok"
+      ],
+      "diagnostic": "floom-platform-desktop: this process has no pasteboard daemon (write=true, changeCount=0), skipping the round trip; the general pasteboard is covered by scripts/manual/macos-smoke.sh",
+      "assessment": "exit 0 alone is not PASS; private-pasteboard round-trip assertion was not executed"
+    },
+    {
+      "id": "GUI-BUILD",
+      "command": "cargo build --package=floom-macos --features real --offline --locked",
+      "exit_code": 0,
+      "result": "PASS",
+      "warnings": [
+        "both /Users/humphrey/.cargo/config and /Users/humphrey/.cargo/config.toml exist; using config",
+        "stripping debug info with rust-objcopy failed: signal: 6 (SIGABRT) (missing @rpath/libLLVM.dylib)",
+        "packages rejectable by future Rust version: block v0.1.6",
+        "floem-winit build script generated 67 warnings (64 duplicates)"
+      ],
+      "artifact": "target/debug/floom-macos"
+    },
+    {
+      "id": "GUI-CLIPBOARD-ROUNDTRIP",
+      "command": "FLOOM2_MACOS_EXIT_SECS=8 ./target/debug/floom-macos > /tmp/m01d02-app.log 2>&1",
+      "exit_code": 0,
+      "result": "PASS",
+      "log_excerpt": [
+        "GPU adapter: Apple M4 Pro (Metal)",
+        "floom-macos: window surface 480x320 at scale 2",
+        "floom-macos: widget tree mounted (4 nodes)",
+        "floom-macos: clipboard write=true read_back=Some(\"floom-macos clipboard probe 3e7b\") matched=true",
+        "floom-macos: text field focused",
+        "floom-macos: focus None -> TextInput@2",
+        "floom-macos: exit watchdog fired after 8s"
+      ],
+      "actual_assertion_executed": true,
+      "assertion": "matched=true comparing read_back with probe string"
+    },
+    {
+      "id": "CROSS-PROCESS-READ",
+      "command": "/tmp/floom-macos-drv pb-read",
+      "exit_code": 0,
+      "result": "PASS",
+      "output": "pasteboard=floom-macos clipboard probe 3e7b",
+      "shell_assertion": "CROSS_PROCESS_ASSERT=pass"
+    },
+    {
+      "id": "PASTEBOARD-CHANGECOUNT",
+      "command": "/tmp/m01d02-pbinfo (temporary Swift helper)",
+      "exit_code": 0,
+      "result": "PASS",
+      "change_count_before": 377,
+      "change_count_after": 378,
+      "types": ["public.utf8-plain-text", "NSStringPboardType"],
+      "text": "floom-macos clipboard probe 3e7b"
+    }
+  ],
+  "record_recommendation": {
+    "platform": "desktop_macos",
+    "capability": "clipboard",
+    "provider": "nspasteboard",
+    "implementation_evidence": "Present",
+    "certification_status": "Pending",
+    "supported": false,
+    "record_created": false,
+    "provider_registered": false,
+    "matrix_created": false
+  },
+  "side_effects": {
+    "general_pasteboard_modified": true,
+    "value_left": "floom-macos clipboard probe 3e7b",
+    "previous_value_captured": false,
+    "previous_value_restored": false,
+    "note": "existing floom-macos example probe writes the general pasteboard; no backup/restore was performed"
+  },
+  "temporary_artifacts": {
+    "cleaned": true,
+    "removed": ["/tmp/m01d02-app.log", "/tmp/m01d02-build.log", "/tmp/m01d02-clipboard-test.log", "/tmp/m01d02-pbinfo", "/tmp/m01d02-pbinfo.swift", "/tmp/floom-macos-drv"]
+  },
+  "boundaries": {
+    "source_modified": false,
+    "tests_modified": false,
+    "lockfiles_unchanged": true,
+    "historical_evidence_modified": false,
+    "git_operations": "none"
+  }
+}

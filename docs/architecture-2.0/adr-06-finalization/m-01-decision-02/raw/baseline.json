@@ -1,0 +1,55 @@
+{
+  "package": "m-01-decision-02",
+  "task": "M-01-DECISION-02",
+  "nature": "Owner Decision Recording + Authorized Targeted GUI Verification",
+  "captured_at_utc": "2027-01-02T02:29:23Z",
+  "repository": {
+    "name": "floom",
+    "path": "/Users/humphrey/Project/Rust/floom/floom",
+    "branch": "main",
+    "head": "867c8677e14e61f946080fc7fd19cf1197ebb205",
+    "tracked_modifications": false,
+    "untracked_at_start": [],
+    "status_at_start": "## main...github/main"
+  },
+  "predecessor_evidence": {
+    "or06_owner_decision_record_sha256": "bd9caad8390e3d1af7a422ab1292e00f08e58c655e02fcbd90b8944e2f926d1b",
+    "or06_c03_gate_status_sha256": "55d243a009324747f308eea63722b8bf9851005407abf529e5078b4b931a9c14",
+    "clipboard_rs_sha256": "e34735fe36973d9bb6ccce9e74b76623ff4ee1c99491fb07e919f4369fd42232",
+    "macos_gate_sha256": "5e0b1603cd961773b9043553098b5ec6a44b0b9acc2b1dafa5ea9404e6b8f80b",
+    "drv_swift_sha256": "251326bbbbd1eb623b4bd9fcbcd42700c3b78abd4f449be943bd663d60d62225",
+    "m01_decision_02_absent_at_start": true,
+    "certification_dir_absent_at_start": true
+  },
+  "toolchain": {
+    "pinned": "1.99.1",
+    "monorepo_source": "rust-toolchain.toml",
+    "verification_path": "/Users/humphrey/.rustup/toolchains/1.99.1-aarch64-apple-darwin/bin",
+    "rustc_rustdoc_unset": true,
+    "shell_default_cargo_version": "cargo 1.100.1",
+    "note": "verification commands used pinned PATH, not shell default"
+  },
+  "lockfiles": {
+    "Cargo.lock": "5516705366e67feec6f71ec7e803822fa80fe3dd50d0f07a6ec182704825654d",
+    "crates/ecosystem/floom-ui/Cargo.lock": "4f7657087a29dc38ef0d60119cbcedd966abbad2c05eb5a68502f02fe7cafe26",
+    "crates/ecosystem/floom-editor/Cargo.lock": "edb0f50d21a6b6328b07350fc19584cf69f26fd5886edb65086af391d0ab0afd",
+    "crates/ecosystem/plugins/Cargo.lock": "1730aa9fef1943b607e01afb78c7fe105b76cf4a5ce2cc525f8ec2a9baae57e5"
+  },
+  "lockfiles_unchanged_before_after": true,
+  "decisions_recorded": ["OD-M01-1", "OD-M01-2", "OD-M01-3", "OD-M01-4", "OD-M01-5", "OD-M01-6", "OD-M01-7"],
+  "boundaries": {
+    "provider_candidate_approved": "nspasteboard",
+    "provider_registered": false,
+    "matrix_path_approved": "docs/architecture-2.0/certification/certification-matrix.tsv",
+    "matrix_created": false,
+    "certification_record_created": false,
+    "supported_claimed": false,
+    "optin_api_created": false,
+    "c03_authorized": false,
+    "c03_gate_met": 2,
+    "c03_gate_total": 6
+  },
+  "historical_mutations": false,
+  "git_operations": "none",
+  "temporary_artifacts_cleaned": true
+}
